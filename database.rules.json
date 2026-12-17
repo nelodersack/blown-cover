@@ -208,6 +208,9 @@
           },
           "infN": {
             ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && newData.val() % 1 === 0"
+          },
+          "st": {
+            ".validate": "newData.isBoolean()"
           }
         },
         "players": {
@@ -943,6 +946,26 @@
           "tg": {
             ".write": "!data.exists() && data.parent().child('by').val() === auth.uid && root.child('games').child($code).child('status').val() === 'running' && root.child('games').child($code).child('players').child(auth.uid).child('state').val() === 'alive'",
             ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4 && newData.val() % 1 === 0 && newData.val() !== newData.parent().child('tm').val() && newData.parent().child('b').val() === 'st'"
+          },
+          "$o": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "stats": {
+      ".read": true,
+      "$code": {
+        "$k": {
+          "r": {
+            ".write": "!data.exists() && auth != null && root.child('games').child($code).child('players').child(auth.uid).exists() && root.child('games').child($code).child('status').val() === 'over' && root.child('games').child($code).child('startAt').val() + '' === $k",
+            ".validate": "newData.hasChildren(['v','mode','H','X','dur']) && newData.child('H').isNumber() && newData.child('X').isNumber() && newData.child('H').val() <= 100 && newData.child('X').val() <= 100"
+          },
+          "p": {
+            "$pk": {
+              ".write": "!data.exists() && auth != null && root.child('games').child($code).child('players').child(auth.uid).exists() && root.child('games').child($code).child('status').val() === 'over' && root.child('games').child($code).child('startAt').val() + '' === $k",
+              ".validate": "newData.hasChildren(['r','m']) && (newData.child('r').val() === 'h' || newData.child('r').val() === 'x') && newData.child('m').isNumber()"
+            }
           },
           "$o": {
             ".validate": false
