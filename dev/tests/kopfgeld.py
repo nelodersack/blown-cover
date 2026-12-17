@@ -43,7 +43,8 @@ with app(width=412,height=915) as (pg,ev,errs):
     assert 'Agentur 4' in ev("$('toast').innerText")
     # Balancing: 3 Teams à 2 gegen 4 Hider → H_eff = 2 · 2 = 4
     b=ev("(()=>{const s=Object.assign({},DEF,PRE[30],{dur:30,mode:'bounty',tN:3});const a=balCalc(s,6,4,2).o,b=balCalc(Object.assign({},s,{mode:'survive'}),4,4,2).o;return [a.r0,a.ping,b.r0,b.ping]})()")
-    print('Balancing Kopfgeld 3×2/4 = Überleben 4/4:',b);assert b[0]==b[2] and b[1]==b[3]
+    # seit 17.12.: Kopfgeld-Zone ×1,2 (KGR) gegenüber Untertauchen mit H_eff, Ping ×1,4 (KGP, hier durch ≥ 10 Pings gedeckelt)
+    print('Balancing Kopfgeld 3×2/4 vs. Überleben 4/4:',b);assert abs(b[0]-round(b[2]*1.2/50)*50)<=50 and b[1]>=b[3]
     e1=errs[:]
 
 # 2) Spiel: Sichtbarkeit, Chat, Marker

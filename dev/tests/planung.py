@@ -41,4 +41,16 @@ with app() as (pg,ev,errs):
     radii=ev("(()=>{const a=[];lay.eachLayer(l=>{if(l.getRadius)a.push(Math.round(l.getRadius()))});return a})()");assert exp_r not in radii or exp_r==G_r0
     ev("subGo('bal')");ev("plOff()");pg.wait_for_timeout(200)
     assert ev("LS.getItem('plan_PL4N')") is None and 'Besetzung aus der Lobby' in ev("$('pb').innerText")
+    # Kopfgeld: Teams (echte Einstellung) × Hunter je Team, Hinweis bei ungleichen Teams
+    ev("__T.games.PL4N.s.mode='bounty';__T.games.PL4N.s.tN=3;notify()");pg.wait_for_timeout(300)
+    ev("subGo('bal')");ev("plStep('t',1)");pg.wait_for_timeout(200)
+    r=ev("JSON.stringify(balRoster())");print('Kopfgeld',r);assert r=='{"H":6,"X":1}', r
+    pb=ev("$('pb').innerText");assert 'Hunter je Team' in pb and 'Teams' in pb and 'in der Lobby Teams' in pb, pb[:500]
+    ev("stp('tN',1)");pg.wait_for_timeout(300);assert ev("JSON.stringify(balRoster())")=='{"H":8,"X":1}'
+    ev("$('panel').classList.remove('m')");shot(pg,'planung_kopfgeld.png')
+    # Kopfgeld-Balancing größer als Untertauchen (Ziel ~30 % freie Hider)
+    a=ev("balCalc(Object.assign({},G.s,{mode:'bounty',tN:3,dur:60}),6,7,2,1).o.r0");b=ev("(()=>{const s=Object.assign({},G.s,{mode:'bounty',tN:3,dur:60});const H=6/3*(1+2/2);return balCalc(Object.assign({},s,{mode:'survive'}),H,7,2,1).o.r0})()")
+    print('r0 Kopfgeld',a,'ohne Faktor',b);assert a>b
+    ev("__T.games.PL4N.players.u2={name:'A',role:'hunter',tm:1,tj:2,state:'alive',j:2,col:1};__T.games.PL4N.players.u3={name:'B',role:'hunter',tm:1,tj:3,state:'alive',j:3,col:2};__T.games.PL4N.players.u1.tm=1;__T.games.PL4N.players.u4={name:'C',role:'hider',state:'alive',j:4,col:3};notify()");pg.wait_for_timeout(300)
+    ev("tabGo('lt','players')");pg.wait_for_timeout(300);pb=ev("$('pb').innerText");assert 'ungleich groß' in pb, pb[:800]
     print('errors:',errs[:5]);assert not [e for e in errs if 'PE:' in e]
