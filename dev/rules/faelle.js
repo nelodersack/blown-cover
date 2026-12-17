@@ -125,4 +125,14 @@ T('Neues Spiel anlegen',true,{},'u9','set','/games/N3WG',{host:'u9',status:'lobb
  T('Lobby-Chat: Fremder liest',false,L,'zz','read','/chats/K7QF/all');
  T('Lobby-Chat: Fremder schreibt',false,L,'zz','set','/chats/K7QF/all/m1',{u:'zz',n:'X',t:N,x:'Hallo'});
  T('Lobby-Chat: im laufenden Spiel schreiben',false,base(),'u2','set','/chats/K7QF/all/m1',msg)}
+// Runden-Statistik (17.12.): einmal schreiben, nur Mitspieler, nur nach Spielende, Schlüssel = startAt; lesen darf jeder
+{const O=base({status:'over',winner:'hunter'}),K='/stats/K7QF/'+(N-600000),rr={v:1,mode:'survive',H:2,X:2,dur:60,fr:0,c:[3.5]},pp={r:'x',m:1200,o:0,g:5};
+ T('Statistik: Runde schreiben',true,O,'u2','set',K+'/r',rr);
+ T('Statistik: Runde ein zweites Mal',false,(()=>{const d=O;d.stats={K7QF:{[N-600000]:{r:rr}}};return d})(),'u1','set',K+'/r',rr);
+ T('Statistik: während des Spiels',false,base(),'u2','set',K+'/r',rr);
+ T('Statistik: Fremder schreibt',false,base({status:'over'}),'zz','set',K+'/r',rr);
+ T('Statistik: falscher Schlüssel',false,base({status:'over'}),'u2','set','/stats/K7QF/123/r',rr);
+ T('Statistik: Spielerblock',true,base({status:'over'}),'u3','set',K+'/p/x1',pp);
+ T('Statistik: Spielerblock ohne Rolle',false,base({status:'over'}),'u3','set',K+'/p/x1',{m:3});
+ T('Statistik: lesen ohne Anmeldung',true,base(),null,'read','/stats');}
 console.log(fail?"\n"+fail+" FALSCH":"\nalle Fälle wie erwartet");process.exit(fail?1:0);

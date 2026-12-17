@@ -2820,11 +2820,11 @@ function lobbyUI(g,host,me_){
       +grp('','',acc('zone','zone','Zone','',pgZone(g),`${s.r0} → ${s.rMin} m`)
         +acc('game','clock','Zeit & Pings','',pgZeit(g),`${s.dur} Min · alle ${mmss(s.ping)}`)
         +acc('tasks','home','Aufgaben','',pgTasks(g),nT?String(nT):'keine')+bnAcc(g)
-        +acc('tech','gear','Technik','',swt('rp',!!s.rp,'Runde aufzeichnen','Für das Replay am Ende')+`<small class=mut style="padding-top:8px">Jedes Handy speichert seinen eigenen Weg und teilt ihn bei Spielende. Mit der nächsten Runde wird alles vom Server gelöscht.</small>`+swt('an',!!s.an,'Analyse-Protokoll','Nur für Tests: Nach der Runde kannst du eine Analyse-Datei herunterladen.'),`Replay ${s.rp?'an':'aus'}`));
+        +acc('tech','gear','Technik','',swt('rp',!!s.rp,'Runde aufzeichnen','Für das Replay am Ende')+`<small class=mut style="padding-top:8px">Jedes Handy speichert seinen eigenen Weg und teilt ihn bei Spielende. Mit der nächsten Runde wird alles vom Server gelöscht.</small>`+swt('an',!!s.an,'Analyse-Protokoll','Nur für Tests: Nach der Runde kannst du eine Analyse-Datei herunterladen.')+swt('st',s.st!==false,'Runde fürs Balancing teilen','Anonym: Besetzung, Einstellungen, Ergebnis, Laufwege in Metern. Keine Namen, keine Orte.'),`Replay ${s.rp?'an':'aus'}`));
     if(SUBP)b=''; b+=SUBP?`<div class=lsub><button class=lback onclick="subGo(null)">${ic('chev')} Einstellungen</button><h2>${SUBP.t}</h2></div>${SUBP.b}`:list;
   }else{
     const R=(a,v)=>`<div class=rl><span>${a}</span><small>${v}</small></div>`;
-    b+=`<p class="sm mut">Nur der Host kann Einstellungen ändern.</p><div>`+R('Modus',MDN[md(g)]||'Untertauchen')+(zmb(g)?R('Verwandlung',(s.zT??DEF.zT)+' s im '+(s.zR??DEF.zR)+'-m-Kreis')+R('Ping wächst mit der Horde',zPg(g)?'bis '+String(zCap(g)).replace('.',',')+'×':'nein'):'')+(rndOn(g)?R('Teams',rndH(g)+' '+HN(g)+(rndH(g)>1&&zmb(g)?'s':'')+' werden ausgelost'):'')+R('Dauer',s.dur+' Min')+R('Zone',s.r0+' → '+s.rMin+' m')+R('Ping alle',mmss(s.ping))+R('Headstart',s.head+' Min')+R('Dead Drops · Meetings',(s.ddN||0)+' · '+(s.mtN||0))+R('Hunter-Boni',hbOn(g)?'an':'aus')+R('Terminal',s.hk?'an':'aus')+R('Festsetzen',fsOn(g)?fsRv(g)+' m · '+fsTv(g)/1000+' s':'aus')+R('Kompromittierung',s.tsol?'an':'aus')+R('Hider sehen einander',hpOn(g)?'ja':'nein')+R('Ausschluss bei Signalverlust',dqOn(g)?'nach '+gdv(g)+' s':'aus')+R('Replay aufzeichnen',s.rp?'an':'aus')+'</div>';
+    b+=`<p class="sm mut">Nur der Host kann Einstellungen ändern.</p><div>`+R('Modus',MDN[md(g)]||'Untertauchen')+(zmb(g)?R('Verwandlung',(s.zT??DEF.zT)+' s im '+(s.zR??DEF.zR)+'-m-Kreis')+R('Ping wächst mit der Horde',zPg(g)?'bis '+String(zCap(g)).replace('.',',')+'×':'nein'):'')+(rndOn(g)?R('Teams',rndH(g)+' '+HN(g)+(rndH(g)>1&&zmb(g)?'s':'')+' werden ausgelost'):'')+R('Dauer',s.dur+' Min')+R('Zone',s.r0+' → '+s.rMin+' m')+R('Ping alle',mmss(s.ping))+R('Headstart',s.head+' Min')+R('Dead Drops · Meetings',(s.ddN||0)+' · '+(s.mtN||0))+R('Hunter-Boni',hbOn(g)?'an':'aus')+R('Terminal',s.hk?'an':'aus')+R('Festsetzen',fsOn(g)?fsRv(g)+' m · '+fsTv(g)/1000+' s':'aus')+R('Kompromittierung',s.tsol?'an':'aus')+R('Hider sehen einander',hpOn(g)?'ja':'nein')+R('Ausschluss bei Signalverlust',dqOn(g)?'nach '+gdv(g)+' s':'aus')+R('Replay aufzeichnen',s.rp?'an':'aus')+R('Runde fürs Balancing teilen',s.st!==false?'an (anonym)':'aus')+'</div>';
   }
   const f=(host?`<button id=stb class="${stBusy?'busy':''}" style="--p:${stP.toFixed(1)}%" onclick="st()"${stBusy?' disabled':''}><span>${stBusy?(stChk?'Standorte werden geprüft…':'Orte werden gesucht…'):'Spiel starten'}</span></button>`:`<small style="text-align:center">Warte auf den Host …</small>`)
     +`<div class=row>${g.prev?`<button class=ghost onclick="showPrev()">Letzte Runde</button>`:''}<button class=ghost onclick="leaveGame()">Spiel verlassen</button>${host?`<button class=ghost onclick="fin()">Auflösen</button>`:''}</div>`;
@@ -3460,6 +3460,7 @@ function onData(){
   lgData();rpData();rotMode(!!G);document.body.classList.toggle('zm',zmb(G));document.body.classList.toggle('zmh',zmb(G)&&(P()[uid]||{}).role==='hunter');
   if(G&&G.status==='lobby'&&G.chk&&G.chk!==lastChk&&!(G.host===uid)){lastChk=G.chk;if(now()-G.chk<15000)fixNow()}
   if(!leaving&&code&&!P()[uid]){leaving=true;toast('Du wurdest aus der Runde entfernt');setTimeout(leave,1200);return}
+  if(G.status==='over')try{stEnd()}catch(e){}
   if(G.status==='over'&&G.players&&!onData.pc){onData.pc=1;pclean(1);if(FSH)db.ref(`fzp/${code}/${uid}`).remove().catch(()=>{});db.ref(`games/${code}/players/${uid}`).update({lat:null,lng:null}).catch(()=>{})}else if(G.status!=='over')onData.pc=0;
   if((G.rn||0)!==lastRn||!rstD){rstD=true;lastRn=G.rn||0;FSH=null;FSX=null;fsCand=null;ping=radar=xping=null;sping=null;lk={};lastK=0;zsK=null;lastTV='';lastHT=null;lastCT=null;netW=0;cand=[];hbPick=hbLive=null;wasOut=false;lastLv=0;lastXp=null;oaL=null;oaWarn=false;oaLast=-1;ddLock=0;endLock=0;evSeen=new Set();lastCm=null;cmWas=false;ozPrev=undefined;ozIn=false;hkOutMs=0;hkLT=0;hkLock=0;hkSP=undefined;onData.l=0;lastSig='';MK={};mkSeen=null;if(mkL){mkL.off();mkL=null}hidM=new Set();pclean();try{const sv=JSON.parse(LS['bp_'+code+'_'+lastRn]||'null');if(sv){ping=sv.ping||null;xping=sv.xping||null;lk=sv.lk||{}}}catch(e){}}
   if(G.status==='running'&&!onData.l){onData.l=1;lock()}
@@ -3470,7 +3471,7 @@ function onData(){
 // §TICK Sekundentakt: HUD, GPS/Netz-Warnung, Zone, Pings, Fänge, Spielende
 setInterval(()=>{if(blOpen&&blTab==='l')blStats()},1000);
 setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),m=P()[uid]||{};let h='';infTick(g,t);
-  const nw=Date.now();if(nw-lastTick>3000)skipUntil=nw+10000;lastTick=nw;
+  try{stTick(g,t,m)}catch(e){}const nw=Date.now();if(nw-lastTick>3000)skipUntil=nw+10000;lastTick=nw;
   if(pos&&nw-lastW>=8000&&nw-lastFix<15000)write(1);
   if(m.role&&t>=hostLock){const ho=P()[g.host];
     if(!ho||ho.lf||(g.status!=='running'&&ho.ts&&t-ho.ts>180000)){
@@ -3893,8 +3894,53 @@ async function updCheck(){let c=null;try{c=JSON.parse(LS.updC||'null')}catch(e){
   else try{const r=await fetch(REL,{headers:{Accept:'application/vnd.github+json'}});if(r.ok){const j=await r.json(),v=String(j.tag_name||'').replace(/^v/,'');if(/^\d+(\.\d+)*$/.test(v)&&(j.assets||[]).some(a=>a.name==='BlownCover.apk')){UPD=v;LS.updC=JSON.stringify({v,t:Date.now()})}}}catch(e){}
   updSync();
   if(updNew()&&!updAsked&&!G&&!LS.c&&!IN&&!$('wel')){updAsked=true;if(await dlg({t:'Update verfügbar',x:`Version ${esc(UPD)} der App ist da (installiert: ${esc(appVer())}). ${updIn()?'Bitte installiere die neue Version.':'Der Download öffnet sich im Browser, danach installierst du das Update wie gewohnt. Deine Einstellungen bleiben erhalten.'}`,ok:'Jetzt laden',no:'Später'}))updGo()}}
+// §STATISTIK Runden-Statistik fürs Balancing (17.12., Manuel): anonyme Zusammenfassung jeder Runde in stats/<code>/<startAt>.
+// r = Runde (Besetzung, Einstellungen, Ergebnis, Fangminuten; schreibt der Host sofort, sonst der erste Client nach 20 s; nur einmal),
+// p/<push> = je Spieler sein eigener Block (Rolle, Fangminute, gelaufene Meter, Sekunden außerhalb der Zone / ohne GPS).
+// Keine Namen, keine Orte, keine UIDs. Schalter s.st (Standard an, Technik). Alles wird gespeichert und markiert (test, ab = vom Host beendet),
+// gefiltert wird erst bei der Auswertung (dev/modell/runden.py). Abruf für alle: blowncover.app/?statistik (stPage).
+const ST={k:null,m:0,last:null,o:0,gp:0,n:0};
+const stOn=g=>!!(g&&g.s)&&g.s.st!==false,stKey=g=>g&&g.startAt?String(g.startAt):null;
+const SK=['r0','rMin','shrink','step','head','ping','imm','ot','pen','ddN','mtN','shOn','hk','fs','fsR','fsT','hbOn','hbN','hbC','hbL','hbT','bon','tsol','dq','hp','inf','infN','zT','zR','zP','zC','tN','tS','rnd','rH','bmR','bmT','sbT','taskR','evT'];
+function stLoad(k){ST.k=k;ST.m=0;ST.last=null;ST.o=0;ST.gp=0;ST.n=0;try{const v=JSON.parse(LS.getItem('stm_'+code+'_'+k)||'null');if(v)Object.assign(ST,v,{last:null})}catch(e){}}
+function stTick(g,t,m){if(!stOn(g)||g.status!=='running'||!isPl(m)||!g.startAt||t<g.startAt)return;const k=stKey(g);if(ST.k!==k)stLoad(k);
+  if(m.state!=='alive'&&!m.zt)return;
+  if(pos&&Date.now()-lastFix<10000){if(ST.last){const d=D(pos,ST.last);if(d>=5){if(d<60)ST.m+=d;ST.last={lat:pos.lat,lng:pos.lng}}}else ST.last={lat:pos.lat,lng:pos.lng};
+    if(g.c&&t>=rs(g)&&D(pos,g.c)>Rad(g,t))ST.o++}else ST.gp++;
+  if(++ST.n%15===0)try{LS.setItem('stm_'+code+'_'+k,JSON.stringify({m:ST.m,o:ST.o,gp:ST.gp,n:ST.n}))}catch(e){}}
+// Ursprüngliche Besetzung (Zombie: verwandelte Hider zählen als Hider) und Einstellungen, die das Balancing ergeben hätte (Stufe 0–4, sonst −1)
+function stRound(g,endT){const pl=Object.values(g.players||{}).filter(isPl),R0=rs(g),s=g.s||{},hu=pl.filter(p=>p.role==='hunter'&&!p.zt),hi=pl.filter(p=>p.role==='hider'||p.zt);
+  const H=hu.length,X=hi.length,mi=v=>Math.round(v/6e3)/10,d=new Date(g.startAt),z=n=>String(n).padStart(2,'0');
+  const c=hi.map(p=>p.zt?p.zt:p.state==='caught'?p.sT:null).filter(v=>v).map(v=>mi(v-R0)).sort((a,b)=>a-b);
+  let bal=-1;if(H&&X)for(let k=0;k<5&&bal<0;k++){const o=balCalc(s,H,X,k,1).o;if(Object.keys(o).every(q=>s[q]===o[q]))bal=k}
+  const ss={};SK.forEach(q=>{if(s[q]!==undefined&&s[q]!==null)ss[q]=s[q]});
+  const r={v:1,d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()),hr:d.getHours(),mode:md(g),dur:s.dur||0,pl:mi(endT-R0),H,X,s:ss,bal,w:g.winner||'host',
+    fr:hi.filter(p=>p.state==='alive'||p.state==='safe').length,c,ab:g.winner==='host'?1:0,test:TEST?1:0};
+  if(bty(g)){const n=tmN(g),a=[];for(let i=1;i<=n;i++)a.push(hu.filter(p=>p.tm===i).length);r.ts=a;
+    const tr=tmRank(g);if(tr&&tr.length)r.tf=tr.slice().sort((a,b)=>a.n-b.n).map(x=>x.f||0)}
+  if(G&&G.host===uid&&ui.balK!=null)r.k=ui.balK;
+  return r}
+function stMe(g,R0){const m=(g.players||{})[uid]||{},k=stKey(g);if(ST.k!==k)stLoad(k);
+  const p={r:m.zt||m.role==='hider'?'x':'h',m:Math.round(ST.m),o:ST.o,g:ST.gp,a:NB?1:0,i:/iPhone|iPad/.test(navigator.userAgent)?1:0};
+  if(m.zt)p.z=1;if(m.tm)p.tm=m.tm;const ct=m.zt||(m.state==='caught'?m.sT:0);if(ct)p.c=Math.round((ct-R0)/6e3)/10;return p}
+function stEnd(){const g=G;if(!g||g.status!=='over'||!stOn(g)||!g.startAt||!isPl(P()[uid]))return;const k=stKey(g),f='stw_'+code+'_'+k;
+  try{if(LS.getItem(f))return;LS.setItem(f,'1')}catch(e){}
+  const c0=code,snap=JSON.parse(JSON.stringify(g)),endT=now(),base=`stats/${c0}/${k}`;
+  try{db.ref(base+'/p').push(stMe(snap,rs(snap))).catch(()=>{})}catch(e){}
+  const wr=()=>db.ref(base+'/r').once('value').then(sn=>{if(!sn.val())return db.ref(base+'/r').set(stRound(snap,endT))}).catch(()=>{});
+  if(snap.host===uid)wr();else setTimeout(wr,20000)}
+// Abruf: blowncover.app/?statistik → alle Runden als eine JSON-Datei (für Manuel bzw. Claude zur Auswertung)
+async function stPage(){let v={};try{v=(await db.ref('stats').once('value')).val()||{}}catch(e){return toast('Statistik nicht erreichbar')}
+  let n=0,cnt={};Object.values(v).forEach(c=>Object.values(c||{}).forEach(x=>{if(x&&x.r){n++;const m=x.r.mode||'?';cnt[m]=(cnt[m]||0)+1}}));
+  const MN={survive:'Untertauchen',mission:'Mission',zombie:'Zombie',bounty:'Kopfgeld'};
+  if(!(await dlg({t:'Runden-Statistik',x:n?`${n} Runde${n>1?'n':''} gespeichert: `+Object.entries(cnt).map(([m,c])=>c+' '+(MN[m]||m)).join(', ')+'. Die Datei enthält keine Namen und keine Orte.':'Noch keine Runden gespeichert.',ok:n?'Herunterladen':null,no:'Schließen'}))||!n)return;
+  const d=new Date(),z=x=>String(x).padStart(2,'0'),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'blown-cover-statistik',v:1,at:d.toISOString(),stats:v})],{type:'application/json'}));
+  a.download=`blowncover_statistik_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+
 // §BOOT Anmeldung, Wiedereinstieg
 (TEST?firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION):Promise.resolve()).then(()=>firebase.auth().signInAnonymously()).then(u=>{uid=u.user.uid;
+  if(/[?&]statistik/.test(location.search))stPage();
   if(LS.c){appReady(()=>{});startGPS();join(LS.c)}else panel()}).catch(e=>{$('panel').innerHTML='<h2>Anmeldefehler</h2>'+esc(e.message)});
 panel();welChk();apChk();setTimeout(updCheck,1500);ksBadge();
 setInterval(()=>{if(G&&G.status==='lobby')panel()},3000);
