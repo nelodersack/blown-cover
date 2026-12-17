@@ -574,7 +574,7 @@ button.mzi{display:grid!important;justify-items:center;gap:5px;width:100%!import
 .mzd .lb{display:flex;justify-content:space-between;font:500 12.5px var(--f-b);color:var(--mut)}.mzd .lb b{color:var(--fg);font-weight:600}
 .mzcmp{display:grid;grid-template-columns:1fr auto auto;gap:6px 12px;align-items:baseline;font:500 14.5px var(--f-b)}
 .mzcmp span{color:var(--mut)}.mzcmp s{color:var(--mut);font-size:13.5px}.mzcmp b{font-weight:700}.mzcmp i{font-style:normal;color:var(--mut);grid-column:2/4;justify-self:end}.mzek{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline;font:500 14.5px var(--f-b)}.mzek span{color:var(--mut)}.mzek b{font-weight:700;text-align:right}.mzek s{color:var(--mut);font-weight:500;font-size:13.5px;margin-right:4px}
-.mzzp{display:grid;gap:8px}.mzzp input[type=range]{width:100%;accent-color:var(--danger);margin:4px 0}.mzzp .mzleg{justify-content:space-between}.mzzp .mzleg b{color:var(--fg)}
+.mzzp{display:grid;gap:2px;margin-top:2px}.mzzp .r{display:flex;align-items:center;gap:8px}.mzzp input[type=range]{flex:1;min-width:0;accent-color:var(--danger);margin:0;height:28px}.mzzp small{font:500 12.5px var(--f-b);color:var(--mut)}.mzzp small b{color:var(--fg);font-weight:600}.mzzp .lib{width:34px!important;height:34px}.mzzp .lib.on{background:var(--sel)!important}
 .mzok{margin:0;font:600 15px var(--f-b);color:var(--ok)}
 .mzf{display:grid;grid-template-columns:1fr 14px 1fr 14px 1fr;align-items:center;gap:4px}
 .mzf .n{background:var(--panel2);border-radius:10px;padding:10px 6px;display:grid;justify-items:center;gap:4px;text-align:center;min-height:118px;align-content:center;min-width:0}
@@ -2779,7 +2779,7 @@ const swt=(k,on,l,sub='',sb)=>`<div class="fl${sb?' sub':''}"><label>${l}${sub?`
 // acc: Zeile in der Einstellungsliste; Antippen öffnet die Unterseite (ui.sub), lobbyUI zeigt dann nur deren Inhalt (SUBP)
 let SUBP=null;
 const acc=(id,icn,title,sum,body,val)=>{if(ui.sub===id)SUBP={t:title,sum,b:body};return `<button class=lrw onclick="subGo('${id}')"><span>${title}</span>${val!=null?`<span class=v>${val}</span>`:''}${ic('chev')}</button>`};
-const subGo=id=>{ui.sub=id;ui.ed=null;if(id!=='zone')ui.zt=null;panel(1);if(G)draw();if(id)$('panel').classList.remove('m','c');else if(typeof pMidSet==='function')pMidSet();$('ps').scrollTop=0};
+const subGo=id=>{ui.sub=id;ui.ed=null;ui.zmap=false;if(id!=='zone')ui.zt=null;panel(1);if(G)draw();if(id)$('panel').classList.remove('m','c');else if(typeof pMidSet==='function')pMidSet();$('ps').scrollTop=0};
 const grp=(h,sub,x)=>(h?`<div class=gh><span>${h}</span>${sub?`<small>${sub}</small>`:''}</div>`:'')+`<div class="grp lrws">${x}</div>`;
 const cpCode=()=>{const l=LINK(code);try{navigator.clipboard.writeText(l).then(()=>toast('Einladungslink kopiert')).catch(()=>toast(l))}catch(e){toast(l)}};
 // Teilen: in der App über BlownNative.share (ab App v0.3.2, die WebView kennt navigator.share nicht), sonst Web-Share; ohne beides kopieren. Geteilt wird der Einladungslink.
@@ -2875,20 +2875,25 @@ const swb=(k,on,fn)=>`<button class="sw ${on?'on':''}" role=switch aria-checked=
 // Zonenverlauf (Planung 17.12.): Schieber über die Spielminute (−Headstart … Dauer), Kreis im Bild und auf der Karte (draw, solange ui.sub==='zone')
 const zpR=(s,m)=>m<0?s.r0:RadS(s,m*6e4);
 const zpTx=(s,m)=>{const T=s.dur||60,X=Math.max(1,balRoster().X),r=zpR(s,m),q=Math.max(10,Math.round(Math.sqrt(Math.PI*r*r/X)/10)*10);
-  return [m<0?'Headstart, noch '+(-m)+' Min':'Minute '+m+' von '+T,r+' m · ≈ '+q+' × '+q+' m pro Hider']};
+  return [m<0?'Headstart −'+(-m)+'′':'Min '+m,r+' m · ≈ '+q+' × '+q+' m pro Hider']};
 function zpv(v){ui.zt=+v;const s=G.s,r=zpR(s,ui.zt),[a,b]=zpTx(s,ui.zt),c=$('zpc');if(c)c.setAttribute('r',(r*90/s.r0).toFixed(1));
   if($('zpm'))$('zpm').textContent=a;if($('zpr'))$('zpr').textContent=b;draw()}
-function zpMap(){const P_=$('panel');if(ui.zt==null)ui.zt=0;P_.classList.remove('c');P_.classList.add('m');pMidSet();draw();setTimeout(()=>{nbFit();if(G)fitZ(L.latLng(G.c.lat,G.c.lng).toBounds(G.s.r0*2))},280)}
+// Karte (17.12. abends, Manuel): Schieber sitzt im Kästchen „Schrumpfen“; „Karte“ zeigt auf der Zone-Seite nur dieses Kästchen (ui.zmap)
+// und setzt das Panel auf die Mitte (Anker data-mid direkt darunter), damit die Karte frei ist. Nochmal antippen = ganze Seite.
+function zpMap(){const P_=$('panel');ui.zmap=!ui.zmap;if(ui.zt==null)ui.zt=0;panel(1);P_.classList.remove('c');P_.classList.toggle('m',ui.zmap);if(ui.zmap)pMidSet();$('ps').scrollTop=0;draw();
+  setTimeout(()=>{nbFit();if(G&&ui.zmap)fitZ(L.latLng(G.c.lat,G.c.lng).toBounds(G.s.r0*2))},280)}
 function pgZone(g){const s=g.s,z=zoneSeq(s),n=z.length-1,T=s.dur||60,end=n*s.shrink,walk=Math.round(2*s.r0/80),cx=180,cy=100,R=90,sc=R/s.r0,rm=s.rMin*sc,
     zt=Math.max(-(s.head||0),Math.min(T,ui.zt??0)),[za,zb]=zpTx(s,zt);
   let rings='';const every=Math.max(1,Math.ceil(n/6));for(let i=every;i<n;i+=every)rings+=`<circle cx="${cx}" cy="${cy}" r="${(z[i]*sc).toFixed(1)}" fill="none" stroke="#e5484d" stroke-opacity=".25"/>`;
   const svg=`<svg class=mzv viewBox="0 0 360 200" role=img aria-label="Zone von ${s.r0} m auf ${s.rMin} m"><circle cx="${cx}" cy="${cy}" r="${R}" fill="#e5484d" fill-opacity=".08" stroke="#e5484d" stroke-width="2"/>${rings}
     <circle cx="${cx}" cy="${cy}" r="${rm.toFixed(1)}" fill="#e5484d" fill-opacity=".1" stroke="#e4e2dd" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="#e4e2dd" stroke-opacity=".45"/><circle id=zpc cx="${cx}" cy="${cy}" r="${(zpR(s,zt)*sc).toFixed(1)}" fill="#e5484d" fill-opacity=".18" stroke="#e5484d" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="3" fill="#e4e2dd"/>
     <text x="${cx+R+6}" y="${cy-5}" class=t1>${s.r0} m</text><text x="${cx+R+6}" y="${cy+12}" class=t2>Start</text><text x="${cx-rm-8}" y="${cy+4}" text-anchor="end" class=t1>${s.rMin} m</text><text x="${cx-rm-8}" y="${cy+20}" text-anchor="end" class=t2>Ende</text></svg>`;
-  return card('Verlauf',`<div class=mzzp><input type=range min="${-(s.head||0)}" max="${T}" step=1 value="${zt}" oninput="zpv(this.value)" aria-label="Spielminute"><div class=mzleg><b id=zpm>${za}</b><span id=zpr>${zb}</span></div><button class=ghost onclick="zpMap()">Auf der Karte ansehen</button></div>`)+`<div data-mid style="height:0;margin-top:-12px"></div>`
-    +svg+`<div class=mzleg style="justify-content:center"><span>Quer durch: ${walk} Min zu Fuß</span><span>${end<=T?'Kleinste Zone ab Min '+end:'Kleinste Zone wird nicht erreicht'}</span></div>`
+  const sch=card('Schrumpfen',`<p class=mzs>Die Zone wird alle ${chp('shrink')} um ${chp('step')} kleiner.</p>`+pop('shrink',`${n} Schritte bis ${s.rMin} m`)+pop('step',`${n} Schritte bis ${s.rMin} m`)
+    +`<div class=mzzp><div class=r><input type=range min="${-(s.head||0)}" max="${T}" step=1 value="${zt}" oninput="zpv(this.value)" aria-label="Spielminute"><button class="lib${ui.zmap?' on':''}" onclick="zpMap()" aria-label="${ui.zmap?'Ganze Seite':'Auf der Karte ansehen'}">${ic('zone')}</button></div><small><b id=zpm>${za}</b> · <span id=zpr>${zb}</span></small></div>`);
+  if(ui.zmap)return sch+`<div data-mid style="height:0;margin-top:-12px"></div>`;
+  return svg+`<div class=mzleg style="justify-content:center"><span>Quer durch: ${walk} Min zu Fuß</span><span>${end<=T?'Kleinste Zone ab Min '+end:'Kleinste Zone wird nicht erreicht'}</span></div>`
     +`<div class=mz2>${big('r0','Startradius')}${big('rMin','Mindestradius')}</div>`
-    +card('Schrumpfen',`<p class=mzs>Die Zone wird alle ${chp('shrink')} um ${chp('step')} kleiner.</p>`+pop('shrink',`${n} Schritte bis ${s.rMin} m`)+pop('step',`${n} Schritte bis ${s.rMin} m`))
+    +sch
     +card('Zone verlassen',`<p class=mzs>Wer draußen ist, wird live gezeigt. ${(s.ot||0)>0?`Nach ${chp('ot')} scheidet er aus`:`Ausscheiden: ${chp('ot','nie')}`}, nach der Rückkehr bleibt er ${chp('pen')} sichtbar.</p>`+pop('ot','Höchstens draußen · 0 = nie')+pop('pen','Sichtbar nach der Rückkehr'))
     +`<div class=zhint>Zonenmitte: roten Punkt auf der Karte ziehen · <button onclick="ctr()">Auf mich</button></div>`}
 

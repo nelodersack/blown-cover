@@ -32,11 +32,12 @@ with app() as (pg,ev,errs):
     assert ev("!!document.querySelector('.mzzp input[type=range]')")
     ev("zpv(-1)");assert 'Headstart' in ev("$('zpm').textContent")
     ev("zpv(40)");ev("document.querySelector('.mzzp input').value=40");m=ev("$('zpm').textContent");r=ev("$('zpr').textContent");print(m,r)
-    exp_r=ev("RadS(G.s,40*6e4)");assert m=='Minute 40 von 60' and r.startswith(str(exp_r)+' m'), (m,r,exp_r)
+    exp_r=ev("RadS(G.s,40*6e4)");assert m=='Min 40' and r.startswith(str(exp_r)+' m'), (m,r,exp_r)
     radii=ev("(()=>{const a=[];lay.eachLayer(l=>{if(l.getRadius)a.push(Math.round(l.getRadius()))});return a})()");print('Kreise',radii)
     assert exp_r in radii and G_r0 in radii if (G_r0:=ev("G.s.r0")) else False
-    ev("zpMap()");pg.wait_for_timeout(500);assert ev("$('panel').classList.contains('m')")
-    shot(pg,'planung_zone_karte.png')
+    ev("$('panel').classList.remove('m')");shot(pg,'planung_zone.png')
+    ev("zpMap()");pg.wait_for_timeout(500);assert ev("$('panel').classList.contains('m')") and 'Startradius' not in ev("$('pb').innerText")
+    shot(pg,'planung_zone_karte.png');ev("zpMap()");pg.wait_for_timeout(300);assert 'Startradius' in ev("$('pb').innerText")
     ev("subGo(null)");pg.wait_for_timeout(200)
     radii=ev("(()=>{const a=[];lay.eachLayer(l=>{if(l.getRadius)a.push(Math.round(l.getRadius()))});return a})()");assert exp_r not in radii or exp_r==G_r0
     ev("subGo('bal')");ev("plOff()");pg.wait_for_timeout(200)
