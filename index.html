@@ -573,7 +573,8 @@ button.mzi{display:grid!important;justify-items:center;gap:5px;width:100%!import
 .mzd button.st.on::after{width:26px;height:26px;border:0;background:var(--fg);box-shadow:0 2px 8px #0008}
 .mzd .lb{display:flex;justify-content:space-between;font:500 12.5px var(--f-b);color:var(--mut)}.mzd .lb b{color:var(--fg);font-weight:600}
 .mzcmp{display:grid;grid-template-columns:1fr auto auto;gap:6px 12px;align-items:baseline;font:500 14.5px var(--f-b)}
-.mzcmp span{color:var(--mut)}.mzcmp s{color:var(--mut);font-size:13.5px}.mzcmp b{font-weight:700}.mzcmp i{font-style:normal;color:var(--mut);grid-column:2/4;justify-self:end}
+.mzcmp span{color:var(--mut)}.mzcmp s{color:var(--mut);font-size:13.5px}.mzcmp b{font-weight:700}.mzcmp i{font-style:normal;color:var(--mut);grid-column:2/4;justify-self:end}.mzek{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline;font:500 14.5px var(--f-b)}.mzek span{color:var(--mut)}.mzek b{font-weight:700;text-align:right}.mzek s{color:var(--mut);font-weight:500;font-size:13.5px;margin-right:4px}
+.mzzp{display:grid;gap:8px}.mzzp input[type=range]{width:100%;accent-color:var(--danger);margin:4px 0}.mzzp .mzleg{justify-content:space-between}.mzzp .mzleg b{color:var(--fg)}
 .mzok{margin:0;font:600 15px var(--f-b);color:var(--ok)}
 .mzf{display:grid;grid-template-columns:1fr 14px 1fr 14px 1fr;align-items:center;gap:4px}
 .mzf .n{background:var(--panel2);border-radius:10px;padding:10px 6px;display:grid;justify-items:center;gap:4px;text-align:center;min-height:118px;align-content:center;min-width:0}
@@ -2703,7 +2704,14 @@ const setHk=on=>{const s=G.s,u={hk:!!on};if(on){const d=hkDef(s);for(const q in 
 // §BALANCING
 // Balancing: passt die Werte des Modus einmalig an die aktuelle Besetzung an (Konzept: claude/KONZEPT_Balancing.md)
 const BAL=[1.3,1.15,1,.87,.75],BALR=[1.16,1.08,1,.92,.85],BALN=['Sehr Hider-freundlich','Hider-freundlich','Ausgeglichen','Hunter-freundlich','Sehr Hunter-freundlich'];
-const balRoster=()=>{if(rndOn(G)){const n=rndN(),H=n<2?0:rndH(G);return{H,X:n-H}}let H=0,X=0;Object.values(P()).forEach(p=>{if(p.lf)return;if(p.role==='hunter')H++;else if(p.role==='hider')X++});return{H,X}};
+// Planung (17.12.): Der Host kann Balancing, Eckdaten und Unterseiten für eine geplante Besetzung rechnen lassen statt für die Lobby
+// (z. B. allein vor dem Geburtstag für 3 gegen 10). Nur lokal in LS plan_<code>, nichts in der DB. balRoster = Plan, sonst Lobby (lobRoster).
+const plGet=()=>{if(ui.planC!==code){ui.planC=code;try{ui.plan=JSON.parse(LS.getItem('plan_'+code)||'null')}catch(e){ui.plan=null}}return ui.plan};
+const plSave=p=>{ui.plan=p;ui.planC=code;try{p?LS.setItem('plan_'+code,JSON.stringify(p)):LS.removeItem('plan_'+code)}catch(e){}};
+function plStep(k,d){const r=balRoster(),p={H:Math.max(1,r.H),X:Math.max(1,r.X)};p[k]=Math.max(1,Math.min(k==='H'?20:40,(r[k]||0)+d));plSave(p);ui.balRoll=null;panel(1)}
+function plOff(){plSave(null);ui.balRoll=null;panel(1)}
+const balRoster=()=>{const p=plGet();return p?{H:p.H,X:p.X}:lobRoster()};
+const lobRoster=()=>{if(rndOn(G)){const n=rndN(),H=n<2?0:rndH(G);return{H,X:n-H}}let H=0,X=0;Object.values(P()).forEach(p=>{if(p.lf)return;if(p.role==='hunter')H++;else if(p.role==='hider')X++});return{H,X}};
 function balCalc(s,H,X,k,pure){
   // Kopfgeld: Teams suchen unabhängig, jedes weitere Team zählt halb: H_eff = t · (1 + (n − 1)/2), t = Hunter je Team
   if(s.mode==='bounty'){const n=Math.max(2,Math.min(4,s.tN||2));H=H/n*(1+(n-1)/2)}const T=s.dur||30,r50=v=>Math.round(v/50)*50,r10=v=>Math.round(v/10)*10,zb=s.mode==='zombie',He=zb?H+X/3:H;
@@ -2728,17 +2736,25 @@ function balCalc(s,H,X,k,pure){
 // Zombie-Einstellungen (nur im Zombie-Modus, direkt unter den Modus-Kacheln)
 function zAcc(g){const s=g.s,zt=s.zT??DEF.zT,zr=s.zR??DEF.zR,mm=v=>v%60?v+' s':v/60+' Min';
   return acc('zmb','skull','Zombie','',pgZmb(g),mm(zt)+' · '+zr+' m')}
-function balAcc(g){const s=g.s,{H,X}=balRoster(),k=ui.balK==null?2:ui.balK;
-  if(!H||!X)return acc('bal','bal','Balancing','','<p class=mzlead>Sobald es '+HNP(g)+' und Hider gibt, passt das Balancing die Werte an eure Besetzung an.</p>','—');
+// Eckdaten einer Einstellung für H Hunter / X Hider (Planung): Pings, Platz pro Hider, Headstart-Strecke, kleinste Zone, Aufträge
+function plFacts(s,H,X,sv){const T=s.dur||60,sq=a=>Math.max(10,Math.round(Math.sqrt(a)/10)*10),n=zoneSeq(s).length-1,mn=n*s.shrink,tk=Math.min(X,2*((s.ddN||0)+(s.mtN||0)));
+  const pq=r=>{const q=sq(Math.PI*r*r/X);return q+' × '+q+' m'};
+  return [['Pings',String(Math.floor(T*60/(s.ping||60)))],['Platz je Hider, Start',pq(s.r0)],['Platz je Hider, Ende',pq(s.rMin)],['Headstart zu Fuß','≈ '+Math.round((s.head||0)*80/50)*50+' m'],
+    ['Kleinste Zone',mn<=T?'ab Min '+mn:'nie ('+RadS(s,T*6e4)+' m)'],['Hider mit Auftrag',tk+' von '+X]]}
+function balAcc(g){const s=g.s,{H,X}=balRoster(),k=ui.balK==null?2:ui.balK,pl=plGet(),lr=lobRoster();
+  const stp_=(q,v,l)=>`<div class=mzb><small>${l}</small><div class=r><b>${v}</b><span class=pm><button class=n onclick="plStep('${q}',-1)" aria-label="${l} weniger">−</button><button class=n onclick="plStep('${q}',1)" aria-label="${l} mehr">+</button></span></div></div>`;
+  const ros=`<div class=mz2>${stp_('H',H,HNP(g))}${stp_('X',X,'Hider')}</div><div class=zhint>${pl?`Geplante Besetzung · in der Lobby ${lr.H} · ${lr.X} <button onclick="plOff()">Lobby verwenden</button>`:'Besetzung aus der Lobby. Zum Planen die Zahlen ändern.'}</div>`;
+  if(!H||!X)return acc('bal','bal','Balancing','',ros+'<p class=mzlead>Sobald es '+HNP(g)+' und Hider gibt, passt das Balancing die Werte an eure Besetzung an. Du kannst die Zahlen auch oben eintragen.</p>','—');
   const c=balCalc(s,H,X,k),o=c.o,sv=md(g)!=='mission',dd=s.ddN||0,mt=s.mtN||0;
   const tOk=dd+mt===c.n&&(c.n<2||(dd>=1&&mt>=1)),same=Object.keys(o).every(q=>s[q]===o[q])&&tOk&&(!sv||!!s.shOn);
   const moved=ui.balLast&&(ui.balLast.H!==H||ui.balLast.X!==X);
-  const ros=`<div class=mzro>${SHP(1,'transparent')}${H} ${H===1?HN(g):HNP(g)} <span>gegen</span> ${SHP(0,'transparent')}${X} Hider</div>`;
   const dial=`<div class=mzd><div class=tr><span class=bar></span>${BALN.map((x,i)=>`<button class="st${i===k?' on':''}" style="left:${i*25}%" onclick="ui.balK=${i};panel(1)" aria-label="${x}"></button>`).join('')}</div><div class=lb><span>Hider</span><b>${BALN[k]}</b><span>${HNP(g)}</span></div></div>`;
   const rows=[['Zone',s.r0+' m',o.r0+' m'],['Mindestradius',s.rMin+' m',o.rMin+' m'],['Schrumpfen',`${sstp(s)} m · ${s.shrink} Min`,`${o.step} m · ${o.shrink} Min`],['Headstart',s.head+' Min',o.head+' Min'],['Ping',mmss(s.ping),mmss(o.ping)],['Immunität',mmss(s.imm||0),mmss(o.imm)],
     ['Hunter-Boni',`${s.hbN||0} · ${mmss(s.hbC||0)} · ${mmss(s.hbL||0)}`,`${o.hbN} · ${mmss(o.hbC)} · ${mmss(o.hbL)}`]].concat(sv?[['Safehouse',s.shOn?'an':'aus','an']]:[],[['Dead Drops',String(dd),String(c.dd)],['Meetings',String(mt),String(c.mt)]]);
   const cmp=`<div class=mzcmp>${rows.map(([a,v0,v1])=>`<span>${a}</span>${v0===v1?`<i>${v1}</i>`:`<s>${v0}</s><b>${v1}</b>`}`).join('')}</div><small class=mut>Hunter-Boni: Vorrat · Wartezeit · Live-Dauer. Dead Drop und Meeting werden zufällig verteilt.</small>`;
-  let b=ros+dial+card(same?'Übernommen':'Das ändert sich',cmp)+`<p class=mzlead>Ziel: Beide Seiten gewinnen etwa gleich oft. Die Stufe verschiebt das in eine Richtung.</p>`;
+  const f0=plFacts(s,H,X,sv),f1=plFacts(Object.assign({},s,o,{ddN:c.dd,mtN:c.mt},sv?{shOn:true}:{}),H,X,sv);
+  const eck=card('Eckdaten',`<div class=mzek>${f0.map(([a,v0],i)=>`<span>${a}</span><b>${same||v0===f1[i][1]?v0:`<s>${v0}</s> ${f1[i][1]}`}</b>`).join('')}</div>`+(same?'':`<small class=mut>Durchgestrichen: jetzt eingestellt, daneben nach dem Übernehmen.</small>`));
+  let b=ros+dial+card(same?'Übernommen':'Das ändert sich',cmp)+eck+`<p class=mzlead>Ziel: Beide Seiten gewinnen etwa gleich oft. Die Stufe verschiebt das in eine Richtung.</p>`;
   b+=same?`<p class=mzok>✓ Übernommen für ${H} · ${X}</p>`:(moved?`<small style="color:var(--xping)">Besetzung geändert, übernommen war ${ui.balLast.H} · ${ui.balLast.X}</small>`:'')+`<button onclick="balGo()">${moved?'Neu übernehmen':'Übernehmen'}</button>`;
   return acc('bal','bal','Balancing','',b,same?'✓ '+BALN[k]:`<span class=balw><i></i>an ${H} ${H===1?HN(g):HNP(g)} · ${X} Hider anpassen</span>`)}
 function balGo(){if(!G||G.host!==uid||G.status!=='lobby')return;const{H,X}=balRoster();if(!H||!X)return;const k=ui.balK==null?2:ui.balK,c=balCalc(G.s,H,X,k);
@@ -2751,7 +2767,7 @@ const swt=(k,on,l,sub='',sb)=>`<div class="fl${sb?' sub':''}"><label>${l}${sub?`
 // acc: Zeile in der Einstellungsliste; Antippen öffnet die Unterseite (ui.sub), lobbyUI zeigt dann nur deren Inhalt (SUBP)
 let SUBP=null;
 const acc=(id,icn,title,sum,body,val)=>{if(ui.sub===id)SUBP={t:title,sum,b:body};return `<button class=lrw onclick="subGo('${id}')"><span>${title}</span>${val!=null?`<span class=v>${val}</span>`:''}${ic('chev')}</button>`};
-const subGo=id=>{ui.sub=id;ui.ed=null;panel(1);if(id)$('panel').classList.remove('m','c');else if(typeof pMidSet==='function')pMidSet();$('ps').scrollTop=0};
+const subGo=id=>{ui.sub=id;ui.ed=null;if(id!=='zone')ui.zt=null;panel(1);if(G)draw();if(id)$('panel').classList.remove('m','c');else if(typeof pMidSet==='function')pMidSet();$('ps').scrollTop=0};
 const grp=(h,sub,x)=>(h?`<div class=gh><span>${h}</span>${sub?`<small>${sub}</small>`:''}</div>`:'')+`<div class="grp lrws">${x}</div>`;
 const cpCode=()=>{const l=LINK(code);try{navigator.clipboard.writeText(l).then(()=>toast('Einladungslink kopiert')).catch(()=>toast(l))}catch(e){toast(l)}};
 // Teilen: in der App über BlownNative.share (ab App v0.3.2, die WebView kennt navigator.share nicht), sonst Web-Share; ohne beides kopieren. Geteilt wird der Einladungslink.
@@ -2844,12 +2860,21 @@ const big=(k,l)=>{const f=FD[k],v=sv_(k);return `<div class=mzb><small>${l||f[0]
 const card=(h,x,cls='')=>`<div class="mzk ${cls}">${h?`<h4>${h}</h4>`:''}${x}</div>`;
 const swb=(k,on,fn)=>`<button class="sw ${on?'on':''}" role=switch aria-checked="${on}" aria-label="${k}" onclick="${fn}"></button>`;
 
-function pgZone(g){const s=g.s,z=zoneSeq(s),n=z.length-1,end=(s.head||0)+n*s.shrink,walk=Math.round(2*s.r0/80),cx=180,cy=100,R=90,sc=R/s.r0,rm=s.rMin*sc;
+// Zonenverlauf (Planung 17.12.): Schieber über die Spielminute (−Headstart … Dauer), Kreis im Bild und auf der Karte (draw, solange ui.sub==='zone')
+const zpR=(s,m)=>m<0?s.r0:RadS(s,m*6e4);
+const zpTx=(s,m)=>{const T=s.dur||60,X=Math.max(1,balRoster().X),r=zpR(s,m),q=Math.max(10,Math.round(Math.sqrt(Math.PI*r*r/X)/10)*10);
+  return [m<0?'Headstart, noch '+(-m)+' Min':'Minute '+m+' von '+T,r+' m · ≈ '+q+' × '+q+' m pro Hider']};
+function zpv(v){ui.zt=+v;const s=G.s,r=zpR(s,ui.zt),[a,b]=zpTx(s,ui.zt),c=$('zpc');if(c)c.setAttribute('r',(r*90/s.r0).toFixed(1));
+  if($('zpm'))$('zpm').textContent=a;if($('zpr'))$('zpr').textContent=b;draw()}
+function zpMap(){const P_=$('panel');if(ui.zt==null)ui.zt=0;P_.classList.remove('c');P_.classList.add('m');pMidSet();draw();setTimeout(()=>{nbFit();if(G)fitZ(L.latLng(G.c.lat,G.c.lng).toBounds(G.s.r0*2))},280)}
+function pgZone(g){const s=g.s,z=zoneSeq(s),n=z.length-1,T=s.dur||60,end=n*s.shrink,walk=Math.round(2*s.r0/80),cx=180,cy=100,R=90,sc=R/s.r0,rm=s.rMin*sc,
+    zt=Math.max(-(s.head||0),Math.min(T,ui.zt??0)),[za,zb]=zpTx(s,zt);
   let rings='';const every=Math.max(1,Math.ceil(n/6));for(let i=every;i<n;i+=every)rings+=`<circle cx="${cx}" cy="${cy}" r="${(z[i]*sc).toFixed(1)}" fill="none" stroke="#e5484d" stroke-opacity=".25"/>`;
   const svg=`<svg class=mzv viewBox="0 0 360 200" role=img aria-label="Zone von ${s.r0} m auf ${s.rMin} m"><circle cx="${cx}" cy="${cy}" r="${R}" fill="#e5484d" fill-opacity=".08" stroke="#e5484d" stroke-width="2"/>${rings}
-    <circle cx="${cx}" cy="${cy}" r="${rm.toFixed(1)}" fill="#e5484d" fill-opacity=".1" stroke="#e4e2dd" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="#e4e2dd" stroke-opacity=".45"/><circle cx="${cx}" cy="${cy}" r="3" fill="#e4e2dd"/>
+    <circle cx="${cx}" cy="${cy}" r="${rm.toFixed(1)}" fill="#e5484d" fill-opacity=".1" stroke="#e4e2dd" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="#e4e2dd" stroke-opacity=".45"/><circle id=zpc cx="${cx}" cy="${cy}" r="${(zpR(s,zt)*sc).toFixed(1)}" fill="#e5484d" fill-opacity=".18" stroke="#e5484d" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="3" fill="#e4e2dd"/>
     <text x="${cx+R+6}" y="${cy-5}" class=t1>${s.r0} m</text><text x="${cx+R+6}" y="${cy+12}" class=t2>Start</text><text x="${cx-rm-8}" y="${cy+4}" text-anchor="end" class=t1>${s.rMin} m</text><text x="${cx-rm-8}" y="${cy+20}" text-anchor="end" class=t2>Ende</text></svg>`;
-  return svg+`<div class=mzleg style="justify-content:center"><span>Quer durch: ${walk} Min zu Fuß</span><span>Kleinste Zone ab Min ${end}</span></div>`
+  return card('Verlauf',`<div class=mzzp><input type=range min="${-(s.head||0)}" max="${T}" step=1 value="${zt}" oninput="zpv(this.value)" aria-label="Spielminute"><div class=mzleg><b id=zpm>${za}</b><span id=zpr>${zb}</span></div><button class=ghost onclick="zpMap()">Auf der Karte ansehen</button></div>`)+`<div data-mid style="height:0;margin-top:-12px"></div>`
+    +svg+`<div class=mzleg style="justify-content:center"><span>Quer durch: ${walk} Min zu Fuß</span><span>${end<=T?'Kleinste Zone ab Min '+end:'Kleinste Zone wird nicht erreicht'}</span></div>`
     +`<div class=mz2>${big('r0','Startradius')}${big('rMin','Mindestradius')}</div>`
     +card('Schrumpfen',`<p class=mzs>Die Zone wird alle ${chp('shrink')} um ${chp('step')} kleiner.</p>`+pop('shrink',`${n} Schritte bis ${s.rMin} m`)+pop('step',`${n} Schritte bis ${s.rMin} m`))
     +card('Zone verlassen',`<p class=mzs>Wer draußen ist, wird live gezeigt. ${(s.ot||0)>0?`Nach ${chp('ot')} scheidet er aus`:`Ausscheiden: ${chp('ot','nie')}`}, nach der Rückkehr bleibt er ${chp('pen')} sichtbar.</p>`+pop('ot','Höchstens draußen · 0 = nie')+pop('pen','Sichtbar nach der Rückkehr'))
@@ -2880,7 +2905,7 @@ function pgTasks(g){const s=g.s,sv=md(g)!=='mission',bo=bonOn(g),T=s.dur||60,it=
     `<p class="mzs s">Zone ${chp('hkZ')}, allein ${chp('hkT')} hacken, ${chp('hkN')} Versuche. Gegenüberwachung ${chp('hkR')}, Sperrgebiet ${chp('ozR')}.</p>`+pop('hkS','Terminal ab')+['hkZ','hkT','hkN','hkR','ozR'].map(q=>pop(q)).join(''));
   else off.push(['Terminal','hack','setHk(1)']);
   it.sort((a,b)=>a.t-b.t);
-  const nh=Object.values(P()).filter(p=>p.role==='hider'&&!p.w).length,pr=(s.ddN||0)+(s.mtN||0),nT=(sv?(s.shOn?1:0):1)+pr+(s.hk?1:0);
+  const nh=plGet()?balRoster().X:Object.values(P()).filter(p=>p.role==='hider'&&!p.w).length,pr=(s.ddN||0)+(s.mtN||0),nT=(sv?(s.shOn?1:0):1)+pr+(s.hk?1:0);
   return `<p class=mzlead>Wann welche Aufgabe dazukommt. Die Minute antippen, um sie zu verschieben.</p><div class=mztl>${it.map(x=>x.h).join('')}${off.map(([n,q,fn])=>`<div class=mzl><span class=mzl0>—</span></div><div class=mztc><div class="mzt off"><span class=q>${ic(q)}</span><b>${n}</b><button class=mza onclick="${fn}">Hinzufügen</button></div></div>`).join('')}</div>`
     +(pr>0&&2*pr>=nh?`<small class=mut>Alle ${nh} Hider haben eine Aufgabe. Fällt ein Partner aus, ${s.tsol||!sv?'macht der andere allein weiter':'verfällt die Aufgabe'}.</small>`:'')
     +(pr>0?swt('tsol',!!s.tsol,'Kompromittierung','Gefangene verraten den Ort ihrer Aufgabe, wenn kein Ersatz frei ist. Der Partner kann sie allein erledigen.'):'')
@@ -2905,7 +2930,7 @@ function pgZmb(g){const s=g.s,pgr=zPg(g),zc=zCap(g),p0=s.ping||60;
   const cau='<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="9" fill="#eab308" stroke="#e4e2dd" stroke-width="2"/><path d="M8 8 L22 22 M22 8 L8 22" stroke="#e5484d" stroke-width="2.5"/></svg>',
     wai='<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="none" stroke="#58c322" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="15" cy="15" r="5" fill="#eab308" stroke="#e4e2dd" stroke-width="1.5"/></svg>',
     zom='<svg viewBox="0 0 30 30"><path d="M15 3 L27 26 L3 26Z" fill="#eab308" stroke="#7ee04a" stroke-width="2.5" stroke-linejoin="round"/></svg>';
-  let ch='';if(pgr){const all=Object.values(P()).filter(p=>p.role&&!p.w),n=Math.max(3,all.length),H0=Math.max(1,rndOn(g)?rndH(g):all.filter(p=>p.role==='hunter').length||1),X0=Math.max(1,n-H0),pts=[];
+  let ch='';if(pgr){const all=Object.values(P()).filter(p=>p.role&&!p.w),pl=plGet(),n=Math.max(3,pl?pl.H+pl.X:all.length),H0=Math.max(1,pl?pl.H:rndOn(g)?rndH(g):all.filter(p=>p.role==='hunter').length||1),X0=Math.max(1,n-H0),pts=[];
     for(let H=H0;H<n;H++){const X=n-H;pts.push([H,Math.max(30,Math.min(zc*p0,Math.round(p0*Math.sqrt((H/X)/(H0/X0))/10)*10))])}
     const W=300,mx=zc*p0,px=i=>24+i*(W-48)/Math.max(1,pts.length-1),py=v=>84-60*(v-30)/Math.max(1,mx-30);
     ch=`<svg class=mzv viewBox="0 0 ${W} 108" role=img aria-label="Ping je Zahl der Zombies"><line x1="18" y1="${py(mx).toFixed(0)}" x2="${W-6}" y2="${py(mx).toFixed(0)}" stroke="#363b42" stroke-dasharray="4 4"/><text x="18" y="${(py(mx)-5).toFixed(0)}" class=t2>Deckel ${String(zc).replace('.',',')}×</text>
@@ -3347,7 +3372,9 @@ function draw(){if(mvg&&Date.now()-mvT<1500){pendD=true;return}redrawing=true;re
   const g=G,t=now(),r=Rad(g,t),m=P()[uid]||{},c0=[g.c.lat,g.c.lng];
   if(KZ.mo){const pts=[],R_=r/111320,cl=Math.cos(c0[0]*Math.PI/180);for(let i=0;i<72;i++){const a=i/72*2*Math.PI;pts.push([c0[0]+R_*Math.sin(a),c0[1]+R_*Math.cos(a)/cl])}
     L.polygon([[[89,-179],[89,179],[-89,179],[-89,-179]],pts],{stroke:false,fillColor:KZ.m,fillOpacity:KZ.mo,interactive:false}).addTo(lay)}
-  const z=L.circle(c0,{radius:r,color:KZ.c,fillColor:KZ.c,fillOpacity:KZ.f,weight:2}).addTo(lay);
+  const zpo=g.status==='lobby'&&g.host===uid&&ui.sub==='zone'&&ui.zt!=null,zr=zpo?zpR(g.s,ui.zt):r;
+  const z=L.circle(c0,zpo&&zr<r?{radius:r,color:KZ.c,fill:false,weight:1.5,dashArray:'6 6',opacity:.6,interactive:false}:{radius:r,color:KZ.c,fillColor:KZ.c,fillOpacity:KZ.f,weight:2}).addTo(lay);
+  if(zpo&&zr<r)L.circle(c0,{radius:zr,color:KZ.c,fillColor:KZ.c,fillOpacity:KZ.f,weight:2,interactive:false}).addTo(lay);
   const nr=Math.max(g.s.rMin,r-sstp(g.s));if(g.status==='running'&&g.startAt&&r>g.s.rMin&&nr<r)L.circle(c0,{radius:nr,color:KZ.nz,weight:2,dashArray:'6 6',fill:false,opacity:.85,interactive:false}).addTo(lay);
   const key=r+(g.host===uid?'':c0.join());
   if(!fitted||(g.status==='lobby'&&key!==lastKey)){fitted=1;lastKey=key;fitZ(z.getBounds())}
