@@ -15,7 +15,7 @@ with app() as (pg,ev,errs):
     ev("plStep('H',1);plStep('H',1);for(let i=0;i<9;i++)plStep('X',1)");pg.wait_for_timeout(300)
     assert ev("JSON.stringify(balRoster())")=='{"H":3,"X":10}', ev("JSON.stringify(balRoster())")
     pb=ev("$('pb').innerText");print(pb[:900])
-    assert 'Geplante Besetzung' in pb and 'in der Lobby 1 · 0' in pb and 'Eckdaten' in pb and 'Pings' in pb and 'Platz je Hider' in pb
+    assert 'Geplante Besetzung' in pb and 'in der Lobby 1 · 0' in pb
     assert ev("LS.getItem('plan_PL4N')")=='{"H":3,"X":10}'
     ev("$('panel').classList.remove('m')");shot(pg,'planung_balancing.png')
     exp=ev("JSON.stringify(balCalc(G.s,3,10,2,1).o)")

@@ -573,7 +573,7 @@ button.mzi{display:grid!important;justify-items:center;gap:5px;width:100%!import
 .mzd button.st.on::after{width:26px;height:26px;border:0;background:var(--fg);box-shadow:0 2px 8px #0008}
 .mzd .lb{display:flex;justify-content:space-between;font:500 12.5px var(--f-b);color:var(--mut)}.mzd .lb b{color:var(--fg);font-weight:600}
 .mzcmp{display:grid;grid-template-columns:1fr auto auto;gap:6px 12px;align-items:baseline;font:500 14.5px var(--f-b)}
-.mzcmp span{color:var(--mut)}.mzcmp s{color:var(--mut);font-size:13.5px}.mzcmp b{font-weight:700}.mzcmp i{font-style:normal;color:var(--mut);grid-column:2/4;justify-self:end}.mzek{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline;font:500 14.5px var(--f-b)}.mzek span{color:var(--mut)}.mzek b{font-weight:700;text-align:right}.mzek s{color:var(--mut);font-weight:500;font-size:13.5px;margin-right:4px}
+.mzcmp span{color:var(--mut)}.mzcmp s{color:var(--mut);font-size:13.5px}.mzcmp b{font-weight:700}.mzcmp i{font-style:normal;color:var(--mut);grid-column:2/4;justify-self:end}
 .mzzp{display:grid;gap:2px;margin-top:2px}.mzzp .r{display:flex;align-items:center;gap:8px}.mzzp input[type=range]{flex:1;min-width:0;accent-color:var(--danger);margin:0;height:28px}.mzzp small{font:500 12.5px var(--f-b);color:var(--mut)}.mzzp small b{color:var(--fg);font-weight:600}.mzzp .lib{width:34px!important;height:34px}.mzzp .lib.on{background:var(--sel)!important}
 .mzok{margin:0;font:600 15px var(--f-b);color:var(--ok)}
 .mzf{display:grid;grid-template-columns:1fr 14px 1fr 14px 1fr;align-items:center;gap:4px}
@@ -2746,11 +2746,6 @@ function balCalc(s,H,X,k,pure){
 // Zombie-Einstellungen (nur im Zombie-Modus, direkt unter den Modus-Kacheln)
 function zAcc(g){const s=g.s,zt=s.zT??DEF.zT,zr=s.zR??DEF.zR,mm=v=>v%60?v+' s':v/60+' Min';
   return acc('zmb','skull','Zombie','',pgZmb(g),mm(zt)+' · '+zr+' m')}
-// Eckdaten einer Einstellung für H Hunter / X Hider (Planung): Pings, Platz pro Hider, Headstart-Strecke, kleinste Zone, Aufträge
-function plFacts(s,H,X,sv){const T=s.dur||60,sq=a=>Math.max(10,Math.round(Math.sqrt(a)/10)*10),n=zoneSeq(s).length-1,mn=n*s.shrink,tk=Math.min(X,2*((s.ddN||0)+(s.mtN||0)));
-  const pq=r=>{const q=sq(Math.PI*r*r/X);return q+' × '+q+' m'};
-  return [['Pings',String(Math.floor(T*60/(s.ping||60)))],['Platz je Hider, Start',pq(s.r0)],['Platz je Hider, Ende',pq(s.rMin)],['Headstart zu Fuß','≈ '+Math.round((s.head||0)*80/50)*50+' m'],
-    ['Kleinste Zone',mn<=T?'ab Min '+mn:'nie ('+RadS(s,T*6e4)+' m)'],['Hider mit Auftrag',tk+' von '+X]]}
 function balAcc(g){const s=g.s,{H,X}=balRoster(),k=ui.balK==null?2:ui.balK,pl=plGet(),lr=lobRoster();
   const stp_=(q,v,l)=>`<div class=mzb><small>${l}</small><div class=r><b>${v}</b><span class=pm><button class=n onclick="plStep('${q}',-1)" aria-label="${l} weniger">−</button><button class=n onclick="plStep('${q}',1)" aria-label="${l} mehr">+</button></span></div></div>`;
   const bt=bty(g),nT=tmN(g),tpt=bt?(pl&&pl.t)||Math.max(1,Math.round(H/nT)):0,lob=bt?(()=>{const a=[];for(let n=1;n<=nT;n++)a.push(tmMem(n).length);return 'Teams '+a.join(' · ')+', '+lr.X+' Hider'})():lr.H+' · '+lr.X;
@@ -2764,9 +2759,7 @@ function balAcc(g){const s=g.s,{H,X}=balRoster(),k=ui.balK==null?2:ui.balK,pl=pl
   const rows=[['Zone',s.r0+' m',o.r0+' m'],['Mindestradius',s.rMin+' m',o.rMin+' m'],['Schrumpfen',`${sstp(s)} m · ${s.shrink} Min`,`${o.step} m · ${o.shrink} Min`],['Headstart',s.head+' Min',o.head+' Min'],['Ping',mmss(s.ping),mmss(o.ping)],['Immunität',mmss(s.imm||0),mmss(o.imm)],
     ['Hunter-Boni',`${s.hbN||0} · ${mmss(s.hbC||0)} · ${mmss(s.hbL||0)}`,`${o.hbN} · ${mmss(o.hbC)} · ${mmss(o.hbL)}`]].concat(sv?[['Safehouse',s.shOn?'an':'aus','an']]:[],[['Dead Drops',String(dd),String(c.dd)],['Meetings',String(mt),String(c.mt)]]);
   const cmp=`<div class=mzcmp>${rows.map(([a,v0,v1])=>`<span>${a}</span>${v0===v1?`<i>${v1}</i>`:`<s>${v0}</s><b>${v1}</b>`}`).join('')}</div><small class=mut>Hunter-Boni: Vorrat · Wartezeit · Live-Dauer. Dead Drop und Meeting werden zufällig verteilt.</small>`;
-  const f0=plFacts(s,H,X,sv),f1=plFacts(Object.assign({},s,o,{ddN:c.dd,mtN:c.mt},sv?{shOn:true}:{}),H,X,sv);
-  const eck=card('Eckdaten',`<div class=mzek>${f0.map(([a,v0],i)=>`<span>${a}</span><b>${same||v0===f1[i][1]?v0:`<s>${v0}</s> ${f1[i][1]}`}</b>`).join('')}</div>`+(same?'':`<small class=mut>Durchgestrichen: jetzt eingestellt, daneben nach dem Übernehmen.</small>`));
-  let b=ros+dial+card(same?'Übernommen':'Das ändert sich',cmp)+eck+`<p class=mzlead>Ziel: Beide Seiten gewinnen etwa gleich oft. Die Stufe verschiebt das in eine Richtung.</p>`;
+  let b=ros+dial+card(same?'Übernommen':'Das ändert sich',cmp)+`<p class=mzlead>Ziel: Beide Seiten gewinnen etwa gleich oft. Die Stufe verschiebt das in eine Richtung.</p>`;
   b+=same?`<p class=mzok>✓ Übernommen für ${H} · ${X}</p>`:(moved?`<small style="color:var(--xping)">Besetzung geändert, übernommen war ${ui.balLast.H} · ${ui.balLast.X}</small>`:'')+`<button onclick="balGo()">${moved?'Neu übernehmen':'Übernehmen'}</button>`;
   return acc('bal','bal','Balancing','',b,same?'✓ '+BALN[k]:`<span class=balw><i></i>an ${H} ${H===1?HN(g):HNP(g)} · ${X} Hider anpassen</span>`)}
 function balGo(){if(!G||G.host!==uid||G.status!=='lobby')return;const{H,X}=balRoster();if(!H||!X)return;const k=ui.balK==null?2:ui.balK,c=balCalc(G.s,H,X,k);
