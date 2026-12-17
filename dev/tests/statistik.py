@@ -13,13 +13,14 @@ with app() as (pg,ev,errs):
     ev("window.__k=setInterval(()=>{const p=__T.games.ST4T.players;for(const u in p)p[u].ts=Date.now();pos={lat:pos.lat+0.00009,lng:pos.lng};lastFix=Date.now()},1000)")
     pg.wait_for_timeout(6500)
     m=ev("ST.m");print('Meter',m);assert 30<m<80, m
+    ev("stCnt('j');stCnt('j');stCnt('wf')")
     ev("clearInterval(__k);__T.games.ST4T.status='over';__T.games.ST4T.winner='hider';notify()");pg.wait_for_timeout(1200)
     st=ev("JSON.stringify(__T.stats)");print(st[:700]);s=json.loads(st)['ST4T']
     k=str(ev("__S0"));assert list(s.keys())==[k]
     r=s[k]['r'];p=list(s[k]['p'].values())
     assert r['mode']=='survive' and r['H']==1 and r['X']==2 and r['fr']==1 and r['c']==[10.0] and r['w']=='hider' and r['test']==ev("TEST?1:0"), r
     assert r['bal']==-1 and 'r0' in r['s'] and 'name' not in st and 'Anna' not in st and 'u1' not in st and 'lat' not in st
-    assert len(p)==1 and p[0]['r']=='h' and p[0]['m']>=30, p
+    assert len(p)==1 and p[0]['r']=='h' and p[0]['m']>=30 and p[0]['j']==2 and p[0]['wf']>=1, p
     # zweites Spielende-Ereignis schreibt nicht nochmal
     ev("notify()");pg.wait_for_timeout(500);assert len(json.loads(ev("JSON.stringify(__T.stats.ST4T)"))[k]['p'])==1
     # Schalter aus: neue Runde schreibt nichts

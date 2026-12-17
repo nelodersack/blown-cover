@@ -727,7 +727,7 @@ document.addEventListener('freeze',()=>{lg('freeze');lgSave();if(NB)try{NB.log('
 window.addEventListener('online',()=>lg('net',1));window.addEventListener('offline',()=>lg('net',0));
 window.addEventListener('error',e=>lg('err',[String(e.message||'').slice(0,160),String(e.filename||'').split('/').pop(),e.lineno||0]));
 window.addEventListener('unhandledrejection',e=>lg('rej',String((e.reason&&(e.reason.message||e.reason))||'').slice(0,160)));
-try{const R_=firebase.database.Reference.prototype;['set','update','remove'].forEach(m=>{const o=R_[m];R_[m]=function(...a){const p=o.apply(this,a);try{p&&p.catch&&p.catch(e=>lg('wf',[m,String(this).replace(/^https?:\/\/[^/]+/,'').slice(0,90),String((e&&(e.code||e.message))||'').slice(0,60)]))}catch(x){}return p}})}catch(e){}
+try{const R_=firebase.database.Reference.prototype;['set','update','remove'].forEach(m=>{const o=R_[m];R_[m]=function(...a){const p=o.apply(this,a);try{p&&p.catch&&p.catch(e=>(stCnt('wf'),lg('wf',[m,String(this).replace(/^https?:\/\/[^/]+/,'').slice(0,90),String((e&&(e.code||e.message))||'').slice(0,60)])))}catch(x){}return p}})}catch(e){}
 // §ANALYSE-DATEI Analyse-JSON bauen/herunterladen (anBuild, anDl, wfHarmless)
 let anB=0;
 const wfHarmless=z=>Array.isArray(z)&&/\/ev\/[^/]+$/.test(String(z[1]))&&/PERMISSION_DENIED/.test(String(z[2]));
@@ -1833,7 +1833,7 @@ function startGPS(){if(startGPS.on)return;startGPS.on=1;
   const jf={a:null,p:null},onFix0=p=>{const q={lat:p.coords.latitude,lng:p.coords.longitude},t=Date.now(),a=jf.a;
     if(a&&t-a.t<15000){const d=D(a,q),dt=Math.max(1,(t-a.t)/1000);
       if(d>Math.max(50,10*dt)){const c=jf.p&&D(jf.p,q)<40;
-        if(!c){jf.p={lat:q.lat,lng:q.lng};lg('gj',[Math.round(d),Math.round(p.coords.accuracy||0),Math.round(dt)]);return}}}
+        if(!c){jf.p={lat:q.lat,lng:q.lng};stCnt('j');lg('gj',[Math.round(d),Math.round(p.coords.accuracy||0),Math.round(dt)]);return}}}
     jf.a={lat:q.lat,lng:q.lng,t};jf.p=null;onFix(p)};
   const onFix=p=>{if(gpsErr)lg('gps','ok');gpsErr=null;gAcc=p.coords.accuracy;AL.fx++;const pg=lastFix?Date.now()-lastFix:0;if(pg>0&&pg<60000)fixEma=fixEma?fixEma*.7+pg*.3:pg;pos={lat:p.coords.latitude,lng:p.coords.longitude};lastFix=Date.now();
     if(G&&G.status==='running'&&pg>gwE(G)){const mm=P()[uid];rcn()}
@@ -3902,12 +3902,15 @@ async function updCheck(){let c=null;try{c=JSON.parse(LS.updC||'null')}catch(e){
 const ST={k:null,m:0,last:null,o:0,gp:0,n:0};
 const stOn=g=>!!(g&&g.s)&&g.s.st!==false,stKey=g=>g&&g.startAt?String(g.startAt):null;
 const SK=['r0','rMin','shrink','step','head','ping','imm','ot','pen','ddN','mtN','shOn','hk','fs','fsR','fsT','hbOn','hbN','hbC','hbL','hbT','bon','tsol','dq','hp','inf','infN','zT','zR','zP','zC','tN','tS','rnd','rH','bmR','bmT','sbT','taskR','evT'];
-function stLoad(k){ST.k=k;ST.m=0;ST.last=null;ST.o=0;ST.gp=0;ST.n=0;try{const v=JSON.parse(LS.getItem('stm_'+code+'_'+k)||'null');if(v)Object.assign(ST,v,{last:null})}catch(e){}}
+// Technik-Zähler je Spieler (17.12.): verworfene GPS-Sprünge (j) und fehlgeschlagene Schreibvorgänge (wf) – zeigen in der Auswertung,
+// welche Runden technisch gestört waren (dann gezielt mit Analyse-Protokoll nachspielen); nur während einer laufenden Runde
+function stCnt(q){try{if(G&&G.status==='running'&&stOn(G)&&G.startAt){if(ST.k!==stKey(G))stLoad(stKey(G));ST[q]=(ST[q]||0)+1}}catch(e){}}
+function stLoad(k){ST.k=k;ST.m=0;ST.last=null;ST.o=0;ST.gp=0;ST.n=0;ST.j=0;ST.wf=0;try{const v=JSON.parse(LS.getItem('stm_'+code+'_'+k)||'null');if(v)Object.assign(ST,v,{last:null})}catch(e){}}
 function stTick(g,t,m){if(!stOn(g)||g.status!=='running'||!isPl(m)||!g.startAt||t<g.startAt)return;const k=stKey(g);if(ST.k!==k)stLoad(k);
   if(m.state!=='alive'&&!m.zt)return;
   if(pos&&Date.now()-lastFix<10000){if(ST.last){const d=D(pos,ST.last);if(d>=5){if(d<60)ST.m+=d;ST.last={lat:pos.lat,lng:pos.lng}}}else ST.last={lat:pos.lat,lng:pos.lng};
     if(g.c&&t>=rs(g)&&D(pos,g.c)>Rad(g,t))ST.o++}else ST.gp++;
-  if(++ST.n%15===0)try{LS.setItem('stm_'+code+'_'+k,JSON.stringify({m:ST.m,o:ST.o,gp:ST.gp,n:ST.n}))}catch(e){}}
+  if(++ST.n%15===0)try{LS.setItem('stm_'+code+'_'+k,JSON.stringify({m:ST.m,o:ST.o,gp:ST.gp,n:ST.n,j:ST.j,wf:ST.wf}))}catch(e){}}
 // Ursprüngliche Besetzung (Zombie: verwandelte Hider zählen als Hider) und Einstellungen, die das Balancing ergeben hätte (Stufe 0–4, sonst −1)
 function stRound(g,endT){const pl=Object.values(g.players||{}).filter(isPl),R0=rs(g),s=g.s||{},hu=pl.filter(p=>p.role==='hunter'&&!p.zt),hi=pl.filter(p=>p.role==='hider'||p.zt);
   const H=hu.length,X=hi.length,mi=v=>Math.round(v/6e3)/10,d=new Date(g.startAt),z=n=>String(n).padStart(2,'0');
@@ -3921,7 +3924,7 @@ function stRound(g,endT){const pl=Object.values(g.players||{}).filter(isPl),R0=r
   if(G&&G.host===uid&&ui.balK!=null)r.k=ui.balK;
   return r}
 function stMe(g,R0){const m=(g.players||{})[uid]||{},k=stKey(g);if(ST.k!==k)stLoad(k);
-  const p={r:m.zt||m.role==='hider'?'x':'h',m:Math.round(ST.m),o:ST.o,g:ST.gp,a:NB?1:0,i:/iPhone|iPad/.test(navigator.userAgent)?1:0};
+  const p={r:m.zt||m.role==='hider'?'x':'h',m:Math.round(ST.m),o:ST.o,g:ST.gp,j:ST.j||0,wf:ST.wf||0,a:NB?1:0,i:/iPhone|iPad/.test(navigator.userAgent)?1:0};
   if(m.zt)p.z=1;if(m.tm)p.tm=m.tm;const ct=m.zt||(m.state==='caught'?m.sT:0);if(ct)p.c=Math.round((ct-R0)/6e3)/10;return p}
 function stEnd(){const g=G;if(!g||g.status!=='over'||!stOn(g)||!g.startAt||!isPl(P()[uid]))return;const k=stKey(g),f='stw_'+code+'_'+k;
   try{if(LS.getItem(f))return;LS.setItem(f,'1')}catch(e){}

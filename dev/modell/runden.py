@@ -36,6 +36,17 @@ def gueltig(r):
     return fertig or r.get('pl', 0) >= 0.6 * r.get('dur', 0)
 
 
+def stoerung(r):
+    """Technisch gestörte Runde? (viel ohne GPS, viele verworfene Sprünge, Schreibfehler) → in der Tabelle markiert;
+    bei Verdacht die nächste Runde mit Analyse-Protokoll spielen."""
+    s = r.get('pl', 0) * 60; a = []
+    for p in r.get('_p', []):
+        if s and p.get('g', 0) > 0.25 * s: a.append('GPS')
+        if p.get('j', 0) > 10: a.append('Sprünge')
+        if p.get('wf', 0) > 5: a.append('Schreibfehler')
+    return ','.join(sorted(set(a)))
+
+
 def o_aus(r):
     s = r.get('s') or {}
     return {'r0': s.get('r0', 500), 'rMin': s.get('rMin', 200), 'shrink': s.get('shrink', 5), 'step': s.get('step', 50),
@@ -86,8 +97,8 @@ if __name__ == '__main__':
     e1 = math.sqrt(lo * hi); a0, v0 = abw(e0); a1, v1 = abw(e1)
     print('Echt: %.0f %% Hider-Erfolg im Mittel · Modell bisher %.0f %% · neu geeicht %.0f %%' % (ist.mean() * 100, v0.mean() * 100, v1.mean() * 100))
     print('Neue Sichtweite: %.0f m (Faktor %.2f gegenüber bisher)' % (sim.SICHT * e1, e1 / e0))
-    print('\nRunde                     Modus         Besetzung  Dauer  echt   Modell bisher  neu')
+    print('\nRunde                     Modus         Besetzung  Dauer  echt   Modell bisher  neu   Technik')
     for r, b, c, i in zip(mod, v0, v1, ist):
-        print('%-25s %-13s %2d/%-2d      %3d    %3.0f %%  %5.0f %%       %3.0f %%' % (r['_id'][:25], MN[r['mode']], r['H'], r['X'], r.get('dur', 0), i * 100, b * 100, c * 100))
+        print('%-25s %-13s %2d/%-2d      %3d    %3.0f %%  %5.0f %%       %3.0f %%   %s' % (r['_id'][:25], MN[r['mode']], r['H'], r['X'], r.get('dur', 0), i * 100, b * 100, c * 100, stoerung(r) or '–'))
     print('\nLesart: Liegt „echt“ deutlich unter dem Ziel (Untertauchen 50 %, Kopfgeld 30 %), sind die Hider zu schwach → Zone größer / Ping länger;')
     print('erst ab etwa 10–20 gültigen Runden je Modus ernst nehmen. Mit dem neuen Faktor rechnen sim.py/kopfgeld.py dann die Balancing-Werte nach.')
