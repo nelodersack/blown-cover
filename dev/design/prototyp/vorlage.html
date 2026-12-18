@@ -49,12 +49,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ib{width:40px;height:40px;border-radius:11px;display:grid;place-items:center}
 .ib:active{background:var(--panel2)}
 /* Hinweiszeile */
-#hint{pointer-events:none;display:flex;align-items:center;gap:8px;background:#1e2125f0;border-radius:99px;padding:7px 14px 7px 9px;font:500 14px var(--f-b);box-shadow:0 2px 10px #0003;transform:translateY(-8px);opacity:0;transition:.25s;max-width:100%}
+#hint{pointer-events:none;min-height:38px;display:flex;align-items:center;gap:8px;background:#1e2125f0;border-radius:99px;padding:7px 14px 7px 9px;font:500 14px var(--f-b);box-shadow:0 2px 10px #0003;transform:translateY(-8px);opacity:0;transition:.25s;max-width:100%}
 #hint.on{transform:none;opacity:1}
 #hint .d{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--hc,var(--panel2));color:#fff;flex:none}#hint .d .ic{width:14px;height:14px}
 /* Kartenleiste */
 #rail{position:absolute;right:10px;z-index:9;display:grid;gap:8px}
-#rail button{width:44px;height:44px;border-radius:50%;background:#1e2125f0;display:grid;place-items:center;box-shadow:0 2px 8px #0003;position:relative}
+#rail button{width:44px;height:44px;border-radius:12px;background:#1e2125f0;display:grid;place-items:center;box-shadow:0 2px 8px #0003;position:relative}
 #rail .dot{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--ac);border:2px solid #1e2125}
 /* Spielerreihe (Variante oben) */
 .rowtop{pointer-events:auto;background:#1e2125f0;border-radius:14px;padding:6px 10px;display:flex;align-items:center;gap:8px;width:100%;box-shadow:0 2px 10px #0003}
@@ -67,8 +67,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .st .tx span{font:500 13px var(--f-b);color:var(--mut)}
 .st .tx b em{font-style:normal;color:var(--sc,var(--fg))}
 .bons{display:flex;gap:7px}
-.bn{width:42px;height:42px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;color:var(--bon);position:relative}
-.bn::after{content:'';position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(var(--bon) calc(var(--p,1)*360deg),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);opacity:var(--o,0)}
+.bn{width:42px;height:42px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;color:var(--bon);position:relative}
+.bn::after{content:'';position:absolute;inset:-3px;border-radius:15px;padding:3px;background:conic-gradient(var(--bon) calc(var(--p,1)*360deg),transparent 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:var(--o,0)}
 .bn.cd{color:#5c6168}.bn.cd::after{--o:1}
 .bn.hu{clip-path:none}
 .bn i{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--bon);color:#04121c;font:700 11px/18px var(--f-b);font-style:normal;text-align:center;padding:0 4px;border:2px solid var(--panel)}
@@ -101,12 +101,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #sheet.on{transform:translateY(var(--dy,0))}#sheet.drag{transition:none}
 #sheet .gr{padding:9px 0 4px;touch-action:none;cursor:grab;flex:none}#sheet .gr i{display:block;width:40px;height:5px;border-radius:3px;background:#3a3f46;margin:0 auto}
 #sheet .hd2{display:flex;align-items:center;gap:10px;padding:2px 16px 10px;touch-action:none;flex:none}
-#sheet .hd2 h2{font:700 24px/1.1 var(--f-d);margin:0;flex:1}
+#sheet .hd2 h2{font:700 21px/1.1 var(--f-d);margin:0;flex:1}
 #sheet .bd{overflow:auto;padding:0 16px 12px;display:grid;gap:12px;overscroll-behavior:contain}
-#sheet .ft{padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));flex:none;display:grid;gap:8px}
+#sheet .ft .btn{min-height:48px}#sheet .ft{padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));flex:none;display:grid;gap:8px}
 .sub{font:500 14px var(--f-b);color:var(--mut)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}.kv span{color:var(--mut)}.kv b{font-weight:600;text-align:right}
-.row{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid #ffffff10;padding:4px 0}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid #ffffff10;padding:4px 0}
 .row:last-child{border-bottom:0}
 .row .tx{flex:1;min-width:0;display:grid}.row .tx b{font-weight:600}.row .tx span{font-size:13px;color:var(--mut)}
 .sq{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff}
@@ -114,8 +114,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .lab{font:600 11px var(--f-b);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-top:4px}
 /* Stepper / Regler / Schalter */
 .stp{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel2);border-radius:14px;padding:8px}
-.stp button{width:48px;height:48px;border-radius:11px;background:var(--panel);font:500 26px/1 var(--f-b);display:grid;place-items:center}
-.stp .v{text-align:center;display:grid}.stp .v b{font:700 30px/1 var(--f-d)}.stp .v span{font:500 12px var(--f-b);color:var(--mut)}
+.stp button{width:42px;height:42px;border-radius:11px;background:var(--panel);font:500 26px/1 var(--f-b);display:grid;place-items:center}
+.stp .v{text-align:center;display:grid}.stp .v b{font:700 26px/1 var(--f-d)}.stp .v span{font:500 12px var(--f-b);color:var(--mut)}
 .bline{display:flex;align-items:center;gap:8px;font:500 13px var(--f-b);color:var(--mut)}
 .bline .ic{width:16px;height:16px;color:var(--ok)}.bline.adj .ic{color:var(--ping)}
 .bline button{margin-left:auto;color:var(--fg);font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -137,15 +137,37 @@ input[type=range]{width:100%;accent-color:var(--fg)}
 .tl button b{font:700 19px/1 var(--f-d)}.tl button span{font-size:12.5px;color:var(--mut)}
 .tl button.on{border-color:var(--fg)}
 .sw12{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.sw12 button{aspect-ratio:1;border-radius:50%;border:3px solid transparent}.sw12 button.on{border-color:#fff}
-.seg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}.seg button{flex:1;min-height:42px;color:var(--mut);font-weight:600;border-left:1px solid var(--line)}.seg button:first-child{border-left:0}.seg button.on{background:var(--fg);color:var(--bg)}
+.pa{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 10px 40px}.pa button{background:var(--panel2);border-radius:9px;padding:7px 11px;font:500 13.5px var(--f-b);display:flex;align-items:center;gap:5px}.pa button .ic{width:15px;height:15px}.pa .bad{color:#ff8a8d}
+.sw12 button{max-width:34px}.sw12{grid-template-columns:repeat(12,1fr);gap:5px}
+.seg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}.seg button{flex:1;min-height:36px;color:var(--mut);font-weight:600;border-left:1px solid var(--line)}.seg button:first-child{border-left:0}.seg button.on{background:var(--fg);color:var(--bg)}
 /* Vollbild */
 #full{position:absolute;inset:0;z-index:30;display:none;flex-direction:column;justify-content:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom,0px));gap:18px;text-align:center}
 #full.on{display:flex;animation:fi .25s}@keyframes fi{from{opacity:0}}
 #full.al{background:#b9262bf5}#full.dk{background:#16191cf5}
-#full h1{font:700 40px/1 var(--f-d);margin:0}#full p{margin:0;font-size:16px;opacity:.85}
+#full h1{font:700 34px/1.05 var(--f-d);margin:0}#full p{margin:0;font-size:16px;opacity:.85}
 #full .big{width:110px;height:110px;margin:0 auto}
 .bar2{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}.bar2 u{display:block;height:100%;width:0;background:var(--ac);text-decoration:none}
-/* Briefing: der eine besondere Moment */
+#full.fz{background:#e39a2df5;color:#1a0d00}
+.ring{width:104px;height:104px;border-radius:50%;background:conic-gradient(#fff 0 var(--p,100%),#ffffff33 var(--p,100%) 100%);display:grid;place-items:center;margin:0 auto}
+.ring b{width:88px;height:88px;border-radius:50%;background:#b9262b;display:grid;place-items:center;font:600 32px var(--f-b)}
+#full.fz .ring{background:conic-gradient(#1a0d00 0 var(--p,100%),#1a0d0026 var(--p,100%) 100%)}#full.fz .ring b{background:#e39a2d}
+.kl{font:700 12px var(--f-b);letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.who{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}.who .pv{width:28px;height:28px}
+/* Briefing: alter Aufbau und Text, dunkle Karte */
+.bfc{background:var(--panel);border:1px solid var(--line);border-radius:16px;text-align:left;overflow:hidden;display:flex;flex-direction:column;max-height:100%;box-shadow:0 20px 60px #000a}
+.bfc .bh{padding:16px 18px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#1a1d21,var(--panel))}
+.bfc .bst{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.bfc .stamp{border:1.5px solid var(--ac);color:var(--ac);font:700 10.5px var(--f-b);letter-spacing:.14em;text-transform:uppercase;padding:2px 7px;border-radius:4px;transform:rotate(-2deg)}
+.bfc .ref{font:600 11px var(--f-b);letter-spacing:.08em;color:var(--mut)}
+.bfc h2{font:700 30px/1.02 var(--f-d);margin:0 0 8px}
+.bfc .rl{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--f-b);padding:3px 10px;border-radius:99px;border:1px solid #3fb56a66;color:var(--ok)}.bfc .rl.hu{border-color:#e5484d66;color:#ff8a8d}.bfc .rl .ic{width:13px;height:13px}
+.bfc .bb{padding:14px 18px;display:grid;gap:12px;overflow:auto}
+.bfc .lb{font:700 15px var(--f-d);margin:0 0 2px;color:var(--fg)}.bfc .tx{margin:0;font-size:14.5px;line-height:1.45}
+.bfc ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:7px}.bfc li{display:flex;gap:10px;font-size:13.5px;line-height:1.35}
+.bfc li .q{width:24px;height:24px;border-radius:7px;background:var(--task);display:grid;place-items:center;flex:none;color:#fff}.bfc li .q.w{background:#e5484d}.bfc li .q .ic{width:14px;height:14px}
+.bfc .ft2{font-style:italic;color:var(--mut);font-size:13px;margin:0}
+.bfc .bt{padding:0 18px 16px}
+/* (alt) Briefing als Blatt Papier */
 .dos{background:#e9e4d8;color:#1d1b17;border-radius:6px;padding:22px 20px 20px;text-align:left;display:grid;gap:12px;box-shadow:0 20px 60px #000a;position:relative;transform:rotate(-.6deg)}
 .dos .stamp{position:absolute;top:84px;right:16px;border:2px solid #b3262b;color:#b3262b;font:700 13px var(--f-d);letter-spacing:.14em;padding:2px 8px;transform:rotate(6deg);border-radius:4px}
 .dos small{font:600 10.5px var(--f-b);letter-spacing:.14em;text-transform:uppercase;color:#6b655a}
@@ -211,12 +233,12 @@ const TASKS=[{id:'dd',ic:'box',n:'Dead Drop deponieren',w:'mit Tom',r:'Dossier (
  {id:'mt',ic:'meet',n:'Meeting mit Max',w:'Treffpunkt in 8 Min',r:'Du wählst deinen Bonus',p:[47.0721,15.4440],d:96},
  {id:'sh',ic:'home',n:'Safehouse',w:'2 Plätze frei',r:'Immunität 4:00 (Platz 2: 2:00)',p:[47.0700,15.4410],d:220}];
 // Zustand
-const S={scr:'hider',fs:'C',row:'unten',hs:'frei',near:false,t0:Date.now(),rest:57*60+36,ping:36,zn:156,caught:{j:1},wait:null,sheet:null,
+const S={scr:'hider',fs:'A',row:'unten',hs:'frei',near:false,t0:Date.now(),rest:57*60+36,ping:36,zn:156,caught:{j:1},wait:null,sheet:null,
  L:{mode:'survive',dur:60,r0:500,rMin:200,shrink:5,step:50,ping:180,head:120,tasks:4,bon:5,bal:0,adj:{},c:[47.0714,15.4428],plan:null,rnd:false,
     H:['a','b'],X:['l','m','t','j'],BH:{f:['a','b'],w:['c','d']},BX:['l','m','t','j','e','s'],on:{tasks:true,sh:true,hk:true,bon:true,hb:true,fs:true,tsol:true,radar:true,rp:true,st:true}}};
 const SCR={hider:{g:'Spiel',n:'Hider · Klassisch',me:'l'},hunter:{g:'Spiel',n:'Hunter · Klassisch',me:'a'},bhunter:{g:'Spiel',n:'Hunter · Kopfgeld',me:'a',b:1},
  lhost:{g:'Lobby',n:'Host · Klassisch',me:'a'},lgast:{g:'Lobby',n:'Mitspieler · Klassisch',me:'m'},lbhost:{g:'Lobby',n:'Host · Kopfgeld',me:'a',b:1},
- starth:{g:'Abläufe',n:'Spielstart (Host)',flow:1},startg:{g:'Abläufe',n:'Spielstart (Mitspieler)',flow:1},alarm:{g:'Abläufe',n:'Fang-Alarm (Hider)',flow:1}};
+ starth:{g:'Abläufe',n:'Spielstart (Host)',flow:1},startg:{g:'Abläufe',n:'Spielstart (Mitspieler)',flow:1},alarm:{g:'Abläufe',n:'Fang-Alarm (Hider)',flow:1},fz:{g:'Abläufe',n:'Festgesetzt (Hider)',flow:1}};
 const isLob=()=>S.scr[0]==='l',isB=()=>!!SCR[S.scr].b,me=()=>SCR[S.scr].me;
 const mm=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 // Geo (Web-Mercator wie Leaflet)
@@ -253,9 +275,12 @@ function mapHTML(){const v=isLob()?'lobby':'spiel',o=[];o.push(`<img src="karte_
     if(B){const p=xy([47.0724,15.4401],v);o.push(`<button class="mk inf" data-a="sheet" data-k="inf" style="left:${p.x}px;top:${p.y}px">${ic('inf')}<span class="lb" style="margin-top:6px">140 m</span></button>`)}
     o.push(mk(xy(POS.a,v),shp('mh',B?TEAMS.f.c:COL.a,'A')));
   }
+  for(const q of MKS)o.push(`<div class="mk" style="left:${q.x}px;top:${q.y}px"><svg viewBox="0 0 36 36"><path d="M18 33V6" stroke="#fff" stroke-width="3"/><path d="M18 6h12l-3 5 3 5H18z" fill="${isB()?TEAMS.f.c:COL[me()]}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div>`);
   return o.join('')}
+const MKS=[];
 const mk=(p,s,x='')=>`<div class="mk" style="left:${p.x}px;top:${p.y}px">${x}${s}</div>`;
 
+const CMP=`<svg viewBox="0 0 24 24" width="24" height="24"><polygon points="12,2 15.5,12 8.5,12" fill="#e5484d"/><polygon points="12,22 15.5,12 8.5,12" fill="#e4e2dd"/></svg>`;
 /* ---------- Kopfleiste ---------- */
 function topHTML(){
   if(isLob()){const L=S.L;let h=`<div class="bar lob"><div class="nm"><small>Operation</small><b>Nachtfalke</b></div><span class="code">K7QF</span><button class="ib" data-a="toast" data-k="share">${ic('share')}</button></div>`;
@@ -265,7 +290,7 @@ function topHTML(){
    <div class="c"><small>Zone</small><b>350 m<i id="vZ">${mm(S.zn)}</i></b><span class="zp"><u id="vZp" style="width:${(1-S.zn/300)*100}%"></u></span></div>
    <div class="c ${pz?'hot':''}" id="cP"><small>Ping</small><b id="vP">${mm(S.ping)}</b></div></div><div id="hint"></div>`}
 function railHTML(){if(isLob())return `<button data-a="sheet" data-k="chat">${ic('chat')}</button>`;
-  return `<button data-a="sheet" data-k="chat">${ic('chat')}<span class="dot"></span></button><button data-a="sheet" data-k="log">${ic('list')}</button><button data-a="toast" data-k="mark">${ic('flag')}</button>`}
+  return `<button data-a="sheet" data-k="chat">${ic('chat')}<span class="dot"></span></button><button data-a="sheet" data-k="log">${ic('list')}</button><button data-a="compass" aria-label="Kompass" id="cmp">${CMP}</button>`}
 
 /* ---------- Dock ---------- */
 const HST={frei:{t:'Hider · <em>frei</em>',c:'var(--ok)',s:'Nächster Ping in '},
@@ -277,7 +302,7 @@ function dockHTML(){
   if(isLob())return lobDock();
   if(S.scr==='hider'){const st=HST[S.hs];
     let a=S.hs==='aufgabe'?`<button class="btn t" data-a="taskdo">${ic('box')} Dead Drop ablegen <small>· 12 m</small></button>`
-      :`<button class="btn sec" data-a="task" data-k="mt">${ic('meet')} Meeting mit Max <small>· 96 m</small></button>`;
+      :`<div class="two"><button class="btn sec" data-a="task" data-k="mt">${ic('meet')} Meeting mit Max <small>· 96 m</small></button><button class="btn sec sm" data-a="sheet" data-k="tlist" style="color:var(--task);font-weight:700">+3</button></div>`;
     return `<div class="st" style="--sc:${st.c}"><div class="me">${shp('me',COL.l,'L')}</div><div class="tx"><b>${st.t}</b><span>${st.s?st.s+(S.hs==='frei'?mm(S.ping):''):'Dead Drop in Reichweite'}</span></div>
       <div class="bons"><button class="bn" data-a="bon" data-k="sat">${ic('sat')}<i>1</i></button><button class="bn" data-a="bon" data-k="radar">${ic('radar')}</button></div></div>${a}`}
   // Hunter
@@ -314,7 +339,7 @@ function lobDock(){const L=S.L,host=S.scr!=='lgast';
   if(host)chips=[chip('mode','users',MODES[L.mode][0]),chip('dur','clock',L.dur+' Min'),chip('zone','zone',`${lv('r0')} → ${L.rMin} m`),chip('ping','ping','Ping '+mm(lv('ping'))),
      isB()?chip('teams','hunter','2 Teams × 2'):'',isB()?chip('inf','inf','3 Informanten'):'',
      chip('tasks','box',L.on.tasks?L.tasks+' Aufgaben':'Keine Aufgaben'),chip('bon','gift',L.bon+' Boni'),
-     `<button class="chip bal ${balAdj()?'adj':''}" data-a="sheet" data-k="bal">${ic('bal')}${balAdj()?'Angepasst':'Ausgeglichen'}</button>`,chip('all','gear','Alle')].join('');
+     `<button class="chip bal ${balAdj()?'adj':''}" data-a="sheet" data-k="bal">${ic('bal')}${balAdj()?'Angepasst':'Ausgeglichen'}</button>`,chip('all','gear','Mehr')].join('');
   else chips=[`<button class="chip ro" data-a="sheet" data-k="rules">${ic('users')}Klassisch · 60 Min</button>`,`<button class="chip ro" data-a="sheet" data-k="rules">${ic('zone')}${lv('r0')} → ${L.rMin} m</button>`,`<button class="chip ro" data-a="sheet" data-k="rules">${ic('ping')}Ping ${mm(lv('ping'))}</button>`,`<button class="chip ro" data-a="sheet" data-k="rules">${ic('list')}Alle Regeln</button>`].join('');
   const n=isB()?10:L.H.length+L.X.length;
   const a=host?`<button class="btn" data-a="start">${ic('play')} Spiel starten <small>· ${n} Spieler</small></button>`:`<button class="btn off" disabled>Warte auf Anna</button>`;
@@ -324,7 +349,7 @@ function lobDock(){const L=S.L,host=S.scr!=='lgast';
 const SH={};
 function stp(k,label,fmt,d){const adj=S.L.adj[k],bk=BALK.includes(k);
   return `<div class="stp"><button data-a="step" data-k="${k}" data-d="${-d}">−</button><div class="v"><b>${fmt(lv(k))}</b><span>${label}</span></div><button data-a="step" data-k="${k}" data-d="${d}">+</button></div>`+
-   (bk?`<div class="bline ${adj?'adj':''}">${ic(adj?'edit':'bal')}${adj?'Angepasst · Balancing: '+fmt(balVals()[k]):'Vom Balancing'}${adj?`<button data-a="reset" data-k="${k}">Zurücksetzen</button>`:''}</div>`:'')}
+   (bk&&adj?`<div class="bline adj">${ic('edit')}Angepasst · Balancing: ${fmt(balVals()[k])}<button data-a="reset" data-k="${k}">Zurücksetzen</button></div>`:'')}
 SH.task=k=>{const t=TASKS.find(x=>x.id===k);return{t:t.n,h:`<div class="row" style="border:0"><span class="sq" style="background:var(--task)">${ic(t.ic)}</span><div class="tx"><b>${t.w}</b><span>${t.d} m entfernt</span></div></div>
   <div class="kv"><span>Belohnung</span><b>${t.r}</b>${k==='dd'?'<span>Frist</span><b>noch 6:40</b>':''}</div>`,f:k==='mt'?`<button class="btn t" data-a="close">${ic('gift')} Bonus wählen</button>`:`<button class="btn sec" data-a="close">${ic('zone')} Auf der Karte zeigen</button>`}};
 const BON={sat:['Satellitenbild','Zeigt dir einmal, wo die Hunter gerade sind.','sat','Einsetzen',1],radar:['Radar','Zählt 2 Min lang Hunter im Umkreis von 150 m.','radar','Einsetzen',1],
@@ -332,7 +357,7 @@ const BON={sat:['Satellitenbild','Zeigt dir einmal, wo die Hunter gerade sind.',
 SH.bon=k=>{const b=BON[k];return{t:b[0],h:`<div class="row" style="border:0"><span class="sq" style="background:var(--panel2);color:var(--bon)">${ic(b[2])}</span><div class="tx"><b>${b[1]}</b></div></div>`,f:`<button class="btn ${b[4]?'':'off'}" style="${b[4]?'background:var(--bon);color:#04121c':''}" data-a="${b[4]?'useb':'close'}" data-k="${k}">${b[3]}</button>`}};
 SH.catch=()=>{const xs=(isB()?['l','m','t','e','s']:['l','m','t']).filter(u=>!S.caught[u]);
   return{t:'Wen hast du gefangen?',h:`<div class="tl" style="grid-template-columns:repeat(3,1fr)">${xs.map(u=>`<button data-a="catch" data-k="${u}" style="justify-items:center;text-align:center"><span class="pv" style="width:40px;height:40px">${shp('x',COL[u],u.toUpperCase())}</span><b style="font-size:17px">${NM[u]}</b></button>`).join('')}</div>`}};
-SH.fs=()=>({t:'Festsetzen',h:`<div class="row" style="border:0"><span class="pv" style="width:40px;height:40px">${shp('x',COL.l,'L')}</span><div class="tx"><b>Lena · 12 m</b><span>Bleibt sie 30 s im Umkreis, ist sie gefangen</span></div></div>`,f:`<button class="btn" data-a="fsgo">${ic('block')} Festsetzen starten</button>`});
+SH.fs=()=>S.near?({t:'Festsetzen',h:`<div class="row" style="border:0"><span class="pv" style="width:40px;height:40px">${shp('x',COL.l,'L')}</span><div class="tx"><b>Lena · 12 m</b><span>Bleibt sie 30 s im Umkreis, ist sie gefangen</span></div></div>`,f:`<button class="btn" data-a="fsgo">${ic('block')} Festsetzen starten</button>`}):({t:'Festsetzen',h:`<div class="sub">Niemand in Reichweite (30 m)</div>`,f:`<button class="btn off" disabled>${ic('block')} Festsetzen starten</button>`});
 SH.fangwahl=()=>({t:'Fang',h:`<button class="row" data-a="sheet" data-k="catch" style="width:100%;text-align:left"><span class="sq" style="background:var(--ac)">${ic('catch')}</span><div class="tx"><b>Fang melden</b><span>Ich habe jemanden berührt</span></div>${ic('chev')}</button>
   <button class="row" data-a="sheet" data-k="fs" style="width:100%;text-align:left;${S.near?'':'opacity:.45'}"><span class="sq" style="background:var(--panel2)">${ic('block')}</span><div class="tx"><b>Festsetzen</b><span>${S.near?'Lena ist 12 m entfernt':'Niemand in Reichweite'}</span></div>${ic('chev')}</button>`});
 SH.log=()=>{const tab=S.lt||'v';const T=`<div class="tabs">${[['v','Verlauf'],['l','Lage'],['g','Legende']].map(([k,n])=>`<button class="${tab===k?'on':''}" data-a="lt" data-k="${k}">${n}</button>`).join('')}</div>`;
@@ -346,6 +371,7 @@ SH.log=()=>{const tab=S.lt||'v';const T=`<div class="tabs">${[['v','Verlauf'],['
 SH.chat=()=>({t:'Chat',h:`<div class="tabs"><button class="on">${isLob()?'Lobby':'Team'}</button>${isLob()?'':'<button>Alle</button><button>Privat</button>'}</div>
   <div class="row" style="border:0;align-items:flex-start"><span class="pv">${shp('x',COL.m,'M')}</span><div class="tx"><span>Max · 21:13</span><b style="font-weight:500">Bin beim Treffpunkt, komm über die Hofgasse</b></div></div>
   <div class="row" style="border:0;align-items:flex-start"><span class="pv">${shp('x',COL.t,'T')}</span><div class="tx"><span>Tom · 21:14</span><b style="font-weight:500">Hunter am Burgring!</b></div></div>`,f:`<div class="two"><div style="flex:1;background:var(--panel2);border-radius:13px;padding:15px 14px;color:var(--mut)">Nachricht</div><button class="btn sm" style="width:52px;padding:0">${ic('chev')}</button></div>`,full:1});
+SH.tlist=()=>({t:'Aufgaben',h:[...TASKS].sort((a,b)=>a.d-b.d).map(x=>`<button class="row" data-a="task" data-k="${x.id}" style="width:100%;text-align:left"><span class="sq" style="background:var(--task)">${ic(x.ic)}</span><div class="tx"><b>${x.n}</b><span>${x.r}</span></div><b style="font-weight:600;color:var(--mut)">${x.d} m</b></button>`).join('')});
 SH.inf=()=>({t:'Informant',h:`<div class="row" style="border:0"><span class="sq" style="background:#1f2937">${ic('inf')}</span><div class="tx"><b>140 m entfernt</b><span>Wer ihn zuerst erreicht, bekommt einen Hinweis</span></div></div><div class="kv"><span>Verschwindet in</span><b>4:20</b></div>`,f:`<button class="btn sec" data-a="close">${ic('zone')} Auf der Karte zeigen</button>`});
 SH.wertung=()=>({t:'Wertung',h:Object.entries(TEAMS).map(([k,t],i)=>`<div class="row"><b style="width:22px;font:700 22px var(--f-d)">${i+1}</b><span class="pv">${shp('h',t.c,'')}</span><div class="tx"><b>${t.n}</b><span>${t.m.map(u=>NM[u]).join(' · ')}</span></div><b style="font:700 24px var(--f-d)">${i?1:2+Object.keys(S.caught).length-1}</b></div>`).join('')});
 // Lobby-Blätter
@@ -361,8 +387,7 @@ const BS={tasks:()=>bst('tasks','box','var(--task)','Dead Drops & Meetings',[S.L
  rp:()=>bst('rp','play','var(--grey)','Replay aufnehmen',['Wege aller Spieler']),st:()=>bst('st','list','var(--grey)','Runden-Statistik',['anonym'])};
 SH.tasks=()=>({t:'Aufgaben',h:BS.tasks()+BS.sh()+BS.hk()+BS.tsol()});
 SH.bon=SH.bon;SH.bonL=()=>({t:'Boni',h:BS.bon()+BS.hb()+BS.radar()});
-SH.all=()=>({t:'Alle Einstellungen',full:1,h:`<div class="lab">Spiel</div><div class="bs"><div class="h"><span class="sq" style="background:var(--panel)">${ic('users')}</span><b>${MODES[S.L.mode][0]} · ${S.L.dur} Min</b></div><div class="vals"><span class="vp">Zone ${lv('r0')} → ${S.L.rMin} m</span><span class="vp">Ping ${mm(lv('ping'))}</span><span class="vp">Vorsprung ${mm(lv('head'))}</span></div></div>
- <div class="lab">Aufgaben</div>${BS.tasks()+BS.sh()+BS.hk()+BS.tsol()}<div class="lab">Boni</div>${BS.bon()+BS.hb()+BS.radar()}<div class="lab">Fangen</div>${BS.fs()}<div class="lab">Technik</div>${BS.rp()+BS.st()}`});
+SH.all=()=>({t:'Mehr',h:`<div class="lab">Fangen</div>${BS.fs()}<div class="lab">Technik</div>${BS.rp()+BS.st()}`});
 SH.bal=()=>{const L=S.L,b=balVals(),pl=L.plan;return{t:'Balancing',h:`<div><input type="range" min="-2" max="2" step="1" value="${L.bal}" data-a="bal"><div class="ends"><span>Hider-freundlich</span><span>Hunter-freundlich</span></div></div>
   <div class="kv"><span>Ping</span><b>${L.adj.ping?'<span style="color:var(--ping);font-weight:500;font-size:13px">angepasst </span>':''}${mm(lv('ping'))}</b><span>Vorsprung</span><b>${mm(lv('head'))}</b><span>Startzone</span><b>${lv('r0')} m</b></div>
   ${balAdj()?`<div class="bline adj">${ic('edit')}Von Hand angepasst<button data-a="reset" data-k="*">Alles zurücksetzen</button></div>`:`<div class="bline">${ic('bal')}Passt sich an, wenn jemand dazukommt</div>`}
@@ -380,8 +405,8 @@ SH.players=()=>{const L=S.L,m=me(),host=S.scr!=='lgast';
   else h+=`<div class="lab">Hunter</div>`+L.H.map(u=>R(u,'h',COL[u])).join('')+`<div class="lab">Hider</div>`+L.X.map(u=>R(u,'x',COL[u])).join('');
   return{t:'Spieler',h,full:1}};
 function poHTML(u){const m=me(),L=S.L,isH=L.H.includes(u);
-  if(u===m)return `<div style="display:grid;gap:10px;padding:4px 0 12px"><div class="seg"><button class="${isH?'on':''}" data-a="side" data-k="h">Hunter</button><button class="${isH?'':'on'}" data-a="side" data-k="x">Hider</button></div><div class="sw12">${PAL.map((c,i)=>`<button style="background:${c}" class="${COL[u]===c?'on':''}" data-a="col" data-k="${i}"></button>`).join('')}</div></div>`;
-  return `<div style="display:grid;gap:6px;padding:4px 0 12px">${isB()?'':`<button class="btn sec" data-a="move" data-k="${u}">${isH?'Zum Hider machen':'Zum Hunter machen'}</button>`}<button class="btn sec" data-a="toast" data-k="host">${ic('crown')} Host übergeben</button><button class="btn sec" style="color:#ff8a8d" data-a="kick" data-k="${u}">Entfernen</button></div>`}
+  if(u===m)return `<div style="display:grid;gap:10px;padding:0 0 12px 40px"><div class="seg"><button class="${isH?'on':''}" data-a="side" data-k="h">Hunter</button><button class="${isH?'':'on'}" data-a="side" data-k="x">Hider</button></div><div class="sw12">${PAL.map((c,i)=>`<button style="background:${c}" class="${COL[u]===c?'on':''}" data-a="col" data-k="${i}"></button>`).join('')}</div></div>`;
+  return `<div class="pa">${isB()?'':`<button data-a="move" data-k="${u}">${ic(isH?'hider':'hunter')}${isH?'Zum Hider':'Zum Hunter'}</button>`}<button data-a="toast" data-k="host">${ic('crown')}Host</button><button class="bad" data-a="kick" data-k="${u}">Entfernen</button></div>`}
 SH.rules=()=>({t:'Diese Runde',h:`<div class="kv"><span>Modus</span><b>Klassisch · 60 Min</b><span>Zone</span><b>${lv('r0')} → 200 m</b><span>Ping</span><b>alle ${mm(lv('ping'))}</b><span>Vorsprung</span><b>${mm(lv('head'))}</b><span>Aufgaben</span><b>4 · Safehouse · Terminal</b><span>Boni</span><b>Hider 5 · Hunter 2</b><span>Fangen</span><b>Berühren oder Festsetzen</b></div>`});
 
 function openSheet(k,arg){const f=SH[isLob()&&(k==='bon'||k==='inf')?k+'L':k];if(!f)return;S.sheet=[k,arg];const s=f(arg),el=$('sheet');
@@ -394,27 +419,32 @@ function closeSheet(){S.sheet=null;S.po=null;$('sheet').classList.remove('on');$
 let hT;function hint(t,icn='info',c='var(--panel2)'){const h=$('hint');if(!h)return;h.innerHTML=`<span class="d" style="--hc:${c}">${ic(icn)}</span>${t}`;h.classList.add('on');clearTimeout(hT);hT=setTimeout(()=>h.classList.remove('on'),4000)}
 function full(cls,h){const f=$('full');f.className='on '+cls;f.innerHTML=h}
 function fullOff(){$('full').className=''}
-function brief(role){full('dk',`<div class="dos"><span class="stamp">VERTRAULICH</span><small>Agentur Blown Cover · Dossier</small><h1>Operation Nachtfalke</h1><hr>
-  <div class="kv"><span>Deine Rolle</span><b>${role==='h'?'Hunter':'Hider'}</b><span>Gegner</span><b>${role==='h'?'4 Hider':'2 Hunter'}</b><span>Einsatzgebiet</span><b>Innere Stadt, Graz</b><span>Vorsprung</span><b>${mm(lv('head'))}</b><span>Einsatzende</span><b>21:40</b></div><hr>
-  <p style="opacity:1;font-size:15px">${role==='h'?'Spürt die Agenten auf, bevor die Zone sie freigibt. Jeder Ping verrät ihren letzten Standort.':'Taucht unter, erledigt eure Aufgaben und lasst euch nicht schnappen. Alle 3 Minuten verrät ein Ping euren Standort.'}</p></div>
-  <button class="btn" data-a="go" data-k="${role==='h'?'hunter':'hider'}">Einsatz beginnen</button>`)}
+function brief(role,inGame){const h=role==='h',SB='<b>Sektor K7QF</b>',L=(i,x,w)=>`<li><span class="q${w?' w':''}">${ic(i)}</span><span>${x}</span></li>`;
+  full('dk',`<div class="bfc"><div class="bh"><div class="bst"><span class="stamp">Streng geheim</span><span class="ref">SEKTOR K7QF · RUNDE 1</span></div>
+  <h2>${h?'Abwehrmaßnahme<br>Nachtfalke':'Operation<br>Nachtfalke'}</h2><span class="rl ${h?'hu':''}">${ic(h?'hunter':'hider')}${h?'Spionageabwehr':'Agenten im Feld'}</span></div>
+  <div class="bb"><div><p class="lb">Lage</p><p class="tx">${h?`<b>4 feindliche Agenten</b> wurden in ${SB} gesichtet. Ihre Positionen werden <b>alle 3 Minuten</b> übermittelt.`:`Unsere Tarnung in ${SB} ist aufgeflogen. Die Spionageabwehr hat <b>2 Jäger</b> auf euch angesetzt.`}</p></div>
+  <div><p class="lb">Auftrag</p><p class="tx">${h?'Fasst alle Agenten, bevor die Operation in <b>60 Minuten</b> endet.':'Bleibt bis zum Ende der Operation <b>(60 Min)</b> unentdeckt.'}</p></div>
+  <div><p class="lb">${h?'Erkenntnisse':'Missionsziele (optional)'}</p><ul>${h?L('home','Der Gegner richtet ein Safehouse ein.',1)+L('hack','Unser Terminal ist Ziel eines Angriffs. Sichert es.',1)+L('box','Abgefangener Funkverkehr deutet auf Übergaben und Treffen hin.',1)
+   :L('home','Ein Safehouse wird ab Minute 6 freigegeben')+L('hack','Ein Terminal der Gegenseite ist ab Minute 9 angreifbar. Achtung: Die Gegenseite kennt seinen Standort.')+L('box','Dossier-Übergabe ab Minute 12')+L('meet','Treffen zweier Agenten ab Minute 15')}</ul></div>
+  <p class="ft2">${h?'Überstunden werden nicht vergütet.':'Diese Nachricht zerstört sich nicht selbst. Viel Glück.'}</p></div>
+  <div class="bt"><button class="btn" data-a="${inGame?'bfx':'go'}" data-k="${h?'hunter':'hider'}">Verstanden</button></div></div>`)}
 function startFlow(host){const t0=Date.now(),D=3200;
-  full('dk',`${host?'':`<div class="big">${shp('h',COL.a,'A')}</div>`}<h1>${host?'Spiel startet':'Anna startet das Spiel'}</h1><p>Operation Nachtfalke · 6 Spieler</p><div class="bar2"><u id="sb"></u></div>`);
-  const tk=()=>{const p=Math.min(1,(Date.now()-t0)/D),u=$('sb');if(!u)return;u.style.width=p*100+'%';if(p<1)requestAnimationFrame(tk);else brief(host?'h':'x')};tk()}
+  full('dk',`${host?'':`<div class="big">${shp('h',COL.a,'A')}</div>`}<h1>${host?'Spiel startet':'Anna startet das Spiel'}</h1><p>Operation Nachtfalke · 6 Spieler</p><div class="bar2"><u id="sb"></u></div>${host?'<button class="btn sec" style="margin-top:8px" data-a="abort">Abbrechen</button>':''}`);S.abort=0;
+  const tk=()=>{if(S.abort)return;const p=Math.min(1,(Date.now()-t0)/D),u=$('sb');if(!u)return;u.style.width=p*100+'%';if(p<1)requestAnimationFrame(tk);else brief(host?'h':'x')};tk()}
 
 /* ---------- Rendern ---------- */
 function render(){const ph=$('ph');$('mw').innerHTML=mapHTML();$('top').innerHTML=topHTML();$('rail').innerHTML=railHTML();$('dock').innerHTML=dockHTML();
   requestAnimationFrame(()=>{$('rail').style.top=($('top').offsetTop+$('top').offsetHeight+8)+'px'});side();fitMap()}
-function go(s){if(SCR[s].flow){if(s==='alarm'){S.scr='hider';render();alarm()}else{S.scr=s==='starth'?'lhost':'lgast';render();startFlow(s==='starth')}}else{S.scr=s;fullOff();closeSheet();render();if(!isLob())setTimeout(()=>!isLob()&&!S.sheet&&hint(S.scr==='hider'?'Neue Aufgabe: Meeting mit Max':'Neuer Ping in '+mm(S.ping),S.scr==='hider'?'meet':'ping',S.scr==='hider'?'var(--task)':'var(--grey)'),900)}
+function go(s){if(SCR[s].flow){if(s==='alarm'||s==='fz'){S.scr='hider';render();s==='fz'?fzScr():alarm()}else{S.scr=s==='starth'?'lhost':'lgast';render();startFlow(s==='starth')}}else{S.scr=s;fullOff();closeSheet();render();if(!isLob())setTimeout(()=>!isLob()&&!S.sheet&&hint(S.scr==='hider'?'Neue Aufgabe: Meeting mit Max':'Neuer Ping in '+mm(S.ping),S.scr==='hider'?'meet':'ping',S.scr==='hider'?'var(--task)':'var(--grey)'),900)}
   try{history.replaceState(null,'','#'+s)}catch(e){}}
-function alarm(){full('al',`<div class="big">${shp('h',COL.a,'A')}</div><h1>Anna hat dich gefangen</h1><p>Stimmt das?</p><div style="display:grid;gap:8px;margin-top:10px"><button class="btn" style="background:#fff;color:#b9262b" data-a="fa" data-k="1">Ja, erwischt</button><button class="btn sec" style="background:#0002" data-a="fa" data-k="0">Nein</button></div>`)}
+let FT;function cdown(sec,done){clearInterval(FT);const t0=Date.now(),tk=()=>{const r=Math.max(0,sec-(Date.now()-t0)/1000),g=document.querySelector('#full .ring');if(!g){clearInterval(FT);return}g.style.setProperty('--p',(r/sec*100).toFixed(1)+'%');g.querySelector('b').textContent=Math.ceil(r);if(r<=0){clearInterval(FT);done()}};tk();FT=setInterval(tk,200)}
+function alarm(){full('al',`<div class="kl">Fangmeldung</div><div class="ring"><b>30</b></div><h1>Anna meldet,<br>dich gefangen zu haben</h1><p>Antworte ehrlich. Gilt automatisch nach 30 s.</p><div style="display:grid;gap:8px;margin-top:6px"><button class="btn" style="background:#fff;color:#b9262b" data-a="fa" data-k="1">Ja, erwischt</button><button class="btn sec" style="background:#0002" data-a="fa" data-k="0">Nein</button></div>`);cdown(30,()=>act('fa','1'))}
+function fzScr(){full('fz',`<div class="kl">Festgesetzt</div><div class="ring"><b>40</b></div><h1>Enttarnt!<br>Bleib stehen</h1><div class="who"><span class="pv">${shp('h',COL.a,'A')}</span>Anna hat dich im Visier</div><button class="btn" style="background:#1a0d00;color:#ffd9a6;margin-top:6px" data-a="fzok">Ich bleibe stehen</button>`);cdown(40,()=>{fullOff();hint('Festsetzen vorbei · Anna hat dich gefangen','catch','var(--ac)')})}
 function side(){const g={};for(const k in SCR)(g[SCR[k].g]=g[SCR[k].g]||[]).push(k);
   const V=(lab,key,opts)=>`<h4>${lab}</h4><div class="vr">${opts.map(([v,n])=>`<button class="${S[key]===v?'on':''}" data-a="var" data-k="${key}" data-v="${v}">${n}</button>`).join('')}</div>`;
-  $('side').innerHTML=`<button class="x" data-a="side0">×</button><h3>Prototyp</h3><p>Runde 1: Spiel + Lobby. Alles Antippbare reagiert, Blätter schließen per Wischen nach unten oder Tipp auf die Karte.</p>`+
+  $('side').innerHTML=`<button class="x" data-a="side0">×</button><h3>Prototyp</h3><p>Runde 1: Spiel + Lobby. Alles Antippbare reagiert. Blätter schließen per Wischen nach unten oder Tipp auf die Karte. Langes Drücken auf die Karte setzt einen Marker, auf eine Spielerform das Spieler-Menü.</p>`+
    Object.entries(g).map(([n,ks])=>`<h4>${n}</h4><div class="l">${ks.map(k=>`<button class="${S.scr===k?'on':''}" data-a="go" data-k="${k}">${SCR[k].n}</button>`).join('')}</div>`).join('')+
-   V('Variante: Festsetzen','fs',[['A','A · Zwei Knöpfe'],['B','B · Ein Fang-Knopf'],['C','C · Je nach Lage']])+
-   `<div class="note">${{A:'„Fang melden“ groß, „Festsetzen“ klein daneben – immer beides sichtbar.',B:'Ein Knopf „Fang“, das Blatt fragt: melden oder festsetzen.',C:'„Fang melden“ ist Hauptaktion. Ist ein Hider in Reichweite, tauscht der Knopf zu „Festsetzen“, Fang melden bleibt als kleiner Knopf.'}[S.fs]}</div>`+
-   V('Variante: Spielerreihe (Lobby)','row',[['unten','Unten im Dock'],['oben','Oben unter der Kopfleiste']])+
+   `<h4>Festgelegt</h4><div class="note">Festsetzen: Variante A (zwei Knöpfe) · Spielerreihe: unten im Dock</div>`+
    V('Zustand Hider','hs',[['frei','Frei'],['aufgabe','Bei Aufgabe'],['geortet','Live geortet'],['aus','Außerhalb'],['imm','Geschützt']])+
    `<h4>Demo</h4><div class="vr"><button data-a="demo" data-k="hint">Hinweis</button><button data-a="demo" data-k="near">${S.near?'Kein Hider in Reichweite':'Hider in Reichweite'}</button><button data-a="demo" data-k="ping">Ping jetzt</button></div>`}
 
@@ -434,7 +464,7 @@ function act(a,k,el){const L=S.L;
   case'catch':closeSheet();S.wait=k;render();setTimeout(()=>{if(S.wait!==k)return;S.caught[k]=1;S.wait=null;render();hint(NM[k]+' bestätigt · gefangen','catch','var(--ac)')},3500);break;
   case'cancel':S.wait=null;render();break;
   case'fsgo':closeSheet();hint('Festsetzen läuft · Lena 0:30','block','var(--ac)');break;
-  case'fa':fullOff();hint(k==='1'?'Du bist gefangen':'Fang abgelehnt · Anna wurde informiert',k==='1'?'catch':'info',k==='1'?'var(--ac)':'var(--grey)');break;
+  case'fa':clearInterval(FT);fullOff();hint(k==='1'?'Du bist gefangen':'Fang abgelehnt · Anna wurde informiert',k==='1'?'catch':'info',k==='1'?'var(--ac)':'var(--grey)');break;
   case'lt':S.lt=k;reSheet();break;
   case'step':{const d=+el.dataset.d,lim={dur:[15,180],r0:[200,1500],rMin:[50,1000],shrink:[1,15],ping:[60,600],head:[0,600]}[k];L[k]=Math.min(lim[1],Math.max(lim[0],lv(k)+d));if(BALK.includes(k))L.adj[k]=1;reSheet();render();break}
   case'set':L[k]=+el.dataset.v;reSheet();render();break;
@@ -450,7 +480,11 @@ function act(a,k,el){const L=S.L;
   case'side':{const m=me(),f=L.H.includes(m)?L.H:L.X,t=k==='h'?L.H:L.X;if(f!==t){f.splice(f.indexOf(m),1);t.push(m)}reSheet();render();break}
   case'col':COL[me()]=PAL[+k];reSheet();render();break;
   case'start':startFlow(true);break;
-  case'flow':closeSheet();brief(S.scr==='hider'?'x':'h');break;
+  case'fzok':el.textContent='Du bleibst stehen ✓';el.disabled=true;break;
+  case'abort':S.abort=1;fullOff();hint('Spielstart abgebrochen','info','var(--grey)');break;
+  case'compass':S.north=!S.north;hint(S.north?'Karte nach Norden ausgerichtet':'Karte folgt deiner Blickrichtung','zone','var(--grey)');break;
+  case'flow':closeSheet();brief(S.scr==='hider'?'x':'h',1);break;
+  case'bfx':fullOff();break;
   }}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.dataset.a==='bal'||lp.fired)return;if(t.tagName==='DIV'&&t.dataset.a==='')return;e.stopPropagation();act(t.dataset.a,t.dataset.k,t)});
 document.addEventListener('input',e=>{if(e.target.dataset.a==='bal'){S.L.bal=+e.target.value;reSheet();render()}});
@@ -460,7 +494,10 @@ $('ptab').addEventListener('click',()=>$('side').classList.add('on'));
 const lp={t:0,fired:0};
 document.addEventListener('pointerdown',e=>{const p=e.target.closest('.pv[data-p]');lp.fired=0;if(!p)return;const u=p.dataset.p;
   lp.t=setTimeout(()=>{lp.fired=1;const host=S.scr!=='lgast';if(!host&&u!==me())return;S.po=u;openSheet('players');navigator.vibrate&&navigator.vibrate(15);setTimeout(()=>lp.fired=0,400)},450)});
-document.addEventListener('pointerup',()=>clearTimeout(lp.t));document.addEventListener('pointercancel',()=>clearTimeout(lp.t));
+const mp={t:0};document.addEventListener('pointerdown',e=>{if(isLob()||S.sheet||e.target.closest('.mk,#top,#rail,#dock,#sheet,#full,#ptab,#side')||!e.target.closest('#ph'))return;const r=$('mw').getBoundingClientRect(),x=(e.clientX-r.left)/SC,y=(e.clientY-r.top)/SC;
+  mp.t=setTimeout(()=>{MKS.push({x,y});$('mw').innerHTML=mapHTML();navigator.vibrate&&navigator.vibrate(15);hint('Marker gesetzt · dein Team sieht ihn','flag','var(--grey)')},500)});
+document.addEventListener('pointermove',e=>{if(mp.t&&(Math.abs(e.movementX)+Math.abs(e.movementY)>6))clearTimeout(mp.t)});
+document.addEventListener('pointerup',()=>{clearTimeout(lp.t);clearTimeout(mp.t)});document.addEventListener('pointercancel',()=>clearTimeout(lp.t));
 // Blatt wischen
 (()=>{const el=$('sheet');let y0=null,dy=0;
   el.addEventListener('pointerdown',e=>{if(!e.target.closest('.gr,.hd2'))return;y0=e.clientY;dy=0;el.classList.add('drag');el.setPointerCapture(e.pointerId)});
