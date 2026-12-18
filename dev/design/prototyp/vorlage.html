@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
  #side{display:block!important;position:static!important;width:300px;max-height:844px;transform:none!important;box-shadow:none!important;border:1px solid var(--line)!important}#ptab,#side .x{display:none!important}}
 /* Karte */
 #mw{position:absolute;left:50%;top:50%;width:390px;height:844px;transform-origin:center;transition:transform .5s ease}
-#mw img{position:absolute;inset:0;width:390px;height:844px;display:block;pointer-events:none}
+#mw img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 #mw svg.z{position:absolute;inset:0;overflow:visible;pointer-events:none}
 .mk{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px}
 .mk svg{width:30px;height:30px;display:block;overflow:visible}
@@ -246,16 +246,19 @@ const S={scr:'hider',fs:'A',row:'unten',hs:'frei',near:false,t0:Date.now(),rest:
     H:['a','b'],X:['l','m','t','j'],BH:{f:['a','b'],w:['c','d']},BX:['l','m','t','j','e','s'],on:{tasks:true,sh:true,hk:true,bon:true,hb:true,fs:true,tsol:true,radar:true,rp:true,st:true}}};
 const SCR={hider:{g:'Spiel',n:'Hider · Klassisch',me:'l'},hunter:{g:'Spiel',n:'Hunter · Klassisch',me:'a'},bhunter:{g:'Spiel',n:'Hunter · Kopfgeld',me:'a',b:1},
  lhost:{g:'Lobby',n:'Host · Klassisch',me:'a'},lgast:{g:'Lobby',n:'Mitspieler · Klassisch',me:'m'},lbhost:{g:'Lobby',n:'Host · Kopfgeld',me:'a',b:1},
+ start:{g:'Start',n:'Startbildschirm',custom:'start',mv:'lobby'},invite:{g:'Start',n:'Einladungslink',custom:'invite',mv:'lobby'},
+ endx:{g:'Ende',n:'Ergebnis · Klassisch (Mitspieler)',custom:'endx',mv:'spiel'},endb:{g:'Ende',n:'Ergebnis · Kopfgeld (Host)',custom:'endb',mv:'spiel'},
+ replay:{g:'Replay',n:'Replay · Handy',custom:'replay',mv:'replay'},replaypc:{g:'Replay',n:'Replay · PC / Beamer',custom:'replay',mv:'breit',wide:1},
  starth:{g:'Abläufe',n:'Spielstart (Host)',flow:1},startg:{g:'Abläufe',n:'Spielstart (Mitspieler)',flow:1},alarm:{g:'Abläufe',n:'Fang-Alarm (Hider)',flow:1},fz:{g:'Abläufe',n:'Festgesetzt (Hider)',flow:1}};
 const isLob=()=>S.scr[0]==='l',isB=()=>!!SCR[S.scr].b,me=()=>SCR[S.scr].me;
 const mm=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 // Geo (Web-Mercator wie Leaflet)
 const MX=(l,z)=>(l+180)/360*256*2**z,MY=(la,z)=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*256*2**z};
-function xy(p,v){const m=VW[v];return{x:195+MX(p[1],m.z)-MX(m.lng,m.z),y:422+MY(p[0],m.z)-MY(m.lat,m.z)}}
-function ll(x,y,v){const m=VW[v],z=m.z,X=MX(m.lng,z)+x-195,Y=MY(m.lat,z)+y-422,n=Math.PI-2*Math.PI*Y/(256*2**z);return[180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n))),X/(256*2**z)*360-180]}
+function xy(p,v){const m=VW[v];return{x:m.w/2+MX(p[1],m.z)-MX(m.lng,m.z),y:m.h/2+MY(p[0],m.z)-MY(m.lat,m.z)}}
+function ll(x,y,v){const m=VW[v],z=m.z,X=MX(m.lng,z)+x-m.w/2,Y=MY(m.lat,z)+y-m.h/2,n=Math.PI-2*Math.PI*Y/(256*2**z);return[180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n))),X/(256*2**z)*360-180]}
 const mpp=v=>156543.03392*Math.cos(VW[v].lat*Math.PI/180)/2**VW[v].z;
 let SC=1;
-function fitMap(){const ph=$('ph'),w=ph.clientWidth,h=ph.clientHeight;SC=Math.max(w/390,h/844);$('mw').style.transform=`translate(-50%,-50%) scale(${SC})`}
+function fitMap(){const ph=$('ph'),w=ph.clientWidth,h=ph.clientHeight,v=VW[S.mv||'spiel'];$('mw').style.width=v.w+'px';$('mw').style.height=v.h+'px';SC=Math.max(w/v.w,h/v.h);$('mw').style.transform=`translate(-50%,-50%) scale(${SC})`}
 addEventListener('resize',()=>{fitMap()});
 
 /* ---------- Karte ---------- */
@@ -447,16 +450,16 @@ function startFlow(host){const t0=Date.now(),D=3200;
   const tk=()=>{if(S.abort)return;const p=Math.min(1,(Date.now()-t0)/D),u=$('sb');if(!u)return;u.style.width=p*100+'%';if(p<1)requestAnimationFrame(tk);else brief(host?'h':'x')};tk()}
 
 /* ---------- Rendern ---------- */
-function render(){const ph=$('ph');$('mw').innerHTML=mapHTML();$('top').innerHTML=topHTML();$('rail').innerHTML=railHTML();$('dock').innerHTML=dockHTML();
+function render(){const ph=$('ph'),cs=SCR[S.scr].custom;S.mv=cs?SCR[S.scr].mv:isLob()?'lobby':'spiel';ph.classList.toggle('wide',!!SCR[S.scr].wide);fitPh();if(cs){R2[cs]();side();fitMap();return}$('mw').innerHTML=mapHTML();$('top').innerHTML=topHTML();$('rail').innerHTML=railHTML();$('dock').innerHTML=dockHTML();$('dock').className='';
   requestAnimationFrame(()=>{$('rail').style.top=($('top').offsetTop+$('top').offsetHeight+8)+'px'});side();fitMap()}
-function go(s){if(SCR[s].flow){if(s==='alarm'||s==='fz'){S.scr='hider';render();s==='fz'?fzScr():alarm()}else{S.scr=s==='starth'?'lhost':'lgast';render();startFlow(s==='starth')}}else{S.scr=s;fullOff();closeSheet();render();if(!isLob())setTimeout(()=>!isLob()&&!S.sheet&&hint(S.scr==='hider'?'Neue Aufgabe: Meeting mit Max':'Neuer Ping in '+mm(S.ping),S.scr==='hider'?'meet':'ping',S.scr==='hider'?'var(--task)':'var(--grey)'),900)}
+function go(s){RV.play=0;cancelAnimationFrame(RV.raf);if(SCR[s].flow){if(s==='alarm'||s==='fz'){S.scr='hider';render();s==='fz'?fzScr():alarm()}else{S.scr=s==='starth'?'lhost':'lgast';render();startFlow(s==='starth')}}else{S.scr=s;fullOff();closeSheet();render();if(!isLob()&&!SCR[s].custom)setTimeout(()=>!isLob()&&!SCR[S.scr].custom&&!S.sheet&&hint(S.scr==='hider'?'Neue Aufgabe: Meeting mit Max':'Neuer Ping in '+mm(S.ping),S.scr==='hider'?'meet':'ping',S.scr==='hider'?'var(--task)':'var(--grey)'),900)}
   try{history.replaceState(null,'','#'+s)}catch(e){}}
 let FT;function cdown(sec,done){clearInterval(FT);const t0=Date.now(),tk=()=>{const r=Math.max(0,sec-(Date.now()-t0)/1000),g=document.querySelector('#full .ring');if(!g){clearInterval(FT);return}g.style.setProperty('--p',(r/sec*100).toFixed(1)+'%');g.querySelector('b').textContent=Math.ceil(r);if(r<=0){clearInterval(FT);done()}};tk();FT=setInterval(tk,200)}
 function alarm(){full('al',`<div class="kl">Fangmeldung</div><div class="ring"><b>30</b></div><h1>Anna meldet,<br>dich gefangen zu haben</h1><p>Antworte ehrlich. Gilt automatisch nach 30 s.</p><div style="display:grid;gap:8px;margin-top:6px"><button class="btn" style="background:#fff;color:#b9262b" data-a="fa" data-k="1">Ja, erwischt</button><button class="btn sec" style="background:#0002" data-a="fa" data-k="0">Nein</button></div>`);cdown(30,()=>act('fa','1'))}
 function fzScr(){full('fz',`<div class="kl">Festgesetzt</div><div class="ring"><b>40</b></div><h1>Enttarnt!<br>Bleib stehen</h1><div class="who"><span class="pv">${shp('h',COL.a,'A')}</span>Anna hat dich im Visier</div><button class="btn" style="background:#1a0d00;color:#ffd9a6;margin-top:6px" data-a="fzok">Ich bleibe stehen</button>`);cdown(40,()=>{fullOff();hint('Festsetzen vorbei · Anna hat dich gefangen','catch','var(--ac)')})}
 function side(){const g={};for(const k in SCR)(g[SCR[k].g]=g[SCR[k].g]||[]).push(k);
   const V=(lab,key,opts)=>`<h4>${lab}</h4><div class="vr">${opts.map(([v,n])=>`<button class="${S[key]===v?'on':''}" data-a="var" data-k="${key}" data-v="${v}">${n}</button>`).join('')}</div>`;
-  $('side').innerHTML=`<button class="x" data-a="side0">×</button><h3>Prototyp</h3><p>Runde 1: Spiel + Lobby. Alles Antippbare reagiert. Blätter schließen per Wischen nach unten oder Tipp auf die Karte. Langes Drücken auf die Karte setzt einen Marker (Hunter: Auswahl der Art am Finger), auf eine Spielerform das Spieler-Menü.</p>`+
+  $('side').innerHTML=`<button class="x" data-a="side0">×</button><h3>Prototyp</h3><p>Runde 1: Spiel + Lobby · Runde 2: Start, Ende, Replay. Alles Antippbare reagiert. Blätter schließen per Wischen nach unten oder Tipp auf die Karte. Langes Drücken auf die Karte setzt beim Hunter einen Marker (Auswahl der Art am Finger), auf eine Spielerform das Spieler-Menü.</p>`+
    Object.entries(g).map(([n,ks])=>`<h4>${n}</h4><div class="l">${ks.map(k=>`<button class="${S.scr===k?'on':''}" data-a="go" data-k="${k}">${SCR[k].n}</button>`).join('')}</div>`).join('')+
    `<h4>Festgelegt</h4><div class="note">Festsetzen: Variante A (zwei Knöpfe) · Spielerreihe: unten im Dock</div>`+
    V('Zustand Hider','hs',[['frei','Frei'],['aufgabe','Bei Aufgabe'],['geortet','Live geortet'],['aus','Außerhalb'],['imm','Geschützt']])+
@@ -510,7 +513,7 @@ const lp={t:0,fired:0};
 document.addEventListener('pointerdown',e=>{const p=e.target.closest('.pv[data-p]');lp.fired=0;if(!p)return;const u=p.dataset.p;
   lp.t=setTimeout(()=>{lp.fired=1;const host=S.scr!=='lgast';if(!host&&u!==me())return;S.po=u;openSheet('players');navigator.vibrate&&navigator.vibrate(15);setTimeout(()=>lp.fired=0,400)},450)});
 const mp={t:0};document.addEventListener('pointerdown',e=>{if(e.target.closest('#mm'))return;mmOff();if(isLob()||S.sheet||e.target.closest('.mk,#top,#rail,#dock,#sheet,#full,#ptab,#side')||!e.target.closest('#ph'))return;const r=$('mw').getBoundingClientRect(),x=(e.clientX-r.left)/SC,y=(e.clientY-r.top)/SC,pr=$('ph').getBoundingClientRect(),fx=e.clientX-pr.left,fy=e.clientY-pr.top;
-  mp.t=setTimeout(()=>{navigator.vibrate&&navigator.vibrate(15);if(S.scr==='hider'){MKS.push({x,y,k:'pin'});$('mw').innerHTML=mapHTML();hint('Stecknadel gesetzt · dein Team sieht sie','flag','var(--grey)');return}mmOpen(fx,fy,x,y)},450)});
+  if(!['hunter','bhunter'].includes(S.scr))return;mp.t=setTimeout(()=>{navigator.vibrate&&navigator.vibrate(15);mmOpen(fx,fy,x,y)},450)});
 function mmOpen(fx,fy,x,y){const m=$('mm'),d=$('mmdot'),mc=isB()?TEAMS.f.c:COL[me()],W=$('ph').clientWidth;S.mmp={x,y};
   m.innerHTML=Object.entries(MKN).map(([k,[n]])=>`<button data-a="mkset" data-k="${k}">${mshp(k,mc,'A')}${n}</button>`).join('')+`<small>${MKS.length} von 3 Markern gesetzt</small>`;
   m.classList.add('on');const w=m.offsetWidth,h=m.offsetHeight,l=Math.max(8,Math.min(W-w-8,fx-w/2)),tp=fy-h-34<70?fy+34:fy-h-34;
@@ -538,9 +541,10 @@ document.addEventListener('pointerup',()=>{clearTimeout(lp.t);clearTimeout(mp.t)
     $('mw').innerHTML=mapHTML();$('dock').innerHTML=dockHTML()});
   document.addEventListener('pointerup',()=>dr=null)})();
 // Uhr
-setInterval(()=>{if(isLob())return;S.rest--;S.zn=S.zn>0?S.zn-1:300;S.ping--;
+setInterval(()=>{if(isLob()||SCR[S.scr].custom)return;S.rest--;S.zn=S.zn>0?S.zn-1:300;S.ping--;
   if(S.ping<=0){S.ping=180;if(S.scr==='hider')hint('Ping – die Hunter sehen deinen Standort','ping','var(--ping)');else hint('Neuer Ping · '+(isB()?5:3)+' Hider','ping','var(--ping)')}
   const R=$('vR');if(!R)return;R.textContent=mm(S.rest);$('vZ').textContent=mm(S.zn);$('vZp').style.width=(1-S.zn/300)*100+'%';$('vP').textContent=mm(S.ping);$('cP').classList.toggle('hot',S.ping<=30);
   if(S.scr==='hider'&&S.hs==='frei'){const s=document.querySelector('.st .tx span');if(s)s.textContent='Nächster Ping in '+mm(S.ping)}},1000);
+__R2__
 const h0=(location.hash||'').slice(1);go(SCR[h0]&&!SCR[h0].flow?h0:'hider');
 </script>
