@@ -76,8 +76,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .st .tx b em{font-style:normal;color:var(--sc,var(--fg))}
 .bons{display:flex;gap:7px}
 .bn{width:var(--h-m);height:var(--h-m);border-radius:var(--r-m);background:var(--panel2);display:grid;place-items:center;color:var(--bon);position:relative}
-.bn::after{content:'';position:absolute;inset:-3px;border-radius:var(--r-l);padding:3px;background:conic-gradient(var(--bon) calc(var(--p,1)*360deg),transparent 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:var(--o,0)}
-.bn.cd{color:#5c6168}.bn.cd::after{--o:1}
+.bn .cdr{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.bn .cdr path{fill:none;stroke:var(--bon);stroke-width:3;stroke-linecap:round}
+.bn.cool{color:#5c6168}
 .bn.hu{clip-path:none}
 .bn i{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:var(--r-m);background:var(--bon);color:#04121c;font:var(--t-lab);font-style:normal;text-align:center;padding:0 4px;border:2px solid var(--panel)}
 .btn{width:100%;min-height:var(--h-l);border-radius:var(--r-m);background:var(--ac);color:#fff;font:var(--t-btn);display:flex;align-items:center;justify-content:center;gap:9px;padding:0 16px}
@@ -326,7 +326,7 @@ function dockHTML(){
   // Hunter
   const B=isB(),col=B?TEAMS.f.c:COL.a;
   const st=S.wait?`<b>Warte auf ${NM[S.wait]} …</b><span>Bestätigung läuft</span>`:B?`<b><em style="color:${col}">Falke</em> · ${2+Object.keys(S.caught).length-1} Fänge</b><span>Platz 1 · Wolf 1 Fang</span>`:`<b>Hunter · ${Object.keys(S.caught).length} Fang</b><span>mit Ben</span>`;
-  const bons=`<div class="bons"><button class="bn" data-a="bon" data-k="extra">${ic('extra')}<i>1</i></button><button class="bn cd" style="--p:.35" data-a="bon" data-k="live">${ic('live')}</button><button class="bn" data-a="bon" data-k="hradar">${ic('radar')}</button></div>`;
+  const bons=`<div class="bons"><button class="bn" data-a="bon" data-k="extra">${ic('extra')}<i>1</i></button><button class="bn cool" data-a="bon" data-k="live">${ic('live')}<svg class="cdr" viewBox="0 0 44 44"><path d="M22 1.5H34a8.5 8.5 0 0 1 8.5 8.5V34a8.5 8.5 0 0 1-8.5 8.5H10A8.5 8.5 0 0 1 1.5 34V10A8.5 8.5 0 0 1 10 1.5Z" pathLength="100" stroke-dasharray="35 100"/></svg></button><button class="bn" data-a="bon" data-k="hradar">${ic('radar')}</button></div>`;
   let a;
   if(S.wait)a=`<button class="btn sec" data-a="cancel">Abbrechen</button>`;
   else if(S.fs==='A')a=`<div class="two"><button class="btn" data-a="sheet" data-k="catch">${ic('catch')} Fang melden</button><button class="btn sec sm" data-a="sheet" data-k="fs">${ic('block')} Festsetzen</button></div>`;
