@@ -174,6 +174,13 @@ input[type=range]{width:100%;accent-color:var(--fg)}
 .dos h1{font:700 34px/1 var(--f-d)!important;color:#1d1b17}
 .dos .kv span{color:#6b655a}.dos .kv b{color:#1d1b17}
 .dos hr{border:0;border-top:1px dashed #b5ad9c;margin:2px 0;width:100%}
+/* Marker-Menü am Finger */
+#mm{position:absolute;z-index:25;background:#1e2125f5;border-radius:16px;padding:6px;display:none;gap:2px;box-shadow:0 8px 28px #0007;transform-origin:var(--ox,50%) 100%}
+#mm.on{display:flex;animation:mmi .16s ease-out}@keyframes mmi{from{opacity:0;transform:scale(.85)}}
+#mm button{width:72px;display:grid;justify-items:center;gap:3px;padding:8px 2px 7px;border-radius:11px;font:600 11.5px/1.15 var(--f-b);text-align:center}
+#mm button:active{background:var(--panel2)}#mm svg{width:30px;height:30px;overflow:visible}
+#mm small{position:absolute;left:0;right:0;top:100%;margin-top:6px;text-align:center;font:500 11.5px var(--f-b);color:#fff;text-shadow:0 1px 3px #000}
+#mmdot{position:absolute;z-index:24;width:22px;height:22px;margin:-11px;border-radius:50%;border:2px solid #fff;background:#ffffff44;display:none;pointer-events:none}#mmdot.on{display:block;animation:hal 1.2s ease-in-out infinite}
 /* Prototyp-Menü */
 #ptab{position:absolute;left:0;top:46%;z-index:40;width:22px;height:60px;border-radius:0 10px 10px 0;background:#f2b705;color:#1a1400;font:700 11px var(--f-b);writing-mode:vertical-rl;display:grid;place-items:center;box-shadow:0 2px 8px #0005}
 #side{position:fixed;left:0;top:0;bottom:0;width:min(320px,86vw);z-index:50;background:#121416;border-right:1px solid #f2b70555;overflow:auto;padding:16px 16px 30px;display:none;font-size:14px}
@@ -201,6 +208,7 @@ input[type=range]{width:100%;accent-color:var(--fg)}
     <div id="dock"></div>
     <div id="scrim"></div>
     <div id="sheet"><div class="gr"><i></i></div><div class="hd2"></div><div class="bd"></div><div class="ft"></div></div>
+    <div id="mmdot"></div><div id="mm"></div>
     <div id="full"></div>
     <button id="ptab" aria-label="Prototyp-Menü">PROTOTYP</button>
   </div>
@@ -275,9 +283,15 @@ function mapHTML(){const v=isLob()?'lobby':'spiel',o=[];o.push(`<img src="karte_
     if(B){const p=xy([47.0724,15.4401],v);o.push(`<button class="mk inf" data-a="sheet" data-k="inf" style="left:${p.x}px;top:${p.y}px">${ic('inf')}<span class="lb" style="margin-top:6px">140 m</span></button>`)}
     o.push(mk(xy(POS.a,v),shp('mh',B?TEAMS.f.c:COL.a,'A')));
   }
-  for(const q of MKS)o.push(`<div class="mk" style="left:${q.x}px;top:${q.y}px"><svg viewBox="0 0 36 36"><path d="M18 33V6" stroke="#fff" stroke-width="3"/><path d="M18 6h12l-3 5 3 5H18z" fill="${isB()?TEAMS.f.c:COL[me()]}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div>`);
+  {const mc=isB()?TEAMS.f.c:COL[me()],M=mpp('spiel');for(const q of MKS){if(q.k==='zone')o.push(`<svg class="z" width="390" height="844"><circle cx="${q.x}" cy="${q.y}" r="${60/M}" fill="${mc}" fill-opacity=".08" stroke="${mc}" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/></svg>`);o.push(`<div class="mk" style="left:${q.x}px;top:${q.y}px">${mshp(q.k||'pin',mc,me().toUpperCase())}</div>`)}}
   return o.join('')}
 const MKS=[];
+function mshp(k,C,l){const W='#fff',I=ink(C),tx=(y,c)=>`<text x="18" y="${y}" text-anchor="middle" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="700" font-size="12" fill="${c||I}">${l}</text>`,sv=b=>`<svg viewBox="0 0 36 36">${b}</svg>`;
+  if(k==='arrow')return sv(`<polygon points="18,34 33,19 24,19 24,3 12,3 12,19 3,19" fill="${C}" stroke="${W}" stroke-width="2.5" stroke-linejoin="round"/>`+tx(16));
+  if(k==='zone')return sv(`<circle cx="18" cy="18" r="11" fill="${C}" stroke="${W}" stroke-width="2.5"/>`+tx(22.5));
+  if(k==='pin')return sv(`<path d="M18 34 C10 24 6 19 6 14 a12 12 0 1 1 24 0 c0 5 -4 10 -12 20z" fill="${C}" stroke="${W}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="18" cy="14" r="7" fill="#fff"/>`+tx(18.5,C));
+  return sv(`<path d="M13 4H23a8 8 0 0 1 8 8V22a8 8 0 0 1-8 8H20.5L18 35L15.5 30H13a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8Z" fill="${C}" stroke="${W}" stroke-width="2.5" stroke-linejoin="round"/><rect x="16" y="9.5" width="4" height="10" rx="2" fill="${I}"/><circle cx="18" cy="24" r="2.2" fill="${I}"/>`)}
+const MKN={arrow:['Unterwegs','verschwindet bei 40 m'],excl:['Hider gesichtet','bis zum nächsten Ping'],zone:['Bereich','bis du ihn löschst'],pin:['Stecknadel','mit Betreff']};
 const mk=(p,s,x='')=>`<div class="mk" style="left:${p.x}px;top:${p.y}px">${x}${s}</div>`;
 
 const CMP=`<svg viewBox="0 0 24 24" width="24" height="24"><polygon points="12,2 15.5,12 8.5,12" fill="#e5484d"/><polygon points="12,22 15.5,12 8.5,12" fill="#e4e2dd"/></svg>`;
@@ -442,7 +456,7 @@ function alarm(){full('al',`<div class="kl">Fangmeldung</div><div class="ring"><
 function fzScr(){full('fz',`<div class="kl">Festgesetzt</div><div class="ring"><b>40</b></div><h1>Enttarnt!<br>Bleib stehen</h1><div class="who"><span class="pv">${shp('h',COL.a,'A')}</span>Anna hat dich im Visier</div><button class="btn" style="background:#1a0d00;color:#ffd9a6;margin-top:6px" data-a="fzok">Ich bleibe stehen</button>`);cdown(40,()=>{fullOff();hint('Festsetzen vorbei · Anna hat dich gefangen','catch','var(--ac)')})}
 function side(){const g={};for(const k in SCR)(g[SCR[k].g]=g[SCR[k].g]||[]).push(k);
   const V=(lab,key,opts)=>`<h4>${lab}</h4><div class="vr">${opts.map(([v,n])=>`<button class="${S[key]===v?'on':''}" data-a="var" data-k="${key}" data-v="${v}">${n}</button>`).join('')}</div>`;
-  $('side').innerHTML=`<button class="x" data-a="side0">×</button><h3>Prototyp</h3><p>Runde 1: Spiel + Lobby. Alles Antippbare reagiert. Blätter schließen per Wischen nach unten oder Tipp auf die Karte. Langes Drücken auf die Karte setzt einen Marker, auf eine Spielerform das Spieler-Menü.</p>`+
+  $('side').innerHTML=`<button class="x" data-a="side0">×</button><h3>Prototyp</h3><p>Runde 1: Spiel + Lobby. Alles Antippbare reagiert. Blätter schließen per Wischen nach unten oder Tipp auf die Karte. Langes Drücken auf die Karte setzt einen Marker (Hunter: Auswahl der Art am Finger), auf eine Spielerform das Spieler-Menü.</p>`+
    Object.entries(g).map(([n,ks])=>`<h4>${n}</h4><div class="l">${ks.map(k=>`<button class="${S.scr===k?'on':''}" data-a="go" data-k="${k}">${SCR[k].n}</button>`).join('')}</div>`).join('')+
    `<h4>Festgelegt</h4><div class="note">Festsetzen: Variante A (zwei Knöpfe) · Spielerreihe: unten im Dock</div>`+
    V('Zustand Hider','hs',[['frei','Frei'],['aufgabe','Bei Aufgabe'],['geortet','Live geortet'],['aus','Außerhalb'],['imm','Geschützt']])+
@@ -485,6 +499,7 @@ function act(a,k,el){const L=S.L;
   case'compass':S.north=!S.north;hint(S.north?'Karte nach Norden ausgerichtet':'Karte folgt deiner Blickrichtung','zone','var(--grey)');break;
   case'flow':closeSheet();brief(S.scr==='hider'?'x':'h',1);break;
   case'bfx':fullOff();break;
+  case'mkset':mmOff();if(MKS.length>=3)MKS.shift();MKS.push({...S.mmp,k});$('mw').innerHTML=mapHTML();hint(MKN[k][0]+' · '+MKN[k][1],k==='excl'?'info':'flag','var(--grey)');break;
   }}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.dataset.a==='bal'||lp.fired)return;if(t.tagName==='DIV'&&t.dataset.a==='')return;e.stopPropagation();act(t.dataset.a,t.dataset.k,t)});
 document.addEventListener('input',e=>{if(e.target.dataset.a==='bal'){S.L.bal=+e.target.value;reSheet();render()}});
@@ -494,8 +509,13 @@ $('ptab').addEventListener('click',()=>$('side').classList.add('on'));
 const lp={t:0,fired:0};
 document.addEventListener('pointerdown',e=>{const p=e.target.closest('.pv[data-p]');lp.fired=0;if(!p)return;const u=p.dataset.p;
   lp.t=setTimeout(()=>{lp.fired=1;const host=S.scr!=='lgast';if(!host&&u!==me())return;S.po=u;openSheet('players');navigator.vibrate&&navigator.vibrate(15);setTimeout(()=>lp.fired=0,400)},450)});
-const mp={t:0};document.addEventListener('pointerdown',e=>{if(isLob()||S.sheet||e.target.closest('.mk,#top,#rail,#dock,#sheet,#full,#ptab,#side')||!e.target.closest('#ph'))return;const r=$('mw').getBoundingClientRect(),x=(e.clientX-r.left)/SC,y=(e.clientY-r.top)/SC;
-  mp.t=setTimeout(()=>{MKS.push({x,y});$('mw').innerHTML=mapHTML();navigator.vibrate&&navigator.vibrate(15);hint('Marker gesetzt · dein Team sieht ihn','flag','var(--grey)')},500)});
+const mp={t:0};document.addEventListener('pointerdown',e=>{if(e.target.closest('#mm'))return;mmOff();if(isLob()||S.sheet||e.target.closest('.mk,#top,#rail,#dock,#sheet,#full,#ptab,#side')||!e.target.closest('#ph'))return;const r=$('mw').getBoundingClientRect(),x=(e.clientX-r.left)/SC,y=(e.clientY-r.top)/SC,pr=$('ph').getBoundingClientRect(),fx=e.clientX-pr.left,fy=e.clientY-pr.top;
+  mp.t=setTimeout(()=>{navigator.vibrate&&navigator.vibrate(15);if(S.scr==='hider'){MKS.push({x,y,k:'pin'});$('mw').innerHTML=mapHTML();hint('Stecknadel gesetzt · dein Team sieht sie','flag','var(--grey)');return}mmOpen(fx,fy,x,y)},450)});
+function mmOpen(fx,fy,x,y){const m=$('mm'),d=$('mmdot'),mc=isB()?TEAMS.f.c:COL[me()],W=$('ph').clientWidth;S.mmp={x,y};
+  m.innerHTML=Object.entries(MKN).map(([k,[n]])=>`<button data-a="mkset" data-k="${k}">${mshp(k,mc,'A')}${n}</button>`).join('')+`<small>${MKS.length} von 3 Markern gesetzt</small>`;
+  m.classList.add('on');const w=m.offsetWidth,h=m.offsetHeight,l=Math.max(8,Math.min(W-w-8,fx-w/2)),tp=fy-h-34<70?fy+34:fy-h-34;
+  m.style.left=l+'px';m.style.top=tp+'px';m.style.setProperty('--ox',(fx-l)+'px');d.style.left=fx+'px';d.style.top=fy+'px';d.classList.add('on')}
+function mmOff(){$('mm').classList.remove('on');$('mmdot').classList.remove('on')}
 document.addEventListener('pointermove',e=>{if(mp.t&&(Math.abs(e.movementX)+Math.abs(e.movementY)>6))clearTimeout(mp.t)});
 document.addEventListener('pointerup',()=>{clearTimeout(lp.t);clearTimeout(mp.t)});document.addEventListener('pointercancel',()=>clearTimeout(lp.t));
 // Blatt wischen
