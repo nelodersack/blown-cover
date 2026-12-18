@@ -79,7 +79,7 @@ figure{{margin:0;background:var(--panel);border:1px solid var(--line);border-rad
 figure img{{display:block;width:100%;aspect-ratio:390/810;object-fit:cover;object-position:top;background:#0f1114}}
 figcaption{{padding:8px 10px;font-size:13px;color:var(--mut);min-width:0}}figcaption b{{color:var(--fg);margin-right:4px}}
 #lb{{position:fixed;inset:0;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px;cursor:zoom-out}}
-#lb img{{max-height:92vh;max-width:100%;border-radius:12px}}#lb p{{position:absolute;bottom:max(14px,env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;margin:0;font-size:14px}}
+#lb[hidden]{{display:none}}#lb img{{max-height:92vh;max-width:100%;border-radius:12px}}#lb p{{position:absolute;bottom:max(14px,env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;margin:0;font-size:14px}}
 </style></head><body>
 <header><h1>Blown Cover · Kontaktbogen</h1>
 <p>Alle Bildschirme der App vom 18.12., aus den Tests und mit Karte nachgestellt. Testszenen, keine echte Runde. Teils ohne Kartenkacheln (grau).</p>
