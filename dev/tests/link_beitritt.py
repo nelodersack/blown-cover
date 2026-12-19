@@ -9,7 +9,7 @@ SETUP="""(()=>{__T['.info']={connected:true};notify();const T=Date.now(),b={lat:
              LOBX:{host:'u1',status:'lobby',c:b,s,players:pl(),cols:{0:'u1',1:'u2'}},
              OVRX:{host:'u1',status:'over',winner:'hider',startAt:T-4e6,c:b,s,players:pl(),cols:{0:'u1',1:'u2'}}};
   uid='u9';pos={lat:47.0702,lng:15.4402};lastFix=Date.now()})()"""
-TXT="document.getElementById('pb').innerText.replace(/\\n/g,' | ').slice(0,300)"
+TXT="__ui().innerText.replace(/\\n/g,' | ').slice(0,300)"
 
 # 1) Link auf ein laufendes Spiel → Einladung, dann Zuschauer
 with app(hash='?c=runx#test') as (pg,ev,errs):

@@ -30,5 +30,5 @@ with app() as (pg,ev,errs):
         print(l,'dash:',ev("RV.tkc.hk&&RV.tkc.hk.options.dashArray"),'weight:',ev("RV.tkc.hk&&RV.tkc.hk.options.weight"))
     ev("RV.t=RV.f.game.R0+5*60000-3000;RV.speed=10;rvPlay()");pg.wait_for_timeout(800)
     print('toast replay:',ev("__toasts.slice(-1)[0]"))
-    pg.locator('#panel').screenshot(path=__import__('harness').OUT+'/zone_schrumpfen_timeline.png')
+    pg.locator('#dock').screenshot(path=__import__('harness').OUT+'/zone_schrumpfen_timeline.png')
     print('errors:',errs[:8])

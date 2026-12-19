@@ -8,10 +8,14 @@ with app() as (pg,ev,errs):
       uid='u1';pos={lat:47.069,lng:15.4385};lastFix=Date.now()})()""")
     ev("join('K7QF')");pg.wait_for_timeout(600)
     ev("window.__k=setInterval(()=>{const p=__T.games.K7QF.players;for(const u in p)p[u].ts=Date.now();lastFix=Date.now()},500)")
-    ev("tabGo('lt','set')");ev("ui.adv=true;ui.open.tasks=1;ui.open.zone=1;ui.open.game=1;ui.open.bon=1;panel(1)")
-    ev("setHk(1);G.s.ddN=1;__T.games.K7QF.s.ddN=1;__T.games.K7QF.s.mtN=1;notify()");pg.wait_for_timeout(500)
-    ev("document.getElementById('ps').scrollTop=0")
-    pg.set_viewport_size({'width':420,'height':1900});pg.wait_for_timeout(300)
-    pg.locator('#panel').screenshot(path=__import__('harness').OUT+'/lobby_einstellungen.png')
-    print(ev("document.getElementById('pb').innerText.replace(/\\n/g,' | ').slice(0,1800)"))
-    print('errors:',errs[:5])
+    ev("setHk(1);__T.games.K7QF.s.ddN=1;__T.games.K7QF.s.mtN=1;__T.games.K7QF.s.man={ddN:true,mtN:true};notify()");pg.wait_for_timeout(500)
+    # jedes Einstellungs-Blatt öffnen (Chips), Inhalt ausgeben, Bildschirmfoto
+    for k in ['mode','dur','zone','ping','tasks','bon','bal','more','pl']:
+        ev("lobOpen('%s',1)"%k);pg.wait_for_timeout(350)
+        t=ev("__ui().innerText.replace(/\\n/g,' | ')");print(k,':',t[:300]);assert len(t)>40
+        pg.screenshot(path=__import__('harness').OUT+'/lobby_einstellungen_%s.png'%k)
+    # Mitspieler: nur lesen
+    ev("uid='u2';subGo(null);panel(1)");pg.wait_for_timeout(300);assert 'Warte auf Anna' in ev("__ui().innerText")
+    ev("lobOpen('rules',1)");pg.wait_for_timeout(300);assert 'Ping alle' in ev("__ui().innerText")
+    ev("lobOpen('zone',1)");pg.wait_for_timeout(200);assert not ev("!!$('lob')")
+    print('errors:',errs[:5]);assert not [e for e in errs if 'PE:' in e]

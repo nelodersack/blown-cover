@@ -28,16 +28,16 @@ for W,H in [(390,844),(360,640)]:
     # Ping nach Besetzung: 4/4 länger als 1/1, 2/4 in 60 Min genau 3:00
     assert ev("balCalc({dur:60},4,4,2,1).o.ping")>ev("balCalc({dur:60},1,1,2,1).o.ping") and ev("balCalc({dur:60},2,4,2,1).o.ping")==180
     z=ev("balCalc({dur:30,mode:'zombie'},1,5,2,1).o");assert (z['r0'],z['rMin'],z['ping'])==(650,400,110),z   # Zombie unverändert
-    # Kompass: an, aber vom Panel verdeckt -> unsichtbar; Panel eingeklappt -> sichtbar
-    ev("rotOn=true;nbPaint()");pg.wait_for_timeout(200)
-    ev("document.getElementById('panel').classList.remove('m');document.getElementById('panel').classList.add('c');nbFit()");pg.wait_for_timeout(400);ev("nbFit()")
-    ev("document.getElementById('panel').classList.remove('c');document.getElementById('panel').classList.add('m');pMidSet()")
-    ev("tabGo('lt','set')");pg.wait_for_timeout(400)
-    t=ev("document.getElementById('pb').textContent");assert '✓ Ausgeglichen' in t and 'anpassen' not in t.split('Balancing')[1][:40],t[:300]   # Werte = Balancing für 2/4
-    ev("setPre(60)");pg.wait_for_timeout(400);assert ev("G.s.r0")==900 and ev("G.s.ping")==180 and ev("G.s.dur")==60
-    ev("__T.games.K7QF.players.u7={name:'Kim',role:'hider',state:'alive',j:7,col:6,lat:47.07,lng:15.44,ts:Date.now()};notify()");pg.wait_for_timeout(500)
-    t=ev("document.getElementById('pb').textContent");assert 'an 2 Hunter · 5 Hider anpassen' in t,t[:400]
-    assert ev("document.documentElement.scrollWidth<=innerWidth") and ev("(()=>{const v=document.querySelector('#pb .balw').getBoundingClientRect();return v.right<=innerWidth-8})()")
+    # Balancing automatisch (Design Phase 4): Chip „Ausgeglichen“; neue Besetzung → Werte passen sich selbst an (kein „anpassen“-Knopf mehr)
+    pg.wait_for_timeout(500);t=ev("__ui().textContent");assert 'Ausgeglichen' in t,t[:300]
+    ev("setPre(60)");pg.wait_for_timeout(600);assert ev("G.s.dur")==60 and ev("G.s.r0")==ev("balCalc(G.s,2,4,2,1).o.r0") and ev("G.s.ping")==180
+    ev("__T.games.K7QF.players.u7={name:'Kim',role:'hider',state:'alive',j:7,col:6,lat:47.07,lng:15.44,ts:Date.now()};notify()");pg.wait_for_timeout(900)
+    assert ev("G.s.r0")==ev("balCalc(G.s,2,5,2,1).o.r0") and ev("G.s.ping")==ev("balCalc(G.s,2,5,2,1).o.ping"),ev("[G.s.r0,G.s.ping]")
+    # von Hand geändert → bleibt, Chip zeigt „Angepasst“
+    ev("setS('ping',300,10,900)");pg.wait_for_timeout(500);ev("__T.games.K7QF.players.u8={name:'Ole',role:'hider',state:'alive',j:8,col:7,lat:47.07,lng:15.44,ts:Date.now()};notify()");pg.wait_for_timeout(900)
+    assert ev("G.s.ping")==300 and ev("G.s.r0")==ev("balCalc(G.s,2,6,2,1).o.r0") and 'Angepasst' in ev("__ui().textContent")
+    ev("balReset()");pg.wait_for_timeout(900);assert ev("G.s.ping")==ev("balCalc(G.s,2,6,2,1).o.ping") and 'Ausgeglichen' in ev("__ui().textContent")
+    assert ev("document.documentElement.scrollWidth<=innerWidth")
     pg.screenshot(path=OUT+'/durchsicht_lobby_%d.png'%W);pe(errs)
 
 # 2 Meldungen (Meldungssystem 19.12.): eine Hinweiszeile, die neueste ersetzt die vorige; Farbe nach Art; Dauerhinweis bleibt stehen

@@ -15,7 +15,7 @@ with app() as (pg,ev,errs):
         w=ev("rvWin()/60000");box=ev("(()=>{const r=$('rvD').getBoundingClientRect();return[r.left,r.top,r.width,r.height]})()")
         print(dur,'Min: Lupe',w,'Min · Fenster',ev("$('rvW').style.left+' / '+$('rvW').style.width"),'· Abspielkopf',ev("$('rvP').style.left"))
         print('  Detail: pg',ev("document.querySelectorAll('#rvS .pg').length"),'zs',ev("document.querySelectorAll('#rvS .zs').length"),'ev',ev("document.querySelectorAll('#rvS .ev').length"),'Labels',ev("[...document.querySelectorAll('#rvS .lb')].length"))
-        pg.locator('#panel').screenshot(path=OUT+'/zeitleiste_lupe_%d.png'%dur)
+        pg.locator('#dock').screenshot(path=OUT+'/zeitleiste_lupe_%d.png'%dur)
         # Wischen um 1/4 der Breite nach links = 1/4 Fenster vorwärts
         t0=ev("RV.t");x,y=box[0]+box[2]/2,box[1]+box[3]/2
         pg.mouse.move(x,y);pg.mouse.down();pg.mouse.move(x-box[2]/4,y,steps=6);pg.mouse.up();pg.wait_for_timeout(100)
@@ -29,7 +29,7 @@ with app() as (pg,ev,errs):
     x,y=box[0]+box[2]/2,box[1]+box[3]/2;pg.mouse.move(x,y);pg.mouse.down();pg.mouse.move(x-60,y,steps=4);pg.mouse.up();pg.wait_for_timeout(100)
     print('Anfang: Spur',round(s0),'->',round(ev("new DOMMatrix(getComputedStyle($('rvS')).transform).m41")),'· Kopf',p0,'->',ev("$('rvP').style.left"),'· Fenster',ev("$('rvW').style.left+' / '+$('rvW').style.width"))
     ev("RV.t=RV.T1;rvDraw()");print('Ende: Kopf',ev("$('rvP').style.left"),'· Fenster',ev("$('rvW').style.left+' / '+$('rvW').style.width"))
-    pg.locator('#panel').screenshot(path=OUT+'/zeitleiste_lupe_ende.png')
+    pg.locator('#dock').screenshot(path=OUT+'/zeitleiste_lupe_ende.png')
     # Schwung: schnell wischen und loslassen -> läuft weiter und rollt aus; langsam/stillhalten -> kein Schwung
     ev("RV.play=false;RV.t=RV.T0+(RV.T1-RV.T0)*.3;rvDraw()");box=ev("(()=>{const r=$('rvD').getBoundingClientRect();return[r.left,r.top,r.width,r.height]})()")
     x,y=box[0]+box[2]*.8,box[1]+box[3]/2;pg.mouse.move(x,y);pg.mouse.down()
@@ -43,7 +43,7 @@ with app() as (pg,ev,errs):
     tS=ev("RV.t");pg.mouse.move(x,y);pg.mouse.down();pg.mouse.move(x-80,y,steps=4);pg.wait_for_timeout(300);pg.mouse.up();tE=ev("RV.t");pg.wait_for_timeout(600)
     print('Stillhalten vor dem Loslassen: kein Schwung:',ev("RV.t")==tE)
     # Filter-Chips (nur Fang, Knapp!, Aufgabe, Bonus)
-    ev("RV.play=false");print('Chips:',ev("[...document.querySelectorAll('.rvch .chip')].map(c=>c.innerText).join(' | ')"))
+    ev("RV.play=false;rvSheet('an')");print('Chips:',ev("[...document.querySelectorAll('.rvch .chip')].map(c=>c.innerText).join(' | ')"))
     n0=ev("document.querySelectorAll('#rvS .ev').length")
     pg.locator('.rvch .chip',has_text='Aufgabe').click();pg.wait_for_timeout(200)
     print('Aufgabe aus: ev',n0,'->',ev("document.querySelectorAll('#rvS .ev').length"),'off:',ev("document.querySelector('.rvch .chip.off').innerText"))

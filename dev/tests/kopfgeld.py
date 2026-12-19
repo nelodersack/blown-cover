@@ -20,8 +20,8 @@ SET="""(()=>{const T=Date.now();__T['.info']={connected:true};const pl=%s;for(co
   notify();uid='%s';pos={lat:47.07,lng:15.44};lastFix=T;0})()"""
 with app(width=412,height=915) as (pg,ev,errs):
     ev(SET%(json.dumps(players()),'KOPF','lobby','{}','u0'));ev("join('KOPF')");pg.wait_for_timeout(900)
-    ev("ui.lt='players';panel(1)");pg.wait_for_timeout(300)
-    t=ev("$('pb').innerText.replace(/\\n/g,' | ')");print('lobby:',t[:400])
+    ev("lobOpen('pl',1)");pg.wait_for_timeout(300)
+    t=ev("__ui().innerText.replace(/\\n/g,' | ')");print('lobby:',t[:400])
     assert 'Agentur 1' in t and 'Die Füchse' in t and 'Agentur 3' in t
     print('Chefs:',[ev("tmChef(%d)"%n) for n in (1,2,3)]);assert [ev("tmChef(%d)"%n) for n in (1,2,3)]==['u0','u1','u2']
     print('Teamfarben:',ev("JSON.stringify(tmCols(G))"),'gesperrt für Hider:',ev("[...colBlk()]"))

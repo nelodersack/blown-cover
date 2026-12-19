@@ -1,7 +1,8 @@
 # Ansichten der echten App für die Design-Umsetzung (Phase 4): rendert Bildschirme in Handygröße mit einer Beispielrunde
 # und speichert Screenshots nach dev/out/ansicht_<name>.png; gibt JS-Fehler aus.
 # Aufruf: python3 dev/design/ansicht.py [name …]   (ohne Namen alle; MAP=1 lädt Kartenkacheln)
-# Namen: start, lobby, lobbygast, hider, hunter, zuschauer, kopfgeld, zombie, blatt, lagebericht, chat, rueckfrage, ende, replay
+# Namen: start, einladung, lobby, lobbygast, lobbyzone, lobbyspieler, lobbybal, lobbykopfgeld, spielstart, hider, hunter, zuschauer, kopfgeld, zombie,
+#        blatt, lagebericht, chat, rueckfrage, ende, replay, replaypc (Replay braucht dev/out/blowncover_replay_DEMO-KOPFGELD.json aus dev/demo/sim_replay.py)
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from harness import app,OUT
 S="{r0:500,rMin:200,shrink:5,step:50,head:2,dur:60,ping:180,pen:2,mode:'%s',taskR:0,imm:240,shOn:true,shT:10,evT:5,ddN:1,ddT:4,mtN:1,mtT:8,bon:true,hbOn:true,hbN:2,hbC:90,hbL:60,hbT:30,gw:20,gd:60,ot:5,hk:true,hkZ:75,hkT:270,hkR:90,hkS:17,hkN:3,ozR:115,rp:true,tN:2}"
@@ -33,10 +34,19 @@ V={
  'lagebericht':lambda ev,pg:(game(ev,'u2'),go(ev,pg),ev("msg('ping','Ping!');blToggle()"),pg.wait_for_timeout(500)),
  'chat':lambda ev,pg:(game(ev,'u2'),go(ev,pg),ev("chToggle(true)"),pg.wait_for_timeout(500)),
  'rueckfrage':lambda ev,pg:(game(ev,'u2'),go(ev,pg),ev("void giveUp()"),pg.wait_for_timeout(500)),
+ 'einladung':lambda ev,pg:(ev("LINKC='K7QF';panel()"),pg.wait_for_timeout(500)),
+ 'lobbyzone':lambda ev,pg:(game(ev,'u1','lobby'),go(ev,pg),ev("lobOpen('zone',1)"),pg.wait_for_timeout(500)),
+ 'lobbyspieler':lambda ev,pg:(game(ev,'u1','lobby'),go(ev,pg),ev("lobOpen('pl',1)"),pg.wait_for_timeout(500)),
+ 'lobbybal':lambda ev,pg:(game(ev,'u1','lobby'),go(ev,pg),ev("__T.games.K7QF.s.man={ping:true};notify();lobOpen('bal',1)"),pg.wait_for_timeout(600)),
+ 'lobbykopfgeld':lambda ev,pg:(game(ev,'u1','lobby',mode='bounty',extra="__T.games.K7QF.teams={1:{name:'Schattenkartell',col:0},2:{name:'Die Füchse',col:4}};"),go(ev,pg)),
+ 'spielstart':lambda ev,pg:(game(ev,'u2','lobby',extra="__T.games.K7QF.sp={t:T,p:'o'};"),go(ev,pg)),
+ 'replay':lambda ev,pg:(ev("rvLoad(%s)"%open(OUT+'/blowncover_replay_DEMO-KOPFGELD.json').read()),pg.wait_for_timeout(1500),ev("RV.t=RV.T0+(RV.T1-RV.T0)*.55;rvDraw()"),pg.wait_for_timeout(500)),
+ 'replaypc':lambda ev,pg:V['replay'](ev,pg),
+ 'replayehrungen':lambda ev,pg:(V['replay'](ev,pg),ev("rvSheet('aw')"),pg.wait_for_timeout(500)),
  'ende':lambda ev,pg:(game(ev,'u2','over',extra="__T.games.K7QF.winner='hider';__T.games.K7QF.end=T;"),go(ev,pg)),
 }
 names=sys.argv[1:] or list(V)
 for n in names:
-    with app(390,844) as (pg,ev,errs):
+    with app(*((1280,720) if n=='replaypc' else (390,844))) as (pg,ev,errs):
         V[n](ev,pg);pg.wait_for_timeout(400);pg.screenshot(path=OUT+'/ansicht_'+n+'.png')
         print(n,'errors:',errs)

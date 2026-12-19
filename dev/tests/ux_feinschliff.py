@@ -19,15 +19,17 @@ def shot(pg,n):pg.screenshot(path=OUT+'/ux_'+n+'.png')
 
 # 1 Lobby: Spalten, Wechseln, Einstellungsliste
 with app(390,844) as (pg,ev,errs):
-    game(ev,'u1','lobby');go(ev,pg);ev("$('panel').classList.remove('m','c')");pg.wait_for_timeout(400)
+    game(ev,'u1','lobby');go(ev,pg);ev("lobOpen('pl',1)");pg.wait_for_timeout(400)
     r=ev("[...document.querySelectorAll('.lcol')].map(c=>c.querySelectorAll('.lp').length)");print('Spalten',r);assert r==[2,4]
     assert ev("!!document.querySelector('.lp.me')") and ev("document.querySelector('.lsw').textContent").startswith('Zu den Hidern')
     shot(pg,'lobby')
     ev("document.querySelector('.lsw').click()");pg.wait_for_timeout(400);assert ev("__T.games.K7QF.players.u1.role")=='hider'
-    ev("tabGo('lt','set')");pg.wait_for_timeout(300)
-    n=ev("document.querySelectorAll('.grp .lrw').length");print('Listenzeilen',n);assert n>=6
-    d=ev("(()=>{const b=document.querySelector('.grp .lrw'),c=b.querySelector('.ic:last-child');return b.getBoundingClientRect().right-c.getBoundingClientRect().right})()");print('Pfeil-Abstand rechts',d);assert d<30
-    ev("$('ps').scrollTop=400");shot(pg,'einstellungen')
+    # Dock: Spielerreihe + Chips (je Chip ein Blatt), eine Hauptaktion; nichts ragt über den Rand
+    ev("subGo(null)");pg.wait_for_timeout(300)
+    n=ev("document.querySelectorAll('#dock .chip').length");print('Chips',n);assert n>=7
+    assert ev("document.querySelectorAll('#dock .pr .pv').length")==6 and ev("document.querySelector('#dock #stb').textContent").startswith('Spiel starten')
+    assert ev("document.documentElement.scrollWidth<=innerWidth")
+    shot(pg,'einstellungen')
     print('errors:',errs[:5]);assert not [e for e in errs if 'PE:' in e]
 
 # 2 Hider: HUD, Chat, Fang-Alarm
@@ -84,9 +86,9 @@ with app(390,844) as (pg,ev,errs):
     shot(pg,'ende')
     ev("document.querySelector('#resb .rpb').click()");pg.wait_for_timeout(1200)
     assert ev("!!RV") and ev("$('res').style.display")=='none';print('Replay offen, Spuren',ev("RV.tr"));assert ev("RV.tr")=='short'
-    assert ev("!!document.querySelector('#pb .rvtab')") and ev("document.querySelector('#pb .rvtab').getBoundingClientRect().top<document.querySelector('#rvT').getBoundingClientRect().top")
+    assert ev("!!document.querySelector('#top .vw')") and ev("document.querySelector('#top .vw').getBoundingClientRect().bottom<document.querySelector('#rvT').getBoundingClientRect().top")
     pg.wait_for_timeout(1500);assert ev("!!RV")  # Tick darf das Replay nicht stören
     shot(pg,'replay')
-    ev("rvTr('all')");pg.wait_for_timeout(300);assert 'ganz' in ev("document.querySelector('.rvtr').textContent")
+    ev("rvSheet('an');rvTr('all')");pg.wait_for_timeout(300);assert 'ganz' in ev("document.querySelector('.rvtr').textContent")
     ev("rvClose()");pg.wait_for_timeout(600);assert ev("$('res').style.display")=='flex'
     print('errors:',errs[:5]);assert not [e for e in errs if 'PE:' in e]

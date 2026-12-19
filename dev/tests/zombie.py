@@ -16,21 +16,20 @@ def tick(ev):ev("window.__k=setInterval(()=>{const p=(__T.games.K7QF||{}).player
 
 # 1 Lobby + Auslosen beim Start
 with app(390,844) as (pg,ev,errs):
-    lobby(ev,'u1');pg.wait_for_timeout(900);tick(ev);ev(TO)
-    t=ev("document.getElementById('pb').innerText");print(t[:400].replace('\n',' | '))
+    lobby(ev,'u1');pg.wait_for_timeout(900);tick(ev);ev(TO);ev("lobOpen('pl',1)");pg.wait_for_timeout(300)
+    t=ev("__ui().innerText");print(t[:400].replace('\n',' | '))
     assert 'werden ausgelost' in t and '1 Zombie' in t and 'Anzahl Zombies' in t and 'Patient Null' in t
     shot(pg,'lobby_spieler')
-    ev("tabGo('lt','set')");ev("ui.open.tasks=1;panel(1)");pg.wait_for_timeout(300);shot(pg,'lobby_modus')
-    ev("ui.sub='zmb';panel(1)");pg.wait_for_timeout(300)
-    z=ev("document.getElementById('pb').textContent");assert 'Kreis warten' in z and 'Ping wächst' in z and 'Höchstens' in z,z[:500]
-    ev("edGo('zT')");pg.wait_for_timeout(200);assert 'Verwandlungszeit' in ev("document.getElementById('pb').textContent")
+    ev("lobOpen('mode',1)");pg.wait_for_timeout(300);shot(pg,'lobby_modus')
+    z=ev("__ui().textContent");assert 'Kreis warten' in z and 'Ping wächst' in z and 'Höchstens' in z,z[:500]
+    ev("edGo('zT')");pg.wait_for_timeout(200);assert 'Verwandlungszeit' in ev("__ui().textContent")
     ev("setS('zC',2.5,1.5,5);setS('zR',40,20,100);setS('zT',30,10,600)");pg.wait_for_timeout(300)
     assert ev("G.s.zC")==2.5 and ev("G.s.zR")==40 and ev("G.s.zT")==30
     ev("stp('zC',-1)");pg.wait_for_timeout(300);assert ev("G.s.zC")==2.0,ev("G.s.zC")
     shot(pg,'lobby_zombie_menue')
     ev("setS('zC',3,1.5,5);setS('zR',30,20,100);setS('zT',20,10,600)");pg.wait_for_timeout(300)
-    assert 'zombie' in ev("document.getElementById('pb').textContent").lower()
-    ev("window.mkPts=async(c,R,n)=>randPts(c,R,n,30,[]);window.chkGps=async()=>[]")
+    assert 'zombie' in ev("__ui().textContent").lower()
+    ev("window.mkPts=async(c,R,n)=>({pts:randPts(c,R,n,30,[])});window.chkGps=async()=>[]")
     ev("st()");pg.wait_for_timeout(2500)
     print('status',ev("G.status"),ev("JSON.stringify(Object.values(G.players).map(p=>p.role))"))
     assert ev("G.status")=='running' and ev("Object.values(G.players).filter(p=>p.role==='hunter').length")==1
@@ -52,7 +51,7 @@ with app(390,844) as (pg,ev,errs):
     me=ev("JSON.stringify(G.players.u2)");print(me);m=ev("G.players.u2")
     assert m['role']=='hunter' and m['zt'] and m['zb']=='u1' and m['zl'] and m['state']=='alive'
     assert 'infiziert' in ev("JSON.stringify(G.ev)")
-    pg.wait_for_timeout(1200);t=ev("document.getElementById('pb').innerText");print(t[:300].replace('\n',' | '))
+    pg.wait_for_timeout(1200);t=ev("__ui().innerText");print(t[:300].replace('\n',' | '))
     assert 'Verwandlung' in ev("$('dock').innerText") and ev("zLock(G,uid)")
     ev("map.setView([47.0703,15.4405],18,{animate:false});draw()");pg.wait_for_timeout(500);shot(pg,'verwandlung')
     ev("cc()");assert 'Verwandlung' in ev("__toasts.slice(-1)[0]"),ev("__toasts")

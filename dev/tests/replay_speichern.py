@@ -14,8 +14,8 @@ T=1794830000000
 with app(init=MK,width=412,height=915) as (pg,ev,errs):
     pg.wait_for_timeout(300)
     ev("rlOpen()");pg.wait_for_timeout(500)
-    print('leer:',ev("$('pb').innerText").replace('\n',' | ')[:160])
-    assert 'Zuletzt abgespielt' in ev("$('pb').innerText")
+    print('leer:',ev("__ui().innerText").replace('\n',' | ')[:160])
+    assert 'Zuletzt abgespielt' in ev("__ui().innerText")
     shot(pg,'replay_zuletzt_leer.png')
     ev("rlClose()")
     ev(f"(async()=>{{await rlIdbPut(mkRep('K7QF',2,{T}-86400000,42,'hider',2));await rlIdbPut(mkRep('Q2XY',1,{T}-3600000,25,'hunter',2));}})()");pg.wait_for_timeout(600)
