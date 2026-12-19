@@ -33,8 +33,8 @@ with app(390,844) as (pg,ev,errs):
 # 2 Hider: HUD, Chat, Fang-Alarm
 with app(390,844) as (pg,ev,errs):
     game(ev,'u2');go(ev,pg);pg.wait_for_timeout(1200)
-    l=ev("[...document.querySelectorAll('#hud .hp small')].map(e=>e.textContent)");print('HUD',l);assert l[0]=='Restzeit' and l[1].startswith('Zone') and l[2]=='Ping in'
-    assert ev("!!document.querySelector('#hud .hp.hot')"),'Ping-Warnung fehlt (40 s von 180 s)'
+    l=ev("[...document.querySelectorAll('#top .c small')].map(e=>e.textContent)");print('Kopfleiste',l);assert l==['Restzeit','Zone','Ping']
+    assert ev("!!document.querySelector('#top .c.hot')"),'Ping-Warnung fehlt (40 s von 180 s)'
     shot(pg,'hud')
     ev("chToggle(true)");pg.wait_for_timeout(400)
     q=ev("[...document.querySelectorAll('#chq button')].map(b=>b.textContent)");print('Schnell',q)
@@ -59,7 +59,7 @@ with app(390,844) as (pg,ev,errs):
 # 3 Hunter: kein orangener Ping, Fang-Raster
 with app(390,844) as (pg,ev,errs):
     game(ev,'u1');go(ev,pg);pg.wait_for_timeout(1200)
-    assert not ev("!!document.querySelector('#hud .hp.hot')")
+    assert not ev("!!document.querySelector('#top .c.hot')")
     ev("cc()");pg.wait_for_timeout(300);n=ev("document.querySelectorAll('.cgt').length");print('Fang-Raster',n);assert n==3
     shot(pg,'fang_melden')
     ev("chToggle(true)");pg.wait_for_timeout(400);q=ev("[...document.querySelectorAll('#chq button')].map(b=>b.textContent)");print('Hunter',q);assert 'Hider gesichtet!' in q
@@ -67,7 +67,7 @@ with app(390,844) as (pg,ev,errs):
 
 # 4 Zuschauer
 with app(390,844) as (pg,ev,errs):
-    game(ev,'u6');go(ev,pg);ev("$('panel').classList.remove('m','c')");pg.wait_for_timeout(500)
+    game(ev,'u6');go(ev,pg);ev("spOpen()");pg.wait_for_timeout(500)
     n=ev("document.querySelectorAll('button.zr').length");print('Zeilen',n);assert n==6
     assert ev("document.querySelectorAll('.zs').length")>=4
     ev("document.querySelector('button.zr').click()");pg.wait_for_timeout(300);assert ev("!!document.querySelector('.zd')")

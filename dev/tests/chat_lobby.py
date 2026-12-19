@@ -11,7 +11,7 @@ with app() as (pg,ev,errs):
     ev("join('LOBX')");pg.wait_for_timeout(1200)
     ev("chToggle(true)");pg.wait_for_timeout(300)
     tabs=ev("$('cht').innerText");print('reiter:',tabs,'| kanal:',ev("chCur"))
-    assert ev("chCur")=='all' and 'Privat' not in tabs and 'Alle' in tabs
+    assert ev("chCur")=='all' and tabs=='' and ev("$('chh').innerText").startswith('Lobby-Chat')   # Lobby: nur ein Kanal, keine Reiter
     msg=ev("$('chm').innerText.replace(/\\n/g,' | ')");print('nachrichten:',msg)
     assert 'Anna · Hunter' in msg
     ev("$('chi').value='Ich bin dabei';chSend()");pg.wait_for_timeout(400)

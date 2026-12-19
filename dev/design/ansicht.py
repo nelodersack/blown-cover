@@ -1,0 +1,42 @@
+# Ansichten der echten App für die Design-Umsetzung (Phase 4): rendert Bildschirme in Handygröße mit einer Beispielrunde
+# und speichert Screenshots nach dev/out/ansicht_<name>.png; gibt JS-Fehler aus.
+# Aufruf: python3 dev/design/ansicht.py [name …]   (ohne Namen alle; MAP=1 lädt Kartenkacheln)
+# Namen: start, lobby, lobbygast, hider, hunter, zuschauer, kopfgeld, zombie, blatt, lagebericht, chat, rueckfrage, ende, replay
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from harness import app,OUT
+S="{r0:500,rMin:200,shrink:5,step:50,head:2,dur:60,ping:180,pen:2,mode:'%s',taskR:0,imm:240,shOn:true,shT:10,evT:5,ddN:1,ddT:4,mtN:1,mtT:8,bon:true,hbOn:true,hbN:2,hbC:90,hbL:60,hbT:30,gw:20,gd:60,ot:5,hk:true,hkZ:75,hkT:270,hkR:90,hkS:17,hkN:3,ozR:115,rp:true,tN:2}"
+def game(ev,me,status='running',el=140,mode='survive',extra=''):
+    ev("""(()=>{__T['.info']={connected:true};notify();const T=Date.now();
+      __T.games={K7QF:{host:'u1',status:'%s',rn:0,startAt:T-120000-%d*1000,c:{lat:47.07,lng:15.44},s:%s,
+      tasks:{d1:{t0:T-60000,a:'u2',b:'u4',loc:{lat:47.0712,lng:15.4415}},m1:{t0:T-60000,a:'u2',b:'u3',loc:{lat:47.072,lng:15.442}},
+        sh:{t0:T-60000,loc:{lat:47.0690,lng:15.4390}},hk:{t0:T-60000,loc:{lat:47.0695,lng:15.4425},rr:0}},
+      players:{u1:{name:'Anna',role:'hunter',state:'alive',j:1,col:0,lat:47.0725,lng:15.4385,ts:T,tm:1,tj:1},u5:{name:'Ben',role:'hunter',state:'alive',j:5,col:4,lat:47.0675,lng:15.4370,ts:T,tm:2,tj:5},
+        u2:{name:'Lena',role:'hider',state:'alive',j:2,col:1,lat:47.0705,lng:15.4405,ts:T},u3:{name:'Max',role:'hider',state:'alive',j:3,col:2,lat:47.0716,lng:15.4430,ts:T},
+        u4:{name:'Tom',role:'hider',state:'alive',j:4,col:3,lat:47.0680,lng:15.4380,ts:T},u6:{name:'Jana',role:'hider',state:'caught',sT:T-100000,j:6,col:5,lat:47.0685,lng:15.4390,ts:T},
+        u7:{name:'Sara',role:'spec',state:'spec',j:7,col:6}},
+      catches:{u6:{hunter:'u1',t:T-100000,status:'done'}}}};%s
+      uid='%s';pos={lat:__T.games.K7QF.players['%s'].lat||47.07,lng:__T.games.K7QF.players['%s'].lng||15.44};lastFix=Date.now()})()"""%(status,el,S%mode,extra,me,me,me))
+def go(ev,pg):
+    ev("join('K7QF')");pg.wait_for_timeout(1300);ev("typeof bfClose==='function'&&bfClose()")
+    ev("window.__k=setInterval(()=>{const p=(__T.games.K7QF||{}).players||{};for(const u in p)p[u].ts=Date.now();lastFix=Date.now()},700)")
+    pg.wait_for_timeout(1200)
+V={
+ 'start':lambda ev,pg:pg.wait_for_timeout(800),
+ 'lobby':lambda ev,pg:(game(ev,'u1','lobby'),go(ev,pg)),
+ 'lobbygast':lambda ev,pg:(game(ev,'u2','lobby'),go(ev,pg)),
+ 'hider':lambda ev,pg:(game(ev,'u2'),go(ev,pg)),
+ 'hunter':lambda ev,pg:(game(ev,'u1'),go(ev,pg)),
+ 'zuschauer':lambda ev,pg:(game(ev,'u7'),go(ev,pg)),
+ 'kopfgeld':lambda ev,pg:(game(ev,'u1',mode='bounty',extra="__T.games.K7QF.teams={1:{name:'Schattenkartell',col:0},2:{name:'Die Füchse',col:4}};"),go(ev,pg)),
+ 'zombie':lambda ev,pg:(game(ev,'u1',mode='zombie'),go(ev,pg)),
+ 'blatt':lambda ev,pg:(game(ev,'u2'),go(ev,pg),ev("gdShow('t:sh')"),pg.wait_for_timeout(500)),
+ 'lagebericht':lambda ev,pg:(game(ev,'u2'),go(ev,pg),ev("msg('ping','Ping!');blToggle()"),pg.wait_for_timeout(500)),
+ 'chat':lambda ev,pg:(game(ev,'u2'),go(ev,pg),ev("chToggle(true)"),pg.wait_for_timeout(500)),
+ 'rueckfrage':lambda ev,pg:(game(ev,'u2'),go(ev,pg),ev("void giveUp()"),pg.wait_for_timeout(500)),
+ 'ende':lambda ev,pg:(game(ev,'u2','over',extra="__T.games.K7QF.winner='hider';__T.games.K7QF.end=T;"),go(ev,pg)),
+}
+names=sys.argv[1:] or list(V)
+for n in names:
+    with app(390,844) as (pg,ev,errs):
+        V[n](ev,pg);pg.wait_for_timeout(400);pg.screenshot(path=OUT+'/ansicht_'+n+'.png')
+        print(n,'errors:',errs)

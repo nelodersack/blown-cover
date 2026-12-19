@@ -40,8 +40,8 @@ with app(init=BR%(json.dumps(json.dumps(LIST)),json.dumps(FILES)),width=412,heig
     ev("rlClose();rlOpen()");pg.wait_for_timeout(300);print('erneut gelesen:',ev("__reads")-n)
     assert ev("__reads")==n
     # kaputte Zeile antippen: kein Absturz, Meldung
-    ev("document.querySelectorAll('.rlr')[1].click()");pg.wait_for_timeout(300);print('kaputt:',ev("$('toast').innerText"))
-    assert 'nicht lesbar' in ev("$('toast').innerText") and not ev("!!RV")
+    ev("document.querySelectorAll('.rlr')[1].click()");pg.wait_for_timeout(300);print('kaputt:',ev("$('hint').innerText"))
+    assert 'nicht lesbar' in ev("$('hint').innerText") and not ev("!!RV")
     # Abspielen
     ev("document.querySelectorAll('.rlr')[3].click()");pg.wait_for_timeout(800)
     print('replay:',ev("!!RV"),ev("document.querySelector('#pb h2')&&document.querySelector('#pb h2').innerText"))

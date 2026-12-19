@@ -15,11 +15,11 @@ def setup(ev,me):
     ev("window.__k=setInterval(()=>{const p=__T.games.K7QF.players;for(const u in p)p[u].ts=Date.now();lastFix=Date.now();notify()},500)")
 def mv(ev,u,dn):  # Spieler u dn Meter nördlich von Lena
     ev(f"__T.games.K7QF.players.{u}.lat=47.0705+{dn}/111320;__T.games.K7QF.players.{u}.lng=15.4405;notify()")
-hud=lambda ev:ev("$('hud').innerText.replace(/\\n/g,' ')")
+hud=lambda ev:ev("$('dock').innerText.replace(/\\n/g,' ')")
 toasts=[]
 # ---------- Hider
 with app() as (pg,ev,errs):
-    ev("window.__ts=[];const _t=toast;toast=(x,...r)=>{__ts.push(x);return _t(x,...r)}")
+    ev("window.__ts=window.__MS=[]")
     setup(ev,'u2');pg.wait_for_timeout(1200);ev("bfClose()")
     its=ev("JSON.stringify(myItems(G))");print('Lena Items',its)
     tom=ev("JSON.stringify(myItems(G,'u4'))");print('Tom Items',tom)
@@ -27,18 +27,18 @@ with app() as (pg,ev,errs):
     assert {ta,tb}=={'bm','radar'},(ta,tb)
     assert ev("ddBm({code:'K7QF',rn:2},'d1')")==ev("ddBm(G,'d1')")
     assert ev("myItems(G).find(i=>i.id==='m1m').type")=='bm'
-    pb=ev("$('pb').innerText");print(pb.replace('\n',' | ')[:700])
+    pb=ev("(()=>{const d=document.createElement('div'),m=P()[uid],t=now();d.innerHTML=m.role==='hider'?gBonH(G,m,t)+gTaskH(G,t,m):gBonHu(G,t);return d.textContent})()");print(pb.replace('\n',' | ')[:700])
     assert 'Hunter-Radar' in pb and 'Belohnung: Hunter-Radar' in pb and 'DEINE BONI' in pb.upper()
     # Bonus-Knopf öffnet Erklärung + Bestätigung, ohne gleich einzusetzen
-    ev("document.querySelector('button.gb').click()");pg.wait_for_timeout(300)
-    gd=ev("$('gd').innerText");print('Fenster:',gd.replace('\n',' | '));assert 'Jetzt einsetzen' in gd and 'Später' in gd
+    ev("document.querySelector('#dock button.bn').click()");pg.wait_for_timeout(300)
+    gd=ev("$('gd').innerText");print('Fenster:',gd.replace('\n',' | '));assert 'Jetzt einsetzen' in gd
     assert not ev("(__T.games.K7QF.players.u2.used||{}).d1a"),'nicht ohne Bestätigung einsetzen'
     ev("[...$('gd').querySelectorAll('button')].find(b=>b.innerText==='Später').click()");pg.wait_for_timeout(200);assert not ev("!!$('gd')")
     assert 'Satellitenbild und Hunter-Radar' in ev("tkInfo(G.s,'d1',G.tasks.d1)[1]")
     assert 'Hunter-Radar oder Satellitenbild' in ev("tkInfo(G.s,'m1',G.tasks.m1)[1]")
     print('R/T auto',ev("[bmRv(G.s),bmTv(G.s)]"));assert ev("[bmRv(G.s),bmTv(G.s)]")==[100,120]
     mv(ev,'u1',300)
-    ev("useBm('m1m')");pg.wait_for_timeout(1500);ev("$('panel').classList.add('c');map.setView([47.0705,15.4405],17,{animate:false})");pg.wait_for_timeout(600)
+    ev("useBm('m1m')");pg.wait_for_timeout(1500);ev("map.setView([47.0705,15.4405],17,{animate:false})");pg.wait_for_timeout(600)
     print('HUD',hud(ev));assert 'Radar · 0 Gegner' in hud(ev)
     assert ev("!!document.querySelector('.leaflet-overlay-pane svg.bmr')") and not ev("document.querySelector('.leaflet-overlay-pane svg.bmr').classList.contains('hit')")
     shot(pg,'radar_such.png')
@@ -52,7 +52,7 @@ with app() as (pg,ev,errs):
     ts=ev("__ts.filter(x=>/Radar/.test(x))");print('Meldungen',ts)
     assert ts[0].startswith('Hunter-Radar aktiv') and any('2 Hunter' in x for x in ts) and ts[-1]=='Hunter-Radar: niemand mehr in der Nähe'
     # zweites Radar nicht gleichzeitig
-    ev("__ts=[]");ev("useBm('d1a')");assert 'Radar läuft noch' in ev("__ts")
+    ev("__ts=window.__MS=[]");ev("useBm('d1a')");assert 'Radar läuft noch' in ev("__ts")
     # Neuladen: Startzeit aus LS
     ev("BM.id=null");pg.wait_for_timeout(1200);assert 'Radar · 0 Gegner' in hud(ev)
     # Ablauf
@@ -66,8 +66,8 @@ with app() as (pg,ev,errs):
     assert any(x.startswith('Immunität abgelaufen') for x in ev("__ts")),ev("__ts")
     # Meeting-Wahl: Knöpfe
     ev("__T.games.K7QF.tasks.m1={t0:Date.now()-1000,a:'u2',b:'u3',loc:{lat:47.072,lng:15.442},rr:0};notify()");pg.wait_for_timeout(800)
-    pb=ev("$('pb').innerText");assert 'Wähle deinen Bonus' in pb,pb
-    ev("[...$('pb').querySelectorAll('button.ggo')].find(b=>b.innerText==='Wählen').click()");pg.wait_for_timeout(300)
+    pb=ev("(()=>{const d=document.createElement('div'),m=P()[uid],t=now();d.innerHTML=m.role==='hider'?gBonH(G,m,t)+gTaskH(G,t,m):gBonHu(G,t);return d.textContent})()");assert 'Wähle deinen Bonus' in pb,pb
+    ev("gdShow('t:'+gTasks(G,now()).find(r=>r.i==='meet').id)");pg.wait_for_timeout(300)
     btn=ev("[...$('gd').querySelectorAll('button')].map(b=>b.innerText.replace(/\\n/g,' ')).join('|')");print('Meeting',btn)
     assert 'Hunter-Radar' in btn and 'Satellitenbild' in btn and 'Immunität' not in btn
     ev("[...$('gd').querySelectorAll('button.gopt')][1].click()");pg.wait_for_timeout(200)
@@ -77,10 +77,10 @@ with app() as (pg,ev,errs):
     print('errors:',errs[:5]);assert not [e for e in errs if 'PE:' in e]
 # ---------- Hunter
 with app() as (pg,ev,errs):
-    ev("window.__ts=[];const _t=toast;toast=(x,...r)=>{__ts.push(x);return _t(x,...r)}")
+    ev("window.__ts=window.__MS=[]")
     setup(ev,'u1');pg.wait_for_timeout(1500)
-    pb=ev("$('pb').innerText");print(pb.replace('\n',' | ')[:500]);assert 'Hider-Radar' in pb and 'Zeitbonus' in pb
-    ev("bfClose()");ev("document.querySelector('button.gb').click()");pg.wait_for_timeout(300);print(ev("$('gd').innerText").replace('\n',' | '))
+    pb=ev("(()=>{const d=document.createElement('div'),m=P()[uid],t=now();d.innerHTML=m.role==='hider'?gBonH(G,m,t)+gTaskH(G,t,m):gBonHu(G,t);return d.textContent})()");print(pb.replace('\n',' | ')[:500]);assert 'Hider-Radar' in pb and 'Zeitbonus' in pb
+    ev("bfClose()");ev("document.querySelector('#dock button.bn').click()");pg.wait_for_timeout(300);print(ev("$('gd').innerText").replace('\n',' | '))
     ev("[...$('gd').querySelectorAll('button')].find(b=>b.innerText==='Übernehmen').click()");pg.wait_for_timeout(600)
     assert ev("__T.games.K7QF.hb.u1.time.k")=='bm'
     # Lena 50 m, Max 80 m (immun), Tom weit weg

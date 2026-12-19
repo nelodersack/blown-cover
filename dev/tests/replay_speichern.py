@@ -22,7 +22,7 @@ with app(init=MK,width=412,height=915) as (pg,ev,errs):
     ev("window.__dl=0;rpDl=()=>{__dl++};0")
     ev(f"rpSave(mkRep('K7QF',2,{T}-86400000,42,'hider',2),0)");pg.wait_for_timeout(600)
     ev(f"rpSave(mkRep('K7QF',2,{T}-86400000,42,'hider',2),1)");pg.wait_for_timeout(300)
-    print('Browser-Download:',ev("__dl"),ev("$('toast').innerText"));assert ev("__dl")==1 and 'schon gespeichert' in ev("$('toast').innerText")   # gleiches Spiel nochmal → nicht doppelt, nach oben
+    print('Browser-Download:',ev("__dl"),ev("$('hint').innerText"));assert ev("__dl")==1 and 'schon gespeichert' in ev("$('hint').innerText")   # gleiches Spiel nochmal → nicht doppelt, nach oben
     ev("rlOpen()");pg.wait_for_timeout(600)
     rows=ev(ROWS);print('liste:',rows)
     assert rows.count('||')==1 and rows.startswith(ev("rlDate(%d-86400000)"%T)) and ev("bfName('K7QF',2)") in rows.split(' || ')[0]
@@ -48,8 +48,8 @@ with app(init=MK+BR,width=412,height=915) as (pg,ev,errs):
     ev("window.__dl=0;rpDl=()=>{__dl++};0")
     ev(f"window.f1=mkRep('K7QF',2,{T}-3600000,30,'hider',1);window.f2=mkRep('K7QF',2,{T}-3600000,30,'hider',2)")
     ev("rpSave(f1,0)");ev("rpSave(f1,0)");ev("rpSave(f1,1)");pg.wait_for_timeout(300)
-    print('Downloads nach 3× gleich:',ev("__dl"),'| Meldung:',ev("$('toast').innerText"))
-    assert ev("__dl")==1 and 'schon gespeichert' in ev("$('toast').innerText")
+    print('Downloads nach 3× gleich:',ev("__dl"),'| Meldung:',ev("$('hint').innerText"))
+    assert ev("__dl")==1 and 'schon gespeichert' in ev("$('hint').innerText")
     ev("rpSave(f2,1)");print('mit mehr Wegen:',ev("__dl"));assert ev("__dl")==2
     print('IndexedDB in der App:',ev("rlIdbOk()"));assert not ev("rlIdbOk()")
     ev("rlOpen()");pg.wait_for_timeout(300)
