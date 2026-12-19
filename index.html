@@ -3453,7 +3453,7 @@ function onData(){
   lgData();rpData();rotMode(!!G);document.body.classList.toggle('zm',zmb(G));document.body.classList.toggle('zmh',zmb(G)&&(P()[uid]||{}).role==='hunter');
   if(G&&G.status==='lobby'&&G.chk&&G.chk!==lastChk&&!(G.host===uid)){lastChk=G.chk;if(now()-G.chk<15000)fixNow()}
   if(!leaving&&code&&!P()[uid]){leaving=true;toast('Du wurdest aus der Runde entfernt');setTimeout(leave,1200);return}
-  if(G.status==='over')try{stEnd()}catch(e){}
+  if(G.status==='over')try{statEnd()}catch(e){}
   if(G.status==='over'&&G.players&&!onData.pc){onData.pc=1;pclean(1);if(FSH)db.ref(`fzp/${code}/${uid}`).remove().catch(()=>{});db.ref(`games/${code}/players/${uid}`).update({lat:null,lng:null}).catch(()=>{})}else if(G.status!=='over')onData.pc=0;
   if((G.rn||0)!==lastRn||!rstD){rstD=true;lastRn=G.rn||0;FSH=null;FSX=null;fsCand=null;ping=radar=xping=null;sping=null;lk={};lastK=0;zsK=null;lastTV='';lastHT=null;lastCT=null;netW=0;cand=[];hbPick=hbLive=null;wasOut=false;lastLv=0;lastXp=null;oaL=null;oaWarn=false;oaLast=-1;ddLock=0;endLock=0;evSeen=new Set();lastCm=null;cmWas=false;ozPrev=undefined;ozIn=false;hkOutMs=0;hkLT=0;hkLock=0;hkSP=undefined;onData.l=0;lastSig='';MK={};mkSeen=null;if(mkL){mkL.off();mkL=null}hidM=new Set();pclean();try{const sv=JSON.parse(LS['bp_'+code+'_'+lastRn]||'null');if(sv){ping=sv.ping||null;xping=sv.xping||null;lk=sv.lk||{}}}catch(e){}}
   if(G.status==='running'&&!onData.l){onData.l=1;lock()}
@@ -3919,7 +3919,7 @@ function stRound(g,endT){const pl=Object.values(g.players||{}).filter(isPl),R0=r
 function stMe(g,R0){const m=(g.players||{})[uid]||{},k=stKey(g);if(ST.k!==k)stLoad(k);
   const p={r:m.zt||m.role==='hider'?'x':'h',m:Math.round(ST.m),o:ST.o,g:ST.gp,j:ST.j||0,wf:ST.wf||0,a:NB?1:0,i:/iPhone|iPad/.test(navigator.userAgent)?1:0};
   if(m.zt)p.z=1;if(m.tm)p.tm=m.tm;const ct=m.zt||(m.state==='caught'?m.sT:0);if(ct)p.c=Math.round((ct-R0)/6e3)/10;return p}
-function stEnd(){const g=G;if(!g||g.status!=='over'||!stOn(g)||!g.startAt||!isPl(P()[uid]))return;const k=stKey(g),f='stw_'+code+'_'+k;
+function statEnd(){const g=G;if(!g||g.status!=='over'||!stOn(g)||!g.startAt||!isPl(P()[uid]))return;const k=stKey(g),f='stw_'+code+'_'+k;
   try{if(LS.getItem(f))return;LS.setItem(f,'1')}catch(e){}
   const c0=code,snap=JSON.parse(JSON.stringify(g)),endT=now(),base=`stats/${c0}/${k}`;
   try{db.ref(base+'/p').push(stMe(snap,rs(snap))).catch(()=>{})}catch(e){}
