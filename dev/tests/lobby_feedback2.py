@@ -16,11 +16,11 @@ with app(390,844) as (pg,ev,errs):
     print('errors:',errs);assert not [e for e in errs if 'PE:' in e]
 with app(390,844) as (pg,ev,errs):
     game(ev,'u1','lobby',mode='bounty',extra="__T.games.K7QF.teams={1:{name:'Schattenkartell',col:0},2:{name:'Die Füchse',col:4}};");go(ev,pg)
-    n1=int(ev("[...document.querySelectorAll('#dock .chip')].map(b=>b.innerText).find(x=>/Boni/.test(x))").split()[0])
+    n1=int(ev("document.querySelector('#dock .chip[data-k=bon] b').innerText").split()[0])
     ev("lobOpen('tasks',1)");pg.wait_for_timeout(300);assert ev("!!document.querySelector('#lob .tabs2.tks')")
     ev("ui.tks='hu';panel(1)");pg.wait_for_timeout(300);t=ev("$('lob').innerText");assert 'Informant' in t and ev("!!document.querySelector('#lob .infh svg')"),t
     ev("__T.games.K7QF.s.inf=false;notify()");pg.wait_for_timeout(600)
-    n2=int(ev("[...document.querySelectorAll('#dock .chip')].map(b=>b.innerText).find(x=>/Boni/.test(x))").split()[0]);print('Boni',n1,n2);assert n1-n2==2
+    n2=int(ev("document.querySelector('#dock .chip[data-k=bon] b').innerText").split()[0]);print('Boni',n1,n2);assert n1-n2==2
     ev("lobOpen('bon',1)");pg.wait_for_timeout(300)
     st=ev("[...document.querySelectorAll('#lob .mzi')].map(b=>b.querySelector('b').textContent+':'+(b.classList.contains('off')?'aus':'an'))");print(st)
     assert 'Abhören:aus' in st and 'Störsender:aus' in st

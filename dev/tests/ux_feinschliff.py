@@ -26,7 +26,7 @@ with app(390,844) as (pg,ev,errs):
     ev("document.querySelector('.lsw').click()");pg.wait_for_timeout(400);assert ev("__T.games.K7QF.players.u1.role")=='hider'
     # Dock: Spielerreihe + Chips (je Chip ein Blatt), eine Hauptaktion; nichts ragt über den Rand
     ev("subGo(null)");pg.wait_for_timeout(300)
-    n=ev("document.querySelectorAll('#dock .chip').length");print('Chips',n);assert n>=7
+    n=ev("document.querySelectorAll('#dock .chip').length");print('Chips',n);assert n>=6   # Rundenkarte: 6 Kacheln (19.12.)
     assert ev("document.querySelectorAll('#dock .pr .pv').length")==6 and ev("document.querySelector('#dock #stb').textContent").startswith('Spiel starten')
     assert ev("document.documentElement.scrollWidth<=innerWidth")
     shot(pg,'einstellungen')
@@ -86,7 +86,10 @@ with app(390,844) as (pg,ev,errs):
     shot(pg,'ende')
     ev("document.querySelector('#resb .rpb').click()");pg.wait_for_timeout(1200)
     assert ev("!!RV") and ev("$('res').style.display")=='none';print('Replay offen, Spuren',ev("RV.tr"));assert ev("RV.tr")=='short'
-    assert ev("!!document.querySelector('#top .vw')") and ev("document.querySelector('#top .vw').getBoundingClientRect().bottom<document.querySelector('#rvT').getBoundingClientRect().top")
+    # Handy: Blickwinkel als Pille im Kopf (Vorschlag 5, 19.12.), öffnet die Auswahl
+    assert ev("!!document.querySelector('#top .bw')") and not ev("!!document.querySelector('#top .vw')")
+    ev("document.querySelector('#top .bw').click()");pg.wait_for_timeout(300);assert ev("document.querySelectorAll('.bwl button').length")>=2
+    ev("document.querySelectorAll('.bwl button')[1].click()");pg.wait_for_timeout(300);assert ev("RV.view")!='all' and not ev("!!document.querySelector('.bwl')");ev("rvView('all')")
     pg.wait_for_timeout(1500);assert ev("!!RV")  # Tick darf das Replay nicht stören
     shot(pg,'replay')
     ev("rvSheet('an');rvTr('all')");pg.wait_for_timeout(300);assert 'ganz' in ev("document.querySelector('.rvtr').textContent")

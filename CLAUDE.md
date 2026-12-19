@@ -86,6 +86,7 @@ Eine neue Einstellung braucht: `FD` (oder Schalter), Standardwert (`DEF`/`PRE`/`
 - Aufgaben sind lila (`var(--task)` #7c6cff), Fang rot, Boni blau, Sichtbarkeit/Strafe orange (pulsierend).
 - Testmodus `#test`: Positionen per Kartenklick, `sessionStorage`, keine Signal-DQ durch andere. Schild `#tmb` links unter der Kopfleiste.
 - Wischbare Leisten (Selektoren in `HFS`) blenden über `hfAll`/`hfOne` (Klassen `hfr`/`hfl`) zum Rand aus; neue wischbare Leiste dort eintragen.
+- Lobby-Dock = Rundenkarte (`lobChips` → `.rk`/`.rkf`); Einladen `invOpen` (QR über `vendor/qrcode.js`, `qrLib`/`qrSvg`); Ergebnis-Siegerbild `sbHTML`/`sbBy`; Dock-Zeile Hider `dkHi`; Replay-Blickwinkel am Handy `#top .bw` → Blatt `bw` (`rvBwHTML`, `rvVwL`).
 - Startkarte: letzte Position aus `LS.lpos` (`LPOS`, sonst Graz), eigener Punkt `stDotSync` (aus `panel()`).
 
 ## Testen
