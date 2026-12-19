@@ -72,7 +72,7 @@ V={
  'ende':lambda ev,pg:(game(ev,'u2','over',extra="__T.games.K7QF.winner='hider';__T.games.K7QF.end=T;"),go(ev,pg)),
 }
 names=sys.argv[1:] or list(V)
-for n in names:
+for n in (names if __name__=='__main__' else []):
     with app(*((1280,720) if n=='replaypc' else (390,844))) as (pg,ev,errs):
         V[n](ev,pg);pg.wait_for_timeout(400);pg.screenshot(path=OUT+'/ansicht_'+n+'.png')
         print(n,'errors:',errs)

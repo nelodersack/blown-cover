@@ -140,7 +140,7 @@ button.zr{display:grid!important;grid-template-columns:30px 1fr auto;gap:10px;al
 .zs,.zc{width:20px;height:20px;display:grid;place-items:center;border:1.5px solid var(--task);color:var(--task);border-radius:6px}.zc{border-radius:50%;border-color:#4fb3f0;color:#4fb3f0}
 .zs .ic,.zc .ic{width:12px;height:12px}.zs.done{background:var(--task);color:#fff}.zc.done{background:#4fb3f0;color:#04121c}
 .zs.off,.zc.off{border-color:var(--line);color:var(--mut)}.zs.run{animation:hpPulse2 1.4s ease-in-out infinite}@keyframes hpPulse2{50%{background:#7c6cff55}}
-.zst{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid;white-space:nowrap}.zst.ok{color:var(--ok)}.zst.safe{color:#4fb3f0}.zst.hu{color:#4fb3f0}.zst.bad{color:var(--danger)}
+.zst{font:var(--t-sm6);white-space:nowrap}   /* F6 (Kritik 19.12.): Zustand als farbiger Text wie im Dock und in „Alle Spieler“ */.zst.ok{color:var(--ok)}.zst.safe{color:#4fb3f0}.zst.hu{color:#4fb3f0}.zst.bad{color:var(--danger)}
 .zd{padding:0 12px 10px 52px;font-size:12.5px;color:var(--mut);line-height:1.5}
 .tiles.t3{grid-template-columns:repeat(3,1fr);gap:6px}.tiles.t3 .tile{padding:9px 8px}.tiles.t3 .tile b{font-size:16px}.tiles.t3 .tile span{font-size:11.5px;line-height:1.3}
 .tile.zt.on{border-color:#58c322;box-shadow:inset 0 0 0 1px #58c322}
@@ -332,7 +332,7 @@ button.gb:active{transform:none;filter:none}button.gb .gci{transition:transform 
 #lgk{display:none}#lgk>i{display:none}#lgk.new>i{display:block}
 #blg .blf{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}#blg .blf::-webkit-scrollbar{display:none}
 #blg .blf button{flex:none;width:auto;min-height:var(--h-s);margin:0;font:var(--t-sm6);padding:0 12px;border-radius:var(--r-p);border:0;background:var(--panel2);color:var(--mut);display:flex;gap:6px;align-items:center}
-#blg .blf button.on{color:var(--bg);background:var(--fg)}#blg .blf .ic{width:14px;height:14px}
+#blg .blf button.on{color:var(--fg);background:var(--sel);box-shadow:inset 0 0 0 1.5px #c9c6c0}   /* F11: gewählt wie überall (Graphit mit Rand) */#blg .blf .ic{width:14px;height:14px}
 #blg .blr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff10;font:var(--t-sm)}#blg .blr:last-child{border-bottom:0}
 #blg .blr .t{width:40px;color:var(--mut);font:var(--t-sm);flex:none}
 #blg .blr>.ic{width:16px;height:16px;color:var(--c);flex:none}#blg .blr .x{flex:1;min-width:0}#blg .blr .x small{color:var(--mut)}
@@ -706,7 +706,7 @@ body.notop #rail{top:calc(10px + env(safe-area-inset-top,0px))}body.resv #rail{d
 #dock .st>button.tb{width:auto;color:var(--mut);background:none;padding:6px 2px;font:var(--t-sm6)}
 #dock .bons{display:flex;gap:7px;flex-wrap:nowrap}#dock .bons.n4{gap:5px}#dock .bons.n4 .bn{width:36px!important;height:36px}#dock .st .tx{min-width:118px}
 #dock .bn{width:var(--h-m)!important;height:var(--h-m);padding:0;border-radius:var(--r-m);background:var(--panel2);display:grid;place-items:center;color:var(--bon,#4fb3f0);position:relative;flex:none}
-#dock .bn.hu{color:var(--ac)}#dock .bn.tk{color:var(--task)}
+#dock .bn.hu{color:var(--fg)}#dock .bn.hu>i:not(.cd){min-width:0;width:12px;height:12px;padding:0;font-size:0;background:var(--ac);top:-3px;right:-3px}   /* F3 (Kritik 19.12.): Rot nur für die Hauptaktion; „neu“ als roter Punkt wie in der Kartenleiste */#dock .bn.tk{color:var(--task)}
 #dock .bn .cdr{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}#dock .bn .cdr path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 #dock .bn.cool{color:#5c6168}#dock .bn>i.cd{background:var(--panel2);color:var(--mut);font-variant-numeric:tabular-nums}#dock .bn.on{background:#4fb3f033}
 #dock .bn>i{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:var(--r-m);background:var(--bon,#4fb3f0);color:#04121c;font:var(--t-lab);font-style:normal;text-align:center;padding:0 4px;border:2px solid var(--panel)}
@@ -776,11 +776,13 @@ body.notop #rail{top:calc(10px + env(safe-area-inset-top,0px))}body.resv #rail{d
 /* Inhalte der Spiel-Blätter (#gd: Bonus, Aufgabe, Terminal, Informant, Meeting-Wahl): ältere Bausteine in der Sprache des Gerüsts */
 #gd .gdx button,#bnd .bnf button{width:100%;min-height:var(--h-l);margin:0;border:0;border-radius:var(--r-m);font:var(--t-btn);background:var(--task);color:#fff;padding:0 16px}
 #gd .gdx button.guse{background:var(--ac);color:#fff}#gd .gdx button.g{background:var(--panel2);color:var(--fg)}#gd .gdx button:disabled,#gd .gdx button.g[disabled]{background:var(--panel2);color:var(--mut)}
-#gd .gdx .row{display:flex;gap:8px}#gd .gdx .row>button{flex:1}#gd .gdx p,#gd .gdx small{font:var(--t-body)}#gd .gdx small.sub,#gd .gdx .mut{font:var(--t-sm);color:var(--mut)}
+#gd .gdx .row{display:flex;gap:8px}
+.mzkv{display:grid;margin:2px 0}.mzkv>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid #ffffff10;font:var(--t-sm);color:var(--mut)}.mzkv>div:last-child{border-bottom:0}
+.gkv{display:grid;margin:-2px 0 2px}.gkv>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff10;font:var(--t-body)}.gkv>div:last-child{border-bottom:0}.gkv span{color:var(--mut)}.gkv b{font:var(--t-body6);text-align:right}#gd .gdx .row>button{flex:1}#gd .gdx p,#gd .gdx small{font:var(--t-body)}#gd .gdx small.sub,#gd .gdx .mut{font:var(--t-sm);color:var(--mut)}
 #gd .gdx button.gopt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--panel2);color:var(--fg);min-height:60px;padding:10px 12px;border:2px solid transparent}#gd .gdx button.gopt.on{border-color:var(--fg)}
 #gd .gdx button.gopt b{font:var(--t-btn);display:block}#gd .gdx button.gopt small{font:var(--t-sm);color:var(--mut);display:block}
 #gd .gdx button.g[onclick="gdClose()"]{display:none}   /* Schließen/Später = Wischen oder Tippen daneben */
-#gd .gdx .tk,#gd .gdx .card{background:none;border:0;padding:0;display:grid;gap:10px}
+#gd .gdx .tk,#gd .gdx .card{background:none;border:0;padding:0;display:grid;gap:10px}.gdx .tk>br{display:none}
 /* Lobby (Etappe c): Spielerreihe .pr im Dock (Formen in Spielerfarbe mit Buchstabe, Gruppen Hunter | Hider bzw. Teams), Chips, Blätter .lob */
 #dock .pr{display:flex;align-items:center;gap:6px;min-height:38px;overflow:hidden;cursor:pointer}
 #dock .pr .grp{display:flex;align-items:center;gap:2px;padding:3px 5px;border-radius:var(--r-m);background:var(--panel2);flex:none;min-height:34px}
@@ -1106,7 +1108,10 @@ function resHTML(r,mode){if(r.m==='zombie')return zResHTML(r,mode);if(r.m==='bou
     li=a=>a.map(x=>`<div class=rp title="${esc(x.n)}${x.by?' · von '+esc(x.by):''}${x.lf?' · hat das Spiel verlassen':''}">${av(x)}<b>${esc(x.n)}</b><small class="${cl(x)}">${st(x)}</small></div>`).join('');
   const tile=(l,v,sub)=>`<div><small>${l}</small><b>${v}</b><span>${sub}</span></div>`;
   const rpOk=mode!=='prev'&&RP&&RP.snap,need=rpOk?rpNeed():[],nrp=rpOk?need.filter(k=>RP.got[k]||(k===uid&&RP.own.length)).length:0;
-  return `<h2>${T}</h2>`+bfRes(r)+(mode==='prev'?'<small style="display:block;text-align:center">Letzte Runde</small>':'')
+  const me=r.l.find(x=>x.u===uid),mys=me?(me.r==='hider'?(me.s==='alive'||me.s==='safe'?(r.w==='hider'?'Du hast überlebt':'Du warst bis zum Schluss frei')
+      :me.s==='caught'?'Du wurdest '+(me.t==null?'':me.t<0?'im Headstart ':'nach '+fmt(me.t)+' ')+'gefangen'+(r.w==='hider'?', dein Team hat trotzdem gewonnen':''):me.s==='quit'?'Du hast aufgegeben':'Du bist ausgeschieden')
+      :(by[me.n]?'Du hast '+by[me.n]+(by[me.n]>1?' Hider':' Hider')+' gefangen':'Du hast niemanden gefangen')+(r.w==='hunter'?', dein Team hat gewonnen':'')):'';   // F2 (Kritik 19.12.)
+  return `<h2>${T}</h2>${mys&&mode!=='prev'?`<p class=rsub>${mys}</p>`:''}`+bfRes(r)+(mode==='prev'?'<small style="display:block;text-align:center">Letzte Runde</small>':'')
     +sbHTML(hi.map(x=>({x,s:st(x),c:cl(x)==='bad'?'bad':'',off:!(x.s==='alive'||x.s==='safe')})))+sbBy(hu,'gejagt von')
     +`<div class=rhl>${tile('Hider frei',fr+' / '+hi.length,fr===hi.length?'alle durch':fr?'überlebt':'keiner')}${tile('Fänge',cg.length,top?esc(top[0])+(top[1]>1?' ×'+top[1]:''):'keine')}${r.tk&&r.tk[1]?tile('Aufgaben',r.tk[0]+' / '+r.tk[1],'erledigt'):tile('Hunter',hu.filter(x=>x.s==='alive').length+' / '+hu.length,'bis zum Ende')}</div>`
     +`<div class=rcols><div><small class=rh>Hider</small>${li(hi)}</div><div><small class=rh>Hunter</small>${li(hu)}</div></div>`
@@ -1125,7 +1130,9 @@ function zResHTML(r,mode){
   const zl=zs.slice().sort((a,b)=>(a.z==null?-1:a.z)-(b.z==null?-1:b.z)).map(x=>`<div class=rp>${av(x)}<b>${esc(x.n)}</b><small>${by[x.n]?by[x.n]+'×':'—'}${x.z==null?(p0.length===1?' · P0':' · Start'):''}</small></div>`).join('');
   const tile=(l,v,sub)=>`<div><small>${l}</small><b>${v}</b><span>${sub}</span></div>`;
   const rpOk=mode!=='prev'&&RP&&RP.snap,need=rpOk?rpNeed():[],nrp=rpOk?need.filter(k=>RP.got[k]||(k===uid&&RP.own.length)).length:0;
-  return `<h2>${T}</h2>`+bfRes(r)+(mode==='prev'?'<small style="display:block;text-align:center">Letzte Runde</small>':'')
+  const me=r.l.find(x=>x.u===uid),nb=me&&by[me.n]||0,mys=me?((me.z!=null?'Du wurdest nach '+fmt(Math.max(0,me.z))+' infiziert':me.r==='hunter'?'Du warst von Anfang an Zombie':(me.s==='alive'||me.s==='safe')?'Du hast überlebt':'Du bist ausgeschieden')
+      +(nb?' und hast '+nb+(nb>1?' Hider':' Hider')+' angesteckt':'')):'';   // F2 (Kritik 19.12.)
+  return `<h2>${T}</h2>${mys&&mode!=='prev'?`<p class=rsub>${mys}</p>`:''}`+bfRes(r)+(mode==='prev'?'<small style="display:block;text-align:center">Letzte Runde</small>':'')
     +sbHTML(rk.map(x=>({x,h:x.z!=null,z:x.z!=null,s:x.z!=null?'infiziert '+st(x):st(x),c:cl(x),off:!(x.z==null&&(x.s==='alive'||x.s==='safe'))})))+sbBy(p0,'Horde ab Start:',1)
     +`<div class=rhl>${tile('Überlebt',fr.length+' / '+orig.length,fr.length===1?'letzter Überlebender':fr.length?'durchgehalten':'keiner')}${tile('Infektionen',inf.length,'Hider umgedreht')}${tile('Meiste Infektionen',top?top[1]+'×':'—',top?esc(top[0]):'keiner')}</div>`
     +`<div class=rcols><div><small class=rh>Rangliste · überlebt bis</small>${li}</div><div><small class=rh>Zombies</small>${zl}</div></div>`
@@ -1434,7 +1441,7 @@ const KSN=5,KSU=14,KSBG='rgb(228,229,226)';
 const KSD={1:{n:'Gebäude hellgrau',b:'rgb(238,238,235)'},2:{n:'Gebäude dunkler als Untergrund',b:'rgb(214,215,211)'},
   3:{n:'Gebäude warmer Sandton',b:'rgb(237,232,222)'},4:{n:'Gebäude kühles Blaugrau',b:'rgb(221,226,233)'},5:{n:'Gebäude Greige, dunkler',b:'rgb(219,214,205)'}};
 Object.values(KSD).forEach(T=>{T.bg=KSBG;T.d=KSU});
-const KZ={c:'#e5484d',f:.07,nz:'#7a8696',m:'#000',mo:0};
+const KZ={c:'#e5484d',f:0,nz:'#7a8696',m:'#000',mo:.16};   // F8 (Manuel 19.12.): Zone innen klar, außen leicht abgedunkelt
 const KSL=/^(background|park|landuse_residential|landcover_wood|road_area_pier|road_pier)$/;
 function ksDk(c,d){const m=/^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(String(c).trim());return m?`rgb(${m.slice(1,4).map(v=>Math.max(0,v-d)).join(',')})`:c}
 function ksApply(st,T){(st.layers||[]).forEach(l=>{if(!KSL.test(l.id)||!l.paint)return;
@@ -2128,7 +2135,7 @@ function topReplay(){const g=RV.f.game,[nm,W]=rvTitle(),wd=RV.bt&&RV.wt?`<span c
   const wide=rvWide(),vw=RV.vw.length&&wide?`<div class=vw role=tablist aria-label=Blickwinkel>${RV.vw.map(v=>{const [lab,sh,n]=rvVwL(v);
       return`<button role=tab aria-selected="${RV.view===v}" class="${RV.view===v?'on':''}" onclick="rvView('${v}')">${sh}<span>${esc(lab)}</span>${n?`<b>${RV.tc[n]||0}</b>`:''}</button>`}).join('')}</div>`:'';
   const bw=RV.vw.length&&!wide?(()=>{const [lab,sh]=rvVwL(RV.view);return `<button class=bw onclick="rvSheet('bw')" aria-label="Blickwinkel: ${esc(lab)}">${sh||ic('eye')}<span>${esc(lab)}</span>${ic('chev')}</button>`})():'';
-  return `<div class="bar lob"><div class=nm><small>Replay der Runde, ${wd}${esc(W)}</small><b>${esc(nm)}</b></div>${bw}<button class=ib onclick="rvSheet('an')" aria-label="Ansicht">${ic('sliders')}</button>${G&&RP&&RP.snap?`<button class=ib onclick="rpSave(rpBuild(),1)" aria-label="Als Datei speichern">${ic('dl')}</button>`:''}<button class=ib onclick="rvClose()" aria-label="Replay schließen">${ic('x')}</button></div>`+vw}
+  return `<div class="bar lob"><div class=nm><small>${wide?'Replay der Runde, ':''}${wd}${esc(W)}</small><b>${esc(nm)}</b></div>${bw}<button class=ib onclick="rvSheet('an')" aria-label="Ansicht">${ic('sliders')}</button>${G&&RP&&RP.snap?`<button class=ib onclick="rpSave(rpBuild(),1)" aria-label="Als Datei speichern">${ic('dl')}</button>`:''}<button class=ib onclick="rvClose()" aria-label="Replay schließen">${ic('x')}</button></div>`+vw}
 function rvDock(){const f=RV.f,g=f.game,T=RV.T1-RV.T0,w=rvWin(),Y=t=>(t-RV.T0)/T*100,vis=RV.ev.filter(rvVis),stp=w>6e5?5:2;
   let mt='';for(let m=Math.ceil((RV.T0-g.R0)/6e4);g.R0+m*6e4<=RV.T1;m++){const x=Y(g.R0+m*6e4),b=m%stp===0;mt+=`<span class="mt${b?' b':''}" style="left:${x}%"></span>`+(b?`<span class=lb style="left:${x}%">${m}′</span>`:'')}
   return `<div class=rvr><button class=pb onclick="rvPlay()" aria-label="${RV.play?'Pause':'Abspielen'}">${ic(RV.play?'pause':'play')}</button><div class=tm><b id=rvTm></b><span> / ${g.s.dur}:00 · </span><span id=rvZn></span></div><button class=chip onclick="rvSpeed([1,2,5,10][([1,2,5,10].indexOf(RV.speed)+1)%4])" aria-label="Tempo">×${RV.speed}</button></div>
@@ -2701,6 +2708,9 @@ function rr(id){const k=G.tasks&&G.tasks[id];if(!k||isMt(id))return;if(id==='sh'
   db.ref(`games/${code}/tasks/${id}`).update({rr:n,loc:alt[n-1]})}
 function useImm(id,sec){const m=P()[uid]||{};if((m.immUntil||0)>now())return msg('bonus','Immunität läuft bereits','f');
   db.ref(`games/${code}/players/${uid}`).update({immUntil:now()+sec*1000,['used/'+id]:true}).then(()=>msg('bonus','Immunität aktiv'))}
+// F1 (Impeccable-Kritik 19.12.): Werte in Blättern als Zeilen „Bezeichnung … Wert“ statt im Fließtext
+const KV=rows=>'<div class=gkv>'+rows.filter(Boolean).map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')+'</div>';
+const RRB=(id,k)=>{const v=(k.rv||{}),el=rvEl(),n=el.filter(u=>v[u]).length;return `<button class="s g" onclick="rr('${id}')">${v[uid]?'Stimme zurücknehmen':'Ort nicht erreichbar?'} (${n} von ${el.length})</button>`};
 function hTasks(g,t){let h='';const T=g.tasks||{},im=g.s.imm||120;
   ['sh','ev'].forEach(id=>{const k=T[id];if(!k||t<k.t0)return;
     const d=pos?Math.round(D(pos,k.loc)):null,near=d!==null&&d<=40,ins=Object.keys(k.in||{}),
@@ -2708,20 +2718,20 @@ function hTasks(g,t){let h='';const T=g.tasks||{},im=g.s.imm||120;
     if(id==='sh'){const r=rankOf(k.in,uid);
       if(r)h+=`<div class=tk>${TH('home','Safehouse')}<small>Eingecheckt, Platz ${r}${r>2?': leider ohne Belohnung':''}.</small></div>`;
       else if(ins.length>=2)h+=`<div class=tk>${TH('home','Safehouse')}<small>Beide Plätze sind vergeben.</small></div>`;
-      else h+=`<div class=tk>${TH('home','Safehouse')}<small>Erreiche den markierten Ort vor den anderen. Frei: ${2-ins.length} von 2. Platz 1: Immunität ${fmt(im*1000)}, Platz 2: ${fmt(im*500)}.</small><br>${btn('Einchecken',"chk('sh')")} <button class="s g" onclick="rr('sh')">${(k.rv||{})[uid]?'Stimme zurücknehmen':'Ort unpassend'} (${rvEl().filter(u=>(k.rv||{})[u]).length}/${rvEl().length})</button><small>Der Ort wechselt nur, wenn alle Hider „unpassend“ wählen.</small></div>`}
-    else h+=`<div class=tk>${TH('exit','Evakuierung')}<small>Erreiche den markierten Ort und bestätige, dann bist du in Sicherheit.</small><br>${btn('Evakuierung bestätigen',"chk('ev')")} <button class="s g" onclick="rr('ev')">Ort unpassend</button></div>`});
+      else h+=`<div class=tk>${TH('home','Safehouse')}<small>Erreiche den markierten Ort vor den anderen.</small>${KV([['Freie Plätze',(2-ins.length)+' von 2'],['Platz 1','Immunität '+fmt(im*1000)],['Platz 2','Immunität '+fmt(im*500)]])}${btn('Einchecken',"chk('sh')")} ${RRB('sh',k)}<small class=sub>Stimmen alle Hider zu, wird ein neuer Ort gewählt.</small></div>`}
+    else h+=`<div class=tk>${TH('exit','Evakuierung')}<small>Erreiche den markierten Ort und bestätige, dann bist du in Sicherheit.</small><br>${btn('Evakuierung bestätigen',"chk('ev')")} ${RRB('ev',k)}</div>`});
   Object.keys(T).filter(isDd).sort().forEach(id=>{const k=T[id];if(t<k.t0)return;
     const mA=k.a===uid,mB=k.b===uid;if(!mA&&!mB)return;
     const d=pos?Math.round(D(pos,k.loc)):null,near=d!==null&&d<=40,
       btn=(txt,fn)=>`<button ${near?'':'class=g disabled'} onclick="${fn}">${txt}${near?'':(d===null?' (warte auf GPS)':' (noch '+d+' m)')}</button>`,
       bo=bonOn(g)&&!k.sol,mine=bonOn(g)?(myItems(g).find(i=>i.id===id+(mA?'a':'b'))||null):null,
-      rw=bo?(mA?' Belohnung: per Zufall Hunter-Radar oder Satellitenbild, dein Partner bekommt den anderen.':' Belohnung: der Bonus, den dein Informant nicht bekommen hat.'):'',H=x=>`<div class=tk>${TH('box','Dead Drop')}<small>${x[0]}</small>${x[1]?'<br>'+x[1]:''}</div>`;
+      rw=bo?KV([['Belohnung',mA?'Hunter-Radar oder Satellitenbild':'der andere Bonus'],mA?['','dein Partner bekommt den anderen']:null]):'',H=x=>`<div class=tk>${TH('box','Dead Drop')}<small>${x[0]}</small>${x[1]?x[1]:''}</div>`;
     if(k.ex)h+=H(['Verfallen: Dein Partner wurde gefangen und es gibt keinen Ersatz. Du hast keine Aufgabe mehr.']);
     else if(k.fin||k.pick||(mA&&k.dep))h+=H([(mA&&k.dep?'Dossier abgelegt. Aufgabe erledigt.':mB&&k.pick?'Dossier geöffnet. Aufgabe erledigt.':'Aufgabe erledigt.')+(mine?' Deine Belohnung: '+ITN(mine)+'.':'')]);
     else if(k.sol===uid)h+=H([solTx(g,k),btn('Bestätigen',`chk('${id}')`)]);
-    else if(mA)h+=H(['Deponiere den Datenträger am markierten Ort.'+rw,btn('Deponieren',`chk('${id}')`)+` <button class="s g" onclick="rr('${id}')">Ort unpassend</button>`]);
+    else if(mA)h+=H(['Deponiere den Datenträger am markierten Ort.',rw+btn('Deponieren',`chk('${id}')`)+` ${RRB(id,k)}`]);
     else if(!k.dep)h+=H(['Warte, bis dein Informant den Datenträger deponiert hat.']);
-    else h+=H([(k.cmp?cmpTx(g)+' ':'')+'Der Datenträger liegt bereit. Hole ihn am markierten Ort ab.'+rw,btn('Abholen',`chk('${id}')`)])});
+    else h+=H([(k.cmp?cmpTx(g)+' ':'')+'Der Datenträger liegt bereit. Hole ihn am markierten Ort ab.',rw+btn('Abholen',`chk('${id}')`)])});
   Object.keys(T).filter(isMt).sort().forEach(id=>{const k=T[id];if(t<k.t0)return;const mA=k.a===uid,mB=k.b===uid;if(!mA&&!mB)return;
     const o=mA?k.b:k.a,on=esc((P()[o]||{}).name||'Partner'),H=x=>`<div class=tk>${TH('meet','Meeting')}<small>${x[0]}</small>${x[1]?'<br>'+x[1]:''}</div>`,
       bon=bonOn(g)&&!k.sol,CH={bm:'Hunter-Radar',rad:'Satellitenbild',imm:'Immunität '+fmt((g.s.imm||120)*1000)};
@@ -2742,7 +2752,7 @@ const isSpec=m=>!!m&&!!m.role&&!!m.state&&m.state!=='alive';
 function specView(g,t){const T=g.tasks||{},ex=ui.specX||(ui.specX={}),sq=(i,c,l)=>`<span class="zs ${c}" title="${l}">${ic(i)}</span>`,ci=(i,c,l)=>`<span class="zc ${c}" title="${l}">${ic(i)}</span>`;
   const row=(u,p,st,sc,icons,det)=>`<button class="zr${ex[u]?' on':''}" onclick="ui.specX['${u}']=!ui.specX['${u}'];panel(1)" aria-expanded="${!!ex[u]}"><span class=av style="background:${colOf(u)};color:${inkOf(u)}">${esc(String(p.name||'?')[0].toUpperCase())}</span><span class=zn><b>${esc(p.name)}</b><span class=zi>${icons||'<small>keine Aufgabe</small>'}</span></span><span class="zst ${sc}">${st}</span></button>${ex[u]&&det?`<div class=zd>${det}</div>`:''}`;
   const hs=Object.entries(P()).filter(([k,p])=>p.role==='hider'),hu=Object.entries(P()).filter(([k,p])=>p.role==='hunter').sort((a,b)=>(a[1].zt||0)-(b[1].zt||0)),fr=hs.filter(([k,p])=>p.state==='alive').length;
-  let h=`<small class=mut style="margin-top:-6px">Tippe auf eine Person für Details. <span class="zs" style="display:inline-grid;vertical-align:-4px"></span> Aufgabe <span class="zc" style="display:inline-grid;vertical-align:-4px"></span> Bonus, gefüllt = erledigt bzw. eingesetzt.</small>`;
+  let h=`<small class=mut style="margin-top:-6px">Tippe auf eine Person für Details. Gefüllte Symbole sind erledigt bzw. eingesetzt.</small>`;
   h+=`<div class=gh><span>Hider · ${fr} frei</span></div><div class=grp>`+hs.map(([u,p])=>{
     const st=p.state==='alive'?'frei':p.state==='caught'?'gefangen':p.state==='safe'?'in Sicherheit':p.state==='quit'?'aufgegeben':'Signal weg',tk=[];let ic_='';
     Object.entries(T).forEach(([id,k])=>{
@@ -3340,7 +3350,7 @@ function pgTasks(g){const s=g.s,sv=md(g)!=='mission',bo=bonOn(g),T=s.dur||60,it=
   if(sv){if(s.shOn)add(s.shT||0,'shT',(s.shT||0)+'′','home','Safehouse',swb('Safehouse',1,"setB('shOn','0')"),rw('Immunität für Platz 1 und 2'),pop('shT','Safehouse ab'));else off.push(['Safehouse','home',"setB('shOn','1')"])}
   else add(T-(s.evT||0),null,(T-(s.evT||0))+'′','exit','Evakuierung','',`<small>in den letzten ${chp('evT')}</small>`,pop('evT','Evakuierung in den letzten'));
   if(s.hk)add(sv_('hkS'),'hkS',sv_('hkS')+'′','hack','Terminal',swb('Terminal',1,'setHk(0)'),`<small class=rw>Gelingt der Hack, sehen die Hider die Hunter live. Scheitert er, bekommen die Hunter ein Sperrgebiet.</small>`,
-    `<p class="mzs s">Zone ${chp('hkZ')}, allein ${chp('hkT')} hacken, ${chp('hkN')} Versuche. Gegenüberwachung ${chp('hkR')}, Sperrgebiet ${chp('ozR')}.</p>`+pop('hkS','Terminal ab')+['hkZ','hkT','hkN','hkR','ozR'].map(q=>pop(q)).join(''));
+    `<div class=mzkv>${[['Zone (Radius)','hkZ'],['Hackdauer allein','hkT'],['Versuche','hkN'],['Gegenüberwachung','hkR'],['Sperrgebiet (Radius)','ozR']].map(([l,k])=>`<div><span>${l}</span>${chp(k)}</div>`).join('')}</div>`+pop('hkS','Terminal ab')+['hkZ','hkT','hkN','hkR','ozR'].map(q=>pop(q)).join(''));
   else off.push(['Terminal','hack','setHk(1)']);
   it.sort((a,b)=>a.t-b.t);
   const nh=plGet()?balRoster().X:Object.values(P()).filter(p=>p.role==='hider'&&!p.w).length,pr=(s.ddN||0)+(s.mtN||0),nT=(sv?(s.shOn?1:0):1)+pr+(s.hk?1:0);
@@ -3528,7 +3538,7 @@ function dkState(g,m,t,run){const st=TS.st.filter(x=>!x.two),two=TS.st.filter(x=
   const fm=run&&fsOn(g)?fsHunt(g,t):null;if(fm)return[`${esc((P()[fm.h]||{}).name||'?')} festgesetzt · ${cdT(fm.t+fsTv(g),'')}`,'Hin da, bevor die Zeit abläuft','var(--xping)'];
   const nf=Object.values(g.catches||{}).filter(c=>c&&c.status==='done'&&c.hunter===uid).length;
   if(bty(g)&&m.tm){const r=tmRank(g),i=r.findIndex(x=>x.n===m.tm),me=r[i]||{f:0},o=r.find(x=>x.n!==m.tm);
-    return[`<em style="color:${tmCols(g)[m.tm]!=null?PAL[tmCols(g)[m.tm]%12]:'var(--fg)'}">${esc(tmName(g,m.tm))}</em> · ${me.f} ${me.f===1?'Fang':'Fänge'}`,sub2||(r.length>1?`Platz ${i+1}`+(o?` · ${esc(o.name)}: ${o.f}`:''):''),'var(--fg)']}
+    return[`<em style="color:${tmCols(g)[m.tm]!=null?PAL[tmCols(g)[m.tm]%12]:'var(--fg)'}">${esc(tmName(g,m.tm))}</em>`,sub2||(`${me.f} ${me.f===1?'Fang':'Fänge'}`+(r.length>1?` · Platz ${i+1}`+(o?` · ${esc(o.name)}: ${o.f}`:''):'')),'var(--fg)']}   // F5: Fänge in die Unterzeile, Teamname bleibt lesbar
   const mt=Object.entries(P()).filter(([k,p])=>k!==uid&&p.role==='hunter'&&isPl(p)).map(([k,p])=>esc(p.name));
   return[`${HN(g)} · ${nf} ${nf===1?'Fang':'Fänge'}`,sub2||(t<rs(g)?cdT(rs(g),'Start in '):mt.length?'mit '+mt.join(', '):''),'var(--fg)']}
 function dockRun(g,m,t,host,run){
@@ -3809,10 +3819,10 @@ function hkHCard(g,t,m){const H=hkSt(g,t);if(!H||!H.seen)return'';const k=H.k,Z=
       else if(ho)h+=`<div class=tk>${TH('live','Gegenüberwachung')}<small>${esc((P()[ho]||{}).name||'?')} hält die Gegenüberwachung.</small></div>`}
     return h}
   if(H.run){const a=H.run,me=a.p&&a.p[uid],gone=a.x&&a.x[uid],pr=hkProg(g,a,t),hs=hkNames(a);
-    if(me&&!gone)return C([`Du hackst das Terminal. Bleib in der Terminal-Zone (Radius ${Z} m)! Wer sie länger als 10 s verlässt, scheidet aus und ist ${g.s.hbL||60} s sichtbar. Mit einem Helfer geht es schneller.`,hkBar(pr)+`<small>${Math.round(pr*100)} % · Hacker: ${hs||'–'}</small>`]);
+    if(me&&!gone)return C([`Du hackst das Terminal. Bleib in der Terminal-Zone! Mit einem Helfer geht es schneller.`,KV([['Zone','Radius '+Z+' m'],['Länger als 10 s draußen',`scheidet aus, ${g.s.hbL||60} s sichtbar`]])+hkBar(pr)+`<small>${Math.round(pr*100)} % · Hacker: ${hs||'–'}</small>`]);
     if(me&&gone)return C([`Du bist aus diesem Versuch ausgeschieden.`,hkBar(pr)+`<small>${Math.round(pr*100)} % · Hacker: ${hs||'–'}</small>`]);
     return C([`${hs||'Ein Hider'} hackt gerade. Hilf mit, dann geht es 50 % schneller. Für dich gilt dasselbe: Immunität endet, keine Pings, Zone nicht verlassen.`,hkBar(pr)+`<small>${Math.round(pr*100)} %</small><br>`+btn('Mithelfen','hkJoin()')])}
-  if(H.open)return C([`Betrete die Terminal-Zone (Radius ${Z} m) und starte den Hack. Er dauert ${fmt(hkTv(g)*1000)}. Die Hunter kennen die Zone und sehen den Fortschritt. Belohnung: Immunität und die Gegenüberwachung. Versuch ${H.n+1} von ${hkNv(g)}, möglich noch ${fmt(hkLast(g)-t)}.`,btn('Hacken starten','hkJoin()')]);
+  if(H.open)return C([`Betrete die Terminal-Zone und starte den Hack. Die Hunter kennen die Zone und sehen den Fortschritt.`,KV([['Dauer',fmt(hkTv(g)*1000)],['Zone','Radius '+Z+' m'],['Versuch',(H.n+1)+' von '+hkNv(g)],['Möglich noch',cdT(hkLast(g),'')],['Belohnung','Immunität + Gegenüberwachung']])+btn('Hacken starten','hkJoin()')]);
   return ''}
 function hkHunterCard(g,t,m){const H=hkSt(g,t);if(!H)return'';const k=H.k,Z=hkZv(g);let h='';
   const C=x=>`<div class=tk>${TH('hack','Terminal-Zone')}<small>${x[0]}</small>${x[1]?'<br>'+x[1]:''}</div>`;

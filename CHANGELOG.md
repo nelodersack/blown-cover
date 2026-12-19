@@ -289,3 +289,17 @@ Die in Firebase veröffentlichten Regeln liegen als **`database.rules.json` im Z
 ## 19.12. – DESIGN.md, PRODUCT.md bestätigt (Zweig design)
 - `PRODUCT.md`: Manuels Antworten eingetragen (Grundgefühl „Einsatzzentrale“, Geschichte nicht auf Krampf; auf keinen Fall KI-Look, überfüllt, allzu bunt, uneinheitlich; Lesbarkeit in der Sonne im Hinterkopf, kein eigenes Ziel).
 - `DESIGN.md` (Impeccable „document“, Scan von §CSS-BASIS/§CSS-GERUEST): Tokens, Leitbild „Die Einsatzzentrale“, Regeln (eine Aktionsfarbe, Farbe = Bedeutung, acht Schriftstufen, Schatten nur über der Karte), Komponenten, Do's und Don'ts. Ohne `.impeccable/design.json` (nur für Impeccables Live-Browser nötig).
+
+## 19.12. – Impeccable-Kritik umgesetzt (Zweig design)
+Kritik über alle Bildschirme (28/40), Manuels Auswahl: alle Befunde, F8 nach Mockup „außen leicht“.
+- F1 Aufgaben-Blätter im Spiel: Werte als Zeilen „Bezeichnung … Wert“ (`KV`, `.gkv`) statt Fließtext – Terminal (Dauer, Zone, Versuch, Möglich noch mit `cdT`, Belohnung; beim Hacken Zone/Regel), Safehouse (Freie Plätze, Platz 1/2), Dead Drop (Belohnung).
+- F2 Ergebnis Untertauchen/Mission/Zombie: persönliche Zeile unter der Siegerzeile („Du hast überlebt“, „Du wurdest nach m:ss gefangen, dein Team hat trotzdem gewonnen“, „Du hast n Hider gefangen“, Zombie „infiziert/angesteckt“).
+- F3 Hunter-Boni-Symbol im Dock hell statt rot, „neu“ als roter Punkt.
+- F4 Replay am Handy: Kopf zeigt nur „Sieg: …“ (PC unverändert).
+- F5 Kopfgeld-Dock: Fänge in die Unterzeile, Teamname bleibt lesbar.
+- F6 Zuschauer-Blatt: Zustände als farbiger Text ohne Rahmen. F10: Legende in Worten.
+- F7 Lobby „Aufgaben“ → Terminal: fünf Werte als Zeilen (`.mzkv`) statt Satz.
+- F8 Zone innen klar, außen leicht abgedunkelt (`KZ.f=0`, `KZ.mo=.16`); Replay/Intro zeigen die Zone damit nur als Ring. Mockup-Werkzeug `dev/design/zone_mockup.py` (`ansicht.py` lässt sich jetzt importieren).
+- F9 „Ort unpassend“ → „Ort nicht erreichbar? (n von m)“, Hinweis „Stimmen alle Hider zu, wird ein neuer Ort gewählt.“ (`RRB`). Spielregeln-PDF (`content.py`) beim nächsten PDF-Bau nachziehen.
+- F11 Lagebericht-Filter: gewählt = Graphit mit Rand wie überall.
+- Tests: aufgaben_solo, aufgaben_popup, hacking_*, zombie, kopfgeld(_replay), lagebericht, zuschauer_meeting, einstellungen_vollstaendig, lobby_boni, panel_ruhe, ux_feinschliff, durchsicht, informanten, zone_schrumpfen, lobby_feedback2 grün.
