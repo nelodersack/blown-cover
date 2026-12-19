@@ -224,3 +224,16 @@ Die in Firebase veröffentlichten Regeln liegen als **`database.rules.json` im Z
 
 ## 168 – Design: Testmodus – Standort per Kartenklick geht wieder (19.12.)
 - Der Klick-Handler der Karte fragte noch das entfernte Ziehpanel ab (`$('panel')` = null) und brach mit einem Fehler ab, bevor er im Testmodus den Standort setzte. Abfrage entfernt. Test `test_klick` (Lobby und Spiel).
+
+## 169 – Design: Feedback 2 (19.12.)
+- „Spiel starten“ ohne Spielerzahl (steht schon in der Spielerreihe).
+- Aufgabenknopf im Dock ohne Entfernung, sobald man im Radius ist (Aktion steht an).
+- Ergebnis → „Alle Spieler“: saubere Liste je Gruppe (Form · Name, darunter „von …“ · Ergebnis rechts).
+- Kopfgeld-Lobby: Aufgaben-Blatt mit Reitern Hider | Hunter (`ui.tks`); Hunter-Reiter zeigt den Informanten mit Kartensymbol und seine Einstellungen; Aufgaben-Chip zählt den Informanten mit.
+- Boni-Chip zählt im Kopfgeld Abhören und Störsender mit; beide bleiben im Boni-Blatt sichtbar und sind ohne Informanten ausgegraut.
+- Trennung von Zahlen: „Platz 2 · Agentur 1: 0“, Safehouse-Text „Platz 1: 1:00, Platz 2: 0:30“.
+- Dock: Bei Schutz, Sichtbarkeit usw. bleibt die Rolle stehen („Hider · geschützt · 1:28“), darunter der nächste Ping.
+- Informant erscheint für Hunter schon im Dock, sobald er auf der Karte ist (ausgegraut, Fenster mit Entfernung und „Auf der Karte zeigen“ `infGo`); in Reichweite wie bisher „neu“ mit „Informant treffen“.
+- Abhören: abgehörte Hunter pulsieren dreieckig (Marker `huab`, nur beim abhörenden Team).
+- Ergebnis: Alle dürfen sofort „Zur Lobby“ (die Regeln erlaubten das schon), der Hinweis „… kann eine neue Runde starten“ entfällt.
+- Tests: neu `lobby_feedback2`, angepasst `informanten`, `lobby_feedback`; Ansichten `endespieler`, `kopfgeldaufgaben`, `kopfgeldinformant`, `geschuetzt`.

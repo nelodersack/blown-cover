@@ -45,6 +45,10 @@ V={
  'replay':lambda ev,pg:(ev("rvLoad(%s)"%open(OUT+'/blowncover_replay_DEMO-KOPFGELD.json').read()),pg.wait_for_timeout(1500),ev("RV.t=RV.T0+(RV.T1-RV.T0)*.55;rvDraw()"),pg.wait_for_timeout(500)),
  'replaypc':lambda ev,pg:V['replay'](ev,pg),
  'replayehrungen':lambda ev,pg:(V['replay'](ev,pg),ev("rvSheet('aw')"),pg.wait_for_timeout(500)),
+ 'endespieler':lambda ev,pg:(V['ende'](ev,pg),ev("resAll()"),pg.wait_for_timeout(500)),
+ 'kopfgeldaufgaben':lambda ev,pg:(game(ev,'u1','lobby',mode='bounty',extra="__T.games.K7QF.teams={1:{name:'Schattenkartell',col:0},2:{name:'Die Füchse',col:4}};"),go(ev,pg),ev("ui.tks='hu';lobOpen('tasks',1)"),pg.wait_for_timeout(500)),
+ 'kopfgeldinformant':lambda ev,pg:(game(ev,'u1',mode='bounty',extra="__T.games.K7QF.teams={1:{name:'Schattenkartell',col:0},2:{name:'Die Füchse',col:4}};__T.games.K7QF.s.inf=true;__T.inf={K7QF:{1:{t:T-5000,lat:47.0700,lng:15.4440,by:'u1',tm:1,b:'ab',u:T-2000},2:{t:T-5000,lat:47.0735,lng:15.4400}}};"),go(ev,pg)),
+ 'geschuetzt':lambda ev,pg:(game(ev,'u2',extra="__T.games.K7QF.players.u2.immUntil=T+90000;"),go(ev,pg)),
  'ende':lambda ev,pg:(game(ev,'u2','over',extra="__T.games.K7QF.winner='hider';__T.games.K7QF.end=T;"),go(ev,pg)),
 }
 names=sys.argv[1:] or list(V)

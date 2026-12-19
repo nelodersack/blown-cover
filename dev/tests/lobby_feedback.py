@@ -35,6 +35,6 @@ with app(390,844) as (pg,ev,errs):
 with app(390,844) as (pg,ev,errs):
     game(ev,'u1','lobby',mode='bounty',extra="__T.games.K7QF.teams={1:{name:'Schattenkartell',col:0},2:{name:'Die Füchse',col:4}};");go(ev,pg)
     t=ev("$('dock').innerText");assert ' Teams' not in t and 'Informant' not in t,t
-    ev("lobOpen('tasks',1)");pg.wait_for_timeout(300);assert 'Informanten' in ev("$('lob').innerText")
+    ev("ui.tks='hu';lobOpen('tasks',1)");pg.wait_for_timeout(300);assert 'Informanten' in ev("$('lob').innerText")
     ev("lobOpen('bon',1)");pg.wait_for_timeout(300);t=ev("$('lob').innerText");assert 'Abhören' in t and 'Störsender' in t
     print('errors:',errs[:5]);assert not [e for e in errs if 'PE:' in e]
