@@ -240,3 +240,7 @@ Die in Firebase veröffentlichten Regeln liegen als **`database.rules.json` im Z
 
 ## 170 – Design: Informant als Raute (19.12.)
 - Kartensymbol des Informanten wie im Prototyp: dunkle Raute mit weißem Rand und weißem Agenten-Symbol (`shape('inf')`), damit auch im Replay und im Kopfgeld-Aufgabenblatt.
+
+## 171 – Feinschliff: Bestandsaufnahme (19.12., nur `dev/`)
+- `dev/design/ansicht.py`: weitere Ansichten (Lobby-Blätter Modus/Dauer/Aufgaben/Mehr/Regeln, Fang-Raster, Fang-Alarm, Aufgabenliste, Terminal, Bonusblatt, Replay-Blätter, Kopfgeld-Ergebnis, Replay-Liste).
+- `dev/design/feinschliff.py` + `feinschliff_vorlage.html`: Abhakliste mit Bildausschnitten (21 Punkte: 8 Fehler, 6 Uneinheitlichkeiten, 7 Geschmacksfragen) → `dev/out/feinschliff/index.html`. Vorher HD-Screenshots: `DSF=2 MAP=1`, je Ansicht nach `dev/out/hd/<name>.png`. Als Artifact „Blown Cover Feinschliff“ an Manuel; er kreuzt an, nur das wird umgesetzt.
