@@ -54,7 +54,7 @@ with app(init=BR%(json.dumps(json.dumps(LIST)),json.dumps(FILES)),width=412,heig
 with app(init=BR%(json.dumps('[]'),'{}'),width=412,height=915) as (pg,ev,errs):
     pg.wait_for_timeout(300);ev("rlOpen()");pg.wait_for_timeout(300)
     t=ev("__ui().innerText");print('leer:',t.replace('\n',' | '))
-    assert 'Noch keine Replays' in t and 'Andere Datei öffnen' in t
+    assert 'Noch keine Replays' in t and 'Replay-Datei öffnen' in t
     shot(pg,'replay_liste_leer.png');e2=errs[:]
 
 # ohne Bridge (Browser): Liste „Zuletzt abgespielt“; ohne IndexedDB: Dateiauswahl wie bisher

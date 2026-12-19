@@ -84,7 +84,9 @@ Eine neue Einstellung braucht: `FD` (oder Schalter), Standardwert (`DEF`/`PRE`/`
 - Jeder Client prüft gemeinsame Ereignisse selbst (Spielende, Fang-Timeout, Hacking-Versuchsende); das erste gültige Schreiben gewinnt, Locks wie `endLock` verhindern Doppel-Schreiben.
 - `panel()` verteilt nur; Kopfleiste, Dock und Blätter vergleichen ihr fertiges HTML und zeichnen nur bei Änderung neu. Keine Zeit-Takte ins HTML (Countdowns über `cdT`), sonst baut sich das Dock jede Sekunde neu (Test `panel_ruhe`).
 - Aufgaben sind lila (`var(--task)` #7c6cff), Fang rot, Boni blau, Sichtbarkeit/Strafe orange (pulsierend).
-- Testmodus `#test`: Positionen per Kartenklick, `sessionStorage`, keine Signal-DQ durch andere.
+- Testmodus `#test`: Positionen per Kartenklick, `sessionStorage`, keine Signal-DQ durch andere. Schild `#tmb` links unter der Kopfleiste.
+- Wischbare Leisten (Selektoren in `HFS`) blenden über `hfAll`/`hfOne` (Klassen `hfr`/`hfl`) zum Rand aus; neue wischbare Leiste dort eintragen.
+- Startkarte: letzte Position aus `LS.lpos` (`LPOS`, sonst Graz), eigener Punkt `stDotSync` (aus `panel()`).
 
 ## Testen
 - `sh dev/check.sh` prüft die JS-Syntax und führt alle Tests in `dev/tests/` aus. `sh dev/check.sh syntax` prüft nur die Syntax, `sh dev/check.sh replay` führt nur passende Tests aus.

@@ -244,3 +244,27 @@ Die in Firebase veröffentlichten Regeln liegen als **`database.rules.json` im Z
 ## 171 – Feinschliff: Bestandsaufnahme (19.12., nur `dev/`)
 - `dev/design/ansicht.py`: weitere Ansichten (Lobby-Blätter Modus/Dauer/Aufgaben/Mehr/Regeln, Fang-Raster, Fang-Alarm, Aufgabenliste, Terminal, Bonusblatt, Replay-Blätter, Kopfgeld-Ergebnis, Replay-Liste).
 - `dev/design/feinschliff.py` + `feinschliff_vorlage.html`: Abhakliste mit Bildausschnitten (21 Punkte: 8 Fehler, 6 Uneinheitlichkeiten, 7 Geschmacksfragen) → `dev/out/feinschliff/index.html`. Vorher HD-Screenshots: `DSF=2 MAP=1`, je Ansicht nach `dev/out/hd/<name>.png`. Als Artifact „Blown Cover Feinschliff“ an Manuel; er kreuzt an, nur das wird umgesetzt.
+
+## 172 – Design: Feinschliff umgesetzt (19.12., Manuels Auswahl: alles außer 14)
+1. Replay: Funk-Sprechblasen unter der Kartenleiste weichen nach links aus (Messung nur beim Erscheinen).
+2. Statistik: Abstand vor Teamfarbpunkten (`.tdot`).
+3. Testmodus: kleines Schild `#tmb` links unter der Kopfleiste statt Balken über der Kopfleiste.
+4. Rückfrage-Fenster: kein Fokusrahmen beim Öffnen (`focus({focusVisible:false})`), Fokusrahmen sonst weiß statt orange.
+5. Dock: ab 4 Symbolen kleiner und enger (`.bons.n4`), Statuszeile mindestens 118 px.
+6. Ergebnis-Kennzahlen: Unterzeile bricht um statt „…“.
+7. Wischbare Leisten blenden zum Rand aus (`HFS`, `hfAll`); Fehler dabei behoben: die Blickwinkel-Leiste im Replay ließ sich am Handy gar nicht wischen (`overflow:hidden`).
+8. Lobby als Mitspieler: Zonenmitte als kleines Kreuz (Popup „Zonenmitte“) statt festem Etikett.
+9. Ein Blattkopf für alle: Symbol ohne Ring + Titel; Aufgaben-Blätter holen ihre Überschrift in den Kopf (nicht doppelt); Lagebericht mit Symbol; Chat ohne ×, mit Symbol.
+10. Spieler-Blatt: dieselben Formen mit Buchstabe wie Spielerreihe/Karte.
+11. Dock: eigene Form mit Buchstabe, im Zombie-Modus grüner Rand.
+12. Kartenüberschriften in Lobby-Blättern normal fett (`.mzk h4`).
+13. Kopfgeld-Aufgaben: Reiter mit Unterstrich (`.tabs2`).
+15. Etiketten normal geschrieben statt gesperrter Versalien (Operation, Fangmeldung, Dein Name, Ergebnis, Lagebericht …); die Spielanzeige oben (Restzeit/Zone/Ping) bleibt in Versalien.
+16. Startbildschirm: „So geht's“ und „Replays“ als Text-Knöpfe; Karte auf die letzte bekannte Position (`LS.lpos`, sonst Graz, Zoom 13) mit eigenem Punkt, weiter ohne Standortabfrage.
+17. Leere Zustände: Chat-Hinweis oben links mit Verweis auf Schnellnachrichten; leere Replay-Liste mit „Replay-Datei öffnen“ direkt unter dem Satz.
+18. Lagebericht: „Aufgeben“/„Runde beenden“ rot mit Symbol.
+19. Ergebnis: Hintergrund dichter und unscharf.
+20. Wert-Chips im Fließtext: gleichmäßige Zeilenhöhe.
+21. Weniger „·“: Statistik-Zeilen mit Komma/Doppelpunkt, Zuschauer „…, du siehst alle“, Replay-Kopf „Replay der Runde, Sieg: …“.
+- Nicht umgesetzt (Manuel): 14 (gesperrte Knöpfe).
+- Tests: alle grün (`replay_liste`, `lobby_feedback2` angepasst).
