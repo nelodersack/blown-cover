@@ -10,6 +10,10 @@ with app(390,844) as (pg,ev,errs):
     pg.wait_for_timeout(600);b=ev("balCalc(G.s,...Object.values(balRoster()),balK(G)).o.ping")
     ev("setS('ping',%d,10,900)"%(b+60));pg.wait_for_timeout(900);assert ev("!!(G.s.man||{}).ping"),'nicht markiert'
     ev("setS('ping',%d,10,900)"%b);pg.wait_for_timeout(900);assert not ev("!!(G.s.man||{}).ping") and 'Angepasst' not in ev("$('dock').innerText"),ev("JSON.stringify(G.s.man)")
+    # 5b: zweimal hin und zurück innerhalb von 4 s (Entprellung darf das zweite Zurück nicht verschlucken)
+    for i in range(2):
+        ev("stp('imm',1)");pg.wait_for_timeout(400);ev("stp('imm',-1)");pg.wait_for_timeout(700)
+    pg.wait_for_timeout(600);assert not ev("!!(G.s.man||{}).imm"),ev("JSON.stringify(G.s.man)")
     # 3: Zonengriff: Winkel bleibt, Radius in der Blase
     ev("const c=cm.getLatLng(),r=700;rm.fire('dragstart');rm.setLatLng(L.latLng(c.lat+r/111320,c.lng));rm.fire('drag')")
     assert ev("rm.getTooltip().getContent()")=='700 m',ev("rm.getTooltip().getContent()")
