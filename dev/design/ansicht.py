@@ -43,7 +43,7 @@ V={
  'lobbykopfgeld':lambda ev,pg:(game(ev,'u1','lobby',mode='bounty',extra="__T.games.K7QF.teams={1:{name:'Schattenkartell',col:0},2:{name:'Die Füchse',col:4}};"),go(ev,pg)),
  'spielstart':lambda ev,pg:(game(ev,'u2','lobby',extra="__T.games.K7QF.sp={t:T,p:'o'};"),go(ev,pg)),
  'replay':lambda ev,pg:(ev("rvLoad(%s)"%open(OUT+'/blowncover_replay_DEMO-KOPFGELD.json').read()),pg.wait_for_timeout(1500),ev("RV.t=RV.T0+(RV.T1-RV.T0)*.55;rvDraw()"),pg.wait_for_timeout(500)),
- 'replaypc':lambda ev,pg:V['replay'](ev,pg),
+ 'replaypc':lambda ev,pg:(V['replay'](ev,pg),pg.wait_for_timeout(4000)),
  'replayehrungen':lambda ev,pg:(V['replay'](ev,pg),ev("rvSheet('aw')"),pg.wait_for_timeout(500)),
  'endespieler':lambda ev,pg:(V['ende'](ev,pg),ev("resAll()"),pg.wait_for_timeout(500)),
  'kopfgeldaufgaben':lambda ev,pg:(game(ev,'u1','lobby',mode='bounty',extra="__T.games.K7QF.teams={1:{name:'Schattenkartell',col:0},2:{name:'Die Füchse',col:4}};"),go(ev,pg),ev("ui.tks='hu';lobOpen('tasks',1)"),pg.wait_for_timeout(500)),
@@ -64,6 +64,11 @@ V={
  'replayansicht':lambda ev,pg:(V['replay'](ev,pg),ev("rvSheet('an')"),pg.wait_for_timeout(500)),
  'endekopfgeld':lambda ev,pg:(game(ev,'u1','over',mode='bounty',extra="__T.games.K7QF.teams={1:{name:'Schattenkartell',col:0},2:{name:'Die Füchse',col:4}};__T.games.K7QF.winner='hunter';__T.games.K7QF.end=T;"),go(ev,pg)),
  'replayliste':lambda ev,pg:(ev("rlOpen&&rlOpen()"),pg.wait_for_timeout(800)),
+ 'briefing':lambda ev,pg:(game(ev,'u2'),go(ev,pg),ev("bfShow(true)"),pg.wait_for_timeout(600)),
+ 'festsetzenhunter':lambda ev,pg:(game(ev,'u1',extra="__T.games.K7QF.s.fs=true;"),go(ev,pg),ev("fsBtn()"),pg.wait_for_timeout(600)),
+ 'festgesetzt':lambda ev,pg:(game(ev,'u2',extra="__T.games.K7QF.s.fs=true;__T.games.K7QF.players.u1.lat=47.0702;__T.games.K7QF.players.u1.lng=15.4437;__T.games.K7QF.fz={u2:{h:'u1',t:T-9000}};"),go(ev,pg),ev("pos={lat:47.0703,lng:15.4438};lastFix=Date.now();window.fsAlarm=()=>{}"),pg.wait_for_timeout(1500)),
+ 'endezombie':lambda ev,pg:(game(ev,'u1','over',mode='zombie',extra="__T.games.K7QF.winner='hunter';__T.games.K7QF.end=T;"),go(ev,pg)),
+ 'zuschauerblatt':lambda ev,pg:(V['zuschauer'](ev,pg),ev("spOpen()"),pg.wait_for_timeout(600)),
  'ende':lambda ev,pg:(game(ev,'u2','over',extra="__T.games.K7QF.winner='hider';__T.games.K7QF.end=T;"),go(ev,pg)),
 }
 names=sys.argv[1:] or list(V)

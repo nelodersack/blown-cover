@@ -268,3 +268,8 @@ Die in Firebase veröffentlichten Regeln liegen als **`database.rules.json` im Z
 21. Weniger „·“: Statistik-Zeilen mit Komma/Doppelpunkt, Zuschauer „…, du siehst alle“, Replay-Kopf „Replay der Runde, Sieg: …“.
 - Nicht umgesetzt (Manuel): 14 (gesperrte Knöpfe).
 - Tests: alle grün (`replay_liste`, `lobby_feedback2` angepasst).
+
+## 173 – Design-Durchgang 2: Vorschläge (19.12., nur `dev/`)
+- `dev/design/ansicht.py`: neue Ansichten briefing, festsetzenhunter, festgesetzt (zeigt das Vollbild noch nicht), endezombie, zuschauerblatt; Replay PC wartet auf die Kacheln.
+- `dev/design/vorschlaege.py`: Vorschläge als Umbau der echten App im Browser (echtes CSS, Testdaten), je Vorher/Nachher nach `dev/out/vorschlaege/` (`MAP=1 python3 dev/design/vorschlaege.py [name …]`); `vorschlaege_seite.py` + `vorschlaege_vorlage.html` bauen die Auswahlseite.
+- 5 Vorschläge: Rundenkarte in der Lobby, Einladen mit QR-Code, Ergebnis mit Siegerbild, Spielanzeige (Zone „−55 m in 2:37“, Dock ohne doppelten Ping), Replay-Blickwinkel als Auswahl im Kopf; 7 weitere Ideen nur als Text. Artifact „Blown Cover Design-Vorschläge“; Manuel wählt aus.
