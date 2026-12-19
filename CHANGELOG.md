@@ -285,3 +285,7 @@ Die in Firebase veröffentlichten Regeln liegen als **`database.rules.json` im Z
 ## 19.12. – Impeccable-Skill und PRODUCT.md (Zweig design)
 - Design-Skill Impeccable (pbakaus/impeccable, Apache-2.0) als Kopie in `.claude/skills/impeccable/` (ohne `scripts/`, das Hilfsprogramm lädt eine Binärdatei nach; Herkunft in `QUELLE.txt`). Claude-Code-Sitzungen im Repo finden ihn dort.
 - `PRODUCT.md` (Produktbeschreibung nach Impeccable-Vorlage) als Entwurf, noch von Manuel zu bestätigen. `_config.yml`: `PRODUCT.md`, `DESIGN.md` nicht veröffentlichen (`.claude/` ist als Punktordner ohnehin ausgeschlossen).
+
+## 19.12. – DESIGN.md, PRODUCT.md bestätigt (Zweig design)
+- `PRODUCT.md`: Manuels Antworten eingetragen (Grundgefühl „Einsatzzentrale“, Geschichte nicht auf Krampf; auf keinen Fall KI-Look, überfüllt, allzu bunt, uneinheitlich; Lesbarkeit in der Sonne im Hinterkopf, kein eigenes Ziel).
+- `DESIGN.md` (Impeccable „document“, Scan von §CSS-BASIS/§CSS-GERUEST): Tokens, Leitbild „Die Einsatzzentrale“, Regeln (eine Aktionsfarbe, Farbe = Bedeutung, acht Schriftstufen, Schatten nur über der Karte), Komponenten, Do's und Don'ts. Ohne `.impeccable/design.json` (nur für Impeccables Live-Browser nötig).
