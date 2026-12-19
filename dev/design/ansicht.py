@@ -37,6 +37,8 @@ V={
  'einladung':lambda ev,pg:(ev("LINKC='K7QF';panel()"),pg.wait_for_timeout(500)),
  'lobbyzone':lambda ev,pg:(game(ev,'u1','lobby'),go(ev,pg),ev("lobOpen('zone',1)"),pg.wait_for_timeout(500)),
  'lobbyspieler':lambda ev,pg:(game(ev,'u1','lobby'),go(ev,pg),ev("lobOpen('pl',1)"),pg.wait_for_timeout(500)),
+ 'lobbyping':lambda ev,pg:(game(ev,'u1','lobby'),go(ev,pg),ev("lobOpen('ping',1)"),pg.wait_for_timeout(500)),
+ 'lobbyboni':lambda ev,pg:(game(ev,'u1','lobby',extra="__T.games.K7QF.s.ddN=0;__T.games.K7QF.s.mtN=0;__T.games.K7QF.s.man={ddN:true,mtN:true};"),go(ev,pg),ev("lobOpen('bon',1)"),pg.wait_for_timeout(500)),
  'lobbybal':lambda ev,pg:(game(ev,'u1','lobby'),go(ev,pg),ev("__T.games.K7QF.s.man={ping:true};notify();lobOpen('bal',1)"),pg.wait_for_timeout(600)),
  'lobbykopfgeld':lambda ev,pg:(game(ev,'u1','lobby',mode='bounty',extra="__T.games.K7QF.teams={1:{name:'Schattenkartell',col:0},2:{name:'Die Füchse',col:4}};"),go(ev,pg)),
  'spielstart':lambda ev,pg:(game(ev,'u2','lobby',extra="__T.games.K7QF.sp={t:T,p:'o'};"),go(ev,pg)),

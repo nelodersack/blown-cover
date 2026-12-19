@@ -19,7 +19,7 @@ with app() as (pg,ev,errs):
     shot(pg,'lobby_boni.png')
     # Antippen öffnet den Einstellbereich direkt darunter
     ev("[...document.querySelectorAll('.mzi')].find(b=>/Hider-Radar/.test(b.textContent)).click()");pg.wait_for_timeout(300)
-    dt=ev("document.querySelector('.mzsh').innerText");print(dt.replace('\n',' | '));assert 'Radius' in dt and 'Dauer' in dt and 'Hider-Radar kommt nach' in dt
+    dt=ev("document.querySelector('.mzsh').innerText");print(dt.replace('\n',' | '));assert 'Radius' in dt and 'Dauer' in dt and 'Zeitbonus ab Minute' in dt
     shot(pg,'lobby_boni_radar.png')
     ev("stp('bmR',1)");pg.wait_for_timeout(500)
     assert ev("__T.games.K7QF.s.bmR")==5 and '5 m' in ev("[...document.querySelectorAll('.mzi')].find(b=>/Hunter-Radar/.test(b.textContent)).innerText")

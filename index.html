@@ -88,6 +88,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--xping);outline-
 .num .u{font:500 12px var(--f-m);color:var(--mut);margin-right:2px;min-width:0}
 .sw{width:50px;height:30px;min-height:0;border-radius:999px;background:#2f343a;border:0;position:relative;padding:0;margin:0;flex:none}.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.sw.on{background:var(--ok)}.sw.on::after{left:23px}
 .rl{padding:6px 0;border-bottom:1px solid var(--line2);display:flex;justify-content:space-between;gap:10px}.rl small{text-align:right}
+.leaflet-tooltip.zrt{background:#1e2125f0;color:var(--fg);border:0;border-radius:var(--r-p);padding:3px 10px;font:var(--t-sm6);box-shadow:0 2px 8px #0005;font-variant-numeric:tabular-nums}.leaflet-tooltip.zrt::before{display:none}
 .zrh{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--danger);box-shadow:0 1px 6px #0006}
 .cm{width:30px;height:30px;border-radius:50%;background:var(--danger);border:3px solid #fff;color:#fff;text-align:center;line-height:24px;font-size:16px;box-shadow:0 1px 6px #0006}
 .lcode{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px 8px 12px}.lcode>div{flex:1}.lcode h3{margin:0}
@@ -513,6 +514,7 @@ button.mzc.on{box-shadow:inset 0 0 0 1.5px #c9c6c0}
 .mzp{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:6px}
 .mzp button.n{width:46px!important;height:42px;min-height:0!important;margin:0!important;padding:0!important;border:0;border-radius:8px!important;background:var(--panel2)!important;color:var(--fg)!important;font:500 22px var(--f-b)!important;display:grid;place-items:center;flex:none}
 .mzp>div{flex:1;display:grid;justify-items:center;min-width:0}.mzp input{width:100%;max-width:150px;text-align:center;background:none;border:0;margin:0;min-height:0;padding:0;font:700 24px var(--f-d);-moz-appearance:textfield}
+.blatt .mzp input{font:var(--t-d2)!important;color:var(--fg)!important;height:auto!important;line-height:1.1}
 .mzp input::-webkit-outer-spin-button,.mzp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .mzp small{font:500 12px var(--f-b);color:var(--mut);text-align:center}
 .mztl{display:grid;grid-template-columns:46px 1fr;gap:0 10px}
@@ -806,7 +808,7 @@ body.rv #cb,body.rv #lgk,body.rv #hud,body.rv #rail>.rvb.no{display:none!importa
 #top .vw button.on{background:var(--fg);color:var(--bg)}#top .vw svg.vs{width:12px;height:12px}#top .vw b{font:var(--t-lab)}
 #dock.rvd{gap:8px;padding-top:10px}
 #dock .rvr{display:flex;align-items:center;gap:12px}#dock .rvr .pb{width:var(--h-m);height:var(--h-m);border-radius:var(--r-m);background:var(--ac);color:#fff;display:grid;place-items:center;flex:none}#dock .rvr .pb .ic{width:20px;height:20px}
-#dock .rvr .tm{flex:1;font:var(--t-sm);color:var(--mut);white-space:nowrap}#dock .rvr .tm b{font:var(--t-num);color:var(--fg)}
+#dock .rvr .tm{flex:1;font:var(--t-sm);color:var(--mut);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;min-width:0}#dock .rvr .tm b{font:var(--t-num);color:var(--fg);display:inline-block;min-width:5ch;font-variant-numeric:tabular-nums}#dock .rvr .tm #rvZn{display:inline-block;min-width:9ch}#dock .rvr .chip{font-variant-numeric:tabular-nums}
 #dock .rvr .chip{min-width:52px;justify-content:center;padding:0 10px}
 #dock.rvd .tlo,#dock.rvd .tld{margin:0}
 .blatt .rvfk{background:none;border:0;padding:0}.blatt .rvfk .fkm,#rvside .fkm{display:grid;gap:2px}
@@ -830,7 +832,7 @@ body.rv #cb,body.rv #lgk,body.rv #hud,body.rv #rail>.rvb.no{display:none!importa
 <div id="map"></div><div id="hud"></div><div id=top></div><div id=hint role=status aria-live=polite></div><div id=rail></div><div id=dock></div><div id=full role=alertdialog></div><button id=nb onclick="nbTap()" aria-label="Kartenausrichtung"></button><div id=nbt></div><div id="toast"></div><div id=res><div id=resb></div></div>
 <button id=lgk onclick="blToggle()" aria-label="Lagebericht"></button>
 <button id=inb onclick="inOpen()" aria-label="Spielerklärung"><svg class=ic viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg>So geht's<i></i></button><div id=intro role=dialog aria-label="Spielerklärung"></div><div id=inbx></div>
-<button id=upb onclick="updGo()" aria-label="App laden"><svg class=ic viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><i></i></button><button id=cb onclick="chToggle()" aria-label="Chat"><svg class=ic viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H10l-4 3v-3a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></svg><span id=cbn></span></button>
+<button id=upb onclick="updGo()" aria-label="App laden"><svg class=ic viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><i></i></button><button id=cb onclick="chToggle()" aria-label="Chat"><svg class=ic viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H10l-4 3v-3a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></svg><span id=cbn class=cbn></span></button>
 <button id=mmbtn onclick="mmTog()" aria-expanded="false" aria-label="Marker"><svg class=ic viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg></button><div id=mmn></div><div id=mmdot></div><button id=mmc onclick="mkShowAll()"></button><div id=mmbar></div>
 <div id=chat class=blatt aria-label="Chat"><div class=gr><i></i></div><div class=hd2 id=chh><h2>Chat</h2><button class=x onclick="chToggle(false)" aria-label="Schließen">✕</button></div><div id=cht class=tabs role=tablist></div><div id=chp style="display:none"></div><div id=chm></div>
 <div id=chro style="display:none">Nur lesen. Schreiben kannst du nur im Kanal „Ausgeschieden“.</div>
@@ -1098,10 +1100,10 @@ function ehList(o){const st=o.st,g=o.g,R0=g.R0,nm=k=>esc(st.nm(k)),tn=n=>esc(tmN
   if(e0)L.push({i:I.gr,t:'Grenzgänger',v:Math.round(e0[1])+' m',x:nm(e0[0])+' · am nächsten am Zonenrand',at:e0[2],k:e0[0]});
   return L}
 function ehHTML(rpOk,need,nrp){if(!rpOk||!G)return'';const k=code+'_'+(G.rn||0);if(EH.k!==k){EH.k=k;EH.n=-1;EH.L=null;EH.t0=Date.now()}
-  if(nrp<need.length&&Date.now()-EH.t0<30000)return`<div class=awh><b>Ehrungen</b><span>werden berechnet …</span></div><div class=awl>${nrp} von ${need.length} Wegen da</div>`;
+  if(nrp<need.length&&Date.now()-EH.t0<30000)return`<div class=awh><b>Statistik</b><span>wird berechnet …</span></div><div class=awl>${nrp} von ${need.length} Wegen da</div>`;
   if(EH.n!==nrp){EH.n=nrp;try{EH.L=ehList(ehStats(rpBuild()))}catch(e){EH.L=[]}}
   const L=EH.L||[];if(!L.length)return'';
-  return`<div class=awh><b>Ehrungen</b><span id=awn>1 / ${L.length}</span></div><div class=awc id=awc onscroll="ehScr(this)">${L.map(a=>`<div class=awk><div class=awt><span class=sq>${a.i}</span><b>${a.t}</b></div><div class=awv>${a.v}</div><div class=awx>${a.x}</div>${a.at?`<button class=lnk onclick="rpJump(${a.at},'${a.k||''}')">${ic('play')}${rvTm(a.at,G.startAt+(G.s.head||0)*6e4)} im Replay</button>`:''}</div>`).join('')}</div>`}
+  return`<div class=awh><b>Statistik</b><span id=awn>1 / ${L.length}</span></div><div class=awc id=awc onscroll="ehScr(this)">${L.map(a=>`<div class=awk><div class=awt><span class=sq>${a.i}</span><b>${a.t}</b></div><div class=awv>${a.v}</div><div class=awx>${a.x}</div>${a.at?`<button class=lnk onclick="rpJump(${a.at},'${a.k||''}')">${ic('play')}${rvTm(a.at,G.startAt+(G.s.head||0)*6e4)} im Replay</button>`:''}</div>`).join('')}</div>`}
 function ehScr(c){const w=c.firstElementChild?c.firstElementChild.offsetWidth+10:1,n=$('awn');if(n)n.textContent=Math.min(c.children.length,Math.round(c.scrollLeft/w)+1)+' / '+c.children.length}
 function rpJump(t,k){rpView();if(RV)rvJump(t,k)}
 function resTail(r,mode){const rpOk=mode!=='prev'&&RP&&RP.snap,need=rpOk?rpNeed():[],nrp=rpOk?need.filter(k=>RP.got[k]||(k===uid&&RP.own.length)).length:0,
@@ -2068,7 +2070,7 @@ function rvAnHTML(){const n=k=>RV.ev.filter(e=>e.k===k&&(RV.view==='all'||!e.sd|
 function rvEvHTML(){const g=RV.f.game,L=RV.ev.filter(e=>rvVis(e)&&e.k!=='ping'&&e.k!=='zone');if(!L.length)return'<p class=sub>Keine Ereignisse</p>';
   return L.map(e=>`<button class="rvel${e.t>RV.t?' fut':''}" onclick="rvJump(${e.t},'${e.hider||e.who||''}')"><span class=t>${rvTm(e.t,g.R0)}</span><span class=q style="background:${e.c||RVC[e.k]||'#3a3f46'}">${ic(e.i||RVI[e.k]||'info')}</span><span class=x>${String(e.x)}</span></button>`).join('')}
 const rvFkHTML=()=>RV.ch.length?`<div class=rvfk id=rvK><div class=fkm></div></div>`:'<p class=sub>Kein Funkverkehr aufgezeichnet</p>';
-const RVSH={an:['Ansicht','sliders',()=>rvAnHTML()],aw:['Ehrungen','star',()=>rvAwHTML()],fk:['Funk','chat',rvFkHTML],ev:['Ereignisse','list',rvEvHTML]};
+const RVSH={an:['Ansicht','sliders',()=>rvAnHTML()],aw:['Statistik','star',()=>rvAwHTML()],fk:['Funk','chat',rvFkHTML],ev:['Ereignisse','list',rvEvHTML]};
 function rvSheet(k){if(!RV)return;if(k!=='an'&&rvWide()){RV.sd=k;rvSideSync(1);return}RV.sh=k;rvSheetSync(1)}
 function rvSheetSync(force){const k=RV&&RV.sh,e=$('rvs');if(!k){if(e)shClose(e);return}if(!force&&k==='fk'&&e)return;const d=RVSH[k];
   shOpen({id:'rvs',t:d[0],ic:d[1],h:d[2](),cls:'lob'+(k==='an'?'':' full'),close:()=>{if(RV)RV.sh=null}});if(k==='fk'){const x=$('rvK');if(x)x._h=null;rvFunk(RV.t)}}
@@ -2100,9 +2102,9 @@ function rvAwHTML(){const g=RV.f.game,st=RV.st,nm=k=>(RV.bt&&RV.pl[k]&&RV.pl[k].
   if(h0)h+=A('ja',I.ja,'Jäger',hn?`${st.hunt.filter(x=>x[1].length===h0[1].length).map(x=>nm(x[0])).join(' und ')} · meiste Fänge`:'Keine Fänge in dieser Runde',String(h0[1].length),null,
     st.hunt.flatMap(([k,a])=>a.length?a.map(c=>[nm(k),nm(c.hider),c.t,c.hider]):[[nm(k),'0',null]]));
   if(e0)h+=A('gr',I.gr,'Grenzgänger',`${nm(e0[0])} · am nächsten am Zonenrand`,Math.round(e0[1])+' m',e0[2],st.edge.map(x=>[nm(x[0]),Math.round(x[1])+' m',x[2],x[0]]),e0[0]);
-  return h||'<p class=sub>Keine Ehrungen</p>'}
+  return h||'<p class=sub>Keine Statistik</p>'}
 // Kartenleiste im Replay: drei Knöpfe (nur mit body.rv sichtbar)
-[['rvbF','fk','chat','Funk'],['rvbA','aw','star','Ehrungen'],['rvbE','ev','list','Ereignisse']].forEach(([id,k,i,l])=>{const b=document.createElement('button');b.id=id;b.className='rvb';b.setAttribute('aria-label',l);b.innerHTML=ic(i);b.onclick=()=>rvSheet(k);$('rail').appendChild(b)});
+[['rvbF','fk','chat','Funk'],['rvbA','aw','star','Statistik'],['rvbE','ev','list','Ereignisse']].forEach(([id,k,i,l])=>{const b=document.createElement('button');b.id=id;b.className='rvb';b.setAttribute('aria-label',l);b.innerHTML=ic(i);b.onclick=()=>rvSheet(k);$('rail').appendChild(b)});
 function rvPanel(){}   // (früher Panel; Abspielleiste ist das Dock)
 
 // §GPS startGPS, write
@@ -3061,6 +3063,9 @@ function balAuto(){const g=G;if(!g||g.status!=='lobby'||g.host!==uid||stBusy||g.
   if(!man.ddN&&!man.mtN){const dd=s.ddN||0,mt=s.mtN||0;if(!(dd+mt===c.n&&(c.n<2||(dd>=1&&mt>=1)))){u.ddN=c.dd;u.mtN=c.mt}}
   if(md(g)!=='mission'&&!man.shOn&&!s.shOn)u.shOn=true;
   if(s.hk){const hd=hkDef(Object.assign({},s,u));for(const q in hd)if(!man[q]&&s[q]!==hd[q])u[q]=hd[q]}
+  // von Hand geändert, aber wieder genau auf dem Balancing-Wert → Markierung entfernen (Manuel 19.12.)
+  {const hd=s.hk?hkDef(s):{},bv=q=>q in c.o?c.o[q]:q==='ddN'?c.dd:q==='mtN'?c.mt:q==='shOn'?(md(g)!=='mission'?true:undefined):hd[q];
+   for(const q in man)if(man[q]&&bv(q)!==undefined&&s[q]===bv(q)&&!(q==='ddN'&&(s.mtN||0)!==c.mt)&&!(q==='mtN'&&(s.ddN||0)!==c.dd))u['man/'+q]=null}
   if(!Object.keys(u).length)return;const key=JSON.stringify(u);if(balAuto.k===key&&Date.now()-balAuto.t<4000)return;balAuto.k=key;balAuto.t=Date.now();
   ui.balLast={H,X};db.ref(`games/${code}/s`).update(u).catch(()=>{})}
 // Spielerreihe: Hunter | Hider (Kopfgeld: je Team eine Gruppe mit Teampunkt; Auslosen: eine Gruppe), eigene Form mit Ring
@@ -3072,13 +3077,12 @@ function lobRow(g){const all=Object.entries(P()).filter(([k,p])=>!p.lf).sort(byJ
     h+=`<span class=grp>${all.filter(([k,p])=>p.role!=='hunter').map(([k,p])=>pv(k,p,0)).join('')||'<em>—</em>'}</span>`}
   else h=['hunter','hider'].map(r=>`<span class=grp>${all.filter(([k,p])=>(p.role==='hunter'?'hunter':'hider')===r).map(([k,p])=>pv(k,p,r==='hunter')).join('')||'<em>—</em>'}</span>`).join('');
   return `<div class="pr${all.length>8?' cmp':''}" onclick="lobOpen('pl')" role=button aria-label="Spieler">${h}<span class=more>${all.length}${ic('chev')}</span></div>`}
-function lobChips(g,host){const s=g.s,sv=md(g)!=='mission',nT=(sv?(s.shOn?1:0):1)+(s.ddN||0)+(s.mtN||0)+(s.hk?1:0),D_=bnDefs(g),nb=['imm','sat','live','ping','bm'].filter(k=>D_[k].on).length,
+function lobChips(g,host){const s=g.s,sv=md(g)!=='mission',nT=(sv?(s.shOn?1:0):1)+(s.ddN||0)+(s.mtN||0)+(s.hk?1:0),D_=bnDefs(g),nb=['imm','sat','live','ping','bmh','bmx'].filter(k=>D_[k].on).length,
     c=(k,i,t,a,cls='')=>`<button class="chip${a?' adj':''}${cls?' '+cls:''}" onclick="lobOpen('${k}')">${ic(i)}${t}</button>`;
   if(!host)return [c('rules',zmb(g)?'skull':'users',`${MDN[md(g)]} · ${s.dur} Min`,0,'ro'),c('rules','zone',`${s.r0} → ${s.rMin} m`,0,'ro'),c('rules','ping','Ping '+mmss(s.ping),0,'ro'),c('rules','list','Alle Regeln',0,'ro')].join('');
   const {H,X}=balRoster(),ba=balMan(g).length,inN=s.infN||DEF.infN;
   return [c('mode',zmb(g)?'skull':'users',MDN[md(g)]),c('dur','clock',s.dur+' Min'),c('zone','zone',`${s.r0} → ${s.rMin} m`,adjOf(g,['r0','rMin','shrink','step'])),c('ping','ping','Ping '+mmss(s.ping),adjOf(g,['ping','head'])),
-    bty(g)?c('pl','hunter',tmN(g)+' Teams'):'',bty(g)?c('inf','inf',s.inf!==false?inN+(inN>1?' Informanten':' Informant'):'Keine Informanten',adjOf(g,['infN'])):'',
-    c('tasks','box',nT?nT+(nT>1?' Aufgaben':' Aufgabe'):'Keine Aufgaben',adjOf(g,['ddN','mtN','shOn'])),c('bon','gift',nb+' Boni',adjOf(g,['imm','hbN','hbC','hbL'])),
+    c('tasks','box',nT?nT+(nT>1?' Aufgaben':' Aufgabe'):'Keine Aufgaben',adjOf(g,['ddN','mtN','shOn','infN'])),c('bon','gift',nb+' Boni',adjOf(g,['imm','hbN','hbC','hbL'])),
     `<button class="chip bal${ba?' adj':''}" onclick="lobOpen('bal')">${ic('bal')}${!H||!X?'Balancing':ba?'Angepasst':'Ausgeglichen'}</button>`,c('more','gear','Mehr')].join('')}
 function lobDock(g,host,me_){const n=Object.values(P()).filter(p=>!p.lf&&!p.w).length,hn=(P()[g.host]||{}).name||'Host';
   const a=host?`<button id=stb class=btn onclick="st()"${stBusy?' disabled':''}>${ic('play')}Spiel starten <small>· ${n} Spieler</small></button>`:`<button class="btn off" disabled>Warte auf ${esc(hn)}</button>`;
@@ -3097,15 +3101,16 @@ function lobSheet(){const g=G;let k=ui.sub;if(k==='game')k=ui.sub='ping';if(k===
   const e=$('lob');if(e&&e.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const [h,f]=lobBody(g,k,host);
   shOpen({id:'lob',t:LST[k][0],ic:LST[k][1],h,f,cls:'lob'+(k==='pl'||k==='rules'||k==='bal'?' full':''),close:()=>{if(ui.sub){ui.sub=null;ui.ed=null;ui.zt=null;ui.zmap=false;ui.pal=false;if(G)draw()}}})}
+const infCard=g=>{const s=g.s;return card('',swt('inf',s.inf!==false,'Informanten','Tauchen im Spiel auf der Karte der Hunter auf. Wer zuerst dort ist, bekommt Abhören oder Störsender (unter Boni → Hunter).')+(s.inf!==false?`<p class="mzs s">${chp('infN')} pro Runde, zwischen 20 und 80 % der Spielzeit, an zufälligen Orten in der Zone.</p>`+pop('infN','Anzahl'):''))+balLine(g,['infN'])};
 function lobBody(g,k,host){const s=g.s,mo=md(g);
   if(k==='mode')return[`<div class="tiles t4"><button class="tile ${mo==='survive'?'on':''}" onclick="setMode('survive')"><b>Untertauchen</b><span>Durchhalten</span></button><button class="tile ${mo==='mission'?'on':''}" onclick="setMode('mission')"><b>Mission</b><span>Aufgaben erfüllen</span></button><button class="tile zt ${mo==='zombie'?'on':''}" onclick="setMode('zombie')"><b>Zombie</b><span>Gefangene jagen mit</span></button><button class="tile ${mo==='bounty'?'on':''}" onclick="setMode('bounty')"><b>Kopfgeld</b><span>Hunter-Teams gegeneinander</span></button></div>`
     +(mo==='zombie'?`<h3>Zombie-Regeln</h3>`+pgZmb(g):''),''];
   if(k==='dur')return[`<div class=pre>${[30,60,90,120].map(d=>`<button class="${s.dur===d?'on':''}" onclick="setPre(${d})" aria-label="${PRN[d]}, ${d} Minuten"><b>${d}</b>Min</button>`).join('')}</div>`+big('dur','Dauer'),''];
   if(k==='zone')return[pgZone(g),''];
   if(k==='ping')return[pgZeit(g),''];
-  if(k==='tasks')return[pgTasks(g),''];
+  if(k==='tasks')return[pgTasks(g)+(bty(g)?`<h3>Informanten</h3>`+infCard(g):''),''];
   if(k==='bon')return[pgBon(g),''];
-  if(k==='inf')return[card('',swt('inf',s.inf!==false,'Informanten','Tauchen im Spiel auf der Karte der Hunter auf. Wer zuerst dort ist, bekommt Abhören oder Störsender gegen die anderen Agenturen.')+(s.inf!==false?`<p class="mzs s">${chp('infN')} pro Runde, zwischen 20 und 80 % der Spielzeit, an zufälligen Orten in der Zone.</p>`+pop('infN','Anzahl'):'')),''];
+  if(k==='inf')return[infCard(g),''];
   if(k==='more')return[`<h3>Fangen</h3>`+card('',swt('fs',fsOn(g),'Festsetzen','Hunter zwingen einen Hider in der Nähe zum Stehenbleiben.')+(fsOn(g)?`<p class="mzs s">Reichweite ${chp('fsR')}, Stehzeit ${chp('fsT')}. Danach wartet der Hunter so lange wie nach einem Fang. Missglückt der Fang, ist der Hider ½ Immunität geschützt, der nächste Ping fällt aus und er sieht den Hunter live.</p>`+pop('fsR')+pop('fsT'):''))
       +card('',swt('hp',hpOn(g),'Hider sehen einander','Bei jedem Ping auch die Mitspieler'))
       +card('Signal',`<p class=mzs>Ohne GPS warnt die App nach ${chp('gw')}.${dqOn(g)?` Nach ${chp('gd')} scheidet man aus.`:''}</p>`+pop('gw','Warnung ohne Signal nach')+pop('gd','Ausschluss ohne Signal nach')+swt('dq',dqOn(g),'Ausschluss bei Signalverlust','Aus: nur Warnung, Wiedereinstieg jederzeit'))
@@ -3160,6 +3165,12 @@ function bnDefs(g){const s=g.s,sv=md(g)!=='mission',bo=bonOn(g),tk=(s.ddN||0)+(s
     live:{i:'live',n:'Live-Standort',sd:'hu',src:'nach Fang',on:hb,why:'Hunter-Boni sind aus',val:(s.hbL||60)+' s',
       d:'Einen Hider eine Weile live verfolgen.',f:()=>nfl('hbL','Dauer')},
     ping:{i:'extra',n:'Extra-Ping',sd:'hu',src:'nach Fang',on:hb,why:'Hunter-Boni sind aus',val:'sofort',d:'Ortet sofort einmal alle Hider.',f:null},
+    bmh:{i:'radar',n:'Hunter-Radar',sd:'hi',src:'Meeting, Dead Drop',on:bo&&tk,why:!bo?'Aufgaben-Belohnungen sind aus':'keine Dead Drops oder Meetings',val:`${bmRv(s)} m`,
+      d:'Hider bekommen es beim Meeting oder Dead Drop: zählt, wie viele Hunter im Umkreis sind.',f:()=>nfl('bmR','Radius','0 = automatisch')+nfl('bmT','Dauer','0 = automatisch')+(au?aut:'')},
+    bmx:{i:'radar',n:'Hider-Radar',sd:'hu',src:'Zeitbonus',on:hz,why:!hb?'Hunter-Boni sind aus':'kein Zeitbonus eingestellt',val:hz?'ab Min '+s.hbT:'aus',
+      d:'Hunter bekommen es als Zeitbonus: zählt, wie viele Hider im Umkreis sind. Radius und Dauer wie beim Hunter-Radar.',f:()=>nfl('hbT','Zeitbonus ab Minute','0 = aus')+nfl('bmR','Radius','0 = automatisch')+nfl('bmT','Dauer','0 = automatisch')},
+    ab:{i:'ear',n:'Abhören',sd:'hu',src:'Informant',on:bty(g)&&s.inf!==false,why:'Informanten sind aus',val:'½ Ping',d:INFB.ab[2](g)+' Das Team bekommt es, wenn es zuerst beim Informanten ist.',f:null},
+    st:{i:'jam',n:'Störsender',sd:'hu',src:'Informant',on:bty(g)&&s.inf!==false,why:'Informanten sind aus',val:'½ Ping',d:INFB.st[2](g)+' Alternative zum Abhören beim Informanten.',f:null},
     bm:{i:'radar',n:'Radar',sd:'both',wide:1,on:(bo&&tk)||hz,why:'weder Aufgaben-Belohnungen noch Zeitbonus aktiv',
       src:`Hunter-Radar: ${bo&&tk?'Meeting, Dead Drop':'aus'} · Hider-Radar: ${hz?'Zeitbonus ab '+s.hbT+' Min':'aus'}`,val:`${bmRv(s)} m · ${fmt(bmTv(s)*1000)}${au?' (auto)':''}`,
       d:'Zählt, wie viele Gegner im Umkreis sind. Hider bekommen das Hunter-Radar beim Meeting oder Dead Drop, die Hunter das Hider-Radar als Zeitbonus.',
@@ -3247,14 +3258,14 @@ function pgTasks(g){const s=g.s,sv=md(g)!=='mission',bo=bonOn(g),T=s.dur||60,it=
     +(nT>0?`<small class=mut>Die Werte der Belohnungen stellst du unter <b style="color:var(--fg)">Boni</b> ein.</small>`:'')+balLine(g,['ddN','mtN','shOn','hkZ','hkT','hkR','hkS','hkN','ozR'])}
 
 const TRIS='<svg class=t viewBox="0 0 56 56"><path d="M28 4 L53 51 L3 51Z" fill="var(--panel)" stroke="#4fb3f0" stroke-width="2.5" stroke-linejoin="round"/></svg>';
-function pgBon(g){const s=g.s,D_=bnDefs(g),sv=md(g)!=='mission',hb=hbOn(g),sel=ui.ed&&ui.ed.startsWith('b:')?ui.ed.slice(2):null;
+function pgBon(g){const s=g.s,D_=bnDefs(g),sv=md(g)!=='mission',hb=hbOn(g),sel=ui.ed&&ui.ed.startsWith('b:')?ui.ed.slice(2):null,bt=bty(g)&&s.inf!==false;
   const I=(key,def,icn,tri,label,val)=>{const d=D_[def];return `<button class="mzi${d.on?'':' off'}${sel===key?' sel':''}" onclick="edGo('b:${key}')" aria-label="${label} einstellen"><span class="o${tri?' tri':''}">${tri?TRIS:''}${ic(icn)}</span><b>${label}</b><small>${d.on?val:'aus'}</small></button>`};
-  const SH=(keys,map)=>{const k=keys.find(x=>x===sel);if(!k)return'';const d=D_[map[k]];return `<div class=mzsh style="--x:${16+keys.indexOf(k)*33}%"><p class="mzs s">${d.d}</p>${d.on?'':`<small class=mut>Nicht im Spiel: ${d.why}</small>`}${d.f?d.f():''}</div>`};
-  const hi=['imm','sat','bm1'],hu=['live','ping','bm2'],map={imm:'imm',sat:'sat',bm1:'bm',live:'live',ping:'ping',bm2:'bm'};
+  const SH=(keys,map)=>{const k=keys.find(x=>x===sel);if(!k)return'';const d=D_[map[k]];return `<div class=mzsh style="--x:${16+(keys.indexOf(k)%3)*33}%"><p class="mzs s">${d.d}</p>${d.on?'':`<small class=mut>Nicht im Spiel: ${d.why}</small>`}${d.f?d.f():''}</div>`};
+  const hi=['imm','sat','bm1'],hu=['live','ping','bm2'].concat(bt?['ab','st']:[]),map={imm:'imm',sat:'sat',bm1:'bmh',live:'live',ping:'ping',bm2:'bmx',ab:'ab',st:'st'};
   return (sv?'':swt('bon',s.bon!==false,'Belohnungen für Dead Drop und Meeting','Aus: Aufgaben bringen nur den Missionserfolg'))
     +`<p class=mzlead>So sehen die Boni im Spiel aus. Antippen zum Einstellen.</p>`
-    +`<div class=mzh><h3>Hider</h3><small>aus Aufgaben</small></div><div class=mzg>${I('imm','imm','shield',0,'Immunität',fmt((s.imm||120)*1000))+I('sat','sat','sat',0,'Satellitenbild',fv('sbT',sbV(s)))+I('bm1','bm','radar',0,'Hunter-Radar',bmRv(s)+' m')}</div>`+SH(hi,map)
-    +`<div class=mzh><h3>Hunter</h3><small>nach jedem Fang</small></div><div class=mzg>${I('live','live','live',1,'Live-Standort',fv('hbL'))+I('ping','ping','extra',1,'Extra-Ping','sofort')+I('bm2','bm','radar',1,'Hider-Radar',(s.hbT||0)>0?'ab Min '+s.hbT:'aus')}</div>`+SH(hu,map)
+    +`<div class=mzh><h3>Hider</h3><small>aus Aufgaben</small></div><div class=mzg>${I('imm','imm','shield',0,'Immunität',fmt((s.imm||120)*1000))+I('sat','sat','sat',0,'Satellitenbild',fv('sbT',sbV(s)))+I('bm1','bmh','radar',0,'Hunter-Radar',bmRv(s)+' m')}</div>`+SH(hi,map)
+    +`<div class=mzh><h3>Hunter</h3><small>nach jedem Fang</small></div><div class=mzg>${I('live','live','live',1,'Live-Standort',fv('hbL'))+I('ping','ping','extra',1,'Extra-Ping','sofort')+I('bm2','bmx','radar',1,'Hider-Radar',(s.hbT||0)>0?'ab Min '+s.hbT:'aus')+(bt?I('ab','ab','ear',1,'Abhören','½ Ping')+I('st','st','jam',1,'Störsender','½ Ping'):'')}</div>`+SH(hu,map)
     +(hb?`<p class=mzs>Höchstens ${chp('hbN')} Boni auf Vorrat, ein neuer ist nach ${chp('hbC')} bereit.</p>`+pop('hbN','Vorrat')+pop('hbC','Wartezeit nach Fang'):'')
     +swt('hbOn',hb,'Hunter-Boni','Live-Standort und Extra-Ping nach jedem Fang')
     +balLine(g,['imm','hbN','hbC','hbL'])}
@@ -3764,13 +3775,16 @@ function draw(){if(mvg&&Date.now()-mvT<1500){pendD=true;return}redrawing=true;re
   if(!fitted||(g.status==='lobby'&&key!==lastKey)){fitted=1;lastKey=key;fitZ(z.getBounds())}
   // Lobby: Mindestzone gestrichelt; Host zieht die Mitte (✥) und den Rand (Griff rechts) direkt auf der Karte (Etappe c)
   if(g.status==='lobby'&&!zpo)L.circle(c0,{radius:g.s.rMin,color:KZ.c,fill:false,weight:1.5,dashArray:'6 6',opacity:.7,interactive:false}).addTo(lay);
-  if(g.status==='lobby'&&g.host===uid){const rp_=()=>{const c=cm?cm.getLatLng():L.latLng(c0);return L.latLng(c.lat,c.lng+r/(111320*Math.cos(c.lat*Math.PI/180)))};
+  if(g.status==='lobby'&&g.host===uid){const rp_=()=>{const c=cm?cm.getLatLng():L.latLng(c0),a=ui.zAng||0;return L.latLng(c.lat+r*Math.sin(a)/111320,c.lng+r*Math.cos(a)/(111320*Math.cos(c.lat*Math.PI/180)))};
     if(!cm){cm=L.marker(c0,{draggable:true,icon:L.divIcon({className:'',html:'<div class=cm>✥</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map);
       cm.on('dragstart',()=>drag=1);cm.on('drag',()=>{if(rm)rm.setLatLng(rp_())});cm.on('dragend',()=>{drag=0;const p=cm.getLatLng();db.ref(`games/${code}/c`).set({lat:p.lat,lng:p.lng})})}
     else if(!drag)cm.setLatLng(c0);
     if(!rm){rm=L.marker(rp_(),{draggable:true,icon:L.divIcon({className:'',html:'<div class=zrh></div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:900}).addTo(map);
-      rm.on('dragstart',()=>{drag=2});rm.on('drag',()=>{if(zDrag)zDrag.setRadius(Math.max(50,map.distance(cm.getLatLng(),rm.getLatLng())))});
-      rm.on('dragend',()=>{drag=0;zSet(map.distance(cm.getLatLng(),rm.getLatLng()))})}
+      rm.bindTooltip('',{permanent:true,direction:'right',offset:[16,0],className:'zrt',opacity:1});rm.closeTooltip();
+      const zr=()=>{const c=cm.getLatLng(),p=rm.getLatLng(),d=map.distance(c,p);ui.zAng=Math.atan2((p.lat-c.lat)*111320,(p.lng-c.lng)*111320*Math.cos(c.lat*Math.PI/180));return d};
+      const tip=d=>{rm.setTooltipContent(Math.max(100,Math.round(d/50)*50)+' m');rm.openTooltip()};
+      rm.on('dragstart',()=>{drag=2;tip(zr())});rm.on('drag',()=>{const d=zr();if(zDrag)zDrag.setRadius(Math.max(50,d));tip(d)});
+      rm.on('dragend',()=>{drag=0;const d=zr();tip(d);clearTimeout(rm._tt);rm._tt=setTimeout(()=>{if(rm)rm.closeTooltip()},1500);zSet(d)})}
     else if(!drag)rm.setLatLng(rp_());zDrag=z}
   else{if(cm){map.removeLayer(cm);cm=null}if(rm){map.removeLayer(rm);rm=null}if(g.status==='lobby')dot(c0,'#e5484d','Zentrum',5)}
   const spec=isSpec(m),ago=ts=>'vor '+fmt(now()-ts);
@@ -3833,7 +3847,7 @@ function onData(){
   lgData();rpData();rotMode(!!G);document.body.classList.toggle('zm',zmb(G));document.body.classList.toggle('zmh',zmb(G)&&(P()[uid]||{}).role==='hunter');
   if(G&&G.status==='lobby'&&G.chk&&G.chk!==lastChk&&!(G.host===uid)){lastChk=G.chk;if(now()-G.chk<15000)fixNow()}
   if(!leaving&&code&&!P()[uid]){leaving=true;msg('info','Du wurdest aus der Runde entfernt');setTimeout(leave,1200);return}
-  if(G.status==='over')try{stEnd()}catch(e){}
+  if(G.status==='over')try{statEnd()}catch(e){}
   if(G.status==='over'&&G.players&&!onData.pc){onData.pc=1;pclean(1);if(FSH)db.ref(`fzp/${code}/${uid}`).remove().catch(()=>{});db.ref(`games/${code}/players/${uid}`).update({lat:null,lng:null}).catch(()=>{})}else if(G.status!=='over')onData.pc=0;
   if((G.rn||0)!==lastRn||!rstD){rstD=true;lastRn=G.rn||0;FSH=null;FSX=null;fsCand=null;ping=radar=xping=null;sping=null;lk={};lastK=0;zsK=null;lastTV='';lastHT=null;lastCT=null;netW=0;cand=[];hbPick=hbLive=null;wasOut=false;lastLv=0;lastXp=null;oaL=null;oaWarn=false;oaLast=-1;ddLock=0;endLock=0;evSeen=new Set();lastCm=null;cmWas=false;ozPrev=undefined;ozIn=false;hkOutMs=0;hkLT=0;hkLock=0;hkSP=undefined;onData.l=0;lastSig='';MK={};mkSeen=null;if(mkL){mkL.off();mkL=null}hidM=new Set();pclean();try{const sv=JSON.parse(LS['bp_'+code+'_'+lastRn]||'null');if(sv){ping=sv.ping||null;xping=sv.xping||null;lk=sv.lk||{}}}catch(e){}}
   if(G.status==='running'&&!onData.l){onData.l=1;lock()}
@@ -4299,7 +4313,7 @@ function stRound(g,endT){const pl=Object.values(g.players||{}).filter(isPl),R0=r
 function stMe(g,R0){const m=(g.players||{})[uid]||{},k=stKey(g);if(ST.k!==k)stLoad(k);
   const p={r:m.zt||m.role==='hider'?'x':'h',m:Math.round(ST.m),o:ST.o,g:ST.gp,j:ST.j||0,wf:ST.wf||0,a:NB?1:0,i:/iPhone|iPad/.test(navigator.userAgent)?1:0};
   if(m.zt)p.z=1;if(m.tm)p.tm=m.tm;const ct=m.zt||(m.state==='caught'?m.sT:0);if(ct)p.c=Math.round((ct-R0)/6e3)/10;return p}
-function stEnd(){const g=G;if(!g||g.status!=='over'||!stOn(g)||!g.startAt||!isPl(P()[uid]))return;const k=stKey(g),f='stw_'+code+'_'+k;
+function statEnd(){const g=G;if(!g||g.status!=='over'||!stOn(g)||!g.startAt||!isPl(P()[uid]))return;const k=stKey(g),f='stw_'+code+'_'+k;
   try{if(LS.getItem(f))return;LS.setItem(f,'1')}catch(e){}
   const c0=code,snap=JSON.parse(JSON.stringify(g)),endT=now(),base=`stats/${c0}/${k}`;
   try{db.ref(base+'/p').push(stMe(snap,rs(snap))).catch(()=>{})}catch(e){}
