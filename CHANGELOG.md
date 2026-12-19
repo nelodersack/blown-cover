@@ -221,3 +221,6 @@ Die in Firebase veröffentlichten Regeln liegen als **`database.rules.json` im Z
 - „Von Hand angepasst“ blieb stehen, wenn man einen Wert mehrmals kurz hintereinander verstellt und zurückgestellt hat: die Entprellung von `balAuto` (gleicher Schreibauftrag binnen 4 s) verschluckte das zweite Entfernen von `s/man/<key>`. Jede Änderung von Hand (`manMark`) setzt die Entprellung jetzt zurück. Test `lobby_feedback` erweitert.
 - Replay-Blatt „Ereignisse“ am Handy: Zeilen waren rot hinterlegt (Blatt hat die Klasse `lob`, dort greift der Knopf-Reset nicht) → eigene Regel für `.rvel`.
 - Replay am PC: Leertaste = Abspielen/Pause, Pfeil rechts/links = Tempo höher/niedriger (1 · 2 · 5 · 10); nicht in Eingabefeldern.
+
+## 168 – Design: Testmodus – Standort per Kartenklick geht wieder (19.12.)
+- Der Klick-Handler der Karte fragte noch das entfernte Ziehpanel ab (`$('panel')` = null) und brach mit einem Fehler ab, bevor er im Testmodus den Standort setzte. Abfrage entfernt. Test `test_klick` (Lobby und Spiel).
