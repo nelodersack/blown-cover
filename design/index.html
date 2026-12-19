@@ -181,7 +181,9 @@ button.zr{display:grid!important;grid-template-columns:30px 1fr auto;gap:10px;al
 .mkw{display:grid;place-items:center}.mkw svg{width:36px;height:36px;display:block;filter:drop-shadow(0 1px 2px #0006)}
 .mkw.live::after,.mkw.out::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;box-sizing:border-box;border-radius:50%;border:3px solid var(--live);animation:pl 1.6s ease-out infinite;pointer-events:none}
 @keyframes pl{from{transform:scale(.55);opacity:1}to{transform:scale(1.9);opacity:0}}
-@media (prefers-reduced-motion:reduce){.mkw.live::after,.mkw.out::after,.spin{animation:none}}
+/* Abgehörte Hunter (Kopfgeld, nur beim abhörenden Team): pulsieren dreieckig wie live geortete Hider (Manuel 19.12.) */
+.mkw.huab::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-19px 0 0 -18px;background:var(--live);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpolygon points='18,4 32,30 4,30' fill='none' stroke='%23000' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpolygon points='18,4 32,30 4,30' fill='none' stroke='%23000' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;animation:pl 1.6s ease-out infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.mkw.live::after,.mkw.out::after,.mkw.huab::after,.spin{animation:none}}
 .bmr{overflow:visible;pointer-events:none}.bmr .bf{fill:var(--ok);fill-opacity:.05;stroke:var(--ok);stroke-opacity:.5;stroke-width:1.5px;transition:stroke-opacity .5s,stroke-width .5s,fill-opacity .5s}
 .bmr .bi{fill:none;stroke:var(--ok);stroke-opacity:.16;stroke-width:1px}.bmr .bs{fill:var(--ok);transform-origin:0 0;animation:bmsw 7s linear infinite;transition:opacity .5s}
 .bmr .bn{stroke:var(--ok);stroke-opacity:.8;stroke-width:1.5px}.bmr .bp{fill:none;stroke:var(--ok);stroke-width:2px;opacity:0;transform-origin:0 0}
@@ -251,6 +253,12 @@ button.gb:active{transform:none;filter:none}button.gb .gci{transition:transform 
 #resb .rhl small{font:600 10px var(--f-b);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}#resb .rhl b{font:700 20px var(--f-d)}#resb .rhl span{font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #resb .rcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}#resb .rcols>div{min-width:0}
 #resb .rh{display:block;font:700 11px var(--f-b);letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:2px 0 2px}
+#resall2>div{margin-bottom:14px}#resall2 .rh{display:block;font:var(--t-lab);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:2px 0 6px;border-bottom:1px solid #ffffff14}
+#resall2 .rp{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff0d;min-width:0}
+#resall2 .rp:has(.rkn){grid-template-columns:16px 34px 1fr auto}#resall2 .rkn{font:var(--t-sm6);color:var(--mut);text-align:right}
+#resall2 .rp .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:var(--t-sm6)}
+#resall2 .rpn{display:flex;flex-direction:column;min-width:0}#resall2 .rpn b{font:var(--t-body6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#resall2 .rpn i{font:var(--t-sm);font-style:normal;color:var(--mut)}
+#resall2 .rp>small{font:var(--t-sm6);color:var(--mut);white-space:nowrap;text-align:right}#resall2 .rp>small.ok{color:var(--ok)}#resall2 .rp>small.bad{color:var(--danger)}#resall2 .rp>small.zg{color:#7ee04a}
 #resb .rp{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:5px 0;min-width:0}#resb .rp .av{width:28px;height:28px;font-size:13px}
 #resb .rp b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#resb .rp small{font-size:12px;color:var(--mut);white-space:nowrap}#resb .rp small.ok{color:var(--ok)}#resb .rp small.bad{color:var(--danger)}#resb .rp small.zg{color:#7ee04a}#resb .rp .rkn{font:600 12px var(--f-m);color:var(--mut);width:14px;text-align:right}#resb .rcols .rp:has(.rkn){grid-template-columns:14px 28px 1fr auto}
 #resb button.rpb{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:6px}#resb button.rpb .ic{width:18px;height:18px}
@@ -392,6 +400,8 @@ input{background:var(--panel2);border-radius:10px;min-height:48px}
 .tabs2 .ic{display:none}
 /* Auswahl in einer Leiste: Modus, Dauer, Tempo, Balancing */
 .seg{background:none;border:1px solid var(--line);border-radius:10px;padding:0;gap:0;overflow:hidden}
+.seg.tks{display:flex;margin:0 0 14px}.seg.tks button{flex:1}
+.infh{display:flex;align-items:center;gap:12px;margin:0 0 10px}.infh .infs svg{width:40px;height:40px;display:block}.infh b{display:block;font:var(--t-body6)}.infh small{font:var(--t-sm);color:var(--mut)}
 .seg button{border-radius:0;border-left:1px solid var(--line);min-height:40px;color:var(--mut)}.seg button:first-child{border-left:0}.seg button.on{background:var(--fg);color:var(--bg)}
 .tiles.t3{gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .tiles.t3 .tile{border:0;border-left:1px solid var(--line);border-radius:0;background:none;padding:12px;box-shadow:none}.tiles.t3 .tile:first-child{border-left:0}
@@ -1113,12 +1123,14 @@ function resTail(r,mode){const rpOk=mode!=='prev'&&RP&&RP.snap,need=rpOk?rpNeed(
   if(mode==='prev')return`<div class=two><button class="btn sec" onclick="resAll()">${ic('users')}Alle Spieler</button><button class="btn sec" onclick="closeRes()">Schließen</button></div>`;
   return (mode==='live'?ehHTML(rpOk,need,nrp):'')
     +(rpOk?`<button class="btn rpb" onclick="rpView()">${ic('play')}Replay ansehen</button>`:'')
-    +(w?`<button class="btn${rpOk?' sec':''}" onclick="newRound()">Zur Lobby</button>`:host?`<button class="btn${rpOk?' sec':''}" onclick="newRound()">${ic('play')}Neue Runde</button>`:'')
+    +(host&&!w?`<button class="btn${rpOk?' sec':''}" onclick="newRound()">${ic('play')}Neue Runde</button>`:`<button class="btn${rpOk?' sec':''}" onclick="newRound()">Zur Lobby</button>`)   // alle dürfen sofort zurück (Manuel 19.12.)
     +`<div class=two><button class="btn sec" onclick="resAll()">${ic('users')}Alle Spieler</button><button class="btn sec" onclick="leaveGame()">${ic('out')}Verlassen</button></div>`
-    +(!w&&!host?`<p class=sub>${esc(hn)} kann eine neue Runde starten</p>`:'')
     +(rpOk?`<button class="lnk rps" onclick="rpSave(rpBuild(),1)">${ic('dl')}Als Datei speichern · ${nrp} von ${need.length} Wegen da</button>`:'')
     +(mode==='live'&&host&&G.s&&G.s.an?`<button class=lnk onclick="anDl()">Analysedaten herunterladen</button>`:'')}
-function resAll(){const c=document.querySelector('#resb .rcols');if(!c)return;shOpen({id:'resall',t:'Alle Spieler',ic:'users',h:`<div id=resall2>${c.innerHTML}</div>`,cls:'full'})}
+// Blatt „Alle Spieler“ (Manuel 19.12.: sauber als Liste): je Gruppe Überschrift, Zeile = Form · Name (+ „von …“) · Ergebnis rechts
+function resAll(){const c=document.querySelector('#resb .rcols');if(!c)return;const d=document.createElement('div');d.innerHTML=c.innerHTML;
+  d.querySelectorAll('.rp').forEach(r=>{const b=r.querySelector('b'),x=(r.title||'').split(' · ').slice(1).join(' · ');if(b){const w=document.createElement('span');w.className='rpn';b.replaceWith(w);w.appendChild(b);if(x){const s=document.createElement('i');s.textContent=x;w.appendChild(s)}}});
+  shOpen({id:'resall',t:'Alle Spieler',ic:'users',h:`<div id=resall2>${d.innerHTML}</div>`,cls:'full'})}
 function showPrev(){let r;try{r=JSON.parse(G.prev.j)}catch(e){return}resMode='prev';$('resb')._h='';$('resb').innerHTML=resHTML(r,'prev');$('res').style.display='flex';document.body.classList.add('resv')}
 function closeRes(){resMode=null;$('res').style.display='none';document.body.classList.remove('resv')}
 // §ZONE-AUFGABEN-RECHNUNG rs, Rad, zoneSeq, taskRad, md, Dead-Drop-Plan (ddPlan), Boni-Inventar (hb*, myTk, myItems), Aufgabenorte (ovPts, randPts, mkPts)
@@ -1326,7 +1338,7 @@ function shape(k,pid,hid){const sv=b=>`<svg style="overflow:visible" viewBox="0 
   if(pid){switch(k){
     case'me':return sv(`<circle cx="18" cy="18" r="14" fill="none" stroke="#1e7cf0" stroke-width="2"/><circle cx="18" cy="18" r="10" fill="${C}" stroke="${W}" stroke-width="2.5"/>`+tx(L_,I_,22,12));
     case'hider':case'ping':case'pingS':case'pingme':case'live':case'out':return sv(`<circle cx="18" cy="18" r="${k==='pingme'?12:10}" fill="${C}" stroke="${W}" stroke-width="2.5"/>`+tx(L_,I_,k==='pingme'?23:22.5,k==='pingme'?15:13));
-    case'hunter':case'mate':return sv(`<polygon points="18,5 31,29 5,29" fill="${C}" stroke="${W}" stroke-width="2.5" stroke-linejoin="round"/>`+tx(L_,I_,25,13)+(zBadge(pid)?`<circle cx="29.5" cy="8.5" r="5.5" fill="#58c322" stroke="${W}" stroke-width="2"/>`:''));
+    case'hunter':case'mate':case'huab':return sv(`<polygon points="18,5 31,29 5,29" fill="${C}" stroke="${W}" stroke-width="2.5" stroke-linejoin="round"/>`+tx(L_,I_,25,13)+(zBadge(pid)?`<circle cx="29.5" cy="8.5" r="5.5" fill="#58c322" stroke="${W}" stroke-width="2"/>`:''));
     case'xping':return sv(`<circle cx="18" cy="18" r="15" fill="none" stroke="${C}" stroke-width="2"/><circle cx="18" cy="18" r="12" fill="none" stroke="${C}" stroke-width="2"/><circle cx="18" cy="18" r="8.5" fill="${C}" stroke="${W}" stroke-width="2"/>`+tx(L_,I_,22,11));
     case'stale':return sv(`<circle cx="18" cy="18" r="9" fill="#7a8696" fill-opacity=".65" stroke="#4f5967" stroke-width="2.5" stroke-dasharray="4 3"/>`+tx(L_,'#2c3744',22,12));
     case'arrow':return sv(`<polygon points="18,34 33,19 24,19 24,3 12,3 12,19 3,19" fill="${C}" stroke="${W}" stroke-width="2.5" stroke-linejoin="round"/>`+tx(L_,I_,16,12));
@@ -2844,6 +2856,7 @@ async function infPlace(g,n,t){if(infBusy)return;infBusy=1;try{const R=Rad(g,t),
     await db.ref(`inf/${code}/${n}`).update({lat:+best.lat.toFixed(6),lng:+best.lng.toFixed(6)})}catch(e){}finally{infBusy=0}}
 function infTick(g,t){if(!infOn(g)||g.status!=='running')return;const m=P()[uid]||{};if(m.role!=='hunter')return;
   Object.entries(INF).forEach(([n,x])=>{if(x&&x.t&&t>=x.t&&x.lat==null)infPlace(g,n,t)})}
+const infGo=n=>{const x=INF[n];if(x&&map)map.flyTo([x.lat,x.lng],Math.max(map.getZoom(),17),{duration:.8})};
 const infOpen=()=>Object.entries(INF).filter(([n,x])=>x&&x.lat!=null&&!x.by);
 const infNear=()=>pos?infOpen().filter(([n,x])=>D(pos,x)<=INFR):[];
 const infMine=()=>Object.entries(INF).filter(([n,x])=>x&&x.by===uid);
@@ -2864,12 +2877,13 @@ const INFB={ab:['ear','Abhören',g=>`Dein Team sieht ${fmt(infIv(g)/2)} lang die
   st:['jam','Störsender',g=>`Der nächste reguläre Ping eines Teams deiner Wahl kommt ${fmt(infIv(g)/2)} später. Das Team sieht die Störung, aber nicht, von wem.`]};
 const infIv=g=>(g.s.ping||60)*1000;
 function infItems(g,t){const m=P()[uid]||{},o=[];if(m.role!=='hunter'||m.state!=='alive')return o;
-  infNear().forEach(([n])=>o.push({dk:'if:'+n,i:'inf',n:'Informant',s:'treffen',tri:1,nw:1}));
+  {const nr=infNear().map(([n])=>n);infOpen().forEach(([n])=>o.push(nr.includes(n)?{dk:'if:'+n,i:'inf',n:'Informant',s:'treffen',tri:1,nw:1}:{dk:'if:'+n,i:'inf',n:'Informant',s:'auf der Karte',tri:1,off:1}))}   // schon sichtbar, bevor man dort ist (Manuel 19.12.)
   infMine().forEach(([n,x])=>{if(!x.b)o.push({dk:'ib:'+n,i:'inf',n:'Informant',s:'Bonus wählen',tri:1,nw:1});else if(!x.u)o.push({dk:'ib:'+n,i:INFB[x.b][0],n:INFB[x.b][1],s:'bereit',tri:1})});
   Object.entries(INF).forEach(([n,x])=>{if(x&&x.b==='ab'&&x.u&&x.tm===m.tm&&t<x.u+infIv(g)/2)o.push({dk:'ia:'+n,i:'ear',n:'Abhören',s:cdT(x.u+infIv(g)/2,'läuft '),tri:1,run:1})});
   return o}
 function infGd(g,t,kind,n){const x=INF[n],m=P()[uid]||{};if(!x)return null;const cl=`<button class=g onclick="gdClose()">Schließen</button>`;
-  if(kind==='if'){if(x.by||!infNear().some(([q])=>q===n))return null;
+  if(kind==='if'){if(x.by||!infOpen().some(([q])=>q===n))return null;
+    if(!infNear().some(([q])=>q===n))return gdHead('inf','Informant',pos?'noch '+gDis(Math.max(0,Math.round(D(pos,x))-INFR)):'auf der Karte',1)+`<p>Ein Informant wartet auf der Karte. Das Team, das zuerst bei ihm ist (${INFR} m), bekommt <b>Abhören</b> oder <b>Störsender</b>.</p><div class=row><button class=g onclick="gdClose();infGo('${n}')">Auf der Karte zeigen</button>${cl}</div>`;
     return gdHead('inf','Informant','Wer zuerst bestätigt, bekommt ihn',1)+`<p>Der Informant verkauft Wissen über die Konkurrenz. Danach wählst du <b>Abhören</b> oder <b>Störsender</b>.</p><div class=row><button class=g onclick="gdClose()">Später</button><button class=guse onclick="infClaim('${n}')">Informant treffen</button></div>`}
   if(kind==='ia'){if(!(x.b==='ab'&&x.u&&t<x.u+infIv(g)/2))return null;return gdHead('ear','Abhören',cdT(x.u+infIv(g)/2,'läuft noch '),1)+`<p>${x.by===uid?'Du hörst':esc((P()[x.by]||{}).name||'Dein Team')+' hört'} ab: Die Hunter der anderen Agenturen sind auf der Karte zu sehen.</p>`+cl}
   if(x.by!==uid||x.u)return null;
@@ -3083,7 +3097,7 @@ function lobRow(g){const all=Object.entries(P()).filter(([k,p])=>!p.lf).sort(byJ
     h+=`<span class=grp>${all.filter(([k,p])=>p.role!=='hunter').map(([k,p])=>pv(k,p,0)).join('')||'<em>—</em>'}</span>`}
   else h=['hunter','hider'].map(r=>`<span class=grp>${all.filter(([k,p])=>(p.role==='hunter'?'hunter':'hider')===r).map(([k,p])=>pv(k,p,r==='hunter')).join('')||'<em>—</em>'}</span>`).join('');
   return `<div class="pr${all.length>8?' cmp':''}" onclick="lobOpen('pl')" role=button aria-label="Spieler">${h}<span class=more>${all.length}${ic('chev')}</span></div>`}
-function lobChips(g,host){const s=g.s,sv=md(g)!=='mission',nT=(sv?(s.shOn?1:0):1)+(s.ddN||0)+(s.mtN||0)+(s.hk?1:0),D_=bnDefs(g),nb=['imm','sat','live','ping','bmh','bmx'].filter(k=>D_[k].on).length,
+function lobChips(g,host){const s=g.s,sv=md(g)!=='mission',nT=(sv?(s.shOn?1:0):1)+(s.ddN||0)+(s.mtN||0)+(s.hk?1:0)+(bty(g)&&s.inf!==false?1:0),D_=bnDefs(g),nb=['imm','sat','live','ping','bmh','bmx'].concat(bty(g)?['ab','st']:[]).filter(k=>D_[k].on).length,
     c=(k,i,t,a,cls='')=>`<button class="chip${a?' adj':''}${cls?' '+cls:''}" onclick="lobOpen('${k}')">${ic(i)}${t}</button>`;
   if(!host)return [c('rules',zmb(g)?'skull':'users',`${MDN[md(g)]} · ${s.dur} Min`,0,'ro'),c('rules','zone',`${s.r0} → ${s.rMin} m`,0,'ro'),c('rules','ping','Ping '+mmss(s.ping),0,'ro'),c('rules','list','Alle Regeln',0,'ro')].join('');
   const {H,X}=balRoster(),ba=balMan(g).length,inN=s.infN||DEF.infN;
@@ -3091,7 +3105,7 @@ function lobChips(g,host){const s=g.s,sv=md(g)!=='mission',nT=(sv?(s.shOn?1:0):1
     c('tasks','box',nT?nT+(nT>1?' Aufgaben':' Aufgabe'):'Keine Aufgaben',adjOf(g,['ddN','mtN','shOn','infN'])),c('bon','gift',nb+' Boni',adjOf(g,['imm','hbN','hbC','hbL'])),
     `<button class="chip bal${ba?' adj':''}" onclick="lobOpen('bal')">${ic('bal')}${!H||!X?'Balancing':ba?'Angepasst':'Ausgeglichen'}</button>`,c('more','gear','Mehr')].join('')}
 function lobDock(g,host,me_){const n=Object.values(P()).filter(p=>!p.lf&&!p.w).length,hn=(P()[g.host]||{}).name||'Host';
-  const a=host?`<button id=stb class=btn onclick="st()"${stBusy?' disabled':''}>${ic('play')}Spiel starten <small>· ${n} Spieler</small></button>`:`<button class="btn off" disabled>Warte auf ${esc(hn)}</button>`;
+  const a=host?`<button id=stb class=btn onclick="st()"${stBusy?' disabled':''}>${ic('play')}Spiel starten</button>`:`<button class="btn off" disabled>Warte auf ${esc(hn)}</button>`;
   return `${lobRow(g)}<div class=chips>${lobChips(g,host)}</div>${a}`}
 // Langes Drücken auf eine Form in der Spielerreihe (ui.lpT unterdrückt das folgende Antippen)
 {let lpT=0,lpX=0,lpY=0;const clr=()=>{clearTimeout(lpT);lpT=0};
@@ -3114,7 +3128,9 @@ function lobBody(g,k,host){const s=g.s,mo=md(g);
   if(k==='dur')return[`<div class=pre>${[30,60,90,120].map(d=>`<button class="${s.dur===d?'on':''}" onclick="setPre(${d})" aria-label="${PRN[d]}, ${d} Minuten"><b>${d}</b>Min</button>`).join('')}</div>`+big('dur','Dauer'),''];
   if(k==='zone')return[pgZone(g),''];
   if(k==='ping')return[pgZeit(g),''];
-  if(k==='tasks')return[pgTasks(g)+(bty(g)?`<h3>Informanten</h3>`+infCard(g):''),''];
+  if(k==='tasks'){if(!bty(g))return[pgTasks(g),''];const sd=ui.tks==='hu'?'hu':'hi';   // Kopfgeld: Hider- und Hunter-Aufgaben getrennt (Manuel 19.12.)
+    return[`<div class="seg tks"><button class="${sd==='hi'?'on':''}" onclick="ui.tks='hi';panel(1)">Hider</button><button class="${sd==='hu'?'on':''}" onclick="ui.tks='hu';panel(1)">Hunter</button></div>`
+      +(sd==='hi'?pgTasks(g):`<div class=infh><span class=infs>${shape('inf')}</span><div><b>Informant</b><small>Aufgabe für die Hunter-Teams</small></div></div>`+infCard(g)),'']}
   if(k==='bon')return[pgBon(g),''];
   if(k==='inf')return[infCard(g),''];
   if(k==='more')return[`<h3>Fangen</h3>`+card('',swt('fs',fsOn(g),'Festsetzen','Hunter zwingen einen Hider in der Nähe zum Stehenbleiben.')+(fsOn(g)?`<p class="mzs s">Reichweite ${chp('fsR')}, Stehzeit ${chp('fsT')}. Danach wartet der Hunter so lange wie nach einem Fang. Missglückt der Fang, ist der Hider ½ Immunität geschützt, der nächste Ping fällt aus und er sieht den Hunter live.</p>`+pop('fsR')+pop('fsT'):''))
@@ -3264,7 +3280,7 @@ function pgTasks(g){const s=g.s,sv=md(g)!=='mission',bo=bonOn(g),T=s.dur||60,it=
     +(nT>0?`<small class=mut>Die Werte der Belohnungen stellst du unter <b style="color:var(--fg)">Boni</b> ein.</small>`:'')+balLine(g,['ddN','mtN','shOn','hkZ','hkT','hkR','hkS','hkN','ozR'])}
 
 const TRIS='<svg class=t viewBox="0 0 56 56"><path d="M28 4 L53 51 L3 51Z" fill="var(--panel)" stroke="#4fb3f0" stroke-width="2.5" stroke-linejoin="round"/></svg>';
-function pgBon(g){const s=g.s,D_=bnDefs(g),sv=md(g)!=='mission',hb=hbOn(g),sel=ui.ed&&ui.ed.startsWith('b:')?ui.ed.slice(2):null,bt=bty(g)&&s.inf!==false;
+function pgBon(g){const s=g.s,D_=bnDefs(g),sv=md(g)!=='mission',hb=hbOn(g),sel=ui.ed&&ui.ed.startsWith('b:')?ui.ed.slice(2):null,bt=bty(g);
   const I=(key,def,icn,tri,label,val)=>{const d=D_[def];return `<button class="mzi${d.on?'':' off'}${sel===key?' sel':''}" onclick="edGo('b:${key}')" aria-label="${label} einstellen"><span class="o${tri?' tri':''}">${tri?TRIS:''}${ic(icn)}</span><b>${label}</b><small>${d.on?val:'aus'}</small></button>`};
   const SH=(keys,map)=>{const k=keys.find(x=>x===sel);if(!k)return'';const d=D_[map[k]];return `<div class=mzsh style="--x:${16+(keys.indexOf(k)%3)*33}%"><p class="mzs s">${d.d}</p>${d.on?'':`<small class=mut>Nicht im Spiel: ${d.why}</small>`}${d.f?d.f():''}</div>`};
   const hi=['imm','sat','bm1'],hu=['live','ping','bm2'].concat(bt?['ab','st']:[]),map={imm:'imm',sat:'sat',bm1:'bmh',live:'live',ping:'ping',bm2:'bmx',ab:'ab',st:'st'};
@@ -3427,14 +3443,15 @@ function dkState(g,m,t,run){const st=TS.st.filter(x=>!x.two),two=TS.st.filter(x=
   const zl=m.role==='hunter'&&zLock(g,uid),fh=m.role==='hider'&&FSH&&FSH.ok&&FSH.a&&!FSH.done&&t<FSH.t0+fsTv(g);
   if(fh){const q=P()[FSH.h]||{};return[`<em>Bleib stehen</em> · <span id=fscd>${fmt(FSH.t0+fsTv(g)-t)}</span>`,esc(q.name||'Ein '+HN(g))+' hat dich im Visier','var(--xping)']}
   if(zl){const ph=(ZV&&ZV.ph)||'in';return[`<em>Verwandlung</em>${ph==='in'?` · <span id=zcd>${fmt(ZV?ZV.rem:zDur(g))}</span>`:''}`,ph==='out'?'Zurück zum Fangort!':ph==='pause'?'Pausiert: kein Standort':'Bleib im grünen Kreis am Fangort','var(--ok)']}
-  if(st.length){const x=st[0];return[`<em>${x.l}</em>${x.e||x.v?' · '+val(x):''}`,sub2||x.x||'',x.c]}
+  if(st.length){const x=st[0],rl=m.role==='hider'?'Hider':bty(g)&&m.tm?esc(tmName(g,m.tm)):HN(g),lb=x.l.charAt(0).toLowerCase()+x.l.slice(1);   // Rolle bleibt stehen (Manuel 19.12.)
+    return[`${rl} · <em>${lb}</em>${x.e||x.v?' · '+val(x):''}`,sub2||x.x||(m.role==='hider'&&run&&TS.np?'Nächster Ping in '+cdT(TS.np,''):''),x.c]}
   if(m.role==='hider'){const pk=run?pgK(g,t):null;return['Hider · <em>frei</em>',sub2||(run&&TS.np?'Nächster Ping in '+cdT(TS.np,''):t<rs(g)?'Lauf los, die '+HNP(g)+' warten noch':''),'var(--ok)']}
   const pend=run&&Object.entries(g.catches||{}).find(([k,c])=>c.hunter===uid&&c.status==='pending'&&P()[k]);
   if(pend)return[`Warte auf ${esc(P()[pend[0]].name)} · ${cdT(pend[1].t+30000,'')}`,'Bestätigung läuft','var(--ac)'];
   const fm=run&&fsOn(g)?fsHunt(g,t):null;if(fm)return[`${esc((P()[fm.h]||{}).name||'?')} festgesetzt · ${cdT(fm.t+fsTv(g),'')}`,'Hin da, bevor die Zeit abläuft','var(--xping)'];
   const nf=Object.values(g.catches||{}).filter(c=>c&&c.status==='done'&&c.hunter===uid).length;
   if(bty(g)&&m.tm){const r=tmRank(g),i=r.findIndex(x=>x.n===m.tm),me=r[i]||{f:0},o=r.find(x=>x.n!==m.tm);
-    return[`<em style="color:${tmCols(g)[m.tm]!=null?PAL[tmCols(g)[m.tm]%12]:'var(--fg)'}">${esc(tmName(g,m.tm))}</em> · ${me.f} ${me.f===1?'Fang':'Fänge'}`,sub2||(r.length>1?`Platz ${i+1}`+(o?` · ${esc(o.name)} ${o.f}`:''):''),'var(--fg)']}
+    return[`<em style="color:${tmCols(g)[m.tm]!=null?PAL[tmCols(g)[m.tm]%12]:'var(--fg)'}">${esc(tmName(g,m.tm))}</em> · ${me.f} ${me.f===1?'Fang':'Fänge'}`,sub2||(r.length>1?`Platz ${i+1}`+(o?` · ${esc(o.name)}: ${o.f}`:''):''),'var(--fg)']}
   const mt=Object.entries(P()).filter(([k,p])=>k!==uid&&p.role==='hunter'&&isPl(p)).map(([k,p])=>esc(p.name));
   return[`${HN(g)} · ${nf} ${nf===1?'Fang':'Fänge'}`,sub2||(t<rs(g)?cdT(rs(g),'Start in '):mt.length?'mit '+mt.join(', '):''),'var(--fg)']}
 function dockRun(g,m,t,host,run){
@@ -3448,7 +3465,7 @@ function dockRun(g,m,t,host,run){
     tk.sort((x,y)=>(x.r&&x.r.j?0:1)-(y.r&&y.r.j?0:1)||(x.d??1e7)-(y.d??1e7));
     if(tk.length){const x=tk[0],more=tk.length-1,dd=x.d!=null&&x.d<1e6?` <small>· ${gDis(x.d)}</small>`:'';
       const nm=x.n.replace(/ ·.*$/,''),vb=x.r&&x.r.l==='Wählen'?'Bonus wählen':x.r&&x.r.l,lb=!vb||nm.toLowerCase().includes(vb.toLowerCase())?nm:nm+': '+vb;
-      a=x.r&&x.r.j?`<button class="btn t" onclick="${x.r.j}">${ic(x.i)}${lb}${dd}</button>`
+      a=x.r&&x.r.j?`<button class="btn t" onclick="${x.r.j}">${ic(x.i)}${lb}</button>`
         :`<div class=two><button class="btn sec" onclick="gdShow('t:${x.id}')">${ic(x.i)}${x.n.replace(/ ·.*$/,'')}${dd}</button>${more?`<button class="btn sec sm" style="color:var(--task)" onclick="gdShow('tl')" aria-label="Alle Aufgaben">+${more}</button>`:''}</div>`}
     else if(gTasks(g,t).length)bn.push(`<button class="bn tk" onclick="gdShow('tl')" aria-label="Aufgaben">${ic('box')}</button>`)}
   else{const zl=zLock(g,uid);
@@ -3743,7 +3760,7 @@ const hkSig=(g,t)=>{const H=hkK(g)?hkSt(g,t):null;if(!H)return 0;const o=H.k.oz;
 function dot(ll,col,tip,r=8,op=1){const m=L.circleMarker(ll,{radius:r,color:'#fff',weight:2,fillColor:col,fillOpacity:op,opacity:op}).addTo(lay);if(tip)m.bindTooltip(tip,{permanent:true,direction:'top'});return m}
 // Aufgaben-Popup: Name, Belohnung und kurze Erklärung (Spiel und Replay)
 function tkInfo(s,id,k){k=k||{};const bo=s.bon!==false,im=s.imm||120,L_=x=>`<span style="display:block;margin-top:4px">${x}</span>`;
-  if(id==='sh')return['Safehouse',L_(`Die ersten zwei Hider, die hier einchecken, bekommen Immunität: Platz 1 ${fmt(im*1000)}, Platz 2 ${fmt(im*500)}.`)];
+  if(id==='sh')return['Safehouse',L_(`Die ersten zwei Hider, die hier einchecken, bekommen Immunität: Platz 1: ${fmt(im*1000)}, Platz 2: ${fmt(im*500)}.`)];
   if(id==='ev')return['Evakuierung',L_('Wer hier bestätigt, ist in Sicherheit.')];
   if(isDd(id))return['Dead Drop',L_('Ein Hider deponiert hier einen Datenträger, ein zweiter holt ihn ab.')+L_(k.sol&&!(bo&&s.tsol)?'Allein erledigt: ohne Belohnung.':bo?'Belohnung: Satellitenbild und Hunter-Radar, per Zufall verteilt (versiegeltes Dossier).':'Ohne Belohnung (Aufgaben-Boni aus).')];
   if(isMt(id))return['Meeting',L_('Zwei Hider treffen sich hier.')+L_(k.sol&&!(bo&&s.tsol)?'Allein erledigt: ohne Belohnung.':bo?'Belohnung: jeder wählt Hunter-Radar oder Satellitenbild.':'Ohne Belohnung (Aufgaben-Boni aus).')];
@@ -3808,7 +3825,7 @@ function draw(){if(mvg&&Date.now()-mvT<1500){pendD=true;return}redrawing=true;re
       else if(p.state!=='caught'||!(g.catches&&g.catches[k]&&g.catches[k].lat))mkr('stale',ll,'p'+k,()=>[lbl(p)+' ('+(STX[p.state]||'ausgeschieden')+')','letzte bekannte Position'],k);
       return}
     if(p.role===m.role&&p.state==='alive'&&!(bty(g)&&m.role==='hunter'&&p.tm!==m.tm)){if(!(m.role==='hider'&&g.status==='running'))mkr(m.role==='hunter'?'mate':'hider',ll,'p'+k,()=>[lbl(p),'dein Team'],k)}
-    else if(m.role==='hunter'&&p.role==='hunter'&&bty(g)&&p.tm!==m.tm&&infAb(g,t,m.tm))mkr('hunter',ll,'p'+k,()=>[lbl(p),'abgehört'],k)
+    else if(m.role==='hunter'&&p.role==='hunter'&&bty(g)&&p.tm!==m.tm&&infAb(g,t,m.tm))mkr('huab',ll,'p'+k,()=>[lbl(p),'abgehört'],k)
     else if(m.role==='hider'&&p.role==='hunter'&&p.state==='alive'&&FSX&&FSX.h===k&&FSX.until>t)mkr('hunter',ll,'p'+k,()=>[lbl(p),'live, bis du nicht mehr geschützt bist'],k);
     else if(m.role==='hunter'&&p.role==='hider'&&p.state==='alive'&&(p.out||p.revealUntil>t))mkr('out',ll,'p'+k,()=>['Hider '+p.name,p.out?'außerhalb der Zone, Standort sichtbar':'Strafzeit, Standort sichtbar'],k)});
   if(spec&&sping)Object.entries(sping.pts).forEach(([id,q])=>{const p=P()[id];if(!p||p.state!=='alive')return;mkr('pingS',[q.lat,q.lng],'sp'+id,()=>['Ping: '+p.name,'Stand beim letzten Ping '+ago(sping.t)],id)});
