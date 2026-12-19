@@ -237,3 +237,6 @@ Die in Firebase veröffentlichten Regeln liegen als **`database.rules.json` im Z
 - Abhören: abgehörte Hunter pulsieren dreieckig (Marker `huab`, nur beim abhörenden Team).
 - Ergebnis: Alle dürfen sofort „Zur Lobby“ (die Regeln erlaubten das schon), der Hinweis „… kann eine neue Runde starten“ entfällt.
 - Tests: neu `lobby_feedback2`, angepasst `informanten`, `lobby_feedback`; Ansichten `endespieler`, `kopfgeldaufgaben`, `kopfgeldinformant`, `geschuetzt`.
+
+## 170 – Design: Informant als Raute (19.12.)
+- Kartensymbol des Informanten wie im Prototyp: dunkle Raute mit weißem Rand und weißem Agenten-Symbol (`shape('inf')`), damit auch im Replay und im Kopfgeld-Aufgabenblatt.
