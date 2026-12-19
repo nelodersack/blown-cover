@@ -281,3 +281,7 @@ Die in Firebase veröffentlichten Regeln liegen als **`database.rules.json` im Z
 4. Dock: Unter „Hider · frei“ bzw. einem Zustand steht nicht mehr der Ping (steht oben), sondern offene Aufgaben und bereite Boni (`dkHi`). Kopfzeile unverändert (Manuel).
 5. Replay am Handy: Blickwinkel als Pille im Kopf (`#top .bw`), Auswahl im Blatt `bw` (`rvBwHTML`, `rvVwL`) mit Fangzahl je Team; am PC (≥ 900 px) bleibt die Leiste. Neues Symbol `eye`.
 - Tests: neu `einladen`; angepasst `ux_feinschliff`, `lobby_feedback2`.
+
+## 19.12. – Impeccable-Skill und PRODUCT.md (Zweig design)
+- Design-Skill Impeccable (pbakaus/impeccable, Apache-2.0) als Kopie in `.claude/skills/impeccable/` (ohne `scripts/`, das Hilfsprogramm lädt eine Binärdatei nach; Herkunft in `QUELLE.txt`). Claude-Code-Sitzungen im Repo finden ihn dort.
+- `PRODUCT.md` (Produktbeschreibung nach Impeccable-Vorlage) als Entwurf, noch von Manuel zu bestätigen. `_config.yml`: `PRODUCT.md`, `DESIGN.md` nicht veröffentlichen (`.claude/` ist als Punktordner ohnehin ausgeschlossen).

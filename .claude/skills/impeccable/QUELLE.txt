@@ -1,0 +1,3 @@
+46fe6de8d5e75961bf8c950f2b6126ca9044c7a6 Sat Dec 19 00:40:54 2026 -0800
+
+Kopie von https://github.com/pbakaus/impeccable (Apache-2.0, LICENSE/NOTICE.md liegen bei), Ordner .claude/skills/impeccable ohne scripts/ (das Hilfsprogramm lädt beim Start eine Binärdatei aus dem Netz; ohne sie greift der im SKILL.md beschriebene Rückfall „Context loading did not run“). Aktualisieren: Repo klonen und den Ordner neu kopieren.
