@@ -826,6 +826,7 @@ body.rv #cb,body.rv #lgk,body.rv #hud,body.rv #rail>.rvb.no{display:none!importa
   body.rv #rvpill{left:calc(20px + (100vw - 420px)/2)}
 }
 .rvel{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:6px 0;border-bottom:1px solid #ffffff10;min-height:42px;color:var(--fg)}
+.blatt .rvel,.blatt.lob .rvel{background:none;border-radius:0;margin:0;padding:6px 0;box-shadow:none}
 .rvel.fut{opacity:.45}.rvel .t{width:42px;color:var(--mut);font:var(--t-sm);flex:none}.rvel .q{width:28px;height:28px;border-radius:var(--r-m);display:grid;place-items:center;color:#fff;flex:none}.rvel .q .ic{width:15px;height:15px}.rvel .x{flex:1;min-width:0;font:var(--t-sm)}
 :where(#dock,#top,.blatt:not(.lob),#full,#rail,#res,#rvside) button{margin:0;min-height:0;font:inherit;border:0;padding:0;background:none;color:inherit;border-radius:0}   /* Grundzustand im Gerüst; Klassen (.btn, .bn, .ib …) setzen das Aussehen */
 </style></head><body>
@@ -1292,6 +1293,10 @@ function shDrag(e){let y0=null,dy=0,t0=0;
     up=()=>{if(y0===null)return;y0=null;e.classList.remove('drag');const v=dy/Math.max(1,Date.now()-t0);if(dy>90||v>.6&&dy>24)shClose(e);else e.style.removeProperty('--dy')};
   e.addEventListener('pointerdown',dn);e.addEventListener('pointermove',mv);e.addEventListener('pointerup',up);e.addEventListener('pointercancel',up)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&SHL.length){e.preventDefault();shClose(shTop())}});
+// Replay am PC (Manuel 19.12.): Leertaste = Abspielen/Pause, Pfeil rechts/links = Tempo höher/niedriger (1·2·5·10)
+addEventListener('keydown',e=>{if(!RV||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,tg=t&&t.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(t&&t.isContentEditable))return;
+  if(e.key===' '||e.code==='Space'){e.preventDefault();if(tg==='BUTTON')t.blur();rvPlay()}
+  else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const L=[1,2,5,10],i=Math.max(0,L.indexOf(RV.speed)),j=Math.min(L.length-1,Math.max(0,i+(e.key==='ArrowRight'?1:-1)));if(L[j]!==RV.speed)rvSpeed(L[j])}});
 // Tastatur: das oberste Blatt mit Eingabefeld sitzt direkt darüber (visualViewport kennt die Tastatur auf dem iPhone; in der Android-WebView schrumpft das Fenster)
 function shKb(){const e=shTop();if(!e)return;const a=document.activeElement,on=a&&a.tagName==='INPUT'&&e.contains(a),v=window.visualViewport;
   if(!on||!v){e.style.removeProperty('--kbb');e.style.removeProperty('--kbh');return}const kb=Math.max(0,innerHeight-v.height-v.offsetTop);
@@ -3053,7 +3058,7 @@ const BALK=['r0','rMin','shrink','step','head','ping','imm','hbC','hbL','hbN','i
 const BALL={r0:'Startzone',rMin:'Mindestzone',shrink:'Schrumpfen',step:'Schrumpfen',head:'Vorsprung',ping:'Ping',imm:'Immunität',hbC:'Hunter-Boni',hbL:'Hunter-Boni',hbN:'Hunter-Boni',infN:'Informanten',ddN:'Aufgaben',mtN:'Aufgaben',shOn:'Safehouse',hkZ:'Terminal',hkT:'Terminal',hkR:'Terminal',hkS:'Terminal',hkN:'Terminal',ozR:'Terminal'};
 const manOf=g=>(g&&g.s&&g.s.man)||{},balMan=g=>BALK.filter(k=>manOf(g)[k]),adjOf=(g,ks)=>ks.some(k=>manOf(g)[k]);
 const balK=g=>{const k=g&&g.s&&g.s.bk;return Number.isInteger(k)&&k>=0&&k<=4?k:2};
-const manMark=k=>{if(G&&G.status==='lobby'&&G.host===uid&&BALK.includes(k)&&!manOf(G)[k])db.ref(`games/${code}/s/man/${k}`).set(true).catch(()=>{})};
+const manMark=k=>{balAuto.k=null;if(G&&G.status==='lobby'&&G.host===uid&&BALK.includes(k)&&!manOf(G)[k])db.ref(`games/${code}/s/man/${k}`).set(true).catch(()=>{})};
 function balKSet(i){if(!G||G.host!==uid)return;db.ref(`games/${code}/s/bk`).set(i).catch(()=>{})}
 // Zurücksetzen: einzelner Wert (k) oder alles; balAuto rechnet danach neu
 function balReset(k){if(!G||G.host!==uid||G.status!=='lobby')return;const u={};(Array.isArray(k)?k:[k]).forEach(q=>{if(q)u[q]=null});(k?db.ref(`games/${code}/s/man`).update(u):db.ref(`games/${code}/s/man`).remove()).then(()=>{msg('ok','Balancing passt wieder an','f');balAutoQ()}).catch(()=>{})}
