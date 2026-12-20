@@ -5,7 +5,7 @@ from harness import app,shot
 FETCH="""(()=>{const f=window.fetch;window.__rel=0;window.fetch=(u,o)=>{if(String(u).includes('api.github.com')){window.__rel++;
   return Promise.resolve({ok:true,json:()=>Promise.resolve({tag_name:'v0.3.4',assets:[{name:'BlownCover.apk'}]})})}return f(u,o)}})();"""
 NB=lambda v:"window.BlownNative={info:()=>JSON.stringify({app:1,ver:'%s'}),ready:()=>true,log:()=>{},keepAwake:()=>{},stopTracking:()=>{},lastPos:()=>'',notify:()=>{},saveFile:()=>{}};"%v
-UPBV="(document.querySelector('#top [onclick=\"updGo()\"]')?'grid':'none')"
+UPBV="(document.querySelector('#dlb:not([style*=none])')?'grid':'none')"
 TXT="__ui().innerText.replace(/\\n/g,' | ')"
 
 # 1) App 0.3.3, neueste 0.3.4 → Dialog + Knopf
@@ -15,7 +15,7 @@ with app(init=FETCH+NB('0.3.3')) as (pg,ev,errs):
     assert 'Update verfügbar' in ev("(document.getElementById('dlg')||{}).innerText||''")
     shot(pg,'app_update_dialog.png')
     ev("document.querySelector('#dlg button:not(.pri)')&&[...document.querySelectorAll('#dlg button')].find(b=>/Später/.test(b.innerText)).click()");pg.wait_for_timeout(400)
-    vis="(()=>{const b=document.querySelector('#top [onclick=\"updGo()\"]');return (b?'grid':'none')+'|'+(b&&b.querySelector('.dot')?'new':'')+'|'+(b?b.getAttribute('aria-label'):'')})()"
+    vis="(()=>{const b=document.querySelector('#dlb:not([style*=none])');return (b?'grid':'none')+'|'+(b&&b.classList.contains('new')?'new':'')+'|'+(b?b.getAttribute('aria-label'):'')})()"
     print('knopf:',ev(vis))
     assert ev(vis).startswith('grid|new')
     ev("window.BlownNative.update=u=>{window.__upd=u};updGo()");print('bridge:',ev("window.__upd"))
@@ -39,7 +39,7 @@ with app(init=FETCH+NB('0.3.4')) as (pg,ev,errs):
 # 3) Android-Browser ohne App → dezenter Link, kein Dialog
 with app(init=FETCH+"Object.defineProperty(navigator,'userAgent',{get:()=>'Mozilla/5.0 (Linux; Android 14; SM-S901B) Chrome/130 Mobile'});") as (pg,ev,errs):
     pg.wait_for_timeout(1200)
-    vis="(()=>{const b=document.querySelector('#top [onclick=\"updGo()\"]');return (b?'grid':'none')+'|'+(b&&b.querySelector('.dot')?'new':'')+'|'+(b?b.getAttribute('aria-label'):'')})()"
+    vis="(()=>{const b=document.querySelector('#dlb:not([style*=none])');return (b?'grid':'none')+'|'+(b&&b.classList.contains('new')?'new':'')+'|'+(b?b.getAttribute('aria-label'):'')})()"
     print('browser:',ev(vis),'dlg?',ev("!!document.getElementById('dlg')"))
     assert ev(vis).startswith('grid||') and not ev("!!document.getElementById('dlg')")
     shot(pg,'app_update_browser.png')

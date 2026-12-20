@@ -316,3 +316,8 @@ Ziel 35/40 (Manuels Auftrag, ohne Rückgängig, ohne Sichtbarkeitsanzeige für H
 - Kopfleiste des Intros = Kopfleiste des Spiels (`inHud` baut `.bar` mit Zellen Restzeit/Zone „320 m 0:50“/Ping/Immunität, `data-k` fürs Spotlight); Testmodus-Schild im Intro ausgeblendet.
 - Demo-Fenster bleiben mittig (Manuel), sehen aber aus wie in der App: Fang melden mit Handschellen-Kopf, Fangmeldung rot über der ganzen Karte bis zur Erklärleiste (`#inbx.red`, `--inh` = Höhe von `#intro`), Bonus als „Neuer Bonus“ mit Dreiecks-Optionen und Beschreibung, Ergebnis mit Siegerbild, „gejagt von“ und Kennzahlen.
 - Werkzeug `dev/design/intro_aufnahmen.py` (alle Teile des Intros als Bilder). Tests intro, begruessung, app_hinweis, intro_pdf grün.
+
+## 20.12. – Vorsprung gleitet zur Restzeit, Download-Knopf, Intro-Fangalarm (Zweig design)
+- Kopfleiste im Vorsprung: nur eine Kachel, so breit wie die Restzeit, mittig; beim Start wird die Leiste breiter, die Kachel gleitet nach links und wird zur Restzeit, Zone und Ping fahren aus (`TS.hs`, Klasse `.hs`, eingefahrene Zellen `.cz`, erste Kachel fest `33.34cqw`; `barPatch` aktualisiert Zellen statt die Leiste neu zu bauen). Gleich im Intro (`inHud`). Ohne Bewegung bei `prefers-reduced-motion`.
+- Startbildschirm: App-Download wieder als eigener Knopf in der Kartenleiste (`#dlb`, `dlSync`, oranger Punkt bei Update); Test `app_update` angepasst.
+- Intro: rote Fangmeldung endet genau an der Erklärleiste (ResizeObserver auf `#intro`), Fortschritt bleibt sichtbar.
