@@ -106,7 +106,7 @@ KURZ.append(page("c-zone", "Teil 1 · Die erste Runde", "Die Zone",
 ))
 
 KURZ.append(page("c-ping", "Teil 1 · Die erste Runde", "Der Ping",
-    side(f"<p>{PING_TXT}</p><p>Oben rechts läuft die Zeit bis zum nächsten Ping.</p>",
+    side(f"<p>{PING_TXT}</p><p>Oben in der Kopfleiste läuft die Zeit bis zum nächsten Ping.</p>",
     "hunter_ping", "Ansicht eines Hunters nach einem Ping", 34)
 ))
 
@@ -135,7 +135,7 @@ KURZ.append(page("c-task", "Teil 2 · Aufgaben, Boni, Modi", "Aufgaben für Hide
     item("Safehouse", "Zwei Plätze. Wer zuerst eincheckt, bekommt Immunität, der Zweite die halbe Zeit.", "t_sh") +
     item("Dead Drop", "Einer legt ein Dossier ab, ein anderer holt es. Jeder bekommt einen Bonus.", "t_dd") +
     item("Meeting", "Zwei Hider machen im Chat einen Treffpunkt aus und treffen sich dort. Jeder wählt vorher einen Bonus.", "t_mt") +
-    fig("hider_panel", "Aufgaben im Panel eines Hiders", 44)
+    fig("hider_panel", "Die Aufgaben eines Hiders", 44)
 ))
 
 KURZ.append(page("c-bonus", "Teil 2 · Aufgaben, Boni, Modi", "Boni",
@@ -157,7 +157,7 @@ KURZ.append(page("c-modes", "Teil 2 · Aufgaben, Boni, Modi", "Modi und Extras",
     item("Zombie", "Wer gefangen wird, jagt ab dann selbst mit.") +
     item("Kopfgeld", "Mehrere Hunter-Teams jagen dieselben Hider und spielen gegeneinander.") +
     item("Terminal", "Hider hacken in einer Zone, die die Hunter kennen. Gelingt es, sehen sie die Hunter kurz live. Scheitert es, bekommen die Hunter ein Sperrgebiet.") +
-    note("Was gespielt wird, stellt der Host in der Lobby ein. Im Spiel erklärt der Knopf ⓘ alle Kartensymbole.")
+    note("Was gespielt wird, stellt der Host in der Lobby ein. Im Spiel erklärt der Lagebericht (Knopf rechts an der Karte) unter „Legende“ alle Kartensymbole.")
 ))
 
 # =====================================================================
@@ -200,7 +200,7 @@ V.append(page("c-start", G, "Ablauf einer Runde",
 ))
 
 V.append(page("c-start", G, "Lobby und Briefing",
-    "<p>In der Lobby sieht jeder, wer auf welcher Seite steht. Beim Start öffnet sich das Briefing mit dem Namen der Operation und den Aufgaben dieser Runde. Der Knopf <b>Briefing</b> im Panel öffnet es später wieder.</p>" +
+    "<p>In der Lobby sieht jeder unten, wer auf welcher Seite steht und was der Host eingestellt hat. Beim Start öffnet sich das Briefing mit dem Namen der Operation und den Aufgaben dieser Runde. Im Lagebericht unter „Lage“ lässt es sich später erneut lesen.</p>" +
     pair(("ux_lobby", "Lobby"), ("briefing_hider", "Briefing der Hider"))
 ))
 
@@ -215,7 +215,7 @@ V.append(page("c-zone", G, "Die Zone",
 
 V.append(page("c-ping", G, "Der Ping",
     f"<p>{PING_TXT} Antippen zeigt, wie lange der Ping her ist.</p>" +
-    side("<p>Standardmäßig kommt alle 3&nbsp;Min ein Ping. Der Countdown steht oben rechts, die Hider sehen ihn auch.</p>"
+    side("<p>Standardmäßig kommt alle 3&nbsp;Min ein Ping. Der Countdown steht oben in der Kopfleiste, die Hider sehen ihn auch. Bei ihnen wird das Feld im letzten Viertel orange.</p>"
          "<p>Die Hider bekommen bei jedem Ping eine Meldung.</p>",
          "hunter_ping", "Vier Hider beim letzten Ping", 34)
 ))
@@ -251,13 +251,13 @@ V.append(page("c-modes", A, "Vier Modi",
 ))
 
 V.append(page("c-task", A, "Aufgaben für Hider",
-    "<p>Aufgaben erscheinen im Lauf der Runde im Panel. Safehouse, Dead Drop und Evakuierung haben einen festen Ort, der als lila Quadrat mit einem Kreis von 40&nbsp;m auf der Karte liegt. Den Treffpunkt für ein Meeting legen die beiden Hider selbst fest.</p>" +
-    fig("hider_panel", "Aufgaben im Panel eines Hiders", 62) +
+    "<p>Aufgaben erscheinen im Lauf der Runde unten im Dock, die Liste zeigt alle mit Entfernung. Safehouse, Dead Drop und Evakuierung haben einen festen Ort, der als lila Quadrat mit einem Kreis von 40&nbsp;m auf der Karte liegt. Den Treffpunkt für ein Meeting legen die beiden Hider selbst fest.</p>" +
+    fig("hider_panel", "Die Aufgabenliste eines Hiders", 62) +
     note("Dead Drops und Meetings brauchen je zwei Hider. Fällt ein Partner aus, übernimmt ein Hider ohne Aufgabe.")
 ))
 
 V.append(page("c-task", A, "Safehouse und Dead Drop",
-    item("Safehouse", "Erscheint nach etwa einem Drittel der Zeit (Standard Minute 20). Es gibt zwei Plätze: Wer zuerst eincheckt, bekommt 3&nbsp;Min Immunität, der Zweite die Hälfte. Passt der Ort nicht, wählen alle Hider „Ort unpassend“, dann wechselt er.", "t_sh") +
+    item("Safehouse", "Erscheint nach etwa einem Drittel der Zeit (Standard Minute 20). Es gibt zwei Plätze: Wer zuerst eincheckt, bekommt 3&nbsp;Min Immunität, der Zweite die Hälfte. Passt der Ort nicht, tippen alle Hider „Ort nicht erreichbar?“, dann wechselt er.", "t_sh") +
     item("Dead Drop", "Ein Hider legt ein Dossier am markierten Ort ab, ein zweiter holt es ab. Darin liegen ein Satellitenbild und ein Hunter-Radar. Wer ablegt, bekommt sofort eines davon per Zufall, wer abholt, das andere.", "t_dd")
 ))
 
@@ -355,7 +355,7 @@ V.append(page("c-map", K, "Kartensymbole",
              ("next", "Nächste Zone", "grau gestrichelt"), ("catch", "Fangort", "Handschellen"),
              ("t_sh", "Aufgabe", "lila Quadrat"), ("t_ddc", "Kompromittiert", "magenta"),
              ("radar", "Radar", "nur für dich"), ("zombie", "Zombie", "grüner Punkt")]) +
-    note("Ein Ping sieht aus wie der Hider-Marker. Im Spiel zeigt der Knopf ⓘ genau die Symbole, die gerade vorkommen.")
+    note("Ein Ping sieht aus wie der Hider-Marker. Im Spiel zeigt der Lagebericht unter „Legende“ genau die Symbole, die gerade vorkommen.")
 ))
 
 V.append(page("c-start", K, "Vor dem Spiel",

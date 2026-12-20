@@ -46,6 +46,8 @@ def app(width=400, height=800, page='index.html', hash='#test', init=None):
                 return r.continue_()
             return r.abort()
         pg.route('**/*', route)
+        if os.environ.get('DOKU'):   # Screens für die Spielregeln: Testmodus-Schild ausblenden
+            pg.add_init_script("addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#tmb{display:none!important}';document.head.appendChild(s)})")
         pg.add_init_script("addEventListener('DOMContentLoaded',()=>{try{new MutationObserver(()=>{document.querySelectorAll('body>div').forEach(d=>{if((d.textContent||'').startsWith('TESTMODUS'))d.remove()})}).observe(document.body,{childList:true})}catch(e){}})")
         if init:
             pg.add_init_script(init)

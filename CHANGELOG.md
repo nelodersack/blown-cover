@@ -368,3 +368,6 @@ Manuel: 0b, 1, 5, 8 passen.
 Manuel: 8b, 13 passen.
 - 6 Zone: rote Linie kroch am Ende (ease-out), während die gestrichelte schon sprang. Jetzt anfahren, dann gleichmäßig bis an die gestrichelte (`zNow`); sie springt genau beim Anstoßen.
 - 11 Spielstart: Briefing blitzte nach dem Ankommen auf (Einblend-Animation `ovin` startete beim Entfernen der Sperrklasse neu) → bleibende Klasse `anno`.
+
+## 20.12. – Spielregeln-PDF auf das neue Design (Zweig design)
+Manuel hat das Intro abgenommen. Spielregeln (28 S.) mit neuen Screens aus dem neuen Gerüst (Kopfleiste, Dock, Blätter); Texte angepasst: Ping-Countdown in der Kopfleiste (im letzten Viertel orange), Aufgaben im Dock/in der Aufgabenliste, Briefing erneut im Lagebericht unter „Lage“, Legende im Lagebericht statt Knopf ⓘ, „Ort nicht erreichbar?“ statt „Ort unpassend“. `dev/doku/screens.py` auf das Gerüst umgestellt, `ausschnitte.py` mit neuen Ausschnitten (Lobby aus `dev/design/ansicht.py lobby`), `dev/harness.py`: `DOKU=1` blendet das Testmodus-Schild aus. `spielregeln.pdf` neu gebaut. Standardwerte gegen `preOf(60)` geprüft (unverändert).
