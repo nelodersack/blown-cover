@@ -587,7 +587,7 @@ path.inpl{animation:inPlZ 1s ease-in-out 3}
 #wel,#apo{position:fixed;inset:0;z-index:1300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 28px calc(28px + env(safe-area-inset-bottom,0px));text-align:center;background:radial-gradient(120% 80% at 50% 40%,#1b1e22f2,#0f1113fa);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:opacity .4s ease}
 #wel.out,#apo.out{opacity:0;pointer-events:none}
 #wel .wlg,#apo .wlg{display:flex;flex-direction:column;align-items:center;gap:14px;animation:welIn .7s ease both}
-#wel .wlg svg{width:92px;height:92px}
+#wel .wlg svg{width:92px;height:92px}.wlg .lgs{width:min(330px,82vw);height:auto;display:block}
 #wel .logo{font-size:52px;text-align:center}
 #wel p,#apo p{max-width:300px;margin:4px 0 18px;color:var(--mut);font:500 17px/1.45 var(--f-b);animation:welIn .7s .15s ease both}
 #wel .wbt,#apo .wbt{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:320px;animation:welIn .7s .3s ease both}
@@ -721,7 +721,7 @@ body:not(.an-hot) #top .bar .c,body:not(.an-hot) #hud .bar .c{transition-propert
 #top .ib:active{background:var(--panel2)}
 #top .bar.logo{align-items:center;justify-content:space-between;padding:0 6px 0 12px}
 #top .bar.logo .lg{display:flex;align-items:center;gap:9px;font:var(--t-d3);text-transform:uppercase;letter-spacing:.04em}
-#top .bar.logo .lg svg{width:28px;height:28px}#top .bar.logo .lg span{color:var(--ac)}
+#top .bar.logo .lg svg{width:28px;height:28px}#top .bar.logo{background:#1e2125f0 url(logo/kopfleiste.svg) no-repeat 0 50%/auto 100%}#top .bar.logo .lgk{width:196px;height:44px}#top .bar.logo .ibs{position:relative;z-index:1}   /* neues Logo (20.12.) als Hintergrund: Schatten des Agenten läuft unter die Knöpfe */#top .bar.logo .lg span{color:var(--ac)}
 #top .bar.logo .ibs{display:flex}
 #top .ib .dot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--ping);border:2px solid var(--panel)}
 #top .ib{position:relative}
@@ -3747,7 +3747,7 @@ function spOpen(){spOn=true;spSync()}
 function spSync(){if(!spOn)return;const g=G,m=P()[uid];if(!g||g.status!=='running'||!isSpec(m)){spOn=false;shClose('sp');return}
   shOpen({id:'sp',t:'Spieler',ic:'users',h:`<p class=sub>Du siehst alle live und liest alle Chats mit. Schreiben nur in „Ausgeschieden“.</p>`+specView(g,now()),f:`<button class="btn txt" onclick="leaveGame()">Verlassen</button>`,cls:'full',close:()=>{spOn=false}})}
 // Logo (Zielscheibe) und Spielerformen für Listen (gleiche Sprache wie die Karte: Hunter Dreieck, Hider Kreis)
-const LOGO='<svg viewBox="0 0 60 60" aria-hidden=true><circle cx="30" cy="30" r="27" fill="none" stroke="#e5484d" stroke-width="4"/><circle cx="30" cy="30" r="18" fill="none" stroke="#8e939a" stroke-width="2" stroke-dasharray="4 4"/><circle cx="30" cy="30" r="9" fill="none" stroke="#ff8a1f" stroke-width="4"/><circle cx="30" cy="30" r="3" fill="#ff8a1f"/></svg>';
+// Logo: Dateien in logo/ (aus dev/logo/assets.py): Kopfleiste kopfleiste.svg, Begrüßung gestapelt-dunkel.svg
 const SHP=(hu,c,st='#edece8')=>hu?`<svg class=sh viewBox="0 0 12 12"><path d="M6 1 L11 10.5 L1 10.5Z" fill="${c}" stroke="${st}" stroke-width="1.4" stroke-linejoin="round"/></svg>`:`<svg class=sh viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" fill="${c}" stroke="${st}" stroke-width="1.4"/></svg>`;
 // Für Tests (seit dem Ende des Ziehpanels): alles, was gerade an Bedienoberfläche zu sehen ist (Kopfleiste, Dock, offene Blätter, Vollbild, Seitenleiste)
 window.__ui=()=>{const els=[$('top'),$('dock'),...document.querySelectorAll('.blatt.on'),$('full'),$('rvside')].filter(Boolean);
@@ -3771,7 +3771,7 @@ let pSt='';
 // Start (Etappe d): Karte am Standort, Kopfleiste mit Logo + „So geht's“ + Replays (+ App laden), Dock mit Name, „Spiel erstellen“, Code + Beitreten.
 // Einladungslink: dasselbe Dock, nur „Lobby K7QF beitreten“. Die Replay-Liste ist ein Blatt (rlSync).
 function topStart(){const nw=!LS.inS,ub=$('upb'),up=ub&&ub.dataset.on==='1';
-  return `<div class="bar logo"><span class=lg>${LOGO}<b>Blown <span>Cover</span></b></span><span class=ibs>`
+  return `<div class="bar logo"><span class="lg lgk" role=img aria-label="Blown Cover"></span><span class=ibs>`
     +(LINKC&&nw?`<button class=chip onclick="inOpen()">${ic('info')}Neu hier?</button>`:`<button class=chip onclick="inOpen()">So geht's${nw?'<i class=dot></i>':''}</button><button class=chip onclick="rlOpen()">Replays</button>`)
     +`</span></div>`}
 function dockStart(){const nm=`<label class=fld><span>Dein Name</span><input id=nm placeholder="Name" value="${esc(me.name)}" maxlength=16 autocomplete=off aria-label="Dein Name"></label>`;
@@ -4488,7 +4488,7 @@ const igVw=()=>[['all','Übersicht'],['h','Anna · Hunter'],['x',INP[igHx(IN.t==
 // Einladungslink (dort Hinweiszeile), Wiedereinstieg oder Testumgebung (__T, außer __WEL gesetzt). „So geht's“ blendet über ins Intro.
 function welChk(){if(LS.inS||LS.n||LS.c||LS.welS||LINKC||G||RV||IN||$('wel')||(window.__T&&!window.__WEL))return;
   const w=document.createElement('div');w.id='wel';w.setAttribute('role','dialog');w.setAttribute('aria-label','Willkommen');
-  w.innerHTML=`<div class=wlg>${LOGO}<div class=logo>Blown<br><span>Cover</span></div></div><p>Willkommen bei Blown Cover – Fangen in echt.</p>
+  w.innerHTML=`<div class=wlg><img class=lgs src="logo/gestapelt-dunkel.svg" alt="Blown Cover"></div><p>Willkommen bei Blown Cover – Fangen in echt.</p>
   <div class=wbt><button onclick="welGo(1)">So geht's (3 Min)</button><button class=slink onclick="welGo(0)">Überspringen</button></div>`;
   document.body.appendChild(w)}
 function welGo(go){const w=$('wel');if(!w)return;if(!go)LS.welS='1';w.classList.add('out');setTimeout(()=>w.remove(),420);if(go)inOpen();else setTimeout(apChk,450)}
