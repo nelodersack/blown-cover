@@ -34,13 +34,17 @@ def spur(x0, x1, y, col, scale=1.0, n=7):
     return ''.join(sohle(x, y + (-4 if i % 2 else 4) * scale, scale * (.72 + .3 * i / (n - 1)), -8 if i % 2 else 6, col, .25 + .75 * i / (n - 1)) for i, x in enumerate(xs))
 def svg(w, h, body, bg):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h:.0f}" width="{w:.0f}" height="{h:.0f}"><rect width="{w:.0f}" height="{h:.0f}" fill="{bg}"/>{body}</svg>\n'
-def stacked(ah, dark):
+def stacked(ah, dark, exakt=False):
     ink = FG if dark else INK; P = 40
     b, lb = word(P + 20, 104 + P, 128, 'BLOWN', ink, 3)
     c, lc = word(P + 30, 214 + P, 128, 'COVER', FG, 7)
     w = max(lb, lc + 10)
     strip = f'<path fill="{RED}" d="M{P} {124+P} L{P+w+52} {118+P} L{P+w+56} {228+P} L{P-4} {234+P} Z"/>'
     gx = P + w + 80; gy = 268 + P
+    if exakt:   # Hut oben bündig mit BLOWN, Sohlen bündig mit der Unterkante des Streifens (gemessen: sichtbare Höhe = 0,983·h)
+        top, bot = 53, P + 231; ah = (bot - top) / .983; gy = bot + 6 * ah / 300; gx = P + w + 70
+        body = strip + b + c + spur(P + 20, gx + 2, bot + 12, ink, .95) + agent(ink, gx, gy, ah)
+        return svg(gx + ah * AGW / AH * .9 + P, bot + 12 + P, body, BG if dark else '#fff')
     body = strip + b + c + spur(P + 20, gx + 4, gy - 6, ink, 1.0) + agent(ink, gx, gy, ah)
     return svg(gx + ah * AGW / AH * .9 + P, max(gy, 0) + P, body, BG if dark else '#fff')
 def inline(ah, dark, gap=34, prints=True):
@@ -57,6 +61,8 @@ if __name__ == '__main__':
     for k, ah in [('s300', 300), ('s230', 230), ('s170', 170)]:
         for dk in (False, True):
             n = f'gestapelt-{k}' + ('-dunkel' if dk else ''); open(os.path.join(H, n + '.svg'), 'w').write(stacked(ah, dk))
+    for dk in (False, True):
+        n = 'gestapelt-exakt' + ('-dunkel' if dk else ''); open(os.path.join(H, n + '.svg'), 'w').write(stacked(0, dk, exakt=True))
     for k, ah in [('n170', 170), ('n130', 130), ('n100', 100)]:
         for dk in (False, True):
             n = f'nebeneinander-{k}' + ('-dunkel' if dk else ''); open(os.path.join(H, n + '.svg'), 'w').write(inline(ah, dk))
