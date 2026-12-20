@@ -28,9 +28,9 @@ def leiste(variante):
     elif variante == 'k2':   # Schatten rechts neben dem Schriftzug (etwas heller als die Leiste), Auge rot
         body = w + band(end - 20, 0, 52, '#34393f', 1, RED)
     elif variante == 'k2a':  # wie K2, Auge = Aussparung (Leistenfarbe)
-        body = w + band(end - 20, 0, 52, '#34393f', 1, None)
+        body = band(end - 20, 0, 52, '#34393f', 1, None) + w
     elif variante == 'k2b':  # wie K2, Auge hell
-        body = w + band(end - 20, 0, 52, '#34393f', 1, FG)
+        body = band(end - 20, 0, 52, '#34393f', 1, FG) + w
     else:                    # k3: rechts, leicht transparent hell, überlappt das R, Auge rot
         body = w + band(end - 40, 0, 52, FG, .26, RED)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {Hh}" width="{W*3}" height="{Hh*3}">'
