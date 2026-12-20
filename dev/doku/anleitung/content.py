@@ -3,6 +3,7 @@
 # Bauen: python3 dev/doku/anleitung/build.py  (siehe README.md)
 import os
 IMG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "img") + "/"
+LOGO_IMG = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "logo", "gestapelt-hell.svg"))   # neues Logo (20.12.)
 
 def sym(name, cls="sy"):
     return f'<img class="{cls}" src="{IMG}sym_{name}.png" alt="">'
@@ -65,7 +66,7 @@ def cover(kind, lead, toc, az):
     <g filter="url(#ink)" fill="none" stroke="#b02a24"><rect x="4" y="4" width="212" height="62" rx="3" stroke-width="3.2"/><rect x="9" y="9" width="202" height="52" rx="2" stroke-width="1.2"/>
     <text x="110" y="45" text-anchor="middle" fill="#b02a24" stroke="none" font-family="Plex Mono" font-weight="700" font-size="25" letter-spacing="3">GEHEIM</text></g></svg></div>
   <div class="cv-mid">
-    <div class="logo">BLOWN<br>COVER</div>
+    <img class="logo-img" src="{LOGO_IMG}" alt="Blown Cover">
     <div class="cv-sub">{kind}</div>
     <p class="cv-lead">{lead}</p>
   </div>

@@ -106,13 +106,14 @@ figcaption::before { content: "Lichtbild " counter(fg) " · "; color: var(--ink)
 .cv-head { display: flex; justify-content: space-between; border-top: .6mm solid var(--rule); border-bottom: .2mm solid var(--rule); padding: 1mm 0;
   font: 600 6pt "Plex Mono"; letter-spacing: .14em; text-transform: uppercase; }
 .cv-head .cv-kind::before { content: "Ausfertigung 1 · "; color: var(--muted); font-weight: 400; }
-.stamp { display: block; position: absolute; right: 4mm; top: 56mm; width: 40mm; transform: rotate(-8deg); opacity: .95; mix-blend-mode: multiply; z-index: 2; }
+.stamp { display: block; position: absolute; right: 4mm; top: 60mm; width: 36mm; transform: rotate(-8deg); opacity: .95; mix-blend-mode: multiply; z-index: 2; }
 .stamp svg { width: 100%; display: block; }
-.cv-mid { margin-top: 14mm; }
+.cv-mid { margin-top: 9mm; }
 .cover .logo { font: 700 31pt/0.98 "Plex Serif"; letter-spacing: .01em; }
+.cover .logo-img { display: block; width: 100%; height: auto; margin: 0 0 2mm -2mm; }
 .cover .cv-sub { font: 600 7pt "Plex Mono"; letter-spacing: .22em; text-transform: uppercase; margin-top: 3mm; padding-top: 2mm; border-top: .2mm solid var(--rule); width: 46mm; }
 .cover .cv-sub::before { content: "Dienstvorschrift · "; color: var(--muted); font-weight: 400; }
-.cover .cv-lead { margin-top: 9mm; font-size: 9pt; line-height: 1.5; }
+.cover .cv-lead { margin-top: 7mm; font-size: 9pt; line-height: 1.5; }
 .cover .toc { margin-top: auto; margin-bottom: 2mm; font: 400 7.2pt "Plex Mono"; display: flex; flex-direction: column; border: .25mm solid var(--rule); }
 .cover .toc::before { content: "Inhalt"; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; font-size: 6.2pt; padding: 1.2mm 2.4mm; background: var(--fill); border-bottom: .2mm solid var(--rule); }
 .cover .toc li { padding: 1.1mm 2.4mm; }

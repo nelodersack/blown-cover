@@ -27,6 +27,8 @@ def leiste(variante):
         body = band(end - 66, 0, 52, FG, .13, RED) + w
     elif variante == 'k2':   # Schatten rechts neben dem Schriftzug (etwas heller als die Leiste), Auge rot
         body = w + band(end - 20, 0, 52, '#34393f', 1, RED)
+    elif variante == 'nur':  # nur Schriftzug (Manuel 20.12.: Kopfleiste ohne Kopf)
+        body = w
     elif variante == 'k2a':  # wie K2, Auge = Aussparung (Leistenfarbe)
         body = band(end - 40, 0, 52, '#3a4047', 1, None) + w
     elif variante == 'k2b':  # wie K2, Auge hell
