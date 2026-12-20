@@ -70,6 +70,7 @@ with app(390, 844, hash='') as (pg, ev, errs):
             ev(f"inView('{pt['need'][0]}')")
         pg.wait_for_timeout(450 + max(0, ev("Math.round((IN.fe||0)-performance.now())")))
         if pt['spot']:
+            pg.wait_for_timeout(max(0, ev("(()=>{const b=$('hud').querySelector('.bar');return b&&b._tEnd?Math.round(b._tEnd-performance.now()+80):0})()")))   # Maske erst nach dem Ausfahren der Kopfleiste
             assert ev("!!$('insp')&&$('insp').classList.contains('on')"), ('Spotlight fehlt', k, pt)
             if k == [0, 2] or k == [5, 1]: shot(pg, f'intro_teil_{k[0]}_{k[1]}.png')
         if pt['pulse']:

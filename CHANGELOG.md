@@ -334,3 +334,15 @@ Impeccable „animate“, Manuel: alles umsetzen, danach entscheidet er, was ble
 - hot: Ping-Feld färbt sich weich; chat: neue Nachricht gleitet herein.
 - Vorsprung → Restzeit jetzt 1,2 s mit weicher Kurve (Spiel und Intro).
 - Werkzeug `dev/design/animationen.py` (Videos aus der echten App, `dev/harness.py` mit `VIDEO=<ordner>`). Tests (17 betroffene inkl. `last_20`) grün.
+
+## 20.12. – Übergänge nach Manuels Durchsicht (Zweig design)
+Behalten ohne Änderung: 0, 4, 9, 10, 12, 14. Nachgebessert:
+- 0b Intro: Spotlight auf der Kopfleiste erst, wenn sie ganz ausgefahren ist (`b._tEnd`, `inSpot` wartet; Test `intro` wartet mit).
+- 1 Leisten/Kacheln: kein Nachwackeln mehr (Eindrück-Effekt in Auswahlleisten aus).
+- 2/3 Reiter: Dauer nach Entfernung (200 ms + 1,1 ms/px, höchstens 480 ms).
+- 5 Dock-Symbol geht: Abbild bleibt im Dock (kein „neu“-Text mehr).
+- 6 Zone: gestrichelte nächste Zone springt erst nach der roten (`ZA.nrP`, danach neu zeichnen).
+- 7 Ping-Ring sitzt mittig um den Ping.
+- 8 Aufgabe: ploppt mit Überschwingen (0,75 s), der 40-m-Kreis wächst mit (`mkAge`, `path.antc`).
+- 11 Spielstart: Ladebildschirm → Briefing → Vorsprung-Kachel (`anShrink`, `bfClose`); Ecken von Anfang an rund. Ohne Briefing direkt in die Kachel.
+- 13: Video mit echtem Ping-Verlauf (20 s Intervall).

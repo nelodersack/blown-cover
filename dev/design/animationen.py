@@ -69,6 +69,14 @@ def ergebnis(ev, pg):
     A.game(ev, 'u2'); A.go(ev, pg); W(pg, 600)
     ev("const g=__T.games.K7QF;g.status='over';g.winner='hider';g.end=Date.now();notify()"); W(pg, 2600)
 
+def pingverlauf(ev, pg):
+    A.game(ev, 'u2', extra="__T.games.K7QF.s.ping=20;__T.games.K7QF.startAt=Date.now()-120000-3000;"); A.go(ev, pg); W(pg, 44000)
+
+def briefing(ev, pg):
+    A.game(ev, 'u2', 'lobby', extra="__T.games.K7QF.sp={t:T,p:'g'};"); A.go(ev, pg); ev("try{delete LS[bfKey()]}catch(e){}"); W(pg, 1500)
+    ev("const g=__T.games.K7QF;g.status='running';g.startAt=Date.now();delete g.sp;notify();setTimeout(()=>{try{delete LS[bfKey()]}catch(e){};bfAuto()},10)"); W(pg, 3500)
+    ev("bfClose()"); W(pg, 2500)
+
 def pingfeld(ev, pg):
     A.game(ev, 'u2'); A.go(ev, pg); W(pg, 600)
     ev("const iv=pgK(G,now()).iv;__T.games.K7QF.startAt-=Math.max(0,TS.np-now()-iv/4-1500);notify()"); W(pg, 3200)
@@ -81,7 +89,7 @@ def chat(ev, pg):
 L = [('0', 'vorsprung', vorsprung), ('0b', 'intro_vorsprung', intro), ('1', 'regler', regler), ('2_3', 'reiter_und_blatthoehe', reiter),
      ('4', 'dock', dock), ('5', 'symbol_geht', symbol), ('6', 'zone', zone), ('7', 'ping', ping), ('8', 'aufgabe', aufgabe),
      ('9', 'mitspieler', lobby), ('10', 'wert_leuchtet', wert), ('11', 'spielstart', start), ('12', 'ergebnis', ergebnis),
-     ('13', 'pingfeld', pingfeld), ('14', 'chat', chat)]
+     ('13', 'pingfeld', pingfeld), ('13b', 'pingverlauf_20s', pingverlauf), ('11b', 'spielstart_mit_briefing', briefing), ('14', 'chat', chat)]
 want = sys.argv[1:]
 os.environ['VIDEO'] = os.path.join(D, 'raw')
 for nr, name, fn in L:

@@ -644,6 +644,7 @@ body.inx #intro{display:flex;flex-direction:column;gap:12px}#intro>*{flex:none}#
 #rail>#dlb.new>i{display:block;background:var(--ping)}
 /* §CSS-ANIMATION (Übergänge, siehe §ANIMATION) */
 .sgg{position:absolute;z-index:0;pointer-events:none}
+.seg>button,.pre>button,.tiles>*,.tabs>button,.tabs2>button,.vw>button,.blf>button,.rvtab>button{transform:none!important;filter:none!important}   /* kein Nachwackeln nach dem Gleiten */
 .seg>button,.pre>button,.tiles>button,.tabs>button,.tabs2>button,.vw>button,.blf>button,.rvtab>button{position:relative;z-index:1}
 body .sgw.sgw.on,body .sgw.sgw[aria-selected=true]{background:transparent!important;box-shadow:none!important}
 .anfd{animation:anFd .22s ease}
@@ -654,11 +655,14 @@ body.an-lob .pv.anin,body.an-dkx .bn.anin{animation:anIn .32s cubic-bezier(.3,1.
 @keyframes anOut{to{transform:scale(.4);opacity:0}}
 body.an-val .chip.anfl{animation:anFl 1.1s ease-out}
 @keyframes anFl{0%,30%{box-shadow:inset 0 0 0 1.5px #c9c6c0;background:var(--sel)}100%{box-shadow:inset 0 0 0 1.5px transparent}}
-.mkw.anrp::before{content:'';position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2.5px solid var(--ping);animation:anRp 1.3s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--ad,0ms);pointer-events:none}
-@keyframes anRp{from{transform:scale(.6);opacity:1}to{transform:scale(3.4);opacity:0}}
-.mkw.anpop>svg{animation:anPop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--ad,0ms)}
-@keyframes anPop{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+.mkw.anrp::before{content:'';position:absolute;left:0;top:0;width:36px;height:36px;margin:0;box-sizing:border-box;border-radius:50%;border:2.5px solid var(--ping);transform-origin:50% 50%;animation:anRp 1.3s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--ad,0ms);pointer-events:none}
+@keyframes anRp{from{transform:scale(.45);opacity:1}to{transform:scale(2.3);opacity:0}}
+.mkw.anpop>svg{animation:anPop .75s cubic-bezier(.3,.7,.3,1) both;animation-delay:var(--ad,0ms)}
+@keyframes anPop{0%{transform:scale(0);opacity:0}55%{transform:scale(1.35);opacity:1}78%{transform:scale(.9)}100%{transform:none;opacity:1}}
+path.antc{transform-box:fill-box;transform-origin:center;animation:anPop .75s cubic-bezier(.3,.7,.3,1) both;animation-delay:var(--ad,0ms)}
 #full.anst>*{transition:opacity .2s;opacity:0}
+#bfd.anwait>*{opacity:0}#bfd>*{transition:opacity .2s}
+.anbf{position:fixed;inset:0;z-index:2400;display:flex;align-items:center;justify-content:center;padding:16px;background:transparent!important;pointer-events:none}.anbf>*{background:#1e2125!important}.anbf>*>*{opacity:0;transition:opacity .15s}
 #resb.anres .sb>div{animation:anIn .4s cubic-bezier(.3,1.5,.5,1) both}
 #resb.anres .sb>div:nth-child(2){animation-delay:.08s}#resb.anres .sb>div:nth-child(3){animation-delay:.16s}#resb.anres .sb>div:nth-child(4){animation-delay:.24s}#resb.anres .sb>div:nth-child(5){animation-delay:.32s}#resb.anres .sb>div:nth-child(n+6){animation-delay:.4s}
 #chm .m.anin{animation:anMsg .26s cubic-bezier(.2,.8,.2,1) both}
@@ -1409,8 +1413,9 @@ function sgRun(c,o,r0,tab){const cr=c.getBoundingClientRect(),r1=o.getBoundingCl
   if(getComputedStyle(c).position==='static')c.style.position='relative';
   const x0=r0.left-cr.left+c.scrollLeft,x1=r1.left-cr.left+c.scrollLeft,y=r1.top-cr.top;
   Object.assign(g.style,{left:x0+'px',top:y+'px',width:r0.width+'px',height:r1.height+'px',background:cs.backgroundColor,boxShadow:cs.boxShadow,borderRadius:cs.borderRadius});
-  c.prepend(g);o.classList.add('sgw');void g.offsetWidth;g.style.transition='left .24s cubic-bezier(.2,.8,.2,1),width .24s cubic-bezier(.2,.8,.2,1)';g.style.left=x1+'px';g.style.width=r1.width+'px';
-  setTimeout(()=>{o.classList.remove('sgw');g.remove()},260)}
+  const du=Math.round(Math.min(480,200+Math.abs(x1-x0)*1.1));   // weitere Wege dauern etwas länger (Manuel: Legende → Verlauf)
+  c.prepend(g);o.classList.add('sgw');void g.offsetWidth;g.style.transition=`left ${du}ms cubic-bezier(.3,.7,.2,1),width ${du}ms cubic-bezier(.3,.7,.2,1)`;g.style.left=x1+'px';g.style.width=r1.width+'px';
+  setTimeout(()=>{o.classList.remove('sgw');g.remove()},du+20)}
 // B Höhe gleitet beim Inhaltswechsel (Blatt, Dock); C/D Elemente mit Schlüssel kommen (ploppen) und gehen (Abbild schrumpft weg); geänderte Werte leuchten
 function anSwap(el,fn,o={}){if(!el||!el.isConnected||ANR()){fn();return}
   const h0=el.offsetHeight,K=new Map(),keyOf=o.keys;
@@ -1418,7 +1423,7 @@ function anSwap(el,fn,o={}){if(!el||!el.isConnected||ANR()){fn();return}
   fn();
   if(keyOf){const seen=new Set();el.querySelectorAll(keyOf).forEach(x=>{const k=x.dataset.p||x.dataset.k||x.getAttribute('aria-label');if(!k)return;seen.add(k);const a=K.get(k);
       if(!a){if(o.enter&&anOn(o.enter(x)))x.classList.add('anin')}else if(o.flash&&anOn('val')&&x.matches(o.flash)&&a.v!==(x.querySelector('b')||x).textContent)x.classList.add('anfl')});
-    K.forEach((a,k)=>{if(seen.has(k)||!o.enter||!anOn(o.enter(a.n))||a.r.width===0)return;const g=a.n;g.classList.add('anout');Object.assign(g.style,{position:'fixed',left:a.r.left+'px',top:a.r.top+'px',width:a.r.width+'px',height:a.r.height+'px',margin:0,zIndex:2600,pointerEvents:'none'});document.body.appendChild(g);setTimeout(()=>g.remove(),260)})}
+    K.forEach((a,k)=>{if(seen.has(k)||!o.enter||!anOn(o.enter(a.n))||a.r.width===0)return;const g=a.n;g.classList.add('anout');Object.assign(g.style,{position:'fixed',left:a.r.left+'px',top:a.r.top+'px',width:a.r.width+'px',height:a.r.height+'px',margin:0,zIndex:5,pointerEvents:'none'});el.appendChild(g);setTimeout(()=>g.remove(),260)})}
   if(!anOn('bh'))return;const h1=el.offsetHeight;if(Math.abs(h1-h0)<3||!h0)return;
   clearTimeout(el._ht);el.style.transition='none';el.style.height=h0+'px';el.style.overflow='hidden';void el.offsetHeight;el.style.transition='height .26s cubic-bezier(.2,.8,.2,1)';el.style.height=h1+'px';
   if(o.fade){const f=el.querySelector(o.fade);if(f){f.classList.remove('anfd');void f.offsetWidth;f.classList.add('anfd')}}
@@ -1429,24 +1434,30 @@ function zShow(r,run){if(!run||!anOn('zone')){ZA.to=r;ZA.t0=0;return r}if(ZA.to=
   if(r!==ZA.to){ZA.from=zNow();ZA.to=r;ZA.t0=performance.now()}return zNow()}
 function zNow(){if(!ZA.t0)return ZA.to;const q=Math.min(1,(performance.now()-ZA.t0)/1500),e=1-Math.pow(1-q,3);if(q>=1)ZA.t0=0;return ZA.from+(ZA.to-ZA.from)*e}
 const zMaskPts=(c0,r)=>{const pts=[],R_=r/111320,cl=Math.cos(c0[0]*Math.PI/180);for(let i=0;i<72;i++){const a=i/72*2*Math.PI;pts.push([c0[0]+R_*Math.sin(a),c0[1]+R_*Math.cos(a)/cl])}return pts};
-function zAnTick(){ZA.raf=0;const f=ZA.ref;if(!f||!ZA.t0)return;const r=zNow();try{f.z.setRadius(r);if(f.m)f.m.setLatLngs([[[89,-179],[89,179],[-89,179],[-89,-179]],zMaskPts(f.c0,r)])}catch(e){}if(ZA.t0)ZA.raf=requestAnimationFrame(zAnTick)}
+function zAnTick(){ZA.raf=0;const f=ZA.ref;if(!f||!ZA.t0)return;const r=zNow();try{f.z.setRadius(r);if(f.m)f.m.setLatLngs([[[89,-179],[89,179],[-89,179],[-89,-179]],zMaskPts(f.c0,r)])}catch(e){}if(ZA.t0)ZA.raf=requestAnimationFrame(zAnTick);else setTimeout(()=>{if(G)draw()},0)}
 // D/E Marker: Ping-Ring und Aufgaben-Ploppen beim ersten Erscheinen eines Ortes (laufende Animation übersteht Neuzeichnen über negative Verzögerung)
 const MKS={};let MKS0=0;
+function mkAge(key,ll){const id=key+'@'+ll[0].toFixed(5)+','+ll[1].toFixed(5);if(!(id in MKS))MKS[id]=MKS0?performance.now():-1e9;return performance.now()-MKS[id]}
 function mkAn(m,kind,key,ll){const ak=/^(ping|pingme|xping)$/.test(kind)?'ping':/^t-/.test(kind)?'task':'';if(!ak||!anOn(ak))return;
   const id=key+'@'+ll[0].toFixed(5)+','+ll[1].toFixed(5);if(!(id in MKS))MKS[id]=MKS0?performance.now():-1e9;const d=performance.now()-MKS[id];
   if(d<1400){const e=m.getElement();if(e){e.classList.add(ak==='ping'?'anrp':'anpop');e.style.setProperty('--ad',(-d)+'ms')}}}
 // E Spielstart: das Start-Vollbild schrumpft in die Kopfleiste (Vorsprung-Kachel)
-function anStartOut(e){if(!anOn('start')){e.className='';e.innerHTML='';return}const H=innerHeight,W=innerWidth;e.classList.add('anst');
-  setTimeout(()=>{const b=document.querySelector('#top .bar');const r=b?b.getBoundingClientRect():{top:10,left:W/2-60,right:W/2+60,bottom:60};
-    e.style.clipPath='inset(0px 0px 0px 0px round 0px)';void e.offsetWidth;e.style.transition='clip-path .7s cubic-bezier(.65,0,.2,1),background-color .7s';e.style.clipPath=`inset(${r.top}px ${W-r.right}px ${H-r.bottom}px ${r.left}px round 14px)`;e.style.backgroundColor='#1e2125';
-    setTimeout(()=>{e.className='';e.innerHTML='';e.style.transition='';e.style.clipPath='';e.style.backgroundColor=''},700)},60)}
+// Vollbild-Element e schrumpft per clip-path auf das Rechteck r (Viewport) und verschwindet; Ecken sind von Anfang an rund
+function anShrink(e,r,rad,done,ms=700){const H=innerHeight,W=innerWidth;e.style.clipPath='inset(0px 0px 0px 0px round 22px)';void e.offsetWidth;
+  e.style.transition=`clip-path ${ms}ms cubic-bezier(.65,0,.2,1),background-color ${ms}ms`;e.style.clipPath=`inset(${r.top}px ${W-r.right}px ${H-r.bottom}px ${r.left}px round ${rad}px)`;e.style.backgroundColor='#1e2125';
+  setTimeout(()=>{e.style.transition='';e.style.clipPath='';e.style.backgroundColor='';done()},ms)}
+const anTile=()=>{const b=document.querySelector('#top .bar'),W=innerWidth;return b?b.getBoundingClientRect():{top:10,left:W/2-60,right:W/2+60,bottom:60}};
+function anStartOut(e){if(!anOn('start')){e.className='';e.innerHTML='';return}e.classList.add('anst');e.style.zIndex='2450';
+  setTimeout(()=>{const bf=$('bfd'),card=bf&&bf.firstElementChild;   // Ladebildschirm → Briefing, sonst gleich → Vorsprung-Kachel
+    if(card){bf.classList.add('anwait');anShrink(e,card.getBoundingClientRect(),16,()=>{e.className='';e.innerHTML='';e.style.zIndex='';bf.classList.remove('anwait')},600)}
+    else anShrink(e,anTile(),14,()=>{e.className='';e.innerHTML='';e.style.zIndex=''})},60)}
 // F Ergebnis: Kennzahlen zählen hoch (nur beim ersten Erscheinen)
 function anCount(root){if(!anOn('res'))return;root.querySelectorAll('.rhl b').forEach(b=>{const t=b.textContent,nums=t.match(/\d+/g);if(!nums||/:/.test(t))return;const t0=performance.now(),D=800;
   const st=()=>{const q=Math.min(1,(performance.now()-t0)/D),e=1-Math.pow(1-q,3);let i=0;b.textContent=t.replace(/\d+/,n=>String(Math.round(+n*e)));if(q<1)requestAnimationFrame(st)};st()})}
 // Kopfleiste im Spiel Zelle für Zelle aktualisieren (statt neu zu bauen), damit Übergänge wie Vorsprung → Restzeit gleiten können
 function barPatch(e,cls,cells){const b=e.firstElementChild,t=document.createElement('div');t.innerHTML=cells;const n=t.children;
   if(!b||!b.classList.contains('g')||b.children.length!==n.length){e.innerHTML=`<div class="${cls}">${cells}</div>`;return}
-  if(b.className!==cls)b.className=cls;[...n].forEach((c,i)=>{const o=b.children[i];if(o.className!==c.className)o.className=c.className;if(o.dataset.k!==c.dataset.k){if(c.dataset.k)o.dataset.k=c.dataset.k;else delete o.dataset.k}if(o.innerHTML!==c.innerHTML)o.innerHTML=c.innerHTML})}
+  if(b.className!==cls){if(/\bhs\b/.test(b.className)&&!/\bhs\b/.test(cls))b._tEnd=performance.now()+1250;b.className=cls}[...n].forEach((c,i)=>{const o=b.children[i];if(o.className!==c.className)o.className=c.className;if(o.dataset.k!==c.dataset.k){if(c.dataset.k)o.dataset.k=c.dataset.k;else delete o.dataset.k}if(o.innerHTML!==c.innerHTML)o.innerHTML=c.innerHTML})}
 // Startbildschirm: App-Download wieder als eigener Knopf in der Kartenleiste (Manuel 20.12.), Zustand aus #upb (§UPDATE)
 function dlSync(){const ub=$('upb'),on=!G&&!RV&&!IN&&!!ub&&ub.dataset.on==='1';let b=$('dlb');if(!b){if(!on)return;b=document.createElement('button');b.id='dlb';b.onclick=()=>updGo();b.innerHTML=ic('dl')+'<i></i>';$('rail').appendChild(b)}
   b.style.display=on?'':'none';b.classList.toggle('new',on&&ub.classList.contains('new'));if(on)b.setAttribute('aria-label',ub.getAttribute('aria-label')||'App laden')}
@@ -3822,7 +3833,10 @@ function bfShow(force){if(!G||!code||G.status!=='running')return;const m=P()[uid
   const spec=isSpec(m),role=spec?(ui.bfR||'hider'):m.role;let el=$('bfd');
   if(!el){if(!force)return;el=document.createElement('div');el.id='bfd';el.onclick=e=>{if(e.target===el)bfClose()};document.body.appendChild(el)}
   el.innerHTML=bfHTML(bfData(G,code),role,spec)}
-function bfClose(){const el=$('bfd');if(el)el.remove();try{LS[bfKey()]='1'}catch(e){}}
+function bfClose(){const el=$('bfd');try{LS[bfKey()]='1'}catch(e){}if(!el)return;
+  if(!anOn('start')||el._x){el.remove();return}el._x=1;el.id='';const c=el.firstElementChild;   // Briefing → Vorsprung-Kachel
+  if(!c){el.remove();return}const r=c.getBoundingClientRect();el.classList.add('anbf');el.style.clipPath=`inset(${r.top}px ${innerWidth-r.right}px ${innerHeight-r.bottom}px ${r.left}px round 16px)`;
+  requestAnimationFrame(()=>{el.style.transition='clip-path .7s cubic-bezier(.65,0,.2,1)';const t=anTile();el.style.clipPath=`inset(${t.top}px ${innerWidth-t.right}px ${innerHeight-t.bottom}px ${t.left}px round 14px)`;setTimeout(()=>el.remove(),720)})}
 // Automatisch einmal pro Runde zeigen (nach Schließen auch nach Neuladen nicht wieder)
 function bfAuto(){if(!G||G.status!=='running'||!code||$('bfd'))return;const m=P()[uid]||{};if(!m.role||m.w)return;let seen=false;try{seen=!!LS[bfKey()]}catch(e){}if(!seen)bfShow(1)}
 // Auflösung im Endscreen (eigene Rolle; rn steht in r, ältere prev-Daten ohne rn: rn-1)
@@ -4023,7 +4037,8 @@ function draw(){if(mvg&&Date.now()-mvT<1500){pendD=true;return}if(G&&!MKS0)setTi
   const z=L.circle(c0,zpo&&zr<r?{radius:r,color:KZ.c,fill:false,weight:1.5,dashArray:'6 6',opacity:.6,interactive:false}:{radius:r,color:KZ.c,fillColor:KZ.c,fillOpacity:KZ.f,weight:2}).addTo(lay);
   if(zpo&&zr<r)L.circle(c0,{radius:zr,color:KZ.c,fillColor:KZ.c,fillOpacity:KZ.f,weight:2,interactive:false}).addTo(lay);
   ZA.ref={z,m:zm,c0};if(ZA.t0&&!ZA.raf)ZA.raf=requestAnimationFrame(zAnTick);
-  const nr=Math.max(g.s.rMin,r0_-sstp(g.s));if(g.status==='running'&&g.startAt&&r>g.s.rMin&&nr<r)L.circle(c0,{radius:nr,color:KZ.nz,weight:2,dashArray:'6 6',fill:false,opacity:.85,interactive:false}).addTo(lay);
+  const nr0=Math.max(g.s.rMin,r0_-sstp(g.s)),nr=ZA.t0&&ZA.nrP!=null?ZA.nrP:nr0;if(!ZA.t0)ZA.nrP=nr0;   // gestrichelte Linie springt erst, wenn die rote fertig ist
+  if(g.status==='running'&&g.startAt&&r>g.s.rMin&&nr<r)L.circle(c0,{radius:nr,color:KZ.nz,weight:2,dashArray:'6 6',fill:false,opacity:.85,interactive:false}).addTo(lay);
   const key=r+(g.host===uid?'':c0.join());
   if(!fitted||(g.status==='lobby'&&key!==lastKey)){fitted=1;lastKey=key;fitZ(z.getBounds())}
   // Lobby: Mindestzone gestrichelt; Host zieht die Mitte (✥) und den Rand (Griff rechts) direkt auf der Karte (Etappe c)
@@ -4075,7 +4090,8 @@ function draw(){if(mvg&&Date.now()-mvT<1500){pendD=true;return}if(G&&!MKS0)setTi
   if((m.role==='hunter'&&!spec)||spec)Object.entries(g.catches||{}).forEach(([h,c])=>{const q=P()[h];if(c.status==='done'&&c.lat&&q&&(q.state==='caught'||q.zt))mkr('catch',[c.lat,c.lng],'ct'+h,()=>['Hider '+q.name+(q.zt?' (infiziert)':' (gefangen)'),'Fangort · nach '+fmt(Math.max(0,c.t-rs(g)))+' von '+((P()[c.hunter]||{}).name||'?')])});
   const CMPC='#e2459b';
   const TKK=id=>id==='sh'?'t-sh':id==='ev'?'t-ev':isDd(id)?'t-dd':'t-mt',TKT=id=>id==='sh'?'Safehouse':id==='ev'?'Evakuierung':isDd(id)?'Dead Drop':'Meeting';
-  const task=(id,k)=>{const cl=k.cmp?CMPC:'#7c6cff';L.circle([k.loc.lat,k.loc.lng],{radius:40,color:cl,weight:k.cmp?2.5:2,dashArray:'5 5',fillColor:cl,fillOpacity:k.cmp?.2:.15}).addTo(lay);
+  const task=(id,k)=>{const cl=k.cmp?CMPC:'#7c6cff',ag=anOn('task')?mkAge('tc'+id,[k.loc.lat,k.loc.lng]):1e9,tc=L.circle([k.loc.lat,k.loc.lng],{radius:40,color:cl,weight:k.cmp?2.5:2,dashArray:'5 5',fillColor:cl,fillOpacity:k.cmp?.2:.15,className:ag<1400?'antc':''}).addTo(lay);
+    if(ag<1400){const pe=tc.getElement();if(pe)pe.style.setProperty('--ad',(-ag)+'ms')}
     mkr(TKK(id)+(k.cmp?'c':''),[k.loc.lat,k.loc.lng],'tk'+id,()=>{const a=tkInfo(g.s,id,k);return[a[0]+(k.cmp?' (kompromittiert)':''),pos&&!spec?'noch '+Math.round(D(pos,k.loc))+' m':'',a[1]]})};
   if(m.role==='hider'&&m.state==='alive'&&g.status==='running')['sh','ev'].forEach(id=>{const k=g.tasks&&g.tasks[id];
     if(!k||t<k.t0||(id==='sh'&&(Object.keys(k.in||{}).length>=2||(k.in&&k.in[uid]))))return;task(id,k)});
@@ -4436,7 +4452,9 @@ const inPt=()=>{const s=IN&&INS[IN.i];return s&&s.p?s.p[IN.j||0]:null},inOk=()=>
 const inAsk=p=>{const l=(igVw().find(x=>x[0]===p.need[0])||[0,''])[1];return`${p.ask?p.ask+' ':''}Tippe oben auf „<b>${l}</b>“, um das zu sehen.`};
 // Spotlight: Rest abdunkeln (#insp unter der Erklärkarte, über HUD/Karte; blockt Antippen), Loch um HUD-Kacheln; Elemente über der Abdunklung
 // (Erklärkarte, Demo-Fenster, Meldung) bekommen stattdessen einen Ring (.inspt)
-function inSpot(sel){let o=$('insp');document.querySelectorAll('.inspt').forEach(e=>e.classList.remove('inspt'));
+function inSpot(sel){inSpot.p=sel;const hb=$('hud')&&$('hud').querySelector('.bar'),wt=hb&&hb._tEnd?hb._tEnd-performance.now():0;
+  if(sel&&/^hud:/.test(sel)&&wt>0){const o_=$('insp');if(o_)o_.classList.remove('on');setTimeout(()=>{if(inSpot.p===sel&&IN)inSpot(sel)},wt+30);return}   // Maske erst, wenn die Kopfleiste ganz ausgefahren ist
+  let o=$('insp');document.querySelectorAll('.inspt').forEach(e=>e.classList.remove('inspt'));
   if(!sel){if(o){o.classList.remove('on');setTimeout(()=>{if(o.parentNode&&!o.classList.contains('on'))o.remove()},320)}return}
   const S={'hud:vs':'#hud [data-k=vs]','hud:r':'#hud [data-k=r]','hud:z':'#hud [data-k=z]','hud:p':'#hud [data-k=p]','hud:im':'#hud [data-k=im]',toast:'#toast>div',box:'#inbx>div',box1:'#inbx .bw>.gopt:nth-child(1)',box2:'#inbx .bw>.gopt:nth-child(2)'};
   let el,hole=1;if(/^tab:/.test(sel)){el=$('intro').querySelector(`.seg button[data-v="${sel.slice(4)}"]`);hole=0}else if(sel==='seg'){el=$('intro').querySelector('.seg');hole=0}else el=document.querySelector(S[sel]);
