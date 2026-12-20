@@ -3608,7 +3608,8 @@ let gdK=null,mtSel={};
 function gdShow(k){gdK=k;gdSync()}
 function gdClose(){gdK=null;hbPick=null;hbLive=null;shClose('gd');panel(1)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&gdK)gdClose()});
-function gdHead(i,n,sub,tri){GDH={t:n,hp:`<span class="gci${tri?' tri':''}">${tri?GTRI:''}${ic(i)}</span>`};return sub?`<small class=sub>${sub}</small>`:''}   // Titel und Symbol gehen in den Kopf des Blatts
+const GDTK=['box','hack','meet'];   // Aufgaben-Blätter: Symbol im Kopf lila wie im Dock
+function gdHead(i,n,sub,tri){GDH={t:n,hp:`<span class="gci${tri?' tri':''}${GDTK.includes(i)?' tk':''}">${tri?GTRI:''}${ic(i)}</span>`};return sub?`<small class=sub>${sub}</small>`:''}   // Titel und Symbol gehen in den Kopf des Blatts
 function gdBody(k,g,t,me_){const [kind,id]=k.split(/:(.*)/);
   if(kind==='bi'){const b=gItems(g,me_,t).find(x=>x.dk===k);if(!b)return null;
     return gdHead(b.i,b.n,b.src)+`<p>${b.d}</p>`+(b.can?`<div class=row><button class=g onclick="gdClose()">Später</button><button class=guse onclick="${b.go};gdClose()">Jetzt einsetzen</button></div>`:`<p><b>${b.why||'Gerade nicht möglich.'}</b></p><button class=g onclick="gdClose()">Schließen</button>`)}

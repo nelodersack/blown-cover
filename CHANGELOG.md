@@ -399,3 +399,6 @@ Manuels Wahl: gestapelt dunkel (Agent exakt in Schriftzughöhe, Spur unter COVER
 
 ## 20.12. ~18:40 – Logo live
 `logo` per Fast-Forward auf `main` (6ba59e3), `android-logo` auf `android-app` (98e2914); Workflow erfolgreich, Release v0.4.0 mit `BlownCover.apk` ist latest. Zweige `logo`, `android-logo` können weg.
+
+## 20.12. ~20:05 – Aufgaben-Blatt: Symbol im Kopf lila
+Kopf der Blätter „Aufgaben“ (Liste), Terminal und Meeting zeigte das Symbol blau (Boni-Farbe), im Dock aber lila. `gdHead` setzt für `GDTK` (box, hack, meet) die Klasse `tk`. Direkt auf `main` (Manuels Wort).
