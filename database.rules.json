@@ -211,6 +211,14 @@
           },
           "st": {
             ".validate": "newData.isBoolean()"
+          },
+          "man": {
+            "$k": {
+              ".validate": "newData.isBoolean() && $k.matches(/^[a-zA-Z0-9]{1,8}$/)"
+            }
+          },
+          "bk": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4 && newData.val() % 1 === 0"
           }
         },
         "players": {
@@ -689,6 +697,19 @@
         "chk": {
           ".write": "root.child('games').child($code).child('host').val() === auth.uid && root.child('games').child($code).child('status').val() === 'lobby'",
           ".validate": "newData.isNumber()"
+        },
+        "sp": {
+          ".write": "root.child('games').child($code).child('host').val() === auth.uid && root.child('games').child($code).child('status').val() === 'lobby'",
+          ".validate": "newData.hasChildren(['t','p'])",
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "p": {
+            ".validate": "newData.val() === 'g' || newData.val() === 'o'"
+          },
+          "$o": {
+            ".validate": false
+          }
         },
         "cols": {
           "$i": {
