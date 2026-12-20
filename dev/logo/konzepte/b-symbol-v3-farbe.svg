@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>B Geschwärzt</title>
+<g fill="#000">
+ <!-- Hut: Krone mit Delle + Krempe -->
+ <path d="M80 92 L88 50 Q108 38 128 46 Q148 38 168 50 L176 92 L208 92 Q208 106 196 106 L60 106 Q48 106 48 92 Z"/>
+ <!-- Gesicht = Balken (in Farbe rot) -->
+ <rect fill="#e5484d" x="84" y="118" width="88" height="22"/>
+ <!-- Mantel mit hochgeschlagenem Kragen -->
+ <path d="M36 232 L44 186 Q50 164 76 156 L88 150 L128 200 L168 150 L180 156 Q206 164 212 186 L220 232 Z"/>
+</g></svg>

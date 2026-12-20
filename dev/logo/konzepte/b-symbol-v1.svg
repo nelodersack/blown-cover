@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>B Enttarnt</title>
+<path fill="#000" fill-rule="evenodd" d="
+ M40 92 L168 92 L168 104 L40 104 Z
+ M62 92 L68 56 Q84 46 104 52 Q124 46 140 56 L146 92 Z
+ M74 110 L134 110 L130 124 L104 150 L78 124 Z
+ M28 232 L46 150 L78 128 L104 156 L130 128 L162 150 L180 232 Z
+ M228 150 A62 62 0 1 1 104 150 A62 62 0 1 1 228 150 Z"/>
+</svg>

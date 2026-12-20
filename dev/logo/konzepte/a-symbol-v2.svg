@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>A Agent im Lauf</title>
+<g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+ <!-- Mantel weht nach hinten -->
+ <path stroke="none" d="M132 90 L152 98 L130 150 L60 176 Z"/>
+ <!-- Rumpf -->
+ <path fill="none" stroke-width="26" d="M144 98 L124 146"/>
+ <!-- Arme -->
+ <path fill="none" stroke-width="15" d="M146 104 L172 124 L190 108"/>
+ <path fill="none" stroke-width="15" d="M136 106 L114 126 L94 132"/>
+ <!-- Beine -->
+ <path fill="none" stroke-width="18" d="M126 148 L166 168 L156 214"/>
+ <path fill="none" stroke-width="18" d="M122 152 L104 194 L68 208"/>
+ <!-- Kopf -->
+ <circle stroke="none" cx="154" cy="70" r="14"/>
+ <!-- Hut: Krempe + Krone, tief ins Gesicht -->
+ <path stroke="none" d="M124 60 L184 50 L186 58 L126 68 Z"/>
+ <path stroke="none" d="M138 60 L139 38 Q156 30 172 35 L174 54 Z"/>
+</g></svg>
