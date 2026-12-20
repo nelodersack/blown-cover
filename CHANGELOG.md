@@ -402,3 +402,6 @@ Manuels Wahl: gestapelt dunkel (Agent exakt in Schriftzughöhe, Spur unter COVER
 
 ## 20.12. ~20:05 – Aufgaben-Blatt: Symbol im Kopf lila
 Kopf der Blätter „Aufgaben“ (Liste), Terminal und Meeting zeigte das Symbol blau (Boni-Farbe), im Dock aber lila. `gdHead` setzt für `GDTK` (box, hack, meet) die Klasse `tk`. Direkt auf `main` (Manuels Wort).
+
+## 20.12. ~20:25 – Replay: Zone schrumpft weich wie in der Runde
+Im Replay sprang der Zonenkreis bei jeder Verkleinerung. `rvZr` (vor `rvDraw`) lässt den Radius beim Abspielen in 1,5 s Echtzeit mit derselben Kurve wie `zNow` zum neuen Wert gleiten (Schalter `ANI` 'zone'); Springen, Zurückspulen und Pause setzen sofort bzw. laufen zu Ende. Replay-Tests grün. Direkt auf `main` (Manuels Wort).

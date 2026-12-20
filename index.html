@@ -2185,8 +2185,12 @@ function rvBm(t){const g=RV.f.game,R=bmRv(g.s);(RV.bms||[]).forEach((b,i)=>{cons
     ov=RV.bmo[i]=L.svgOverlay(e,bd,{interactive:false,className:'bmr'}).addTo(RV.L)}
   else{const k=Math.round(a[0]*1e5)+','+Math.round(a[1]*1e5);if(ov._k!==k){ov._k=k;ov.setBounds(bd)}}
   if(ov._h!==(n>0)){ov._h=n>0;ov.getElement().classList.toggle('hit',n>0)}})}
+// Zone schrumpft im Replay wie in der Runde (zNow): beim Abspielen gleitet der Radius in 1,5 s Echtzeit zum neuen Wert; Springen/Zurückspulen setzt sofort
+function rvZr(zt){const now=performance.now();if(RV.zT!==zt){const cur=RV.zA?RV.zA.cur:RV.zT;RV.zA=RV.play&&anOn('zone')&&cur!=null&&zt<cur?{from:cur,to:zt,t0:now,cur}:null;RV.zT=zt}
+  const a=RV.zA;if(!a)return zt;const q=Math.min(1,(now-a.t0)/1500),e=q<.4?1.5625*q*q:.25+1.25*(q-.4);if(q>=1){RV.zA=null;return zt}
+  a.cur=Math.round(a.from+(a.to-a.from)*e);if(!RV.play&&!RV.zR)RV.zR=requestAnimationFrame(()=>{if(RV){RV.zR=0;rvDraw()}});return a.cur}
 function rvDraw(){if(!RV)return;const f=RV.f,g=f.game,t=RV.t,S=rvState(t);
-  const zr=Math.round(RadS(g.s,t-g.R0));if(!RV.zm&&zr!==RV.zr){RV.zone.setRadius(zr);RV.zr=zr}
+  const zr=rvZr(Math.round(RadS(g.s,t-g.R0)));if(!RV.zm&&zr!==RV.zr){RV.zone.setRadius(zr);RV.zr=zr}
   // Aufgaben: erst ab ihrem Start sichtbar, Meeting hat keinen festen Ort
   const T=RV.fin.tasks||{};Object.keys(T).forEach(id=>{const k=T[id],on=rvTaskShow(id,k,t,S)&&(RV.view==='all'||RV.view==='x'||id==='hk'),m=RV.tk[id];
     if(on&&!m){RV.tk[id]=L.layerGroup([RV.tkc[id]=L.circle([k.loc.lat,k.loc.lng],{radius:id==='hk'?(g.s.hkZ||75):40,color:'#7c6cff',weight:2,dashArray:'5 5',fillColor:'#7c6cff',fillOpacity:.12,interactive:false}),
