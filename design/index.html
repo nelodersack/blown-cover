@@ -686,7 +686,7 @@ body.notop #hint{top:calc(10px + env(safe-area-inset-top,0px))}
 #top .inv{flex:none!important;width:auto!important;display:flex;align-items:center;gap:7px;background:var(--panel2);border-radius:var(--r-p);padding:0 12px;min-height:36px;font:var(--t-body6);letter-spacing:.06em;color:var(--fg)}#top .inv .ic{width:17px;height:17px}
 .iv{display:grid;justify-items:center;gap:14px;padding:4px 0 6px;text-align:center}.iv .qr{background:#fff;border-radius:var(--r-l);padding:14px;width:196px;height:196px}.iv .qr svg{width:100%;height:100%;display:block}
 .iv .cd{font:700 48px/1 var(--f-d);letter-spacing:.14em;color:var(--fg)}.iv p{margin:0;color:var(--mut);font:var(--t-body);max-width:30ch}.iv .row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;width:100%}.zcx::before,.zcx::after{content:'';position:absolute;left:6px;top:0;width:2px;height:14px;background:#e5484d;box-shadow:0 0 0 1px #fff8}.zcx::after{transform:rotate(90deg)}
-#tmb{position:fixed;left:10px;top:calc(var(--topb,60px) + 10px);z-index:1100;background:#7b2cbf;color:#fff;font:var(--t-lab);padding:3px 9px;border-radius:var(--r-p);pointer-events:none;opacity:.92}
+#tmb{position:fixed;left:10px;top:calc(var(--topb,60px) + 10px);z-index:1100;background:var(--panel);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line);font:var(--t-lab);padding:3px 9px;border-radius:var(--r-p);pointer-events:none;opacity:.92}   /* Graphit statt Lila (Lila = Aufgaben) */
 #rail{position:fixed;right:10px;top:calc(var(--topb,60px) + 10px);z-index:1100;display:grid;gap:8px}
 body.notop #rail{top:calc(10px + env(safe-area-inset-top,0px))}body.resv #rail{display:none}
 #rail>button{width:var(--h-m)!important;height:var(--h-m);min-height:0!important;padding:0!important;margin:0;border:0!important;border-radius:var(--r-m)!important;background:#1e2125f0!important;color:var(--fg);display:grid;place-items:center;box-shadow:0 2px 8px #0003;position:relative!important;inset:auto!important}
@@ -779,11 +779,14 @@ body.notop #rail{top:calc(10px + env(safe-area-inset-top,0px))}body.resv #rail{d
 #gd .gdx button.guse{background:var(--ac);color:#fff}#gd .gdx button.g{background:var(--panel2);color:var(--fg)}#gd .gdx button:disabled,#gd .gdx button.g[disabled]{background:var(--panel2);color:var(--mut)}
 #gd .gdx .row{display:flex;gap:8px}
 .mzkv{display:grid;margin:2px 0}.mzkv>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid #ffffff10;font:var(--t-sm);color:var(--mut)}.mzkv>div:last-child{border-bottom:0}
+.hlpb{margin-left:auto;flex:none;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mut);font:var(--t-sm6);display:grid;place-items:center}
+.hlpb.on{background:var(--sel);color:var(--fg)}
+.hlpx{margin:0 0 12px;padding:2px 0 2px 12px;border-left:2px solid var(--line);color:var(--mut);font:var(--t-sm)}.hlpx p{margin:0 0 6px}.hlpx b{color:var(--fg);font-weight:600}
 .gkv{display:grid;margin:-2px 0 2px}.gkv>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff10;font:var(--t-body)}.gkv>div:last-child{border-bottom:0}.gkv span{color:var(--mut)}.gkv b{font:var(--t-body6);text-align:right}#gd .gdx .row>button{flex:1}#gd .gdx p,#gd .gdx small{font:var(--t-body)}#gd .gdx small.sub,#gd .gdx .mut{font:var(--t-sm);color:var(--mut)}
 #gd .gdx button.gopt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--panel2);color:var(--fg);min-height:60px;padding:10px 12px;border:2px solid transparent}#gd .gdx button.gopt.on{border-color:var(--fg)}
 #gd .gdx button.gopt b{font:var(--t-btn);display:block}#gd .gdx button.gopt small{font:var(--t-sm);color:var(--mut);display:block}
 #gd .gdx button.g[onclick="gdClose()"]{display:none}   /* Schließen/Später = Wischen oder Tippen daneben */
-#gd .gdx .tk,#gd .gdx .card{background:none;border:0;padding:0;display:grid;gap:10px}.gdx .tk>br{display:none}
+#gd .gdx .tk,#gd .gdx .card{background:none;border:0;padding:0;display:grid;gap:10px}.gdx .tk>br,.gdx>div>br{display:none}
 /* Lobby (Etappe c): Spielerreihe .pr im Dock (Formen in Spielerfarbe mit Buchstabe, Gruppen Hunter | Hider bzw. Teams), Chips, Blätter .lob */
 #dock .pr{display:flex;align-items:center;gap:6px;min-height:38px;overflow:hidden;cursor:pointer}
 #dock .pr .grp{display:flex;align-items:center;gap:2px;padding:3px 5px;border-radius:var(--r-m);background:var(--panel2);flex:none;min-height:34px}
@@ -3106,7 +3109,7 @@ function balAcc(g){const s=g.s,{H,X}=balRoster(),k=ui.balK==null?2:ui.balK,pl=pl
   const moved=ui.balLast&&(ui.balLast.H!==H||ui.balLast.X!==X);
   const dial=`<div class=mzd><div class=tr><span class=bar></span>${BALN.map((x,i)=>`<button class="st${i===k?' on':''}" style="left:${i*25}%" onclick="ui.balK=${i};panel(1)" aria-label="${x}"></button>`).join('')}</div><div class=lb><span>Hider</span><b>${BALN[k]}</b><span>${HNP(g)}</span></div></div>`;
   const rows=[['Zone',s.r0+' m',o.r0+' m'],['Mindestradius',s.rMin+' m',o.rMin+' m'],['Schrumpfen',`${sstp(s)} m · ${s.shrink} Min`,`${o.step} m · ${o.shrink} Min`],['Headstart',s.head+' Min',o.head+' Min'],['Ping',mmss(s.ping),mmss(o.ping)],['Immunität',mmss(s.imm||0),mmss(o.imm)],
-    ['Hunter-Boni',`${s.hbN||0} · ${mmss(s.hbC||0)} · ${mmss(s.hbL||0)}`,`${o.hbN} · ${mmss(o.hbC)} · ${mmss(o.hbL)}`]].concat(sv?[['Safehouse',s.shOn?'an':'aus','an']]:[],[['Dead Drops',String(dd),String(c.dd)],['Meetings',String(mt),String(c.mt)]]);
+    ['Hunter-Boni',`${s.hbN||0} auf Vorrat, alle ${mmss(s.hbC||0)}`,`${o.hbN} auf Vorrat, alle ${mmss(o.hbC)}`],['Live-Standort',mmss(s.hbL||0),mmss(o.hbL)]].concat(sv?[['Safehouse',s.shOn?'an':'aus','an']]:[],[['Dead Drops',String(dd),String(c.dd)],['Meetings',String(mt),String(c.mt)]]);
   const cmp=`<div class=mzcmp>${rows.map(([a,v0,v1])=>`<span>${a}</span>${v0===v1?`<i>${v1}</i>`:`<s>${v0}</s><b>${v1}</b>`}`).join('')}</div><small class=mut>Hunter-Boni: Vorrat · Wartezeit · Live-Dauer. Dead Drop und Meeting werden zufällig verteilt.</small>`;
   let b=ros+dial+card(same?'Übernommen':'Das ändert sich',cmp)+`<p class=mzlead>Ziel: Beide Seiten gewinnen etwa gleich oft. Die Stufe verschiebt das in eine Richtung.</p>`;
   b+=same?`<p class=mzok>✓ Übernommen für ${H} · ${X}</p>`:(moved?`<small style="color:var(--xping)">Besetzung geändert, übernommen war ${ui.balLast.H} · ${ui.balLast.X}</small>`:'')+`<button onclick="balGo()">${moved?'Neu übernehmen':'Übernehmen'}</button>`;
@@ -3203,7 +3206,7 @@ function lobSheet(){const g=G;let k=ui.sub;if(k==='game')k=ui.sub='ping';if(k===
   const e=$('lob');if(e&&e.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const [h,f]=lobBody(g,k,host);
   shOpen({id:'lob',t:LST[k][0],ic:LST[k][1],h,f,cls:'lob'+(k==='pl'||k==='rules'||k==='bal'?' full':''),close:()=>{if(ui.sub){ui.sub=null;ui.ed=null;ui.zt=null;ui.zmap=false;ui.pal=false;if(G)draw()}}})}
-const infCard=g=>{const s=g.s;return card('',swt('inf',s.inf!==false,'Informanten','Tauchen im Spiel auf der Karte der Hunter auf. Wer zuerst dort ist, bekommt Abhören oder Störsender (unter Boni → Hunter).')+(s.inf!==false?`<p class="mzs s">${chp('infN')} pro Runde, zwischen 20 und 80 % der Spielzeit, an zufälligen Orten in der Zone.</p>`+pop('infN','Anzahl'):''))+balLine(g,['infN'])};
+const infCard=g=>{const s=g.s;return card('',swt('inf',s.inf!==false,'Informanten','Tauchen im Spiel auf der Karte der Hunter auf. Wer zuerst dort ist, bekommt Abhören oder Störsender (unter Boni → Hunter).')+(s.inf!==false?KR([['Pro Runde','infN']])+`<p class="mzs s">Erscheinen zwischen 20 und 80 % der Spielzeit an zufälligen Orten in der Zone.</p>`+pop('infN','Anzahl'):''))+balLine(g,['infN'])};
 function lobBody(g,k,host){const s=g.s,mo=md(g);
   if(k==='mode')return[`<div class="tiles t4"><button class="tile ${mo==='survive'?'on':''}" onclick="setMode('survive')"><b>Untertauchen</b><span>Durchhalten</span></button><button class="tile ${mo==='mission'?'on':''}" onclick="setMode('mission')"><b>Mission</b><span>Aufgaben erfüllen</span></button><button class="tile zt ${mo==='zombie'?'on':''}" onclick="setMode('zombie')"><b>Zombie</b><span>Gefangene jagen mit</span></button><button class="tile ${mo==='bounty'?'on':''}" onclick="setMode('bounty')"><b>Kopfgeld</b><span>Hunter-Teams gegeneinander</span></button></div>`
     +(mo==='zombie'?`<h3>Zombie-Regeln</h3>`+pgZmb(g):''),''];
@@ -3215,9 +3218,9 @@ function lobBody(g,k,host){const s=g.s,mo=md(g);
       +(sd==='hi'?pgTasks(g):`<div class=infh><span class=infs>${shape('inf')}</span><div><b>Informant</b><small>Aufgabe für die Hunter-Teams</small></div></div>`+infCard(g)),'']}
   if(k==='bon')return[pgBon(g),''];
   if(k==='inf')return[infCard(g),''];
-  if(k==='more')return[`<h3>Fangen</h3>`+card('',swt('fs',fsOn(g),'Festsetzen','Hunter zwingen einen Hider in der Nähe zum Stehenbleiben.')+(fsOn(g)?`<p class="mzs s">Reichweite ${chp('fsR')}, Stehzeit ${chp('fsT')}. Danach wartet der Hunter so lange wie nach einem Fang. Missglückt der Fang, ist der Hider ½ Immunität geschützt, der nächste Ping fällt aus und er sieht den Hunter live.</p>`+pop('fsR')+pop('fsT'):''))
+  if(k==='more')return[`<h3>Fangen</h3>`+card('',swt('fs',fsOn(g),'Festsetzen','Hunter zwingen einen Hider in der Nähe zum Stehenbleiben.')+(fsOn(g)?KR([['Reichweite','fsR'],['Stehzeit','fsT']])+`<p class="mzs s">Danach wartet der Hunter so lange wie nach einem Fang. Missglückt der Fang, ist der Hider ½ Immunität geschützt, der nächste Ping fällt aus und er sieht den Hunter live.</p>`+pop('fsR')+pop('fsT'):''))
       +card('',swt('hp',hpOn(g),'Hider sehen einander','Bei jedem Ping auch die Mitspieler'))
-      +card('Signal',`<p class=mzs>Ohne GPS warnt die App nach ${chp('gw')}.${dqOn(g)?` Nach ${chp('gd')} scheidet man aus.`:''}</p>`+pop('gw','Warnung ohne Signal nach')+pop('gd','Ausschluss ohne Signal nach')+swt('dq',dqOn(g),'Ausschluss bei Signalverlust','Aus: nur Warnung, Wiedereinstieg jederzeit'))
+      +card('Signal',KR([['Warnung ohne GPS nach','gw'],dqOn(g)?['Ausschluss nach','gd']:null])+pop('gw','Warnung ohne Signal nach')+pop('gd','Ausschluss ohne Signal nach')+swt('dq',dqOn(g),'Ausschluss bei Signalverlust','Aus: nur Warnung, Wiedereinstieg jederzeit'))
       +`<h3>Technik</h3>`+card('',swt('rp',!!s.rp,'Runde aufzeichnen','Für das Replay am Ende. Jedes Handy speichert seinen eigenen Weg und teilt ihn bei Spielende; mit der nächsten Runde wird alles vom Server gelöscht.')
       +swt('st',s.st!==false,'Runde fürs Balancing teilen','Anonym: Besetzung, Einstellungen, Ergebnis, Laufwege in Metern. Keine Namen, keine Orte.')+swt('an',!!s.an,'Analyse-Protokoll','Nur für Tests: Nach der Runde kannst du eine Analyse-Datei herunterladen.')),''];
   if(k==='bal')return[balSheet(g),''];
@@ -3251,7 +3254,7 @@ function balSheet(g){const s=g.s,{H,X}=balRoster(),k=balK(g),pl=plGet(),lr=lobRo
   const dial=`<div class=mzd><div class=tr><span class=bar></span>${BALN.map((x,i)=>`<button class="st${i===k?' on':''}" style="left:${i*25}%" onclick="balKSet(${i})" aria-label="${x}"></button>`).join('')}</div><div class=lb><span>Hider</span><b>${BALN[k]}</b><span>${HNP(g)}</span></div></div>`;
   const mk=man.length?`<div class="bline adj">${ic('edit')}Von Hand angepasst: ${[...new Set(man.map(q=>BALL[q]))].join(', ')}<button onclick="balReset()">Alles zurücksetzen</button></div>`
     :`<div class=bline>${ic('bal')}${H&&X?'Passt sich an, wenn jemand dazukommt':'Sobald es '+HNP(g)+' und Hider gibt, passen sich die Werte an'}</div>`;
-  const vals=`<div class=kv><span>Startzone</span><b>${s.r0} → ${s.rMin} m</b><span>Ping</span><b>alle ${mmss(s.ping)}</b><span>Vorsprung</span><b>${s.head} Min</b><span>Aufgaben</span><b>${(s.ddN||0)} Dead Drop · ${(s.mtN||0)} Meeting</b><span>Hunter-Boni</span><b>${s.hbN||0} · ${mmss(s.hbC||0)} · ${mmss(s.hbL||0)}</b></div>`;
+  const vals=`<div class=kv><span>Startzone</span><b>${s.r0} → ${s.rMin} m</b><span>Ping</span><b>alle ${mmss(s.ping)}</b><span>Vorsprung</span><b>${s.head} Min</b><span>Aufgaben</span><b>${(s.ddN||0)} Dead Drop · ${(s.mtN||0)} Meeting</b><span>Hunter-Boni</span><b>${s.hbN||0} auf Vorrat, alle ${mmss(s.hbC||0)}</b></div>`;
   const ros=(bt?`<div class="mz2 mz3">${big('tN','Teams')}${stp_('t',tpt,'Hunter je Team')}${stp_('X',X,'Hider')}</div>`:`<div class=mz2>${stp_('H',H,HNP(g))}${stp_('X',X,'Hider')}</div>`)
     +`<div class=zhint>${pl?`Geplant · in der Lobby ${lob} <button onclick="plOff()">Lobby verwenden</button>`:'Wie in der Lobby. Zum Planen die Zahlen ändern.'}</div>`;
   return dial+mk+vals+`<h3>Besetzung</h3>`+ros}
@@ -3321,13 +3324,13 @@ function pgZone(g){const s=g.s,z=zoneSeq(s),n=z.length-1,T=s.dur||60,end=n*s.shr
   const svg=`<svg class=mzv viewBox="0 0 360 200" role=img aria-label="Zone von ${s.r0} m auf ${s.rMin} m"><circle cx="${cx}" cy="${cy}" r="${R}" fill="#e5484d" fill-opacity=".08" stroke="#e5484d" stroke-width="2"/>${rings}
     <circle cx="${cx}" cy="${cy}" r="${rm.toFixed(1)}" fill="#e5484d" fill-opacity=".1" stroke="#e4e2dd" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="#e4e2dd" stroke-opacity=".45"/><circle id=zpc cx="${cx}" cy="${cy}" r="${(zpR(s,zt)*sc).toFixed(1)}" fill="#e5484d" fill-opacity=".18" stroke="#e5484d" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="3" fill="#e4e2dd"/>
     <text x="${cx+R+6}" y="${cy-5}" class=t1>${s.r0} m</text><text x="${cx+R+6}" y="${cy+12}" class=t2>Start</text><text x="${cx-rm-8}" y="${cy+4}" text-anchor="end" class=t1>${s.rMin} m</text><text x="${cx-rm-8}" y="${cy+20}" text-anchor="end" class=t2>Ende</text></svg>`;
-  const sch=card('Schrumpfen',`<p class=mzs>Die Zone wird alle ${chp('shrink')} um ${chp('step')} kleiner.</p>`+pop('shrink',`${n} Schritte bis ${s.rMin} m`)+pop('step',`${n} Schritte bis ${s.rMin} m`)
+  const sch=card('Schrumpfen',KR([['Schrumpft alle','shrink'],['Um','step']])+pop('shrink',`${n} Schritte bis ${s.rMin} m`)+pop('step',`${n} Schritte bis ${s.rMin} m`)
     +`<div class=mzzp><div class=r><input type=range min="${-(s.head||0)}" max="${T}" step=1 value="${zt}" oninput="zpv(this.value)" aria-label="Spielminute"><button class="lib${ui.zmap?' on':''}" onclick="zpMap()" aria-label="${ui.zmap?'Ganze Seite':'Auf der Karte ansehen'}">${ic('zone')}</button></div><small><b id=zpm>${za}</b> · <span id=zpr>${zb}</span></small></div>`);
   if(ui.zmap)return sch;
   return `<div class=mzleg style="justify-content:center"><span>Quer durch: ${walk} Min zu Fuß</span><span>${end<=T?'Kleinste Zone ab Min '+end:'Kleinste Zone wird nicht erreicht'}</span></div>`
     +`<div class=mz2>${big('r0','Startradius')}${big('rMin','Mindestradius')}</div>`
     +sch
-    +card('Zone verlassen',`<p class=mzs>Wer draußen ist, wird live gezeigt. ${(s.ot||0)>0?`Nach ${chp('ot')} scheidet er aus`:`Ausscheiden: ${chp('ot','nie')}`}, nach der Rückkehr bleibt er ${chp('pen')} sichtbar.</p>`+pop('ot','Höchstens draußen · 0 = nie')+pop('pen','Sichtbar nach der Rückkehr'))
+    +card('Zone verlassen',`<p class="mzs s">Wer draußen ist, wird live gezeigt.</p>`+KR([['Scheidet aus nach','ot',(s.ot||0)>0?undefined:'nie'],['Sichtbar nach der Rückkehr','pen']])+pop('ot','Höchstens draußen · 0 = nie')+pop('pen','Sichtbar nach der Rückkehr'))
     +balLine(g,['r0','rMin','shrink','step'])+`<div class=zhint>Mitte und Rand der Zone auf der Karte ziehen · <button onclick="ctr()">Auf mich</button></div>`}
 
 function pgZeit(g){const s=g.s,T=s.dur||60,h=s.head||0,p=(s.ping||60)/60,X=m=>10+340*(m+h)/(T+h);let pg=[];for(let t=p;t<=T+1e-6&&pg.length<400;t+=p)pg.push(t);
@@ -3342,6 +3345,7 @@ function pgZeit(g){const s=g.s,T=s.dur||60,h=s.head||0,p=(s.ping||60)/60,X=m=>10
     +`<div class=mz2>${big('dur','Dauer')}${big('head','Headstart')}</div>`
     +card('Pings',pop('ping','Abstand zwischen zwei Pings',1))+balLine(g,['ping','head'])}
 
+const KR=rows=>`<div class=mzkv>${rows.filter(Boolean).map(([l,k,z])=>`<div><span>${l}</span>${chp(k,z)}</div>`).join('')}</div>`;   // layout (Impeccable 20.12.): Werte als Zeilen
 function pgTasks(g){const s=g.s,sv=md(g)!=='mission',bo=bonOn(g),T=s.dur||60,it=[],off=[];
   const rw=x=>bo?`<small class=rw>Belohnung: ${x}</small>`:'';
   const cnt=k=>`<span class=mzn><button class=n onclick="stp('${k}',-1)" aria-label="weniger">−</button><b>${s[k]||0}</b><button class=n onclick="stp('${k}',1)" aria-label="mehr">+</button></span>`;
@@ -3351,7 +3355,7 @@ function pgTasks(g){const s=g.s,sv=md(g)!=='mission',bo=bonOn(g),T=s.dur||60,it=
   if(sv){if(s.shOn)add(s.shT||0,'shT',(s.shT||0)+'′','home','Safehouse',swb('Safehouse',1,"setB('shOn','0')"),rw('Immunität für Platz 1 und 2'),pop('shT','Safehouse ab'));else off.push(['Safehouse','home',"setB('shOn','1')"])}
   else add(T-(s.evT||0),null,(T-(s.evT||0))+'′','exit','Evakuierung','',`<small>in den letzten ${chp('evT')}</small>`,pop('evT','Evakuierung in den letzten'));
   if(s.hk)add(sv_('hkS'),'hkS',sv_('hkS')+'′','hack','Terminal',swb('Terminal',1,'setHk(0)'),`<small class=rw>Gelingt der Hack, sehen die Hider die Hunter live. Scheitert er, bekommen die Hunter ein Sperrgebiet.</small>`,
-    `<div class=mzkv>${[['Zone (Radius)','hkZ'],['Hackdauer allein','hkT'],['Versuche','hkN'],['Gegenüberwachung','hkR'],['Sperrgebiet (Radius)','ozR']].map(([l,k])=>`<div><span>${l}</span>${chp(k)}</div>`).join('')}</div>`+pop('hkS','Terminal ab')+['hkZ','hkT','hkN','hkR','ozR'].map(q=>pop(q)).join(''));
+    KR([['Zone (Radius)','hkZ'],['Hackdauer allein','hkT'],['Versuche','hkN'],['Gegenüberwachung','hkR'],['Sperrgebiet (Radius)','ozR']])+pop('hkS','Terminal ab')+['hkZ','hkT','hkN','hkR','ozR'].map(q=>pop(q)).join(''));
   else off.push(['Terminal','hack','setHk(1)']);
   it.sort((a,b)=>a.t-b.t);
   const nh=plGet()?balRoster().X:Object.values(P()).filter(p=>p.role==='hider'&&!p.w).length,pr=(s.ddN||0)+(s.mtN||0),nT=(sv?(s.shOn?1:0):1)+pr+(s.hk?1:0);
@@ -3370,7 +3374,7 @@ function pgBon(g){const s=g.s,D_=bnDefs(g),sv=md(g)!=='mission',hb=hbOn(g),sel=u
     +`<p class=mzlead>So sehen die Boni im Spiel aus. Antippen zum Einstellen.</p>`
     +`<div class=mzh><h3>Hider</h3><small>aus Aufgaben</small></div><div class=mzg>${I('imm','imm','shield',0,'Immunität',fmt((s.imm||120)*1000))+I('sat','sat','sat',0,'Satellitenbild',fv('sbT',sbV(s)))+I('bm1','bmh','radar',0,'Hunter-Radar',bmRv(s)+' m')}</div>`+SH(hi,map)
     +`<div class=mzh><h3>Hunter</h3><small>nach jedem Fang</small></div><div class=mzg>${I('live','live','live',1,'Live-Standort',fv('hbL'))+I('ping','ping','extra',1,'Extra-Ping','sofort')+I('bm2','bmx','radar',1,'Hider-Radar',(s.hbT||0)>0?'ab Min '+s.hbT:'aus')+(bt?I('ab','ab','ear',1,'Abhören','½ Ping')+I('st','st','jam',1,'Störsender','½ Ping'):'')}</div>`+SH(hu,map)
-    +(hb?`<p class=mzs>Höchstens ${chp('hbN')} Boni auf Vorrat, ein neuer ist nach ${chp('hbC')} bereit.</p>`+pop('hbN','Vorrat')+pop('hbC','Wartezeit nach Fang'):'')
+    +(hb?KR([['Boni auf Vorrat','hbN'],['Neuer Bonus nach','hbC']])+pop('hbN','Vorrat')+pop('hbC','Wartezeit nach Fang'):'')
     +swt('hbOn',hb,'Hunter-Boni','Live-Standort und Extra-Ping nach jedem Fang')
     +balLine(g,['imm','hbN','hbC','hbL'])}
 
@@ -3504,13 +3508,29 @@ function gdHb(g,t,kind,id){const it=hbItems(g),N=g.s.hbN||2,full=it.length>=N;
     return gdHead('gift','Neuer Bonus',x.lbl,1)+`<p>Wähle einen Bonus.</p>`+opt('live')+opt('ping')+fl+vf+`<button class=g onclick="gdClose()">Später</button>`}
   const i=hbMine(g)[id];if(!i||i.u||i.d)return null;const X=HBX[i.k]||['gift',HBK[i.k],()=>''],rd=t>=i.av;
   return gdHead(X[0],X[1],rd?'bereit':cdT(i.av,'bereit in '),1)+`<p>${X[2](g)}</p>`+(rd?`<div class=row><button class=g onclick="gdClose()">Später</button><button class=guse onclick="hbUse('${id}');if(!hbLive)gdClose();else gdSync()">Jetzt einsetzen</button></div>`:`<button class=g onclick="gdClose()">Schließen</button>`)}
+// onboard (Impeccable 20.12., Manuel): Erklärungen nur auf Abruf – kleines „?“ im Blattkopf, Text erst nach Antippen, für alle anderen unsichtbar
+const GL={sat:'<b>Satellitenbild:</b> Alle Hunter erscheinen kurz auf deiner Karte.',rad:'<b>Hunter-Radar:</b> Zählt eine Zeit lang die Hunter in deiner Nähe, ohne Richtung. Die Hunter merken nichts davon.',
+  imm:'<b>Immunität:</b> Du tauchst bei keinem Ping auf und kannst nicht live geortet werden. Fangen kann man dich trotzdem.'};
+function gdHelp(k,g){const [kind,id]=k.split(/:(.*)/),p=x=>`<p>${x}</p>`;
+  if(kind==='t'&&id==='sh')return p('Zwei Plätze: Wer zuerst eincheckt, bekommt Immunität, der Zweite die halbe Zeit. Du setzt sie später selbst ein, wann du willst.')+p(GL.imm);
+  if(kind==='t'&&id==='ev')return p('Nur im Modus Mission: Wer den Abholpunkt erreicht und bestätigt, ist in Sicherheit.');
+  if(kind==='t'&&id==='hk')return p('Die Hunter kennen die Terminal-Zone und sehen den Fortschritt. Mit Helfern geht es schneller. Wer die Zone länger als 10 s verlässt, scheidet aus dem Hack aus.')
+    +p('<b>Gelingt der Hack:</b> Alle Beteiligten bekommen Immunität und die Gegenüberwachung. Setzt der Hacker sie ein, sehen alle Hider die Hunter eine Zeit lang live. Die Hunter werden gewarnt.')
+    +p('<b>Scheitert er</b> (alle Hacker gefangen oder alle Versuche abgebrochen), bekommt ein Hunter das Sperrgebiet.');
+  if(kind==='t'&&isDd(id))return p('Ein Hider legt das Dossier am markierten Ort ab, ein zweiter holt es dort ab. Darin liegen ein Satellitenbild und ein Hunter-Radar: Wer ablegt, bekommt eines davon per Zufall, wer abholt, das andere.')+p(GL.sat)+p(GL.rad);
+  if(kind==='t'&&isMt(id))return p('Macht im privaten Chat einen Treffpunkt aus. Vorher wählt jeder seine Belohnung, nicht beide dieselbe. Seid ihr höchstens 40 m auseinander, bestätigt ihr beide das Treffen.')+p(GL.sat)+p(GL.rad);
+  if(kind==='hh')return p('Die Hider hacken in dieser Zone. Fangt ihr alle Hacker oder brechen sie alle Versuche ab, bekommt einer von euch das Sperrgebiet: einen Kreis in der Zone, in dem jeder Hider nach kurzer Vorwarnung live angezeigt wird, bis er hinausgeht.');
+  return ''}
+function hlpT(){ui.hlp=!ui.hlp;gdSync()}
 function gdSync(){let e=$('gd');const g=G,me_=g&&P()[uid];
   if(!gdK||!g||g.status!=='running'||!me_||me_.state!=='alive'){gdK=null;if(e)shClose(e);return}
   if(e&&e.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   GDH={t:'',hp:''};let b=gdBody(gdK,g,now(),me_);if(!b){gdK=null;if(e)shClose(e);return}
   // Feinschliff 9: Aufgaben-Blätter ohne eigenen Kopf → Überschrift aus dem Inhalt (TH) in den Blattkopf holen, nicht doppelt
   if(!GDH.t){const m=b.match(/<div class=hd>(<svg[\s\S]*?<\/svg>)([^<]*)<\/div>/);if(m){GDH={t:m[2],hp:`<span class="gci tk">${m[1]}</span>`};b=b.replace(m[0],'')}}
-  shOpen({id:'gd',t:GDH.t,hp:GDH.hp,h:`<div class=gdx>${b}</div>`,close:()=>{if(gdK){gdK=null;hbPick=null;hbLive=null;panel(1)}}})}
+  const hl=gdHelp(gdK,g);if(!hl)ui.hlp=false;
+  shOpen({id:'gd',t:GDH.t,hp:GDH.hp,hx:hl?`<button class="hlpb${ui.hlp?' on':''}" onclick="hlpT()" aria-label="So funktioniert's" aria-expanded="${!!ui.hlp}">?</button>`:'',
+    h:(hl&&ui.hlp?`<div class=hlpx>${hl}</div>`:'')+`<div class=gdx>${b}</div>`,close:()=>{ui.hlp=false;if(gdK){gdK=null;hbPick=null;hbLive=null;panel(1)}}})}
 let GDH={t:'',hp:''};
 // §DOCK Dock unten im Spiel (KONZEPT_Design.md „Gerüst“, „Status“, Feature-Zuordnung „Spiel“): Statuszeile (wer bin ich, wie geht es mir;
 // Zustände aus TS.st des Sekundentakts, Countdowns m:ss über cdT) · bis zu 5 Symbole (Boni, Terminal, Informanten) · eine Hauptaktion.
@@ -3524,7 +3544,8 @@ const dkMe=(hu,k)=>{let s=SHPL(hu,colOf(k),inkOf(k),letOf(k));if(hu&&G&&zmb(G))s
 // Zustand für die Statuszeile: [Titel-HTML, Zeile darunter, Farbe]
 // Vorschlag 4 (19.12.): Die Zeile unter der Rolle zeigt, was sonst nirgends steht (der Ping steht schon oben):
 // Hider = offene Aufgaben + bereite Boni
-function dkHi(g,m,t){let a=0,b=0;try{a=gTasks(g,t).filter(x=>!x.done).length}catch(e){}try{b=gItems(g,m,t).filter(x=>x.can&&!x.off).length}catch(e){}
+function dkHi(g,m,t){let a=0,b=0;try{a=gTasks(g,t).filter(x=>!x.done).length;const H=hkSt(g,t);if(H&&H.seen&&(H.open||H.run))a++}catch(e){}   // Terminal zählt mit wie in der Aufgabenliste (gTaskH)
+ try{b=gItems(g,m,t).filter(x=>x.can&&!x.off).length}catch(e){}
   const p=[a?a+(a===1?' Aufgabe offen':' Aufgaben offen'):'',b?b+(b===1?' Bonus bereit':' Boni bereit'):''].filter(Boolean);return p.join(' · ')||'Keine Aufgabe offen'}
 function dkState(g,m,t,run){const st=TS.st.filter(x=>!x.two),two=TS.st.filter(x=>x.two),val=x=>x.e?cdT(x.e,''):(x.v||''),
     sub2=two.map(x=>`${x.l} ${val(x)}`).join(' · ');
@@ -3539,7 +3560,7 @@ function dkState(g,m,t,run){const st=TS.st.filter(x=>!x.two),two=TS.st.filter(x=
   const fm=run&&fsOn(g)?fsHunt(g,t):null;if(fm)return[`${esc((P()[fm.h]||{}).name||'?')} festgesetzt · ${cdT(fm.t+fsTv(g),'')}`,'Hin da, bevor die Zeit abläuft','var(--xping)'];
   const nf=Object.values(g.catches||{}).filter(c=>c&&c.status==='done'&&c.hunter===uid).length;
   if(bty(g)&&m.tm){const r=tmRank(g),i=r.findIndex(x=>x.n===m.tm),me=r[i]||{f:0},o=r.find(x=>x.n!==m.tm);
-    return[`<em style="color:${tmCols(g)[m.tm]!=null?PAL[tmCols(g)[m.tm]%12]:'var(--fg)'}">${esc(tmName(g,m.tm))}</em>`,sub2||(`${me.f} ${me.f===1?'Fang':'Fänge'}`+(r.length>1?` · Platz ${i+1}`+(o?` · ${esc(o.name)}: ${o.f}`:''):'')),'var(--fg)']}   // F5: Fänge in die Unterzeile, Teamname bleibt lesbar
+    return[`<em style="color:${tmCols(g)[m.tm]!=null?PAL[tmCols(g)[m.tm]%12]:'var(--fg)'}">${esc(tmName(g,m.tm))}</em>`,sub2||(`${me.f} ${me.f===1?'Fang':'Fänge'}`+(r.length>1?` · Platz ${i+1}`:'')),'var(--fg)']}   // F5: Fänge in die Unterzeile, Teamname bleibt lesbar
   const mt=Object.entries(P()).filter(([k,p])=>k!==uid&&p.role==='hunter'&&isPl(p)).map(([k,p])=>esc(p.name));
   return[`${HN(g)} · ${nf} ${nf===1?'Fang':'Fänge'}`,sub2||(t<rs(g)?cdT(rs(g),'Start in '):mt.length?'mit '+mt.join(', '):''),'var(--fg)']}
 function dockRun(g,m,t,host,run){
@@ -3692,7 +3713,8 @@ function bfClose(){const el=$('bfd');if(el)el.remove();try{LS[bfKey()]='1'}catch
 // Automatisch einmal pro Runde zeigen (nach Schließen auch nach Neuladen nicht wieder)
 function bfAuto(){if(!G||G.status!=='running'||!code||$('bfd'))return;const m=P()[uid]||{};if(!m.role||m.w)return;let seen=false;try{seen=!!LS[bfKey()]}catch(e){}if(!seen)bfShow(1)}
 // Auflösung im Endscreen (eigene Rolle; rn steht in r, ältere prev-Daten ohne rn: rn-1)
-function bfRes(r){if(!code)return'';const rn=r.rn!=null?r.rn:Math.max(0,((G&&G.rn)||1)-1),m=P()[uid]||{},hu=m.role==='hunter',nm=bfName(code,rn);
+function bfRes(r){if(!code||r.m==='zombie')return'';   // clarify 20.12.: Agentenzeile passt nicht zum Zombie-Modus
+ const rn=r.rn!=null?r.rn:Math.max(0,((G&&G.rn)||1)-1),m=P()[uid]||{},hu=m.role==='hunter',nm=bfName(code,rn);
   if(r.w!=='hider'&&r.w!=='hunter')return `<div class=rsop>${AKTE}<span>${hu?'Abwehrmaßnahme':'Operation'} ${nm}: <b>abgebrochen</b></span></div>`;
   if(r.m==='bounty'){const me=r.l.find(x=>x.u===uid),rk=r.tr||[],ok=hu?!!(rk[0]&&rk[0].f&&rk[0].n===m.tm):!!(me&&(me.s==='alive'||me.s==='safe'));
     return `<div class=rsop>${AKTE}<span>${hu?'Kopfgeld':'Operation'} ${nm}: <b class=${ok?'ok':'no'}>${ok?'erfolgreich':'gescheitert'}</b></span></div>`}
