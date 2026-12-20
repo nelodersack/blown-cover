@@ -386,3 +386,6 @@ Manuel hat das Intro abgenommen. Spielregeln (28 S.) mit neuen Screens aus dem n
 
 ## 20.12. – Replay-Zeitleiste: Pings und Zonen-Kapitel (direkt auf `main`, Manuels Wahl A)
 Da Ping und Zone nicht mehr in der Kopfleiste des Replays stehen: Pings als kleine orange Ringe auf der Detailspur (`.tld .pg`, Farbe `--ping`), Zonenverkleinerungen als halbtransparente rote Linien über die ganze Höhe (`.tld .rvzs`), vor Leiste und Minutenstrichen, hinter den Ereignis-Symbolen – teilen die Spur optisch in Kapitel.
+
+## 20.12. – Logo-Skill eingerichtet (Zweig `logo`)
+Manuels Wahl: Logo Design Skill von kaankiziltug (MIT, ~9 000 Sterne, Commit 9e92d67) als Kopie unter `.claude/skills/logo-design/` (mit Referenzbibliothek, 14 MB; Skripte ohne Netz, Rendern über `rsvg-convert`/Chrome). Herkunft in `QUELLE.md`. Nächster Schritt: Briefing mit Manuel, dann drei Konzepte (Checkpoint).
