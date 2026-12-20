@@ -636,6 +636,13 @@ body.inx #intro{display:flex;flex-direction:column;gap:12px}#intro>*{flex:none}#
 #inbx.red .fr{background:conic-gradient(#fff 0 var(--p,100%),#ffffff33 var(--p,100%) 100%)}#inbx.red .fr>div{background:#b9262b;color:#fff}
 #inbx.red .row{grid-template-columns:1fr}#inbx.red button.fy{background:#fff;color:#b9262b}#inbx.red button.g{background:#0002;color:#fff;border:0}
 .inx #tmb{display:none}
+#top .bar.g,#hud .bar.g{transition:width .7s cubic-bezier(.2,.8,.2,1)}
+#top .bar.g .c,#hud .bar.g .c{flex:1 1 0;transition:flex-grow .7s cubic-bezier(.2,.8,.2,1),padding .7s cubic-bezier(.2,.8,.2,1),opacity .35s ease .05s,border-color .3s}
+#top .bar.g.hs,#hud .bar.g.hs{width:33.34%}
+#top,#hud{container-type:inline-size}#top .bar.g .c:first-child:nth-last-child(3),#hud .bar.g .c:first-child:nth-last-child(3){flex:0 0 33.34cqw}   /* erste Kachel bleibt gleich breit und gleitet mit der wachsenden Leiste nach links */
+#top .bar.g.hs .c.cz,#hud .bar.g.hs .c.cz{flex-grow:0;padding-left:0;padding-right:0;opacity:0;border-left-color:transparent;overflow:hidden;transition:none}
+@media (prefers-reduced-motion:reduce){#top .bar.g,#hud .bar.g,#top .bar.g .c,#hud .bar.g .c{transition:none}}
+#rail>#dlb.new>i{display:block;background:var(--ping)}
 #inbx{position:fixed;left:16px;right:16px;top:calc(108px + env(safe-area-inset-top,0px));z-index:1150;display:none;justify-items:center;pointer-events:none}#inbx.on{display:grid}
 #inbx>div{pointer-events:auto;width:100%;max-width:340px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;box-shadow:0 10px 30px #0008;animation:inUp .25s cubic-bezier(.2,.8,.2,1)}
 #inbx .hd{font:700 19px/1.15 var(--f-d)}#inbx .cgr button{pointer-events:none}#inbx button.cgt.on{border-color:var(--fg)!important;background:#33383f!important}
@@ -1360,9 +1367,16 @@ function hintShow(){const e=$('hint');if(!e)return;const tr=HNT.t>Date.now(),m=t
 // c = Zellen, st = Zustände für die Statuszeile im Dock ({k,l Beschriftung,v Wert|e Ende,c Farbe,two: zweite Zeile}).
 let TS={c:'',st:[],x:''};
 const tcl=(l,v,c='',k='',pr=null)=>`<div class="c ${c}"${k?` data-k=${k}`:''}><small>${l}</small><b>${v}</b>${pr!=null?`<span class=zp><u style="width:${Math.round(Math.min(1,Math.max(0,pr))*100)}%"></u></span>`:''}</div>`;
+// Kopfleiste im Spiel Zelle für Zelle aktualisieren (statt neu zu bauen), damit Übergänge wie Vorsprung → Restzeit gleiten können
+function barPatch(e,cls,cells){const b=e.firstElementChild,t=document.createElement('div');t.innerHTML=cells;const n=t.children;
+  if(!b||!b.classList.contains('g')||b.children.length!==n.length){e.innerHTML=`<div class="${cls}">${cells}</div>`;return}
+  if(b.className!==cls)b.className=cls;[...n].forEach((c,i)=>{const o=b.children[i];if(o.className!==c.className)o.className=c.className;if(o.dataset.k!==c.dataset.k){if(c.dataset.k)o.dataset.k=c.dataset.k;else delete o.dataset.k}if(o.innerHTML!==c.innerHTML)o.innerHTML=c.innerHTML})}
+// Startbildschirm: App-Download wieder als eigener Knopf in der Kartenleiste (Manuel 20.12.), Zustand aus #upb (§UPDATE)
+function dlSync(){const ub=$('upb'),on=!G&&!RV&&!IN&&!!ub&&ub.dataset.on==='1';let b=$('dlb');if(!b){if(!on)return;b=document.createElement('button');b.id='dlb';b.onclick=()=>updGo();b.innerHTML=ic('dl')+'<i></i>';$('rail').appendChild(b)}
+  b.style.display=on?'':'none';b.classList.toggle('new',on&&ub.classList.contains('new'));if(on)b.setAttribute('aria-label',ub.getAttribute('aria-label')||'App laden')}
 function topSync(){const e=$('top');if(!e)return;let h='';
-  if(IN)h='';else if(RV)h=topReplay();else if(!G)h=topStart();else if(G.status==='lobby')h=topLobby(G);else if(G.status==='running'&&TS.c)h=`<div class=bar>${TS.c}</div>`;
-  if(e._h!==h){e._h=h;e.innerHTML=zx(h)}document.body.classList.toggle('notop',!h);const b=h?e.offsetTop+e.offsetHeight:0;if(e._b!==b){e._b=b;document.documentElement.style.setProperty('--topb',b+'px')}}
+  if(IN)h='';else if(RV)h=topReplay();else if(!G)h=topStart();else if(G.status==='lobby')h=topLobby(G);else if(G.status==='running'&&TS.c){barPatch(e,'bar g'+(TS.hs?' hs':''),zx(TS.c));e._h='\u0001g';h='g'}
+  if(h!=='g'&&e._h!==h){e._h=h;e.innerHTML=zx(h)}dlSync();document.body.classList.toggle('notop',!h);const b=h?e.offsetTop+e.offsetHeight:0;if(e._b!==b){e._b=b;document.documentElement.style.setProperty('--topb',b+'px')}}
 // §BLATT Ein Fenstertyp für alles: schiebt sich von unten über die Karte. Griff, Titel, Inhalt (.bd), höchstens eine Hauptaktion unten (.ft).
 // Wischen nach unten, Tippen daneben oder Escape schließt. Mehrere Blätter stapeln (Rückfrage über einem Blatt). shOpen ersetzt beim selben id nur den Inhalt.
 // o: {id, t Titel (HTML), ic Symbol, h Inhalt, f Fuß, cls ('sm' klein, 'full' volle Höhe), close(v) beim Schließen, x: Kreuz oben rechts}
@@ -3657,7 +3671,7 @@ let pSt='';
 function topStart(){const nw=!LS.inS,ub=$('upb'),up=ub&&ub.dataset.on==='1';
   return `<div class="bar logo"><span class=lg>${LOGO}<b>Blown <span>Cover</span></b></span><span class=ibs>`
     +(LINKC&&nw?`<button class=chip onclick="inOpen()">${ic('info')}Neu hier?</button>`:`<button class=chip onclick="inOpen()">So geht's${nw?'<i class=dot></i>':''}</button><button class=chip onclick="rlOpen()">Replays</button>`)
-    +(up?`<button class=ib onclick="updGo()" aria-label="${esc(ub.getAttribute('aria-label')||'App laden')}">${ic('dl')}${ub.classList.contains('new')?'<i class=dot></i>':''}</button>`:'')+`</span></div>`}
+    +`</span></div>`}
 function dockStart(){const nm=`<label class=fld><span>Dein Name</span><input id=nm placeholder="Name" value="${esc(me.name)}" maxlength=16 autocomplete=off aria-label="Dein Name"></label>`;
   if(LINKC)return `<div class=st><span class=me>${ic('users')}</span><div class=tx><b>Du wurdest eingeladen</b><span>Lobby ${esc(LINKC)}</span></div></div>${nm}<input id=cd type=hidden value="${esc(LINKC)}"><button class=btn onclick="jn()">Lobby ${esc(LINKC)} beitreten</button><button class=lnk onclick="LINKC='';panel()">Stattdessen eigenes Spiel erstellen</button><small id=gs hidden></small>`;
   return `${nm}<button id=mkb class=btn onclick="mk()">${ic('play')}Spiel erstellen</button><div class=two><input id=cd class=code placeholder="Code" maxlength=6 autocomplete=off aria-label="Code"><button class="btn sec sm" onclick="jn()">Beitreten</button></div><small id=gs hidden></small>`}
@@ -4036,8 +4050,9 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
     Object.entries(P()).forEach(([k,p])=>{if(k===uid||p.state!=='alive'||!p.ts)return;const age=t-p.ts;
       if(age>gwv(g)*1000)evW(k+'_w_'+p.ts,p.name+' hat das Signal verloren',k);
       if(dqOn(g)&&age>gdv(g)*1000&&!evSeen.has(k+'_d')){db.ref(`games/${code}/players/${k}`).update({state:'dq',sT:now()}).catch(()=>{});evW(k+'_d',p.name+' wurde disqualifiziert (Signal verloren)',k)}})}
-  if(t<g.startAt)TS.c=tcl('Start in',fmt(g.startAt-t));
-  else if(t<R0)TS.c=tcl(m.role==='hunter'?HNP(g)+' starten in':'Vorsprung',fmt(R0-t))+tcl('Zone',Math.round(g.s.r0)+' m');
+  TS.hs=t<R0;   // Vorsprung: eine Kachel mittig, Zone/Ping eingefahren (cz); beim Start gleitet sie nach links und wird zur Restzeit
+  if(t<g.startAt)TS.c=tcl('Start in',fmt(g.startAt-t),'','r')+tcl('Zone',Math.round(g.s.r0)+' m','cz','z')+tcl('Ping','','cz','p');
+  else if(t<R0)TS.c=tcl(m.role==='hunter'?HNP(g)+' starten in':'Vorsprung',fmt(R0-t),'','r')+tcl('Zone',Math.round(g.s.r0)+' m','cz','z')+tcl('Ping','','cz','p');
   else{const el=t-R0,nextS=g.s.shrink*6e4-el%(g.s.shrink*6e4),pk=pgK(g,t),nextP=infNextP(g,t,pk,m);
     if(zmb(g)&&pk.iv!==zPiv){if(zPiv&&t-R0>2000)msg('ping','Ping jetzt alle '+fmt(pk.iv));zPiv=pk.iv}
     const rz=Rad(g,t),dz=Math.round(rz-Rad(g,t+nextS+500)),hot=m.role==='hider'&&m.state==='alive'&&nextP<=pk.iv/4,sh=rz>g.s.rMin&&dz>0;
@@ -4186,7 +4201,10 @@ function inTask(id,p,kind){L.circle(inLL(p),{radius:40,color:'#7c6cff',weight:2,
 function inHud(h){IN.h=Object.assign(IN.h||{},h);const o=IN.h,hp=(l,v,c='',k='')=>`<span class="hp${c}" data-k="${k}"><small>${l}</small><b>${v}</b></span>`;
   // Etappe e (20.12.): dieselbe Kopfleiste wie im Spiel (#top .bar), Zellen mit data-k für das Spotlight
   const c=(l,v,k,x='')=>`<div class="c${x}" data-k="${k}"><small>${l}</small><b>${v}</b></div>`;
-  $('hud').innerHTML=`<div class=bar>`+(o.vs!=null?c('Vorsprung',fmt(o.vs*1000),'vs'):(o.r!=null?c('Restzeit',fmt(o.r*1000),'r'):'')+(o.z?c('Zone',o.z+' m'+(o.zn!=null?`<i>${fmt(o.zn*1000)}</i>`:''),'z'):'')+(o.p!=null?c('Ping',fmt(o.p*1000),'p',o.hot?' hot':''):'')+(o.im?c('Immunität',fmt(o.im*1000),'im',' gold'):''))+`</div>`}
+  const hs=o.vs!=null,z=o.z?o.z+' m'+(o.zn!=null?`<i>${fmt(o.zn*1000)}</i>`:''):'',
+    cells=hs?c('Vorsprung',fmt(o.vs*1000),'vs')+c('Zone',z,'z',' cz')+c('Ping','','p',' cz')
+      :(o.r!=null?c('Restzeit',fmt(o.r*1000),'r'):'')+(o.z?c('Zone',z,'z'):'')+(o.p!=null?c('Ping',fmt(o.p*1000),'p',o.hot?' hot':''):'')+(o.im?c('Immunität',fmt(o.im*1000),'im',' gold'):'');
+  barPatch($('hud'),'bar g'+(hs?' hs':''),cells)}
 // Countdown im HUD: Feld k von a nach b Sekunden in ms, danach done
 function inCnt(k,a,b,ms,done){IN.cnt=IN.cnt||{};IN.cnt[k]=1;const g=IN.gen;inAnim(ms,(e,q)=>inHud({[k]:Math.round(a+(b-a)*q)}),()=>{if(IN&&IN.gen===g)delete IN.cnt[k];if(done)done()})}
 // Während einer Szene läuft die Spielzeit im HUD mit (4-fach): Restzeit, Zone, Ping, Immunität; Felder mit eigenem Countdown (inCnt) ausgenommen
@@ -4194,7 +4212,8 @@ setInterval(()=>{if(!IN||!IN.run||performance.now()>IN.run||!IN.h)return;const o
 function inToast(m,keep){const e=$('toast');while(e.children.length>=2)e.lastChild.remove();const k=tCat(m),d=document.createElement('div');d.className='t';d.style.setProperty('--c',k[0]);
   d.innerHTML=ic(k[1]);const sp=document.createElement('span');sp.textContent=m;d.appendChild(sp);e.prepend(d);if(keep){d.dataset.k=1;return}setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),180)},3800)}
 function inBox(h,cls=''){const e=$('inbx');if(!h){e.className='';e.innerHTML='';e.style.removeProperty('--inh');return}
-  if(cls==='fa'){const c=$('intro');e.style.setProperty('--inh',(c?c.offsetHeight:0)+'px')}   /* Vollbild wie im Spiel, aber die Erklärleiste bleibt frei */
+  if(cls==='fa'){const c=$('intro'),f=()=>e.style.setProperty('--inh',(c?Math.max(0,innerHeight-c.getBoundingClientRect().top):0)+'px');f();   // rot bis genau an die Erklärleiste, auch wenn sie ihre Höhe ändert
+    if(c&&!inBox.ro&&window.ResizeObserver){inBox.ro=new ResizeObserver(()=>{if(e.classList.contains('red'))f()});inBox.ro.observe(c)}}   /* Vollbild wie im Spiel, aber die Erklärleiste bleibt frei */
   if(e.classList.contains('on')&&e.firstChild&&e.firstChild.className===cls){e.firstChild.innerHTML=h;return}e.innerHTML=`<div class="${cls}">${h}</div>`;e.className='on'+(cls==='fa'?' red':'')}
 // Fang-Fenster wie im Spiel (Panel des Hunters bzw. Alarm #fa beim Hider)
 const inCatchGrid=sel=>`<div class=ihd>${ic('catch')}<b>Wen hast du gefangen?</b></div><div class=cgr>${['l','m','t'].map(k=>`<button class="cgt${k===sel?' on':''}">${inAv(k)}<b>${INP[k][0]}</b></button>`).join('')}</div><small style="text-align:center;display:block">Nur gültig bis 40 m. Der Hider muss bestätigen.</small>`;
