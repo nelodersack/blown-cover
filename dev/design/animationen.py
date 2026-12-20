@@ -49,7 +49,8 @@ def ping(ev, pg):
     ev("__T.games.K7QF.startAt-=Math.max(0,TS.np-now()-900);notify()"); W(pg, 2800)
 
 def aufgabe(ev, pg):
-    A.game(ev, 'u2'); A.go(ev, pg); W(pg, 800)
+    A.game(ev, 'u2'); A.go(ev, pg); W(pg, 1500)
+    W(pg, 2000)   # Karte fertig laden lassen (Ansicht bleibt weit, Manuel: muss auch so sichtbar sein)
     ev("__T.games.K7QF.tasks.d2={t0:Date.now()-500,a:'u2',b:'u4',loc:{lat:47.0698,lng:15.4440}};notify()"); W(pg, 1800)
 
 def lobby(ev, pg):

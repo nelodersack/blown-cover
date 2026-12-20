@@ -18,6 +18,7 @@ def game(ev,me,status='running',el=140,mode='survive',extra=''):
       catches:{u6:{hunter:'u1',t:T-100000,status:'done'}}}};%s
       uid='%s';pos={lat:__T.games.K7QF.players['%s'].lat||47.07,lng:__T.games.K7QF.players['%s'].lng||15.44};lastFix=Date.now()})()"""%(status,el,S%mode,extra,me,me,me))
 def go(ev,pg):
+    ev("for(let i=0;i<9;i++)LS['bf_K7QF_'+i]='1'")   # Briefing gilt als gesehen (sonst schließt es animiert über die Aufnahme)
     ev("join('K7QF')");pg.wait_for_timeout(1300);ev("typeof bfClose==='function'&&bfClose()")
     ev("window.__k=setInterval(()=>{const p=(__T.games.K7QF||{}).players||{};for(const u in p)p[u].ts=Date.now();lastFix=Date.now()},700)")
     pg.wait_for_timeout(1200)

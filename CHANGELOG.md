@@ -346,3 +346,13 @@ Behalten ohne Änderung: 0, 4, 9, 10, 12, 14. Nachgebessert:
 - 8 Aufgabe: ploppt mit Überschwingen (0,75 s), der 40-m-Kreis wächst mit (`mkAge`, `path.antc`).
 - 11 Spielstart: Ladebildschirm → Briefing → Vorsprung-Kachel (`anShrink`, `bfClose`); Ecken von Anfang an rund. Ohne Briefing direkt in die Kachel.
 - 13: Video mit echtem Ping-Verlauf (20 s Intervall).
+
+## 20.12. – Übergänge, zweite Durchsicht (Zweig design)
+- 0b Intro: Meldung „Vorsprung vorbei“ entfällt (die Kopfleiste zeigt das).
+- 1 Leisten: Nachwackeln behoben – das gleitende Abbild lag 1 px daneben (Rahmen der Leiste nicht abgezogen) und sprang am Ende.
+- 5 Dock-Symbol geht: Abbild erbte die Kommen-Animation (wuchs, stand); jetzt schrumpft es sofort weg (0,22 s).
+- 6 Zone: gestrichelte Linie springt, sobald die rote sie berührt (≤ 1,5 px, `ZA.hit`).
+- 8 Aufgabe: Ploppen griff bei Aufgaben nie (Symbol steckt in `.tsq`, Regel nur für `>svg`); jetzt `.mkw.anpop>*`, kräftiger (1,5×). Der 40-m-Kreis fährt erst danach aus, ohne Federn (`anGrow`, 0,7 s verzögert).
+- 11 Spielstart neu: `anMorph` (Kasten gleitet mit Lage, Größe, Ecken, Farbe). Ladebildschirm → Briefing-Karte → Vorsprung-Kachel; Text blendet weich aus statt schlagartig, der Hintergrund des Briefings blendet aus (Web Animations), der Kasten landet genau auf der Kachel und blendet in sie über. Maße der Karte werden vor dem Entfernen der id gemessen (sonst Sprung).
+- 13 Ping-Kachel: kein Pulsieren mehr; im letzten Viertel des Intervalls wird sie stetig orangener (`--ph` = Anteil, tiefstes Orange am Ende), Schrift kippt bei 55 % auf dunkel.
+- Werkzeuge: `ansicht.go` setzt das Briefing als gesehen; Aufnahme 8 wartet, bis die Karte geladen ist.
