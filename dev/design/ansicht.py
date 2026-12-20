@@ -58,6 +58,7 @@ V={
  'fangalarm':lambda ev,pg:(game(ev,'u2',extra="__T.games.K7QF.catches.u2={hunter:'u1',t:T-4000,status:'pending'};"),go(ev,pg)),
  'aufgabenliste':lambda ev,pg:(game(ev,'u2'),go(ev,pg),ev("gdShow('tl')"),pg.wait_for_timeout(500)),
  'terminal':lambda ev,pg:(game(ev,'u2'),go(ev,pg),ev("gdShow('t:hk')"),pg.wait_for_timeout(500)),
+ 'hilfe':lambda ev,pg:(game(ev,'u2'),go(ev,pg),ev("gdShow('t:hk');hlpT()"),pg.wait_for_timeout(500)),
  'bonusblatt':lambda ev,pg:(game(ev,'u1'),go(ev,pg),ev("const b=document.querySelector('#dock .bn');b&&b.click()"),pg.wait_for_timeout(500)),
  'replayereignisse':lambda ev,pg:(V['replay'](ev,pg),ev("rvSheet('ev')"),pg.wait_for_timeout(500)),
  'replayfunk':lambda ev,pg:(V['replay'](ev,pg),ev("rvSheet('fk')"),pg.wait_for_timeout(500)),

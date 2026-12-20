@@ -303,3 +303,11 @@ Kritik über alle Bildschirme (28/40), Manuels Auswahl: alle Befunde, F8 nach Mo
 - F9 „Ort unpassend“ → „Ort nicht erreichbar? (n von m)“, Hinweis „Stimmen alle Hider zu, wird ein neuer Ort gewählt.“ (`RRB`). Spielregeln-PDF (`content.py`) beim nächsten PDF-Bau nachziehen.
 - F11 Lagebericht-Filter: gewählt = Graphit mit Rand wie überall.
 - Tests: aufgaben_solo, aufgaben_popup, hacking_*, zombie, kopfgeld(_replay), lagebericht, zuschauer_meeting, einstellungen_vollstaendig, lobby_boni, panel_ruhe, ux_feinschliff, durchsicht, informanten, zone_schrumpfen, lobby_feedback2 grün.
+
+## 20.12. – Impeccable clarify/layout/onboard/polish (Zweig design)
+Ziel 35/40 (Manuels Auftrag, ohne Rückgängig, ohne Sichtbarkeitsanzeige für Hider).
+- clarify: Balancing zeigt „Hunter-Boni 2 auf Vorrat, alle 1:30“ (Live-Standort eigene Zeile im Vergleich); Zombie-Ergebnis ohne Agenten-Kopfzeile (`bfRes`).
+- layout: Lobby-Werte als Zeilen (`KR` → `.mzkv`) in Boni, Informanten, Zone (Schrumpfen, Zone verlassen), Signal, Festsetzen, Terminal; Dock-Aufgabenzahl zählt das Terminal mit wie die Aufgabenliste (`dkHi`); Kopfgeld-Dock ohne Vergleich mit dem nächsten Team (steht im Lagebericht); Testmodus-Schild Graphit statt Lila.
+- onboard: Erklärung auf Abruf in den Aufgaben-Blättern (Safehouse, Dead Drop, Meeting, Evakuierung, Terminal, Terminal der Hunter): kleines „?“ im Blattkopf (`.hlpb`), Text erst nach Antippen (`gdHelp`, `hlpT`, `ui.hlp`, `.hlpx`), Begriffe Satellitenbild/Hunter-Radar/Immunität (`GL`). Andere sehen nur das „?“.
+- polish: Abstand zwischen Einleitung und Zeilen im Terminal-Blatt.
+- `dev/design/ansicht.py`: neue Ansicht `hilfe`. Tests (19 betroffene) grün.
