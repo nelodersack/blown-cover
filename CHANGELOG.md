@@ -356,3 +356,10 @@ Behalten ohne Änderung: 0, 4, 9, 10, 12, 14. Nachgebessert:
 - 11 Spielstart neu: `anMorph` (Kasten gleitet mit Lage, Größe, Ecken, Farbe). Ladebildschirm → Briefing-Karte → Vorsprung-Kachel; Text blendet weich aus statt schlagartig, der Hintergrund des Briefings blendet aus (Web Animations), der Kasten landet genau auf der Kachel und blendet in sie über. Maße der Karte werden vor dem Entfernen der id gemessen (sonst Sprung).
 - 13 Ping-Kachel: kein Pulsieren mehr; im letzten Viertel des Intervalls wird sie stetig orangener (`--ph` = Anteil, tiefstes Orange am Ende), Schrift kippt bei 55 % auf dunkel.
 - Werkzeuge: `ansicht.go` setzt das Briefing als gesehen; Aufnahme 8 wartet, bis die Karte geladen ist.
+
+## 20.12. – Übergänge, dritte Durchsicht (Zweig design)
+Manuel: 0b, 1, 5, 8 passen.
+- 6 Zone: die rote ruckte beim Berühren – dort wurde die ganze Karte neu gezeichnet. Jetzt wird nur die gestrichelte versetzt (`ZA.ref.d`, `ZA.nr0`), auch am Ende kein Neuzeichnen mehr.
+- 8b: zusätzliche Aufnahme nah dran (Symbol ploppt, danach fährt der 40-m-Kreis aus).
+- 11 Spielstart: Briefing wurde während seiner Einblend-Skalierung (1,03) gemessen und schrumpfte am Ende sichtbar → `#bfd.anwait` ohne Animation; Kasten deckend (`anBg` ohne Alpha), sonst schien die Karte durch (Aufblitzen). Beim Schließen bleibt die Vorsprung-Kachel sichtbar; das Briefing gleitet auf sie und blendet in sie über.
+- 13 Ping-Kachel: ab 25 % Restzeit sofort deutlich orange (60 % Deckkraft), bis zum Ping voll; Schrift kippt bei 40 % des Verlaufs auf dunkel.

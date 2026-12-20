@@ -662,7 +662,7 @@ body.an-val .chip.anfl{animation:anFl 1.1s ease-out}
 path.antc{transform-box:fill-box;transform-origin:center;animation:anGrow .5s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--ad,0ms) + 700ms)}   /* Kreis fährt erst nach dem Ploppen des Symbols aus, ohne Federn */
 @keyframes anGrow{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
 #full.anst>*{transition:opacity .24s ease;opacity:0}
-#bfd.anwait>*{visibility:hidden}#bfd.anshow>*>*{animation:anFdIn .3s ease both}@keyframes anFdIn{from{opacity:0}}
+#bfd.anwait,#bfd.anshow{animation:none!important}#bfd.anwait>*{visibility:hidden}   /* ohne Einblend-Skalierung messen (sonst schrumpfte die Karte am Ende um 3 %) */#bfd.anshow>*>*{animation:anFdIn .3s ease both}@keyframes anFdIn{from{opacity:0}}
 .anmo{position:fixed;pointer-events:none;box-shadow:0 12px 40px #0006}
 body.antl #top .bar{opacity:0!important}body.antls #top .bar>*{animation:anFdIn .25s ease}#bfd>*{transition:opacity .2s}
 .anbf{position:fixed;inset:0;z-index:2400;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none;background:#000b}.anbf>:not(.anmo){position:relative;z-index:1;background:transparent!important;border-color:transparent!important;box-shadow:none!important}.anbf>:not(.anmo)>*{opacity:0;transition:opacity .26s ease}
@@ -709,7 +709,7 @@ body:not(.an-hot) #top .bar .c,body:not(.an-hot) #hud .bar .c{transition-propert
 #top .bar small{font:var(--t-lab);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #top .bar b{font:var(--t-num);white-space:nowrap}
 #top .bar b i{font:var(--t-lab);color:var(--mut);font-style:normal;margin-left:4px}
-#top .bar .c.hot{background:color-mix(in srgb,var(--ping) calc(var(--ph,1)*100%),transparent);color:color-mix(in srgb,#1a0d00 calc(clamp(0,(var(--ph,1) - .55)*1000,1)*100%),var(--fg));transition:background-color 1s linear}   /* Manuel 20.12.: kein Pulsieren, Farbe wird im letzten Viertel stetig tiefer */#top .bar .c.hot small,#top .bar .c.hot i{color:color-mix(in srgb,#3d2200 calc(clamp(0,(var(--ph,1) - .55)*1000,1)*100%),var(--mut))}   /* Schrift kippt, sobald der Grund hell genug ist */
+#top .bar .c.hot{background:color-mix(in srgb,var(--ping) calc(60% + var(--ph,1)*40%),transparent);color:color-mix(in srgb,#1a0d00 calc(clamp(0,(var(--ph,1) - .4)*1000,1)*100%),var(--fg));transition:background-color 1s linear}   /* Manuel 20.12.: kein Pulsieren; ab 25 % Restzeit sofort deutlich orange (60 %), bis zum Ping voll */#top .bar .c.hot small,#top .bar .c.hot i{color:color-mix(in srgb,#3d2200 calc(clamp(0,(var(--ph,1) - .4)*1000,1)*100%),var(--mut))}   /* Schrift kippt, sobald der Grund hell genug ist */
 #top .bar .c.zm b{color:var(--ok)}
 #top .bar .zp{position:absolute;left:10px;right:10px;bottom:5px;height:2px;background:#ffffff1a;border-radius:var(--r-s)}
 #top .bar .zp u{display:block;height:100%;background:var(--mut);border-radius:var(--r-s);text-decoration:none}
@@ -1437,8 +1437,8 @@ function zShow(r,run){if(!run||!anOn('zone')){ZA.to=r;ZA.t0=0;return r}if(ZA.to=
   if(r!==ZA.to){ZA.from=zNow();ZA.to=r;ZA.t0=performance.now();ZA.hit=0}return zNow()}
 function zNow(){if(!ZA.t0)return ZA.to;const q=Math.min(1,(performance.now()-ZA.t0)/1500),e=1-Math.pow(1-q,3);if(q>=1)ZA.t0=0;return ZA.from+(ZA.to-ZA.from)*e}
 const zMaskPts=(c0,r)=>{const pts=[],R_=r/111320,cl=Math.cos(c0[0]*Math.PI/180);for(let i=0;i<72;i++){const a=i/72*2*Math.PI;pts.push([c0[0]+R_*Math.sin(a),c0[1]+R_*Math.cos(a)/cl])}return pts};
-function zAnTick(){ZA.raf=0;const f=ZA.ref;if(!f||!ZA.t0)return;const r=zNow();if(ZA.nrP!=null&&!ZA.hit){let mpp=1;try{mpp=40075016*Math.cos(f.c0[0]*Math.PI/180)/Math.pow(2,map.getZoom()+8)}catch(e){}if(r-ZA.nrP<=1.5*mpp){ZA.hit=1;setTimeout(()=>{if(G)draw()},0)}}   // gestrichelte springt, sobald die rote sie berührt
-  try{f.z.setRadius(r);if(f.m)f.m.setLatLngs([[[89,-179],[89,179],[-89,179],[-89,-179]],zMaskPts(f.c0,r)])}catch(e){}if(ZA.t0)ZA.raf=requestAnimationFrame(zAnTick);else setTimeout(()=>{if(G)draw()},0)}
+function zAnTick(){ZA.raf=0;const f=ZA.ref;if(!f||!ZA.t0)return;const r=zNow();if(ZA.nrP!=null&&!ZA.hit){let mpp=1;try{mpp=40075016*Math.cos(f.c0[0]*Math.PI/180)/Math.pow(2,map.getZoom()+8)}catch(e){}if(r-ZA.nrP<=1.5*mpp){ZA.hit=1;ZA.nrP=ZA.nr0;try{if(f.d)f.d.setRadius(ZA.nr0)}catch(e){}}}   // nur die gestrichelte versetzen, kein Neuzeichnen (das ruckelte die rote)   // gestrichelte springt, sobald die rote sie berührt
+  try{f.z.setRadius(r);if(f.m)f.m.setLatLngs([[[89,-179],[89,179],[-89,179],[-89,-179]],zMaskPts(f.c0,r)])}catch(e){}if(ZA.t0)ZA.raf=requestAnimationFrame(zAnTick)}
 // D/E Marker: Ping-Ring und Aufgaben-Ploppen beim ersten Erscheinen eines Ortes (laufende Animation übersteht Neuzeichnen über negative Verzögerung)
 const MKS={};let MKS0=0;
 function mkAge(key,ll){const id=key+'@'+ll[0].toFixed(5)+','+ll[1].toFixed(5);if(!(id in MKS))MKS[id]=MKS0?performance.now():-1e9;return performance.now()-MKS[id]}
@@ -1454,7 +1454,7 @@ function anMorph(a,b,z,ms,done,par){const m=document.createElement('div');m.clas
   setTimeout(()=>{done&&done(m)},ms);return m}
 const anOutM=m=>{m.style.transition='opacity .22s ease';m.style.opacity='0';setTimeout(()=>m.remove(),240)};
 const anRad=(x,d)=>parseFloat(getComputedStyle(x).borderTopLeftRadius)||d;
-const anBg=x=>{const c=getComputedStyle(x).backgroundColor;return c&&c!=='rgba(0, 0, 0, 0)'&&c!=='transparent'?c:'#1e2125'};
+const anBg=x=>{const c=getComputedStyle(x).backgroundColor,m=c&&c.match(/rgba?\((\d+), (\d+), (\d+)(, ([\d.]+))?\)/);return m&&(m[5]==null||+m[5]>.3)?`rgb(${m[1]},${m[2]},${m[3]})`:'#1e2125'};   // deckend, sonst scheint die Karte durch (Aufblitzen)
 const anTileEl=()=>document.querySelector('#top .bar');
 // Ladebildschirm → Briefing-Karte (sonst gleich → Vorsprung-Kachel); Ecken von Anfang an rund
 function anStartOut(e){const clr=()=>{e.className='';e.innerHTML='';e.style.cssText=''};if(!anOn('start')){clr();return}
@@ -3848,8 +3848,8 @@ function bfShow(force){if(!G||!code||G.status!=='running')return;const m=P()[uid
   el.innerHTML=bfHTML(bfData(G,code),role,spec)}
 function bfClose(){const el=$('bfd');try{LS[bfKey()]='1'}catch(e){}if(!el)return;
   const c=el.firstElementChild,tl=anTileEl();if(!anOn('start')||el._x||!c||!tl){el.remove();return}const a=anRect(c,anRad(c,16),anBg(c));el._x=1;el.id='';   // Briefing → Vorsprung-Kachel (Maße vor dem Entfernen der id messen)
-  const b=anRect(tl,anRad(tl,14),anBg(tl));el.classList.add('anbf');el.animate([{backgroundColor:'rgba(0,0,0,.73)'},{backgroundColor:'rgba(0,0,0,0)'}],{duration:650,easing:'ease',fill:'forwards'});document.body.classList.add('antl');
-  anMorph(a,b,0,700,m=>{document.body.classList.remove('antl');document.body.classList.add('antls');setTimeout(()=>document.body.classList.remove('antls'),300);anOutM(m);setTimeout(()=>el.remove(),240)},el)}   // Kasten liegt im Briefing unter dem ausblendenden Text
+  const b=anRect(tl,anRad(tl,14),anBg(tl));el.classList.add('anbf');el.animate([{backgroundColor:'rgba(0,0,0,.73)'},{backgroundColor:'rgba(0,0,0,0)'}],{duration:650,easing:'ease',fill:'forwards'});
+  anMorph(a,b,0,700,m=>{anOutM(m);setTimeout(()=>el.remove(),240)},el)}   // Kasten liegt im Briefing unter dem ausblendenden Text
 // Automatisch einmal pro Runde zeigen (nach Schließen auch nach Neuladen nicht wieder)
 function bfAuto(){if(!G||G.status!=='running'||!code||$('bfd'))return;const m=P()[uid]||{};if(!m.role||m.w)return;let seen=false;try{seen=!!LS[bfKey()]}catch(e){}if(!seen)bfShow(1)}
 // Auflösung im Endscreen (eigene Rolle; rn steht in r, ältere prev-Daten ohne rn: rn-1)
@@ -4051,7 +4051,7 @@ function draw(){if(mvg&&Date.now()-mvT<1500){pendD=true;return}if(G&&!MKS0)setTi
   if(zpo&&zr<r)L.circle(c0,{radius:zr,color:KZ.c,fillColor:KZ.c,fillOpacity:KZ.f,weight:2,interactive:false}).addTo(lay);
   ZA.ref={z,m:zm,c0};if(ZA.t0&&!ZA.raf)ZA.raf=requestAnimationFrame(zAnTick);
   const nr0=Math.max(g.s.rMin,r0_-sstp(g.s)),nr=ZA.t0&&!ZA.hit&&ZA.nrP!=null?ZA.nrP:nr0;if(!ZA.t0||ZA.hit)ZA.nrP=nr0;   // gestrichelte Linie springt erst, wenn die rote sie berührt (ZA.hit aus zAnTick)
-  if(g.status==='running'&&g.startAt&&r>g.s.rMin&&nr<r)L.circle(c0,{radius:nr,color:KZ.nz,weight:2,dashArray:'6 6',fill:false,opacity:.85,interactive:false}).addTo(lay);
+  if(ZA.ref)ZA.ref.d=null;ZA.nr0=nr0;if(g.status==='running'&&g.startAt&&r>g.s.rMin&&nr<r){const dc=L.circle(c0,{radius:nr,color:KZ.nz,weight:2,dashArray:'6 6',fill:false,opacity:.85,interactive:false}).addTo(lay);if(ZA.ref)ZA.ref.d=dc}
   const key=r+(g.host===uid?'':c0.join());
   if(!fitted||(g.status==='lobby'&&key!==lastKey)){fitted=1;lastKey=key;fitZ(z.getBounds())}
   // Lobby: Mindestzone gestrichelt; Host zieht die Mitte (✥) und den Rand (Griff rechts) direkt auf der Karte (Etappe c)

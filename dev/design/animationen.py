@@ -53,6 +53,11 @@ def aufgabe(ev, pg):
     W(pg, 2000)   # Karte fertig laden lassen (Ansicht bleibt weit, Manuel: muss auch so sichtbar sein)
     ev("__T.games.K7QF.tasks.d2={t0:Date.now()-500,a:'u2',b:'u4',loc:{lat:47.0698,lng:15.4440}};notify()"); W(pg, 1800)
 
+def aufgabe_nah(ev, pg):
+    A.game(ev, 'u2'); A.go(ev, pg); W(pg, 1000)
+    ev("FM=0;map.setView([47.0698,15.4440],17,{animate:false})"); W(pg, 2500)   # nah dran: Symbol ploppt, danach fährt der 40-m-Kreis aus
+    ev("__T.games.K7QF.tasks.d2={t0:Date.now()-500,a:'u2',b:'u4',loc:{lat:47.0698,lng:15.4440}};notify()"); W(pg, 2200)
+
 def lobby(ev, pg):
     A.game(ev, 'u1', 'lobby'); A.go(ev, pg); W(pg, 800)
     ev("__T.games.K7QF.players.u8={name:'Nina',role:'hider',state:'alive',j:8,col:7};notify()"); W(pg, 1300)
@@ -88,7 +93,7 @@ def chat(ev, pg):
         ev("db.ref(chPath(chCur)).push({u:'u3',n:'Max',x:%r,t:now()})" % x); W(pg, 900)
 
 L = [('0', 'vorsprung', vorsprung), ('0b', 'intro_vorsprung', intro), ('1', 'regler', regler), ('2_3', 'reiter_und_blatthoehe', reiter),
-     ('4', 'dock', dock), ('5', 'symbol_geht', symbol), ('6', 'zone', zone), ('7', 'ping', ping), ('8', 'aufgabe', aufgabe),
+     ('4', 'dock', dock), ('5', 'symbol_geht', symbol), ('6', 'zone', zone), ('7', 'ping', ping), ('8', 'aufgabe', aufgabe), ('8b', 'aufgabe_nah', aufgabe_nah),
      ('9', 'mitspieler', lobby), ('10', 'wert_leuchtet', wert), ('11', 'spielstart', start), ('12', 'ergebnis', ergebnis),
      ('13', 'pingfeld', pingfeld), ('13b', 'pingverlauf_20s', pingverlauf), ('11b', 'spielstart_mit_briefing', briefing), ('14', 'chat', chat)]
 want = sys.argv[1:]
