@@ -383,3 +383,6 @@ Manuel hat das Intro abgenommen. Spielregeln (28 S.) mit neuen Screens aus dem n
 - Blätter Blickwinkel, Funk, Statistik (und Ereignisse) am Handy nur so hoch wie ihr Inhalt (Klasse `full` entfällt in `rvSheetSync`); am PC weiter die Seitenleiste.
 - Pause: Zeit verschwand und die Detailspur sprang, weil das Dock neu gebaut wurde und erst das nächste Bild sie wieder setzte. `dockSync` ruft im Replay danach sofort `rvDraw()`.
 - Meldungs-Pille oben (`#rvpill`) sitzt unter der Kopfleiste (`--topb` + 8 px) statt sie zu überlappen.
+
+## 20.12. – Replay-Zeitleiste: Pings und Zonen-Kapitel (direkt auf `main`, Manuels Wahl A)
+Da Ping und Zone nicht mehr in der Kopfleiste des Replays stehen: Pings als kleine orange Ringe auf der Detailspur (`.tld .pg`, Farbe `--ping`), Zonenverkleinerungen als halbtransparente rote Linien über die ganze Höhe (`.tld .rvzs`), vor Leiste und Minutenstrichen, hinter den Ereignis-Symbolen – teilen die Spur optisch in Kapitel.
