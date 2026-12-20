@@ -321,3 +321,16 @@ Ziel 35/40 (Manuels Auftrag, ohne Rückgängig, ohne Sichtbarkeitsanzeige für H
 - Kopfleiste im Vorsprung: nur eine Kachel, so breit wie die Restzeit, mittig; beim Start wird die Leiste breiter, die Kachel gleitet nach links und wird zur Restzeit, Zone und Ping fahren aus (`TS.hs`, Klasse `.hs`, eingefahrene Zellen `.cz`, erste Kachel fest `33.34cqw`; `barPatch` aktualisiert Zellen statt die Leiste neu zu bauen). Gleich im Intro (`inHud`). Ohne Bewegung bei `prefers-reduced-motion`.
 - Startbildschirm: App-Download wieder als eigener Knopf in der Kartenleiste (`#dlb`, `dlSync`, oranger Punkt bei Update); Test `app_update` angepasst.
 - Intro: rote Fangmeldung endet genau an der Erklärleiste (ResizeObserver auf `#intro`), Fortschritt bleibt sichtbar.
+
+## 20.12. – Übergänge (§ANIMATION, Zweig design, zur Auswahl)
+Impeccable „animate“, Manuel: alles umsetzen, danach entscheidet er, was bleibt. Jede Animation hat einen Schlüssel in `ANI` (Abschalten = Schlüssel streichen; CSS unter `body.an-<k>` bzw. `§CSS-ANIMATION`), alles aus bei „Bewegung reduzieren“.
+- seg/tab: Auswahl in Leisten, Kacheln und Reitern gleitet (Abbild `.sgg` von alt nach neu, `sgRun`).
+- bh: Blatt und Dock gleiten in der Höhe beim Inhaltswechsel, Blattinhalt blendet über (`anSwap`).
+- dkx/lob: Dock-Symbole und Mitspieler ploppen herein bzw. schrumpfen weg; val: geänderte Werte der Rundenkarte leuchten kurz.
+- zone: Zone schrumpft sichtbar in 1,5 s (`zShow`, `zAnTick`, nur Kreis und Maske je Bild).
+- ping/task: Ping-Ring beim neuen Ping, neue Aufgabe ploppt (`mkAn`, übersteht Neuzeichnen).
+- start: Start-Vollbild schrumpft in die Kopfleiste (`anStartOut`, clip-path).
+- res: Ergebnis-Formen erscheinen nacheinander, Kennzahlen zählen hoch (`anCount`).
+- hot: Ping-Feld färbt sich weich; chat: neue Nachricht gleitet herein.
+- Vorsprung → Restzeit jetzt 1,2 s mit weicher Kurve (Spiel und Intro).
+- Werkzeug `dev/design/animationen.py` (Videos aus der echten App, `dev/harness.py` mit `VIDEO=<ordner>`). Tests (17 betroffene inkl. `last_20`) grün.

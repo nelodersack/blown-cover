@@ -25,7 +25,10 @@ os.makedirs(OUT, exist_ok=True)
 def app(width=400, height=800, page='index.html', hash='#test', init=None):
     with sync_playwright() as p:
         b = p.chromium.launch()
-        pg = b.new_context(viewport={'width': width, 'height': height}, device_scale_factor=float(os.environ.get('DSF', '1'))).new_page()
+        vid = os.environ.get('VIDEO')          # Ordner: nimmt die Sitzung als Video auf (webm), Pfad in app.last_video
+        ctx = b.new_context(viewport={'width': width, 'height': height}, device_scale_factor=float(os.environ.get('DSF', '1')),
+                            **({'record_video_dir': vid, 'record_video_size': {'width': width, 'height': height}} if vid else {}))
+        pg = ctx.new_page()
         errs = []
         pg.on('pageerror', lambda e: errs.append('PE:' + str(e)))
         pg.on('console', lambda m: errs.append('C:' + m.text)
@@ -63,6 +66,12 @@ def app(width=400, height=800, page='index.html', hash='#test', init=None):
                     open(os.path.join(wlog, '%s_%d.json' % (name, time.time() * 1000)), 'w').write(w)
                 except Exception:
                     pass
+            if vid:
+                try:
+                    app.last_video = pg.video.path()
+                except Exception:
+                    pass
+                ctx.close()
             b.close()
 
 
