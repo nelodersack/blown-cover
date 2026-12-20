@@ -613,6 +613,28 @@ body.inx #intro{display:flex;flex-direction:column;gap:12px}#intro>*{flex:none}#
 #intro .infoot{display:grid;grid-template-columns:46px 1.35fr 1fr;gap:8px}#intro .infoot button{margin:0}#intro .infoot.nob{grid-template-columns:1fr 1fr}#intro .infoot.noa{grid-template-columns:46px 1fr}#intro .infoot.nob.noa{grid-template-columns:1fr}#intro .infoot .inact{order:2;padding-left:6px;padding-right:6px;white-space:nowrap;overflow:hidden;font-size:14px;gap:6px}#intro .infoot .inbk{order:1;padding:0}#intro .infoot .innx{order:3}#intro .inbk span{display:none}#intro .insp{width:16px;height:16px;border-radius:50%;border:2px solid #fff6;border-top-color:#fff;animation:inSp .8s linear infinite}
 #intro .inl{display:grid}#intro .inl>div{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);font:400 14.5px/1.4 var(--f-b);color:#cfccc6}#intro .inl>div:first-child{border-top:1px solid var(--line)}
 #intro .slink .ic{width:16px;height:16px;vertical-align:-3px;margin-right:4px}#intro .inl .ic{width:20px;height:20px;flex:none;color:var(--mut);margin-top:1px}#intro .inl b{color:var(--fg);font-weight:600}
+.inx #hud .bar,#hud .bar{pointer-events:auto;width:100%;display:flex;background:#1e2125f0;border-radius:var(--r-l);box-shadow:0 2px 10px #0003;overflow:hidden;min-height:50px}
+#hud .bar .c{flex:1;padding:6px 10px 7px;display:grid;align-content:center;gap:1px;border-left:1px solid #ffffff12;min-width:0;background:none;border-radius:0;box-shadow:none}
+#hud .bar .c:first-child{border-left:0}
+#hud .bar small{font:var(--t-lab);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .bar b{font:var(--t-num);white-space:nowrap}
+#hud .bar b i{font:var(--t-lab);color:var(--mut);font-style:normal;margin-left:4px}
+#hud .bar .c.hot{background:var(--ping);color:#1a0d00}#hud .bar .c.hot small,#hud .bar .c.hot i{color:#3d2200}
+#hud .bar .c.gold b{color:#f5c542}
+#inbx .ihd{display:flex;align-items:center;gap:10px;font:var(--t-d3)}#inbx .ihd>.ic{width:24px;height:24px}#inbx .ihd .gci.tri{width:30px;height:30px}#inbx .ihd .gci.tri .ic{width:14px;height:14px;margin-top:5px}
+#inbx .isub{color:var(--mut);font:var(--t-sm);margin-top:-4px}
+#inbx div.bw.bl{display:grid;grid-template-columns:1fr;gap:8px}
+#inbx .bw>div.gopt{display:flex;justify-items:start;text-align:left;font:inherit;gap:12px;align-items:center;background:var(--panel2);min-height:60px;padding:10px 12px;border:2px solid transparent;border-radius:var(--r-m);transition:border-color .2s}
+#inbx .bw>div.gopt.on{border-color:var(--fg);background:var(--panel2)}#inbx .gopt b{font:var(--t-btn);display:block}#inbx .gopt small{font:var(--t-sm);color:var(--mut);display:block}
+#inbx .res{justify-items:center;text-align:center;gap:12px}#inbx .res h2{font:var(--t-d1);margin:0}
+#inbx .ihu{display:flex;align-items:center;gap:6px;color:var(--mut);font:var(--t-sm)}#inbx .ihu svg{width:22px;height:22px}#inbx .sb{display:flex;justify-content:center;gap:10px 14px}#inbx .sb>div{display:grid;grid-template-rows:44px auto auto;justify-items:center;gap:3px;width:64px}#inbx .sb svg{width:44px;height:44px}#inbx .sb b{font:var(--t-sm6)}#inbx .sb small{font:var(--t-sm);line-height:1.25}#inbx .sb .x svg{opacity:.4}
+#inbx .rkz{width:100%;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:10px}#inbx .rkz small{display:block;color:var(--mut);font:var(--t-sm)}#inbx .rkz b{font:var(--t-num)}
+#inbx.red{top:0;bottom:var(--inh,0px);left:0;right:0;background:#b9262bf5;align-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 22px 16px}
+#inbx.red>div.fa{background:none;border:0;box-shadow:none;color:#fff;max-width:420px;gap:12px}
+#inbx.red .fe{color:#fff;opacity:.8}#inbx.red .fs{color:#fff;opacity:.85}#inbx.red .ft{font:var(--t-d2)}
+#inbx.red .fr{background:conic-gradient(#fff 0 var(--p,100%),#ffffff33 var(--p,100%) 100%)}#inbx.red .fr>div{background:#b9262b;color:#fff}
+#inbx.red .row{grid-template-columns:1fr}#inbx.red button.fy{background:#fff;color:#b9262b}#inbx.red button.g{background:#0002;color:#fff;border:0}
+.inx #tmb{display:none}
 #inbx{position:fixed;left:16px;right:16px;top:calc(108px + env(safe-area-inset-top,0px));z-index:1150;display:none;justify-items:center;pointer-events:none}#inbx.on{display:grid}
 #inbx>div{pointer-events:auto;width:100%;max-width:340px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;box-shadow:0 10px 30px #0008;animation:inUp .25s cubic-bezier(.2,.8,.2,1)}
 #inbx .hd{font:700 19px/1.15 var(--f-d)}#inbx .cgr button{pointer-events:none}#inbx button.cgt.on{border-color:var(--fg)!important;background:#33383f!important}
@@ -4161,16 +4183,20 @@ function inZone(r,nr,ms){const c=inLL([0,0]);
 function inTask(id,p,kind){L.circle(inLL(p),{radius:40,color:'#7c6cff',weight:2,dashArray:'5 5',fillColor:'#7c6cff',fillOpacity:.15,interactive:false}).addTo(IN.L);return inMk(id,kind,null,p)}
 // HUD wie im Spiel (Restzeit, Zone, Ping); h = {r:Sek., z:Radius, zn:Sek. bis Schrumpfen, p:Sek. bis Ping, hot, x:[Zusatz]}
 function inHud(h){IN.h=Object.assign(IN.h||{},h);const o=IN.h,hp=(l,v,c='',k='')=>`<span class="hp${c}" data-k="${k}"><small>${l}</small><b>${v}</b></span>`;
-  $('hud').innerHTML=o.vs!=null?hp('Vorsprung',fmt(o.vs*1000),'','vs'):(o.r!=null?hp('Restzeit',fmt(o.r*1000),'','r'):'')+(o.z?hp('Zone '+o.z+' m',o.zn!=null?'−60 m in '+fmt(o.zn*1000):'Endgröße','','z'):'')+(o.p!=null?hp('Ping in',fmt(o.p*1000),o.hot?' hot':'','p'):'')+(o.im?`<span data-k="im">Immunität ${fmt(o.im*1000)}</span>`:'')}
+  // Etappe e (20.12.): dieselbe Kopfleiste wie im Spiel (#top .bar), Zellen mit data-k für das Spotlight
+  const c=(l,v,k,x='')=>`<div class="c${x}" data-k="${k}"><small>${l}</small><b>${v}</b></div>`;
+  $('hud').innerHTML=`<div class=bar>`+(o.vs!=null?c('Vorsprung',fmt(o.vs*1000),'vs'):(o.r!=null?c('Restzeit',fmt(o.r*1000),'r'):'')+(o.z?c('Zone',o.z+' m'+(o.zn!=null?`<i>${fmt(o.zn*1000)}</i>`:''),'z'):'')+(o.p!=null?c('Ping',fmt(o.p*1000),'p',o.hot?' hot':''):'')+(o.im?c('Immunität',fmt(o.im*1000),'im',' gold'):''))+`</div>`}
 // Countdown im HUD: Feld k von a nach b Sekunden in ms, danach done
 function inCnt(k,a,b,ms,done){IN.cnt=IN.cnt||{};IN.cnt[k]=1;const g=IN.gen;inAnim(ms,(e,q)=>inHud({[k]:Math.round(a+(b-a)*q)}),()=>{if(IN&&IN.gen===g)delete IN.cnt[k];if(done)done()})}
 // Während einer Szene läuft die Spielzeit im HUD mit (4-fach): Restzeit, Zone, Ping, Immunität; Felder mit eigenem Countdown (inCnt) ausgenommen
 setInterval(()=>{if(!IN||!IN.run||performance.now()>IN.run||!IN.h)return;const o={};['r','zn','p','im'].forEach(k=>{if(IN.h[k]>0&&!(IN.cnt&&IN.cnt[k]))o[k]=IN.h[k]-1});if(Object.keys(o).length)inHud(o)},250);
 function inToast(m,keep){const e=$('toast');while(e.children.length>=2)e.lastChild.remove();const k=tCat(m),d=document.createElement('div');d.className='t';d.style.setProperty('--c',k[0]);
   d.innerHTML=ic(k[1]);const sp=document.createElement('span');sp.textContent=m;d.appendChild(sp);e.prepend(d);if(keep){d.dataset.k=1;return}setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),180)},3800)}
-function inBox(h,cls=''){const e=$('inbx');if(!h){e.className='';e.innerHTML='';return}if(e.classList.contains('on')&&e.firstChild&&e.firstChild.className===cls){e.firstChild.innerHTML=h;return}e.innerHTML=`<div class="${cls}">${h}</div>`;e.className='on'}
+function inBox(h,cls=''){const e=$('inbx');if(!h){e.className='';e.innerHTML='';e.style.removeProperty('--inh');return}
+  if(cls==='fa'){const c=$('intro');e.style.setProperty('--inh',(c?c.offsetHeight:0)+'px')}   /* Vollbild wie im Spiel, aber die Erklärleiste bleibt frei */
+  if(e.classList.contains('on')&&e.firstChild&&e.firstChild.className===cls){e.firstChild.innerHTML=h;return}e.innerHTML=`<div class="${cls}">${h}</div>`;e.className='on'+(cls==='fa'?' red':'')}
 // Fang-Fenster wie im Spiel (Panel des Hunters bzw. Alarm #fa beim Hider)
-const inCatchGrid=sel=>`<div class=hd>Wen hast du gefangen?</div><div class=cgr>${['l','m','t'].map(k=>`<button class="cgt${k===sel?' on':''}">${inAv(k)}<b>${INP[k][0]}</b></button>`).join('')}</div><small style="text-align:center;display:block">Nur gültig bis 40 m. Der Hider muss bestätigen.</small>`;
+const inCatchGrid=sel=>`<div class=ihd>${ic('catch')}<b>Wen hast du gefangen?</b></div><div class=cgr>${['l','m','t'].map(k=>`<button class="cgt${k===sel?' on':''}">${inAv(k)}<b>${INP[k][0]}</b></button>`).join('')}</div><small style="text-align:center;display:block">Nur gültig bis 40 m. Der Hider muss bestätigen.</small>`;
 const inAlarm=()=>`<div class=fe>FANGMELDUNG</div><div class=fr><div>30</div></div><div class=ft>Anna meldet,<br>dich gefangen zu haben</div><div class=fs>Antworte ehrlich. Gilt automatisch nach 30 s.</div><div class=row><button class=fy onclick="inYes()">Ja, erwischt</button><button class=g onclick="inToast('Im Spiel geht der Fall dann an die Gruppe.')">Nein</button></div>`;
 // „Ja, erwischt“ im Introspiel: kurz bis zum Fang weiterspielen (Tom ist gefangen); Weiter läuft von dort zum nächsten Halt
 function inYes(){if(!IN||IN.play)return;const s=INS[IN.i];if(s.p)return inNext();if(s.act)inAct()}
@@ -4239,10 +4265,13 @@ function igDraw(t,v,tips){if(!IN)return;IN.t=t;const want={},put=(id,kind,k,p,ti
 // Demo-Fenster aus t: Fang (Hunter: Raster, Hider: Alarm), Bonuswahl, Ergebnis
 function igBox(t,v){let h='',c='',key='';const ct=IG.ct;
   if(t>=IG.end){key='res';c='res';const rw=(k,s,cl)=>`<div class=rp>${inAv(k)}<b>${INP[k][0]}</b><small class=${cl}>${s}</small></div>`;
-    h=`<h2>Hider gewinnen</h2>${rw('l','frei','ok')}${rw('m','gefangen '+fmt(IG.cm*1000),'bad')}${rw('t','gefangen '+fmt(ct*1000),'bad')}${rw('a','1 Fang','')}${rw('b','1 Fang','')}`}
-  else if(v!=='x'&&t>=ct-12&&t<ct){if(t<ct-4){key='cg'+(t>=ct-8);h=inCatchGrid(t>=ct-8?'t':'')}else{key='cw';h=`<div class=hd>Fang gemeldet</div><div class=wt><i></i>Warte auf Tom …</div>`}}
+    const sb=(k,hu,st,cl,x)=>`<div class="${x?'x':''}">${SHPL(hu,PAL[INP[k][1]],PALK[INP[k][1]],INP[k][0][0])}<b>${INP[k][0]}</b><small class="${cl}">${st}</small></div>`;
+      h=`<h2>Hider gewinnen</h2><div class=sb>${sb('l',0,'frei','ok')}${sb('m',0,'gefangen<br>'+fmt(IG.cm*1000),'bad',1)}${sb('t',0,'gefangen<br>'+fmt(ct*1000),'bad',1)}</div><div class=ihu>gejagt von ${['a','b'].map(k=>SHPL(1,PAL[INP[k][1]],PALK[INP[k][1]],INP[k][0][0])).join('')}</div>`
+        +`<div class=rkz><div><small>Hider frei</small><b>1 / 3</b></div><div><small>Fänge</small><b>2</b></div><div><small>Dauer</small><b>60 Min</b></div></div>`}
+  else if(v!=='x'&&t>=ct-12&&t<ct){if(t<ct-4){key='cg'+(t>=ct-8);h=inCatchGrid(t>=ct-8?'t':'')}else{key='cw';h=`<div class=ihd>${ic('catch')}<b>Fang gemeldet</b></div><div class=wt><i></i>Warte auf Tom …</div>`}}
   else if(v==='x'&&igHx(t)==='t'&&t>=ct-10&&t<ct){key='fa';c='fa';h=inAlarm()}
-  else if(v!=='x'&&t>=ct+10&&t<ct+22){const s=t>=ct+16;key='bw'+s;h=`<div class=hd>Bonus wählen</div><div class=bw><div${s?'':' class=on'}>${ic('live')}Live-Standort<small>einen Hider 70 s verfolgen</small></div><div${s?' class=on':''}>${ic('extra')}Extra-Ping<small>sofort alle Hider orten</small></div></div>`}
+  else if(v!=='x'&&t>=ct+10&&t<ct+22){const s=t>=ct+16;key='bw'+s;const o=(on,i,n,d)=>`<div class="gopt${on?' on':''}"><span class="gci tri">${GTRI}${ic(i)}</span><span><b>${n}</b><small>${d}</small></span></div>`;
+      h=`<div class=ihd><span class="gci tri">${GTRI}${ic('gift')}</span><b>Neuer Bonus</b></div><small class=isub>Fang: Tom · Wähle einen Bonus.</small><div class="bw bl">${o(!s,'live','Live-Standort','Du wählst einen Hider und siehst ihn 70 s live. Er bekommt eine Meldung.')}${o(s,'extra','Extra-Ping','Sofort einmal alle Hider orten. Die Hider erfahren davon.')}</div>`}
   if(key===IN.bk)return;IN.bk=key;inBox(h,c);if(key==='fa'){const r=$('inbx').querySelector('.fr');if(r){const s=Math.round(30-(t-(ct-10))*3);r.style.setProperty('--p',(s/30*100)+'%');r.firstChild.textContent=s}}}
 // Abspielen bis zum nächsten Haltepunkt: segs = [[bis t, ms]…], Meldungen beim Überfahren
 function igPlay(segs,done){const g=IN.gen,v=()=>inV();let i=0,t0=IN.t,s0=performance.now();IN.play=1;
@@ -4312,7 +4341,7 @@ const inAsk=p=>{const l=(igVw().find(x=>x[0]===p.need[0])||[0,''])[1];return`${p
 // (Erklärkarte, Demo-Fenster, Meldung) bekommen stattdessen einen Ring (.inspt)
 function inSpot(sel){let o=$('insp');document.querySelectorAll('.inspt').forEach(e=>e.classList.remove('inspt'));
   if(!sel){if(o){o.classList.remove('on');setTimeout(()=>{if(o.parentNode&&!o.classList.contains('on'))o.remove()},320)}return}
-  const S={'hud:vs':'#hud [data-k=vs]','hud:r':'#hud [data-k=r]','hud:z':'#hud [data-k=z]','hud:p':'#hud [data-k=p]','hud:im':'#hud [data-k=im]',toast:'#toast>div',box:'#inbx>div',box1:'#inbx .bw>div:nth-child(1)',box2:'#inbx .bw>div:nth-child(2)'};
+  const S={'hud:vs':'#hud [data-k=vs]','hud:r':'#hud [data-k=r]','hud:z':'#hud [data-k=z]','hud:p':'#hud [data-k=p]','hud:im':'#hud [data-k=im]',toast:'#toast>div',box:'#inbx>div',box1:'#inbx .bw>.gopt:nth-child(1)',box2:'#inbx .bw>.gopt:nth-child(2)'};
   let el,hole=1;if(/^tab:/.test(sel)){el=$('intro').querySelector(`.seg button[data-v="${sel.slice(4)}"]`);hole=0}else if(sel==='seg'){el=$('intro').querySelector('.seg');hole=0}else el=document.querySelector(S[sel]);
   if(!el)return;if(el.closest('#inbx,#toast'))hole=0;if(!o){o=document.createElement('div');o.id='insp';o.innerHTML='<i></i>';document.body.appendChild(o);o.offsetWidth}
   const i=o.firstChild;if(hole){const r=el.getBoundingClientRect(),m=6;i.className='';Object.assign(i.style,{left:r.left-m+'px',top:r.top-m+'px',width:r.width+2*m+'px',height:r.height+2*m+'px'})}else{i.className='full';el.classList.add('inspt')}

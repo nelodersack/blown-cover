@@ -311,3 +311,8 @@ Ziel 35/40 (Manuels Auftrag, ohne Rückgängig, ohne Sichtbarkeitsanzeige für H
 - onboard: Erklärung auf Abruf in den Aufgaben-Blättern (Safehouse, Dead Drop, Meeting, Evakuierung, Terminal, Terminal der Hunter): kleines „?“ im Blattkopf (`.hlpb`), Text erst nach Antippen (`gdHelp`, `hlpT`, `ui.hlp`, `.hlpx`), Begriffe Satellitenbild/Hunter-Radar/Immunität (`GL`). Andere sehen nur das „?“.
 - polish: Abstand zwischen Einleitung und Zeilen im Terminal-Blatt.
 - `dev/design/ansicht.py`: neue Ansicht `hilfe`. Tests (19 betroffene) grün.
+
+## 20.12. – Etappe e: Intro im neuen Design (Zweig design)
+- Kopfleiste des Intros = Kopfleiste des Spiels (`inHud` baut `.bar` mit Zellen Restzeit/Zone „320 m 0:50“/Ping/Immunität, `data-k` fürs Spotlight); Testmodus-Schild im Intro ausgeblendet.
+- Demo-Fenster bleiben mittig (Manuel), sehen aber aus wie in der App: Fang melden mit Handschellen-Kopf, Fangmeldung rot über der ganzen Karte bis zur Erklärleiste (`#inbx.red`, `--inh` = Höhe von `#intro`), Bonus als „Neuer Bonus“ mit Dreiecks-Optionen und Beschreibung, Ergebnis mit Siegerbild, „gejagt von“ und Kennzahlen.
+- Werkzeug `dev/design/intro_aufnahmen.py` (alle Teile des Intros als Bilder). Tests intro, begruessung, app_hinweis, intro_pdf grün.
