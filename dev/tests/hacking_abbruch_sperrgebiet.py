@@ -21,7 +21,7 @@ with app() as (pg,ev,errs):
     print('ev:',ev("JSON.stringify(Object.values(__T.games.K7QF.ev||{}).map(e=>e.x))"))
     # now as hunter u1
     ev("clearInterval(__k);uid='u1';pos={lat:47.069,lng:15.4385};lastFix=Date.now();window.__k=setInterval(()=>{const p=__T.games.K7QF.players;for(const u in p)p[u].ts=Date.now();lastFix=Date.now();pos={lat:47.069,lng:15.4385}},500)")
-    pg.wait_for_timeout(1500);panel=ev("document.getElementById('pb').innerText.replace(/\\n/g,' | ').slice(0,700)");print('hunter panel:',panel)
+    pg.wait_for_timeout(1500);panel=ev("__ui().innerText.replace(/\\n/g,' | ').slice(0,700)");print('hunter panel:',panel)
     ev("ozStart()");print('mkMode',ev("mkMode"))
     ev("ozTap({lat:47.0710,lng:15.4410})");print('bar:',ev("document.getElementById('mmbar').innerText"))
     ev("ozGo()");pg.wait_for_timeout(1500)

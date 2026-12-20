@@ -18,7 +18,7 @@ def game(ev, me, el=900, extra=''):
         u4:{name:'Tom',role:'hider',state:'alive',j:4,col:3,lat:47.0684,lng:15.4385,ts:T},u6:{name:'Sara',role:'hider',state:'alive',j:6,col:9,lat:47.0688,lng:15.4420,ts:T}},
       cols:{0:'u1',1:'u2',2:'u3',3:'u4',8:'u5',9:'u6'}}};%s
       uid='%s';pos={lat:__T.games.K7QF.players['%s'].lat,lng:__T.games.K7QF.players['%s'].lng};lastFix=Date.now()})()""" % (el, S, extra, me, me, me))
-    ev("join('K7QF')")
+    ev("for(let i=0;i<9;i++)LS['bf_K7QF_'+i]='1'"); ev("join('K7QF')")
 
 def settle(ev, pg):
     pg.wait_for_timeout(1300); ev("typeof bfClose==='function'&&bfClose()")
@@ -33,38 +33,31 @@ def shot(pg, n):
 
 PINGS = "{u2:{lat:47.0709,lng:15.4390,name:'Lena'},u3:{lat:47.0718,lng:15.4425,name:'Max'},u4:{lat:47.0681,lng:15.4377,name:'Tom'},u6:{lat:47.0683,lng:15.4428,name:'Sara'}}"
 
-# 1 Hunter: Karte nach einem Ping
+# 1 Hunter: Karte nach einem Ping (neues Gerüst: Kopfleiste, Kartenleiste, Dock)
 with app(390, 844) as (pg, ev, errs):
     game(ev, 'u1'); settle(ev, pg)
     ev(f"lastK=pgK(G,now()).k;ping={{k:lastK,t:now()-35000,pts:{PINGS},grey:{{}}}};draw()"); view(ev, pg)
-    ev("$('panel').classList.add('c')"); pg.wait_for_timeout(500)
     shot(pg, 'hunter_ping')
-    ev("$('panel').classList.remove('c')"); pg.wait_for_timeout(400)
-    shot(pg, 'hunter_panel')
-    ev("lgToggle()"); pg.wait_for_timeout(400); shot(pg, 'hunter_legende'); ev("lgToggle()")
-    # Fang melden
-    ev("[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Fang melden').click()"); pg.wait_for_timeout(500)
+    ev("cc()"); pg.wait_for_timeout(700)
     shot(pg, 'fang_melden')
     print('hunter', errs[:3])
 
-# 2 Hunter: neuer Bonus nach Fang
+# 2 Hunter: neuer Bonus nach Fang (Bonus-Blatt aus dem Dock)
 with app(390, 844) as (pg, ev, errs):
     game(ev, 'u1', extra="__T.games.K7QF.players.u6.state='caught';__T.games.K7QF.players.u6.sT=T-200000;__T.games.K7QF.catches={u6:{hunter:'u1',t:T-200000,status:'done',lat:47.0688,lng:15.4420}};")
     settle(ev, pg); view(ev, pg)
-    b = ev("[...document.querySelectorAll('#pb button')].map(b=>b.innerText.replace(/\\n/g,' '))"); print(b)
-    ev("[...document.querySelectorAll('#pb button')].find(b=>/Neuer Bonus/.test(b.innerText)).click()"); pg.wait_for_timeout(500)
+    print(ev("[...document.querySelectorAll('#dock button')].map(b=>(b.getAttribute('aria-label')||'')+'|'+b.innerText.replace(/\\n/g,' '))"))
+    ev("const b=[...document.querySelectorAll('#dock button')].find(b=>/Bonus/i.test((b.getAttribute('aria-label')||'')+b.innerText));b&&b.click()"); pg.wait_for_timeout(700)
     shot(pg, 'hunter_bonus')
     print('bonus', errs[:3])
 
-# 3 Hider: Karte mit eigenem Ping, Mitspielern und Aufgaben
+# 3 Hider: Karte mit eigenem Ping, Mitspielern und Aufgaben; Aufgabenliste
 with app(390, 844) as (pg, ev, errs):
     game(ev, 'u2'); settle(ev, pg)
     ev(f"ping={{k:pgK(G,now()).k,t:now()-35000,pts:{PINGS}}};draw()"); view(ev, pg)
-    ev("$('panel').classList.add('c')"); pg.wait_for_timeout(500)
     shot(pg, 'hider_karte')
-    ev("$('panel').classList.remove('c')"); pg.wait_for_timeout(500)
+    ev("gdShow('tl')"); pg.wait_for_timeout(700)
     shot(pg, 'hider_panel')
-    ev("$('ps').scrollTop=600"); pg.wait_for_timeout(300); shot(pg, 'hider_panel_unten')
     print('hider', errs[:3])
 
 # 4 Hider außerhalb der Zone
@@ -72,7 +65,6 @@ with app(390, 844) as (pg, ev, errs):
     game(ev, 'u2', extra="__T.games.K7QF.players.u2.lat=47.07345;__T.games.K7QF.players.u2.lng=15.4418;")
     settle(ev, pg); pg.wait_for_timeout(2500)
     ev("map.setView([47.0712,15.4405],15.6,{animate:false})"); pg.wait_for_timeout(4000 if os.environ.get('MAP') else 500)
-    ev("$('panel').classList.add('c')"); pg.wait_for_timeout(500)
     shot(pg, 'hider_draussen')
     print('draussen', errs[:3])
 
@@ -93,7 +85,7 @@ with app(400, 800) as (pg, ev, errs):
     ev("""(()=>{const d=document.createElement('div');d.className='mkw me';d.id='sym_immun';d.style.cssText='position:relative;width:36px;height:36px';d.innerHTML=shape('me','u2').replace('stroke="#1e7cf0"','stroke="#f2b705"');$('symw').appendChild(d)})()""")
     ev("""(()=>{P().u5.zt=1;const d=document.createElement('div');d.className='mkw hunter';d.id='sym_zombie';d.style.cssText='position:relative;width:36px;height:36px';d.innerHTML=shape('hunter','u5');$('symw').appendChild(d)})()""")
     ev("""(()=>{const d=document.createElement('div');d.id='sym_radar';d.style.cssText='position:relative;width:36px;height:36px';d.innerHTML='<svg class=bmr style="width:36px;height:36px" viewBox="-52 -52 104 104">'+BMSVG+'</svg>';$('symw').appendChild(d)})()""")
-    pg.add_style_tag(content="#symw .mkw::after{display:none!important} #map,#panel,#hud,#toast{visibility:hidden} html,body{background:transparent!important}")
+    pg.add_style_tag(content="#symw .mkw::after{display:none!important} #map,#panel,#hud,#toast,#top,#dock,#rail,#hint,#tmb{visibility:hidden} html,body{background:transparent!important}")
     pg.wait_for_timeout(400)
     ids = ev("[...document.querySelectorAll('#symw>div')].map(d=>d.id)")
     for i in ids:

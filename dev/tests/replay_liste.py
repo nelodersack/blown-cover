@@ -40,8 +40,8 @@ with app(init=BR%(json.dumps(json.dumps(LIST)),json.dumps(FILES)),width=412,heig
     ev("rlClose();rlOpen()");pg.wait_for_timeout(300);print('erneut gelesen:',ev("__reads")-n)
     assert ev("__reads")==n
     # kaputte Zeile antippen: kein Absturz, Meldung
-    ev("document.querySelectorAll('.rlr')[1].click()");pg.wait_for_timeout(300);print('kaputt:',ev("$('toast').innerText"))
-    assert 'nicht lesbar' in ev("$('toast').innerText") and not ev("!!RV")
+    ev("document.querySelectorAll('.rlr')[1].click()");pg.wait_for_timeout(300);print('kaputt:',ev("$('hint').innerText"))
+    assert 'nicht lesbar' in ev("$('hint').innerText") and not ev("!!RV")
     # Abspielen
     ev("document.querySelectorAll('.rlr')[3].click()");pg.wait_for_timeout(800)
     print('replay:',ev("!!RV"),ev("document.querySelector('#pb h2')&&document.querySelector('#pb h2').innerText"))
@@ -53,8 +53,8 @@ with app(init=BR%(json.dumps(json.dumps(LIST)),json.dumps(FILES)),width=412,heig
 # leere Liste
 with app(init=BR%(json.dumps('[]'),'{}'),width=412,height=915) as (pg,ev,errs):
     pg.wait_for_timeout(300);ev("rlOpen()");pg.wait_for_timeout(300)
-    t=ev("$('pb').innerText");print('leer:',t.replace('\n',' | '))
-    assert 'Noch keine Replays' in t and 'Andere Datei öffnen' in t
+    t=ev("__ui().innerText");print('leer:',t.replace('\n',' | '))
+    assert 'Noch keine Replays' in t and 'Replay-Datei öffnen' in t
     shot(pg,'replay_liste_leer.png');e2=errs[:]
 
 # ohne Bridge (Browser): Liste „Zuletzt abgespielt“; ohne IndexedDB: Dateiauswahl wie bisher

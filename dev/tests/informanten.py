@@ -36,7 +36,7 @@ with app(width=412,height=915) as (pg,ev,errs):
     ev("uid='u6';infSync()");print('Hider infCode:',ev("infCode"),'INF:',ev("JSON.stringify(INF)"));assert ev("infCode")==None and ev("JSON.stringify(INF)")=='{}'
     ev("uid='u0';infSync()");pg.wait_for_timeout(400);ev("typeof bfClose==='function'&&bfClose()")
     # 3) Treffen: u0 weit weg → kein Knopf; in 30 m → Knopf, Treffen, Wahl Abhören
-    ev("pos={lat:G.c.lat+.01,lng:G.c.lng};panel(1)");assert 'if:1' not in ev("JSON.stringify(infItems(G,now()))")
+    ev("pos={lat:G.c.lat+.01,lng:G.c.lng};panel(1)");assert ev("infItems(G,now()).filter(o=>o.dk==='if:1').every(o=>o.off&&!o.nw)")   # weit weg: schon sichtbar, aber ausgegraut (19.12.)
     ev("pos={lat:__T.inf.INFO[1].lat,lng:__T.inf.INFO[1].lng};panel(1)");pg.wait_for_timeout(200)
     it=ev("JSON.stringify(infItems(G,now()))");print('Panel:',it);assert 'if:1' in it
     ev("gdShow('if:1')");pg.wait_for_timeout(200);shot(pg,'informant_treffen.png');assert 'Informant treffen' in ev("$('gd').innerText")
@@ -45,11 +45,11 @@ with app(width=412,height=915) as (pg,ev,errs):
     # zweiter Hunter (Team 2) kann nicht mehr treffen: kein Knopf
     ev("uid='u1';panel(1)");assert 'if:1' not in ev("JSON.stringify(infItems(G,now()))");ev("uid='u0'")
     # Abhören: vorher sieht u0 nur Team 1 (u3), danach alle anderen Hunter
-    m0=ev("document.querySelectorAll('.mkw.hunter').length")
+    m0=ev("document.querySelectorAll('.mkw.hunter,.mkw.huab').length")
     ev("infPick('1','ab')");pg.wait_for_timeout(400);ev("infUse('1')");pg.wait_for_timeout(600);ev("draw()");pg.wait_for_timeout(200)
     print('Abhören aktiv:',ev("infAb(G,now(),1)"),'Team 2:',ev("infAb(G,now(),2)"))
     assert ev("infAb(G,now(),1)") and not ev("infAb(G,now(),2)")
-    ab=ev("document.querySelectorAll('.mkw.hunter').length")
+    ab=ev("document.querySelectorAll('.mkw.hunter,.mkw.huab').length")
     print('Hunter-Marker vorher/nachher:',m0,ab);assert ab-m0==4
     shot(pg,'informant_abhoeren.png')
     # Störsender: Informant 2 erscheint, u1 (Team 2) holt ihn und stört Team 3
@@ -62,7 +62,7 @@ with app(width=412,height=915) as (pg,ev,errs):
     # Ping-Block beim Ziel-Team: Hunter u2 (Team 3) zum Ping-Zeitpunkt → Störungsmeldung, kein Ping
     ev("uid='u2';pos={lat:47.07,lng:15.44};lastK=-1;ping=null");
     k=ev("(()=>{const pk=pgK(G,now());return pk.next-now()})()");pg.wait_for_timeout(int(k)+1500)
-    print('Toast Team 3:',ev("$('toast').innerText"),'ping:',ev("!!ping"));assert 'Funk gestört' in ev("$('toast').innerText") and not ev("!!ping")
+    print('Toast Team 3:',ev("$('hint').innerText"),'ping:',ev("!!ping"));assert 'Funk gestört' in ev("$('hint').innerText") and not ev("!!ping")
     print('HUD:',ev("$('hud').innerText"))
     # Replay: Ereignisse aus dem Log
     r=ev("""(()=>{const T=1e12,f={code:'X',round:0,game:{s:Object.assign({},DEF,{mode:'bounty',tN:3,ping:60}),teams:{2:{name:'Füchse'}}},log:[[T,'inf/1/t',T],[T+5,'inf/1/lat',47],[T+5,'inf/1/lng',15],

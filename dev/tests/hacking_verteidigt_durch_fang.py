@@ -11,7 +11,7 @@ with app() as (pg,ev,errs):
     ev("join('K7QF')");pg.wait_for_timeout(600)
     ev("window.__k=setInterval(()=>{const p=__T.games.K7QF.players;for(const u in p)p[u].ts=Date.now();lastFix=Date.now();pos={lat:47.0705,lng:15.4405}},500)")
     pg.wait_for_timeout(1500)
-    print('card:',ev("document.getElementById('pb').innerText.replace(/\\n/g,' | ').slice(0,500)"))
+    print('card:',ev("__ui().innerText.replace(/\\n/g,' | ').slice(0,500)"))
     ev("hkJoin()");pg.wait_for_timeout(2000)
     ev("__T.games.K7QF.players.u3.state='x'; delete __T.games.K7QF.players.u3.state; __T.games.K7QF.tasks.hk.at[1].p.u3={t:Date.now()}")
     ev("__T.games.K7QF.catches={u3:{hunter:'u1',t:Date.now(),status:'done'}};__T.games.K7QF.players.u3.state='caught';__T.games.K7QF.players.u3.sT=Date.now();notify()")

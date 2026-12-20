@@ -1,11 +1,11 @@
 # Test: Hunter sieht offene Fangmeldung („Warte auf …“), keine Doppelmeldung; Meldungen „geschützt“ vs. „kein Signal“; Meeting-Schnellnachrichten
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ux_feinschliff.py')).read().split('# 1 Lobby')[0])
-TO="window.__toasts=[];const _t=toast;window.toast=m=>{__toasts.push(String(m));return _t(m)}"
+TO="window.__toasts=window.__MS=[]"
 with app(390,844) as (pg,ev,errs):
     game(ev,'u1');go(ev,pg);pg.wait_for_timeout(800);ev(TO)
     ev("__T.games.K7QF.catches.u2={hunter:'u1',t:Date.now()-8000,status:'pending'};notify()");pg.wait_for_timeout(1300)
-    w=ev("(document.querySelector('.cwt')||{}).textContent||''");print('Karte:',w);assert 'Warte auf Lena' in w and '0:2' in w
+    w=ev("$('dock').textContent");print('Karte:',w);assert 'Warte auf Lena' in w and '0:2' in w
     ev("cc()");pg.wait_for_timeout(300);assert ev("document.querySelector('.cgt.off b').textContent")=='Lena'
     ev("(()=>{const r0=db.ref.bind(db);window.__S=[];db.ref=p=>{const r=r0(p);r.set=v=>{__S.push(p);return Promise.resolve()};return r}})()")
     ev("rq('u2')");pg.wait_for_timeout(200);print(ev("__toasts.slice(-1)[0]"));assert 'läuft schon' in ev("__toasts.slice(-1)[0]") and ev("__S.length")==0

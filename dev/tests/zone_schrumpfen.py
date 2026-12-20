@@ -8,7 +8,7 @@ with app() as (pg,ev,errs):
       players:{u1:{name:'Anna',role:'hunter',state:'alive',j:1,col:0,lat:47.0690,lng:15.4385,ts:T},u2:{name:'Lena',role:'hider',state:'alive',j:2,col:1,lat:47.0701,lng:15.4401,ts:T}},cols:{0:'u1',1:'u2'}}};
       uid='u2';pos={lat:47.0701,lng:15.4401};lastFix=Date.now()})()""")
     ev("join('K7QF')")
-    ev("window.__toasts=[];const _t=toast;toast=m=>{__toasts.push(m);_t(m)};setInterval(()=>{const p=__T.games.K7QF.players;for(const u in p)p[u].ts=Date.now();lastFix=Date.now()},500)")
+    ev("window.__toasts=window.__MS=[];setInterval(()=>{const p=__T.games.K7QF.players;for(const u in p)p[u].ts=Date.now();lastFix=Date.now()},500)")
     pg.wait_for_timeout(6000)
     print('toasts:',ev("JSON.stringify(__toasts)"))
     ev("__T.games.K7QF.startAt-=60000;notify()");pg.wait_for_timeout(2500)
@@ -30,5 +30,5 @@ with app() as (pg,ev,errs):
         print(l,'dash:',ev("RV.tkc.hk&&RV.tkc.hk.options.dashArray"),'weight:',ev("RV.tkc.hk&&RV.tkc.hk.options.weight"))
     ev("RV.t=RV.f.game.R0+5*60000-3000;RV.speed=10;rvPlay()");pg.wait_for_timeout(800)
     print('toast replay:',ev("__toasts.slice(-1)[0]"))
-    pg.locator('#panel').screenshot(path=__import__('harness').OUT+'/zone_schrumpfen_timeline.png')
+    pg.locator('#dock').screenshot(path=__import__('harness').OUT+'/zone_schrumpfen_timeline.png')
     print('errors:',errs[:8])

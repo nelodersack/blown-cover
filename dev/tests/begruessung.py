@@ -30,7 +30,7 @@ with app(390, 844, hash='', init=INIT) as (pg, ev, errs):
 with app(390, 844, page='index.html?c=KQWX', hash='', init=INIT) as (pg, ev, errs):
     pg.wait_for_timeout(900)
     ok(not ev("!!$('wel')"), 'Einladungslink: keine Begrüßung')
-    ok(ev("[...document.querySelectorAll('#panel .slink')].some(b=>/Neu hier/.test(b.textContent))"), 'Einladungslink: Hinweis „Neu hier?“')
+    ok(ev("[...document.querySelectorAll('#top button')].some(b=>/Neu hier/.test(b.textContent))"), 'Einladungslink: Hinweis „Neu hier?“')
     shot(pg, 'begruessung_einladung.png')
     errs_all += errs
 with app(390, 844, hash='') as (pg, ev, errs):

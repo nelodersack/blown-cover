@@ -25,7 +25,7 @@ with app(390,844) as (pg,ev,errs):
     assert not [e for e in errs if 'PE:' in e],errs
 with app(390,844) as (pg,ev,errs):
     lobby(ev,'u2');pg.wait_for_timeout(900)
-    ev("window.__toasts=[];const _t=toast;window.toast=m=>{__toasts.push(String(m));return _t(m)}")
+    ev("window.__toasts=window.__MS=[]")
     ev("delete __T.games.K7QF.players.u2;notify()");pg.wait_for_timeout(500)
     print(ev("__toasts"));assert any('entfernt' in x for x in ev("__toasts")) and ev("leaving")
     assert not [e for e in errs if 'PE:' in e],errs

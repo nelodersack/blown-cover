@@ -34,9 +34,10 @@ with app(width=412,height=915) as (pg,ev,errs):
     assert any(h[:3]==[1,2,'p7'] and h[3]==2 for h in st['h2h']), st['h2h']
     assert any(x[:3]==[1,2,'p7'] for x in st['sn']), st['sn']
     assert st['vw']==['all','t1','t2','t3','x']
-    print('Kopfzeile:',ev("$('pb').querySelector('.rvop').innerText"))
-    assert 'Sieg: Die Füchse' in ev("$('pb').querySelector('.rvop').innerText")
-    # Alle, Minute 9:30
+    print('Kopfzeile:',ev("document.querySelector('#top .nm small').textContent"))
+    assert 'Sieg: Die Füchse' in ev("document.querySelector('#top .nm small').textContent")
+    # Alle, Minute 9:30 (Funk-Blatt offen)
+    ev("rvSheet('fk')");pg.wait_for_timeout(300)
     ev("RV.t=__R0+9.5*6e4;rvDraw()");pg.wait_for_timeout(300)
     al=ev("Object.keys(RV.m).filter(k=>RV.m[k]).sort()");fm=ev("Object.keys(RV.fm).map(k=>k.split('#')[0]).sort()")
     print('Alle: Marker',al,'Funkmarker',fm,'Funk:',ev("$('rvK').innerText").replace('\n',' | '))
@@ -52,7 +53,7 @@ with app(width=412,height=915) as (pg,ev,errs):
     assert len(bub)==2 and any('an Anna' in b and b.endswith('…') for b in bub)
     tl=ev("RV.ev.filter(rvVis).filter(e=>e.k==='bonus').length")
     shot(pg,'kopfgeld_replay_team.png')
-    ev("$('panel').classList.remove('m');panel(1)");pg.wait_for_timeout(400);ev("$('ps').scrollTop=9999");pg.wait_for_timeout(200);shot(pg,'kopfgeld_replay_funk.png');ev("$('panel').classList.add('m');pMidSet()")
+    shot(pg,'kopfgeld_replay_funk.png')
     # Extra-Ping von Agentur 1 → Doppelring
     ev("RV.t=__R0+11.5*6e4;rvDraw()");x=ev("RV.m.p9&&RV.m.p9._k");print('nach Extra-Ping:',x);assert x and x.startswith('xping')
     # Sicht Füchse: kein Extra-Ping (gehört Agentur 1)
@@ -63,8 +64,8 @@ with app(width=412,height=915) as (pg,ev,errs):
     assert vm==['p7','p8','p9'] and 'zwei Teams' in ev("$('rvK').innerText")
     shot(pg,'kopfgeld_replay_hider.png')
     # Statistik
-    ev("rvView('all');RV.tab='stat';RV.open={kk:1,ws:1};panel(1)");pg.wait_for_timeout(300)
-    print('Statistik-Reiter:',ev("$('pb').innerText").replace('\n',' | ')[:400])
+    ev("rvView('all');RV.open={kk:1,ws:1};rvSheet('aw')");pg.wait_for_timeout(300)
+    print('Statistik-Reiter:',ev("__ui().innerText").replace('\n',' | ')[:400])
     shot(pg,'kopfgeld_replay_statistik.png')
     print('errors:',errs[:8])
     assert not errs
@@ -117,5 +118,5 @@ for mode,me in (('survive','u0'),('survive','u2'),('zombie','u2')):
     up=json.loads(ev("((__T.rp||{}).KPRS||{})['%s']||'{}'"%me));ev("rpView()");pg.wait_for_timeout(1200)
     r=ev("RV.ch.map(x=>x.sd+':'+x.x)");print(mode,me,'Upload-Kanäle',sorted(up.get('cs',{})),'Replay',r,errs[:3])
     want={'u0':['h:Hunter-Funk'],'u2':['x:Hider-Funk']}[me]
-    assert all(w in r for w in want) and ev("!!$('rvK')") and not errs
+    assert all(w in r for w in want) and ev("RV.ch.length>0") and not errs
 print('errors: []')

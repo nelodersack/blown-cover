@@ -135,4 +135,21 @@ T('Neues Spiel anlegen',true,{},'u9','set','/games/N3WG',{host:'u9',status:'lobb
  T('Statistik: Spielerblock',true,base({status:'over'}),'u3','set',K+'/p/x1',pp);
  T('Statistik: Spielerblock ohne Rolle',false,base({status:'over'}),'u3','set',K+'/p/x1',{m:3});
  T('Statistik: lesen ohne Anmeldung',true,base(),null,'read','/stats');}
+// Design Phase 4 (19.12.): Auto-Balancing merkt von Hand geänderte Werte in s/man, Regler-Stufe s/bk; Spielstart für alle über sp
+{const L=()=>base({status:'lobby',startAt:null,catches:null});
+ T('Balancing: Host markiert Wert als von Hand',true,L(),'u1','set',G+'/s/man/ping',true);
+ T('Balancing: Mitspieler markiert',false,L(),'u2','set',G+'/s/man/ping',true);
+ T('Balancing: Markierung keine Zahl',false,L(),'u1','set',G+'/s/man/ping',3);
+ T('Balancing: Markierungen zurücksetzen',true,(()=>{const d=L();d.games.K7QF.s.man={ping:true,r0:true};return d})(),'u1','set',G+'/s/man',null);
+ T('Balancing: Zone ziehen (r0, rMin, step + Markierungen)',true,L(),'u1','update',G+'/s',{r0:650,rMin:300,step:40,'man/r0':true,'man/rMin':true,'man/step':true});
+ T('Balancing: Stufe',true,L(),'u1','set',G+'/s/bk',3);T('Balancing: Stufe außerhalb',false,L(),'u1','set',G+'/s/bk',7);
+ T('Balancing: im laufenden Spiel',false,base(),'u1','set',G+'/s/man/ping',true);
+ T('Spielstart: Host schreibt Phase',true,L(),'u1','set',G+'/sp',{t:N,p:'g'});
+ T('Spielstart: Phase Orte',true,L(),'u1','set',G+'/sp',{t:N,p:'o'});
+ T('Spielstart: Mitspieler',false,L(),'u2','set',G+'/sp',{t:N,p:'g'});
+ T('Spielstart: falsche Phase',false,L(),'u1','set',G+'/sp',{t:N,p:'x'});
+ T('Spielstart: Zusatzfeld',false,L(),'u1','set',G+'/sp',{t:N,p:'g',z:1});
+ T('Spielstart: abbrechen',true,(()=>{const d=L();d.games.K7QF.sp={t:N,p:'g'};return d})(),'u1','set',G+'/sp',null);
+ T('Spielstart: Start löscht sp',true,(()=>{const d=L();d.games.K7QF.sp={t:N,p:'o'};return d})(),'u1','update',G,{status:'running',startAt:N+5000,sp:null});
+ T('Spielstart: im laufenden Spiel',false,base(),'u1','set',G+'/sp',{t:N,p:'g'});}
 console.log(fail?"\n"+fail+" FALSCH":"\nalle Fälle wie erwartet");process.exit(fail?1:0);

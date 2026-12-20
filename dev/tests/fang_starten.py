@@ -10,19 +10,19 @@ def setup(ev,me):
       uid='%s';const p=__T.games.K7QF.players['%s'];pos={lat:p.lat,lng:p.lng};lastFix=Date.now()})()"""%(S,PL,me,me))
     ev("join('K7QF')")
     ev("window.__k=setInterval(()=>{const p=(__T.games.K7QF||{}).players||{};for(const u in p)p[u].ts=Date.now();lastFix=Date.now()},700)")
-    ev("window.__toasts=[];const _t=toast;window.toast=m=>{__toasts.push(String(m));return _t(m)}")
+    ev("window.__toasts=window.__MS=[]")
 def pe(errs): assert not [e for e in errs if 'PE:' in e],errs
 
 # 1 Hunter löst aus
 with app(390,844) as (pg,ev,errs):
     setup(ev,'u1');pg.wait_for_timeout(1500);ev("typeof bfClose==='function'&&bfClose()");pg.wait_for_timeout(300)
-    assert ev("!!document.querySelector('#pb button.fsb')"),'Knopf fehlt'
+    assert ev("!!document.querySelector('#dock button[onclick=\"fsBtn()\"]')"),'Knopf fehlt'
     pg.screenshot(path=OUT+'/fs_hunter_knoepfe.png')
-    pg.click('#pb button.fsb');pg.wait_for_timeout(400)
-    t=ev("document.getElementById('pb').textContent");assert 'Wen hast du im Visier?' in t and 'Lena' in t and 'Max' in t
-    pg.click("#pb button.cgt:has-text('Lena')");pg.wait_for_timeout(700)
+    pg.click('#dock button[onclick="fsBtn()"]');pg.wait_for_timeout(400)
+    t=ev("document.getElementById('fsc').textContent");assert 'Wen hast du im Visier?' in t and 'Lena' in t and 'Max' in t
+    pg.click("#fsc button.cgt:has-text('Lena')");pg.wait_for_timeout(700)
     f=ev("G.fz&&G.fz.u2");print('fz',f);assert f and f['h']=='u1'
-    t=ev("document.getElementById('pb').textContent");assert 'Lena festgesetzt' in t and 'Wieder in' in t,t[:400]
+    t=ev("document.getElementById('dock').textContent");assert 'Lena festgesetzt' in t,t[:400]
     pg.screenshot(path=OUT+'/fs_hunter_countdown.png')
     ev("fsBtn()");assert ev("__toasts.slice(-1)[0]").startswith('Noch ')
     # zweite Auslösung auf denselben Hider während Countdown eines anderen Hunters wird nicht geschrieben
@@ -38,7 +38,7 @@ with app(390,844) as (pg,ev,errs):
     assert ev("__T.fzp&&__T.fzp.K7QF&&__T.fzp.K7QF.u2&&__T.fzp.K7QF.u2.ok===true")
     pg.screenshot(path=OUT+'/fs_hider_alarm.png')
     pg.click("#fz button.fy");pg.wait_for_timeout(1200)
-    assert not ev("!!document.getElementById('fz')") and ev("!!document.querySelector('#pb .card.fzh')") and ev("!!document.querySelector('#pb .chip.fzc')")
+    assert not ev("!!document.getElementById('fz')") and 'Bleib stehen' in ev("$('dock').innerText")
     assert ev("FSH.a>0")
     pg.screenshot(path=OUT+'/fs_hider_karte.png')
     # Fang-Alarm liegt darüber

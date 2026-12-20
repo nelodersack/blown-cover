@@ -19,22 +19,24 @@ def shot(pg,n):pg.screenshot(path=OUT+'/ux_'+n+'.png')
 
 # 1 Lobby: Spalten, Wechseln, Einstellungsliste
 with app(390,844) as (pg,ev,errs):
-    game(ev,'u1','lobby');go(ev,pg);ev("$('panel').classList.remove('m','c')");pg.wait_for_timeout(400)
+    game(ev,'u1','lobby');go(ev,pg);ev("lobOpen('pl',1)");pg.wait_for_timeout(400)
     r=ev("[...document.querySelectorAll('.lcol')].map(c=>c.querySelectorAll('.lp').length)");print('Spalten',r);assert r==[2,4]
     assert ev("!!document.querySelector('.lp.me')") and ev("document.querySelector('.lsw').textContent").startswith('Zu den Hidern')
     shot(pg,'lobby')
     ev("document.querySelector('.lsw').click()");pg.wait_for_timeout(400);assert ev("__T.games.K7QF.players.u1.role")=='hider'
-    ev("tabGo('lt','set')");pg.wait_for_timeout(300)
-    n=ev("document.querySelectorAll('.grp .lrw').length");print('Listenzeilen',n);assert n>=6
-    d=ev("(()=>{const b=document.querySelector('.grp .lrw'),c=b.querySelector('.ic:last-child');return b.getBoundingClientRect().right-c.getBoundingClientRect().right})()");print('Pfeil-Abstand rechts',d);assert d<30
-    ev("$('ps').scrollTop=400");shot(pg,'einstellungen')
+    # Dock: Spielerreihe + Chips (je Chip ein Blatt), eine Hauptaktion; nichts ragt über den Rand
+    ev("subGo(null)");pg.wait_for_timeout(300)
+    n=ev("document.querySelectorAll('#dock .chip').length");print('Chips',n);assert n>=6   # Rundenkarte: 6 Kacheln (19.12.)
+    assert ev("document.querySelectorAll('#dock .pr .pv').length")==6 and ev("document.querySelector('#dock #stb').textContent").startswith('Spiel starten')
+    assert ev("document.documentElement.scrollWidth<=innerWidth")
+    shot(pg,'einstellungen')
     print('errors:',errs[:5]);assert not [e for e in errs if 'PE:' in e]
 
 # 2 Hider: HUD, Chat, Fang-Alarm
 with app(390,844) as (pg,ev,errs):
     game(ev,'u2');go(ev,pg);pg.wait_for_timeout(1200)
-    l=ev("[...document.querySelectorAll('#hud .hp small')].map(e=>e.textContent)");print('HUD',l);assert l[0]=='Restzeit' and l[1].startswith('Zone') and l[2]=='Ping in'
-    assert ev("!!document.querySelector('#hud .hp.hot')"),'Ping-Warnung fehlt (40 s von 180 s)'
+    l=ev("[...document.querySelectorAll('#top .c small')].map(e=>e.textContent)");print('Kopfleiste',l);assert l==['Restzeit','Zone','Ping']
+    assert ev("!!document.querySelector('#top .c.hot')"),'Ping-Warnung fehlt (40 s von 180 s)'
     shot(pg,'hud')
     ev("chToggle(true)");pg.wait_for_timeout(400)
     q=ev("[...document.querySelectorAll('#chq button')].map(b=>b.textContent)");print('Schnell',q)
@@ -59,7 +61,7 @@ with app(390,844) as (pg,ev,errs):
 # 3 Hunter: kein orangener Ping, Fang-Raster
 with app(390,844) as (pg,ev,errs):
     game(ev,'u1');go(ev,pg);pg.wait_for_timeout(1200)
-    assert not ev("!!document.querySelector('#hud .hp.hot')")
+    assert not ev("!!document.querySelector('#top .c.hot')")
     ev("cc()");pg.wait_for_timeout(300);n=ev("document.querySelectorAll('.cgt').length");print('Fang-Raster',n);assert n==3
     shot(pg,'fang_melden')
     ev("chToggle(true)");pg.wait_for_timeout(400);q=ev("[...document.querySelectorAll('#chq button')].map(b=>b.textContent)");print('Hunter',q);assert 'Hider gesichtet!' in q
@@ -67,7 +69,7 @@ with app(390,844) as (pg,ev,errs):
 
 # 4 Zuschauer
 with app(390,844) as (pg,ev,errs):
-    game(ev,'u6');go(ev,pg);ev("$('panel').classList.remove('m','c')");pg.wait_for_timeout(500)
+    game(ev,'u6');go(ev,pg);ev("spOpen()");pg.wait_for_timeout(500)
     n=ev("document.querySelectorAll('button.zr').length");print('Zeilen',n);assert n==6
     assert ev("document.querySelectorAll('.zs').length")>=4
     ev("document.querySelector('button.zr').click()");pg.wait_for_timeout(300);assert ev("!!document.querySelector('.zd')")
@@ -84,9 +86,12 @@ with app(390,844) as (pg,ev,errs):
     shot(pg,'ende')
     ev("document.querySelector('#resb .rpb').click()");pg.wait_for_timeout(1200)
     assert ev("!!RV") and ev("$('res').style.display")=='none';print('Replay offen, Spuren',ev("RV.tr"));assert ev("RV.tr")=='short'
-    assert ev("!!document.querySelector('#pb .rvtab')") and ev("document.querySelector('#pb .rvtab').getBoundingClientRect().top<document.querySelector('#rvT').getBoundingClientRect().top")
+    # Handy: Blickwinkel als Pille im Kopf (Vorschlag 5, 19.12.), öffnet die Auswahl
+    assert ev("!!document.querySelector('#top .bw')") and not ev("!!document.querySelector('#top .vw')")
+    ev("document.querySelector('#top .bw').click()");pg.wait_for_timeout(300);assert ev("document.querySelectorAll('.bwl button').length")>=2
+    ev("document.querySelectorAll('.bwl button')[1].click()");pg.wait_for_timeout(300);assert ev("RV.view")!='all' and not ev("!!document.querySelector('.bwl')");ev("rvView('all')")
     pg.wait_for_timeout(1500);assert ev("!!RV")  # Tick darf das Replay nicht stören
     shot(pg,'replay')
-    ev("rvTr('all')");pg.wait_for_timeout(300);assert 'ganz' in ev("document.querySelector('.rvtr').textContent")
+    ev("rvSheet('an');rvTr('all')");pg.wait_for_timeout(300);assert 'ganz' in ev("document.querySelector('.rvtr').textContent")
     ev("rvClose()");pg.wait_for_timeout(600);assert ev("$('res').style.display")=='flex'
     print('errors:',errs[:5]);assert not [e for e in errs if 'PE:' in e]

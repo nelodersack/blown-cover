@@ -20,8 +20,8 @@ SET="""(()=>{const T=Date.now();__T['.info']={connected:true};const pl=%s;for(co
   notify();uid='%s';pos={lat:47.07,lng:15.44};lastFix=T;0})()"""
 with app(width=412,height=915) as (pg,ev,errs):
     ev(SET%(json.dumps(players()),'KOPF','lobby','{}','u0'));ev("join('KOPF')");pg.wait_for_timeout(900)
-    ev("ui.lt='players';panel(1)");pg.wait_for_timeout(300)
-    t=ev("$('pb').innerText.replace(/\\n/g,' | ')");print('lobby:',t[:400])
+    ev("lobOpen('pl',1)");pg.wait_for_timeout(300)
+    t=ev("__ui().innerText.replace(/\\n/g,' | ')");print('lobby:',t[:400])
     assert 'Agentur 1' in t and 'Die Füchse' in t and 'Agentur 3' in t
     print('Chefs:',[ev("tmChef(%d)"%n) for n in (1,2,3)]);assert [ev("tmChef(%d)"%n) for n in (1,2,3)]==['u0','u1','u2']
     print('Teamfarben:',ev("JSON.stringify(tmCols(G))"),'gesperrt für Hider:',ev("[...colBlk()]"))
@@ -33,14 +33,14 @@ with app(width=412,height=915) as (pg,ev,errs):
     print('Knöpfe als Chef von Team 1:',ev("document.querySelectorAll('.tmk2')[0].querySelectorAll('.lib').length"),'bei Team 2:',ev("document.querySelectorAll('.tmk2')[1].querySelectorAll('.lib').length"))
     assert ev("document.querySelectorAll('.tmk2')[0].querySelectorAll('.lib').length")==2 and ev("document.querySelectorAll('.tmk2')[1].querySelectorAll('.lib').length")==0
     ev("tmPalTog(1)");pg.wait_for_timeout(200);shot(pg,'kopfgeld_lobby.png')
-    ev("tmColPick(1,1)");pg.wait_for_timeout(200);print('fremde Teamfarbe:',ev("$('toast').innerText"));assert 'bereits vergeben' in ev("$('toast').innerText")
+    ev("tmColPick(1,1)");pg.wait_for_timeout(200);print('fremde Teamfarbe:',ev("$('hint').innerText"));assert 'bereits vergeben' in ev("$('hint').innerText")
     ev("tmColPick(1,5)");pg.wait_for_timeout(300);print('neue Farbe Team 1:',ev("tmCols(G)[1]"));assert ev("tmCols(G)[1]")==5
     # Wechsel: u3 (Team 1) geht zu Team 3 → Chef von Team 3 bleibt u2
     ev("uid='u3';G=__T.games.KOPF;tmJoin(3)");pg.wait_for_timeout(300);ev("uid='u0'");print('Team 3:',[m[0] for m in ev("tmMem(3)")],'Chef',ev("tmChef(3)"))
     assert ev("tmChef(3)")=='u2' and 'u3' in [m[0] for m in ev("tmMem(3)")]
     # Start mit leerem Team scheitert
-    ev("__T.games.KOPF.s.tN=4;notify()");pg.wait_for_timeout(300);ev("st()");pg.wait_for_timeout(600);print('Start mit leerem Team:',ev("$('toast').innerText"))
-    assert 'Agentur 4' in ev("$('toast').innerText")
+    ev("__T.games.KOPF.s.tN=4;notify()");pg.wait_for_timeout(300);ev("st()");pg.wait_for_timeout(600);print('Start mit leerem Team:',ev("$('hint').innerText"))
+    assert 'Agentur 4' in ev("$('hint').innerText")
     # Balancing: 3 Teams à 2 gegen 4 Hider → H_eff = 2 · 2 = 4
     b=ev("(()=>{const s=Object.assign({},DEF,PRE[30],{dur:30,mode:'bounty',tN:3});const a=balCalc(s,6,4,2).o,b=balCalc(Object.assign({},s,{mode:'survive'}),4,4,2).o;return [a.r0,a.ping,b.r0,b.ping]})()")
     # seit 17.12.: Kopfgeld-Zone ×1,2 (KGR) gegenüber Untertauchen mit H_eff, Ping ×1,4 (KGP, hier durch ≥ 10 Pings gedeckelt)

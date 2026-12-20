@@ -11,7 +11,7 @@ with app() as (pg,ev,errs):
     ev("tabGo('lt','set')");ev("ui.open.tasks=1;panel(1)")
     ev("setHk(1)");pg.wait_for_timeout(300)
     print('s:',ev("JSON.stringify(G.s)"))
-    print('ui:',ev("document.getElementById('pb').innerText.replace(/\\n/g,' | ').slice(0,900)"))
+    print('ui:',ev("__ui().innerText.replace(/\\n/g,' | ').slice(0,900)"))
     ev("setPre(60)");pg.wait_for_timeout(300);print('after pre60 hk:',ev("[G.s.hkZ,G.s.hkT,G.s.hkR,G.s.hkS,G.s.hkN,G.s.ozR].join()"))
     ev("balGo()");pg.wait_for_timeout(300);print('after bal hk:',ev("[G.s.r0,G.s.ping,G.s.hkZ,G.s.hkT,G.s.hkR,G.s.hkS,G.s.hkN,G.s.ozR].join()"))
     shot(pg,'hacking_lobby_start_lobby.png')

@@ -194,4 +194,187 @@ Die in Firebase veröffentlichten Regeln liegen als **`database.rules.json` im Z
 151. 17.12. (Zweig `statistik`): **Runden-Statistik fürs Balancing** (Manuels Antworten: Abruf für alle, Runde + je Spieler, Hinweis + Schalter, alles speichern und markieren). Bei Spielende schreibt der Host (andere nach 20 s, falls er fehlt) eine anonyme Zusammenfassung nach `stats/<code>/<startAt>/r`: Modus, Dauer geplant/gespielt, Besetzung (Zombie: verwandelte Hider zählen als Hider; Kopfgeld: Teamgrößen und Fänge je Team), Einstellungen, Balancing-Stufe (−1 = nicht übernommen), Gewinner, freie Hider, Fangminuten, Markierungen Testmodus/abgebrochen. Jeder Spieler schreibt seinen Block `…/p/<push>`: Rolle, Fangminute, gelaufene Meter, Sekunden außerhalb der Zone und ohne GPS, App/iPhone. Keine Namen, Orte oder UIDs. Schalter „Runde fürs Balancing teilen“ in Technik (`s.st`, Standard an), Mitspieler sehen ihn in der Einstellungsübersicht. Abruf: `blowncover.app/?statistik` lädt alles als eine Datei. Auswertung: `dev/modell/runden.py` (gültige Runden filtern, Modell mit den echten Einstellungen vergleichen, Sichtweite neu eichen). **Neue DB-Regeln:** `s/st`, Wurzel `stats` (lesen alle; schreiben nur Mitspieler des Spiels, nur bei `status` over, Schlüssel = `startAt`, je Knoten einmal); 8 neue Regel-Fälle. Test `statistik`, `einstellungen_vollstaendig` (Schalter `st`).
 152. 17.12. (Zweig `statistik`): Statistik je Spieler zusätzlich mit Technik-Zählern `j` (verworfene GPS-Sprünge) und `wf` (fehlgeschlagene Schreibvorgänge) über `stCnt`; `dev/modell/runden.py` markiert gestörte Runden (viel ohne GPS, > 10 Sprünge, > 5 Schreibfehler). Die Analysedatei bleibt als Fehlersuch-Werkzeug (Schalter aus), fürs Balancing reicht die Statistik.
 153. 17.12. (direkt auf `main`, Manuels Wort): Kästchen „Eckdaten“ auf der Balancing-Seite entfernt (`plFacts` und CSS `.mzek` weg), die Änderungsliste reicht. Test `planung` angepasst.
+155. 18.12. (Zweig `design`, nur `dev/`): **Design-Neukonzept, Phase 1 (Bestandsaufnahme).** `dev/design/aufnahmen.py` (zusätzliche Aufnahmen mit Kartenkacheln: Start, Lobby-Unterseiten, Mitspieler-Lobby, Spielbildschirm mit Meldungsstapel, Legende, Marker-Menü → `dev/out/kb_*`), `dev/design/kontaktbogen.py` (alle 85 Bildschirme in 13 Gruppen A–M als Seite → `dev/out/kontaktbogen/`; später für Vorher/Nachher erneut erzeugen). Artifact „Blown Cover Kontaktbogen“ an Manuel.
+156. 18.12. (Zweig `design`, nur `dev/`): **Design-Neukonzept, Phase 3 Runde 1: klickbarer Prototyp** nach `claude/KONZEPT_Design.md` (Manuels Antworten: Prototyp am Handy, Spiel + Lobby, Klassisch + Kopfgeld, Varianten nur an echten Weggabelungen). `dev/design/proto_karten.py` macht saubere Kartenbilder aus der echten App (MAP=1, DSF=2, ohne Oberfläche) + `karten.json` (Mitte/Zoom; der Prototyp rechnet Positionen per Web-Mercator selbst). `dev/design/prototyp/vorlage.html` + `build.py` (setzt die App-Icons `SV` aus `index.html` ein) → `index.html`. Inhalt: Kopfleiste, Kartenleiste (3 Knöpfe), Dock (Statuszeile, Boni, eine Hauptaktion), Blätter (wischen), Hinweiszeile, Vollbild; Hider (5 Zustände), Hunter, Hunter Kopfgeld (Wertung, Informant), Lobby Host/Mitspieler/Kopfgeld (Zone auf der Karte ziehen, Spielerreihe, Chips, Bausteine, Balancing automatisch mit „angepasst/zurücksetzen“, Spieler-Blatt, langes Drücken = Spieler-Menü), Spielstart für alle mit Fortschritt → Briefing, Fang-Alarm. Varianten: Festsetzen A/B/C, Spielerreihe oben/unten. Artifact „Blown Cover Prototyp“.
+157. 18.12. (Zweig `design`, nur `dev/`): **Prototyp nach Manuels Feedback 1** (Dokument „Prototyp-Feedback Blown Cover“). Varianten festgelegt: Festsetzen A (zwei Knöpfe), Spielerreihe unten. Kartenleiste: Chat, Lagebericht, **Kompass** (Marker-Knopf entfällt, Marker per langem Drücken auf die Karte). Knöpfe als abgerundete Quadrate statt Kreise (Boni-Abklingring passend). Hinweiszeile hält ihren Platz frei, die Kartenleiste beginnt darunter (kein Überlappen mehr). Hider: nächste Aufgabe + Zähler „+3“ → Blatt mit allen Aufgaben. Fang-Alarm und neues Vollbild „Festgesetzt“ mit Countdown-Ring wie bisher (30 s / 40 s). Lobby: Balancing-Hinweis nur noch bei von Hand geänderten Werten; Chip „Alle“ → „Mehr“ nur mit dem, was keinen eigenen Chip hat (Fangen, Technik); Spieler-Menü als kleine Knöpfe, Blätter allgemein kompakter. Spielstart: „Abbrechen“ für den Host. Briefing: alter Aufbau und Text (Lage, Auftrag, Missionsziele/Erkenntnisse, Schlusszeile) als dunkle Karte.
+158. 18.12. (Zweig `design`, nur `dev/`): Prototyp: **Marker-Menü am Finger** (Manuel). Langes Drücken auf die Karte öffnet beim Hunter eine kleine Leiste direkt über dem Finger mit den vier bekannten Arten (Unterwegs, Hider gesichtet, Bereich, Stecknadel; Formen wie `shape()`), darunter „x von 3 Markern gesetzt“; Bereich mit gestricheltem Kreis. Beim Hider setzt langes Drücken direkt eine Stecknadel.
+159. 18.12. (Zweig `design`, nur `dev/`): **Prototyp Runde 2: Start, Ende, Replay.** Hider setzen keine Marker mehr (Manuel: brauchen sie nicht). Neu: Startbildschirm (Karte am Standort, Kopfleiste mit Logo + „So geht’s“ + Replays, Dock mit Name, „Spiel erstellen“, Code + Beitreten) und Einladungslink („Anna lädt dich ein“, „Lobby K7QF beitreten“). Ergebnis Klassisch (Mitspieler) und Kopfgeld (Host, Teamwertung) als Vollbild über der Karte mit drei Kennzahlen und den **Ehrungen** als Karten zum Durchwischen – exakt die bestehenden aus `rvStats` (Haaresbreite, Marathon, Sprinter, Statue, Jäger, Grenzgänger; Kopfgeld zusätzlich Schnellste Agentur, Kopf-an-Kopf, Vor der Nase weggeschnappt), je mit Sprung ins Replay. Replay Handy (Kopfleiste mit Blickwinkel Alle/Hunter-Sicht/Hider-Sicht, Kartenleiste Funk/Ehrungen/Ereignisse als Blätter, Abspielleiste mit Zeitleiste, Ereignissymbolen, Ping- und Zonenstrichen, Ziehen zum Spulen) und Replay PC/Beamer (1280×720, Seitenleiste rechts mit Reitern, breite Zeitleiste). Erfundene, abspielbare Runde in `runde2.js` (Wege, Fänge, Ereignisse, Funk). `proto_karten.py` macht zusätzlich `karte_replay` (Hochformat, Zone ganz) und `karte_breit` (Querformat); `build.py` setzt `runde2.js`/`runde2.css` ein.
+160. 18.12. (Zweig `design`, nur `dev/`): **Prototyp: Schriften und Formen vereinheitlicht** (Manuel). Prüfwerkzeug `dev/design/prototyp/pruefung.py` (zählt über alle Bildschirme die Schrift-Kombinationen, Radien und Knopfhöhen). Vorher 42 Schrift-Kombinationen und 16 Radien, jetzt 8 Schriftstufen als Variablen (`--t-d1/d2/d3` Barlow Condensed 40/30/21, `--t-num` 19, `--t-btn` 16, `--t-body` 15, `--t-sm` 13, `--t-lab` 11; Fett nur 600) und 4 Radien (`--r-s/m/l/xl` 6/10/14/20) plus Pille und Kreis, Knopfhöhen 52/44/36 (`--h-l/m/s`). Altes Papier-Briefing-CSS entfernt. Regeln in `claude/KONZEPT_Design.md` („Einheitliche Stufen“).
+161. 18.12. (Zweig `design`, nur `dev/`): Prototyp: Bonus-Knopf in der Abklingzeit war zusammengefallen (Klassenname `cd` kollidierte mit dem Farbpunkt `.cd` aus Runde 2) → Klasse `cool`. Abklingring jetzt als SVG-Pfad, der oben in der Mitte beginnt (statt Masken-Trick, robuster in WebViews).
+162. 19.12. (Zweig `design`, Phase 4 Etappen a + b, Manuel: alles in einem Zug umsetzen, getestet wird am Ende): **Neues Gerüst und Spielbildschirm.** Stufen als CSS-Variablen in `§CSS-BASIS` (`--t-*`, `--r-*`, `--h-*`), Gerüst in `§CSS-GERUEST`: Kopfleiste `#top` (Restzeit · Zone mit Mini-Fortschritt bis zur nächsten Verkleinerung · Ping, im Vorsprung „Vorsprung“), Hinweiszeile `#hint`, Kartenleiste `#rail` (Chat, Lagebericht, Kompass), Dock `#dock` (§DOCK: Statuszeile mit Zustand und Countdown, bis 5 Symbole, eine Hauptaktion), Blätter `.blatt` (§BLATT `shOpen`/`shClose`: ein Fenstertyp, Wischen/Tippen daneben/Escape schließt, stapelbar, Tastatur über `visualViewport`). **Meldungssystem** (§MELDUNGEN): `msg(art,text,stufe)` ersetzt `toast`; Art an der Quelle (`MART`: fang, sicht, ping, bonus, aufgabe, kmp, zone, zombie, info, fehler, ok), Stufen Alarm `a` / Hinweis `h` (eine Zeile, ~4 s, neueste ersetzt) / Protokoll `p` (nur Lagebericht) / Rückmeldung `f`; alle 142 Aufrufe einzeln eingeordnet; Meldungen an alle (`G.ev`) bekommen Art und Stufe aus dem Schlüssel (`evArt`); Dauerhinweis rot (`hintPerm`) für GPS weg / Netz weg; nach Spielende keine Hinweise; Android-Benachrichtigung im Hintergrund nur noch für Alarm und Hinweis (Manuel 19.12.). Raterei über den Wortlaut (`BLX`) entfällt, `TCAT` nur noch fürs Intro. `dlg()` (gleiche Schnittstelle), `#gd`, `#bnd`, Chat und Lagebericht sind Blätter; Lagebericht mit Reitern Verlauf · Lage (+ „Briefing erneut lesen“) · Legende (Legenden-Knopf `#lgb` entfällt), unten „Aufgeben“ (Hider) bzw. „Runde beenden“ (Host). Verschiebbare Fenster (§FENSTER, Test `fenster`) entfallen (Manuel 19.12.). Spiel: Dock für Hider (Hauptaktion = dringendste Aufgabe, in Reichweite lila), Hunter („Fang melden“, mit Festsetzen als zweitem Knopf), Kopfgeld (Team · Fänge · Platz), Zombie (Verwandlung in der Statuszeile), Zuschauer/Ausgeschiedene (Spieler-Blatt); Fang-Raster, Festsetzen-Wahl, Aufgabenliste, Terminal (Hunter) als Blätter; Fang-Alarm und Festgesetzt im Vollbild-Stil des Prototyps; Marker per langem Drücken auf die Karte (Menü am Finger, `mkHold`), Marker-Knopf entfällt. Das Ziehpanel bleibt vorerst nur noch für Start, Lobby, Ende und Replay (Etappen c, d). Werkzeug `dev/design/ansicht.py` (Screenshots der echten App in Handygröße). Tests auf das neue Gerüst umgeschrieben (Mitschnitt `window.__MS` statt `toast`-Attrappen).
+163. 19.12. (Zweig `design`, Phase 4 Etappen c + d, Manuel: alles am Stück, getestet wird am Ende): **Lobby, Start, Ergebnis und Replay im neuen Gerüst; Ziehpanel entfernt.** **Lobby** (§LOBBY): Karte = Spielfeld (Host zieht Zonenmitte ✥ und Rand über einen Griff rechts, `zSet` passt Mindestzone und Schritt im selben Verhältnis an; Mindestzone gestrichelt), Kopfleiste Operationsname · Code (kopiert den Link) · Teilen, Dock mit Spielerreihe (Formen in Spielerfarbe mit Buchstabe, Gruppen Hunter | Hider, im Kopfgeld je Team mit Teampunkt, beim Auslosen eine Gruppe; Ring = du, roter Punkt = kein GPS, blass = sieht noch das Ergebnis), Einstellungs-Chips (Modus, Dauer, Zone, Ping, Teams/Informanten im Kopfgeld, Aufgaben, Boni, Balancing, Mehr) und einer Hauptaktion („Spiel starten · n Spieler“ bzw. „Warte auf Anna“). Jeder Chip öffnet genau ein Blatt (`lobOpen`/`lobSheet`, `ui.sub`); die bisherigen Unterseiten (`pgZone`, `pgZeit`, `pgTasks`, `pgBon`, `pgZmb`) sind der Inhalt der Blätter, Zonen-Kreisbild entfällt (Verlauf-Schieber zeichnet auf der Karte). „Mehr“ = Fangen (Festsetzen, Hider sehen einander, Signal) + Technik (Replay, Statistik, Analyse); Informanten eigener Chip. Spieler-Blatt: Spalten bzw. Agenturen, Auslosen, Farbe, Host-Menü, unten Letzte Runde · Verlassen · Lobby auflösen. Langes Drücken auf eine Form: eigene → Farbe, fremde (Host) → Spieler-Menü. Mitspieler sehen die Chips nur lesend („Diese Runde“). GPS fehlt = Dauerhinweis. **Balancing automatisch** (`balAuto`): passt bei jeder Besetzungs- oder Einstellungsänderung alle Werte an, die der Host nicht von Hand geändert hat; von Hand geändert = `s/man/<key>` (gesetzt von `setS`/`setB`/Zone ziehen), Chip „Angepasst“ mit orangem Punkt, Zeile „Von Hand angepasst · zurücksetzen“ in Zone/Ping/Aufgaben/Boni, im Balancing-Blatt „Alles zurücksetzen“ (`balReset`); Regler-Stufe jetzt in `s/bk` (0–4) statt nur lokal; Planung (geplante Besetzung) bleibt im Balancing-Blatt und wird ebenfalls automatisch angewendet. „Übernehmen“ entfällt. **Spielstart für alle**: der Host schreibt `sp` {t, p: g Standorte prüfen | o Orte suchen}, alle sehen das Vollbild „Anna startet das Spiel“ mit demselben Fortschritt (`startSync`/`spTick`), der Host kann abbrechen (`stAbort`), der Start löscht `sp` im selben Update wie `status:'running'`, danach wie bisher das Briefing. **Neue DB-Regeln** (komplette `database.rules.json` an Manuel): `s/man/$k` (bool), `s/bk` (0–4), `sp` (nur Host, nur Lobby, Felder t/p). **Start** (§PANEL): Kopfleiste mit Logo, „So geht's“ (Punkt für Neue), Replays, App laden/Update (Punkt); Dock mit Name, „Spiel erstellen“, Code + Beitreten; Einladungslink: „Du wurdest eingeladen“ + „Lobby K7QF beitreten“, „Neu hier?“ in der Kopfleiste. Replay-Liste als Blatt (`rlSync`). **Ergebnis** (§ERGEBNIS): Vollbild über der Karte (Operationszeile, Sieger, eigene Zeile, drei Kennzahlen), danach die **Ehrungen** als Karten zum Durchwischen (`ehStats`/`ehList` aus `rvStats`, exakt die Replay-Ehrungen inkl. Kopfgeld; „Ehrungen werden berechnet …“, bis alle Wege da sind, höchstens 30 s; ohne Replay-Aufnahme nur Kennzahlen; „▶ m:ss im Replay“ springt hin), Aktionen Replay ansehen · Neue Runde (Host) bzw. Zur Lobby · Alle Spieler (Blatt) · Verlassen, Speichern als Link. **Replay**: Kopfleiste Titel · Ansicht · Speichern · Schließen, darunter die Blickwinkel; Kartenleiste Funk · Ehrungen · Ereignisse als Blätter (`rvSheet`, RV.sh), alle Filter im Blatt „Ansicht“; Dock = Abspielleiste (Play, Zeit · Zone, Tempo, Übersicht + Lupe wie bisher); ab 900 px Breite (PC/Beamer) Seitenleiste `#rvside` rechts mit Reitern, Dock unten links. **Ziehpanel entfernt** (`#panel`, §PANEL-ZIEHEN, §RUN-UI, `pMid*`, `pObs`): `panel()` verteilt nur noch auf Kopfleiste, Dock, Blätter und Vollbilder; `pVis()` = Dockhöhe; `fitZ` hält Kopfleiste und Dock frei (Fehler mit gedrehter, quadratischer Karte behoben). Alte Knöpfe `#inb`/`#upb` nur noch als Zustandsträger (Kopfleiste zeigt sie). Kartenleiste und Hinweiszeile sitzen unter der jeweils aktuellen Kopfleistenhöhe (`--topb`). Tests: Hilfe `window.__ui()` (alles, was an Oberfläche sichtbar ist) statt `#pb`; `lobby_mitte` und `replay_panel` entfernt (Panel gibt es nicht mehr); `durchsicht`, `planung`, `einstellungen_vollstaendig`, `lobby_*`, `kopfgeld*`, `zombie`, `intro`, `app_update`, `begruessung`, `ux_feinschliff`, `zeitleiste_lupe`, `panel_ruhe` angepasst (Auto-Balancing statt „Übernehmen“). `dev/rules/faelle.js`: 15 neue Fälle. `dev/design/ansicht.py`: neue Ansichten (Einladung, Lobby-Blätter, Kopfgeld-Lobby, Spielstart, Replay Handy/PC, Ehrungen).
+164. 19.12. (Manuels Wort: „so umsetzen“): **Vorschau des Zweigs `design` unter https://blowncover.app/design/** auf `main` (Commit siehe Übergabe), damit Manuel allein mit `#test` testen kann (blowncover.app/design/#test, jeder Tab ein Spieler). Live-App unverändert. Bauskript `dev/design/vorschau.py` (auf `main` und `design` gleich): nimmt `index.html` aus `design`, lässt relative Pfade (vendor/, Icons, Manifest, spielregeln.pdf) auf die Website-Wurzel zeigen, Einladungslinks auf `/design/?c=CODE`, noindex, Titel „– Vorschau“. Gleiche Datenbank wie live → neue DB-Regeln vorher hochladen. Bei jedem neuen Stand auf `design`: auf `main` `python3 dev/design/vorschau.py` und `design/index.html` committen. Beim Livegang `design/` löschen und `design` auf `main` umsetzen (rebase; der Vorschau-Commit berührt nur `design/` und das Skript).
 166. 19.12. (direkt auf `main`, Hotfix nach Manuels Wort): **Zweite Runde ließ sich nicht starten.** Die Runden-Statistik hieß `stEnd` und überschrieb die gleichnamige Funktion des Spielstarts; nach dem ersten Spielende blieb `stBusy` hängen, „Spiel starten“ tat nichts mehr. Statistik-Funktion heißt jetzt `statEnd`. Sonst keine Änderung. Test `neue_runde`. (Auf `design` schon in 165 enthalten.)
+
+## 165 – Design: Feedback 1 zu Lobby und Replay (19.12.)
+- Replay: Zeitzeile wackelt nicht mehr (gleich breite Ziffern, feste Breiten für Zeit und Zone).
+- „Ehrungen“ heißen wieder „Statistik“ (Replay-Kartenleiste, Blatt, PC-Seitenleiste, Ergebnis).
+- Lobby-Zone: Blase neben dem Griff zeigt beim Ziehen den Radius (50-m-Schritte); der Griff bleibt am Winkel, an dem man ihn loslässt (`ui.zAng`).
+- Regler-Fenster (z. B. Ping-Abstand): großer Wert auch in den Lobby-Blättern.
+- Auto-Balancing: Steht ein von Hand geänderter Wert wieder genau auf dem Balancing-Wert, fällt `s/man/<key>` weg („Angepasst“ verschwindet).
+- Boni: Hunter-Radar (`bmh`, hängt an Hider-Aufgaben) und Hider-Radar (`bmx`, Zeitbonus der Hunter) haben getrennte Zustände und je ein eigenes Fenster.
+- Chat: roter Punkt bei neuen Nachrichten wieder sichtbar (`#cbn` hatte die Klasse `.cbn` der Kartenleiste nicht).
+- Kopfgeld: Chips „n Teams“ und „Informanten“ entfallen; Informanten stehen im Aufgaben-Blatt, Abhören/Störsender bei den Hunter-Boni.
+- Fehler behoben (auch live): Die Runden-Statistik hieß `stEnd` und überschrieb gleichnamige Funktion des Spielstarts → `stBusy` blieb hängen, die zweite Runde ließ sich nicht starten. Jetzt `statEnd`.
+- Test `dev/tests/lobby_feedback.py`; `lobby_boni.py` angepasst.
+
+## 167 – Design: Nachbesserung Feedback 1 (19.12.)
+- „Von Hand angepasst“ blieb stehen, wenn man einen Wert mehrmals kurz hintereinander verstellt und zurückgestellt hat: die Entprellung von `balAuto` (gleicher Schreibauftrag binnen 4 s) verschluckte das zweite Entfernen von `s/man/<key>`. Jede Änderung von Hand (`manMark`) setzt die Entprellung jetzt zurück. Test `lobby_feedback` erweitert.
+- Replay-Blatt „Ereignisse“ am Handy: Zeilen waren rot hinterlegt (Blatt hat die Klasse `lob`, dort greift der Knopf-Reset nicht) → eigene Regel für `.rvel`.
+- Replay am PC: Leertaste = Abspielen/Pause, Pfeil rechts/links = Tempo höher/niedriger (1 · 2 · 5 · 10); nicht in Eingabefeldern.
+
+## 168 – Design: Testmodus – Standort per Kartenklick geht wieder (19.12.)
+- Der Klick-Handler der Karte fragte noch das entfernte Ziehpanel ab (`$('panel')` = null) und brach mit einem Fehler ab, bevor er im Testmodus den Standort setzte. Abfrage entfernt. Test `test_klick` (Lobby und Spiel).
+
+## 169 – Design: Feedback 2 (19.12.)
+- „Spiel starten“ ohne Spielerzahl (steht schon in der Spielerreihe).
+- Aufgabenknopf im Dock ohne Entfernung, sobald man im Radius ist (Aktion steht an).
+- Ergebnis → „Alle Spieler“: saubere Liste je Gruppe (Form · Name, darunter „von …“ · Ergebnis rechts).
+- Kopfgeld-Lobby: Aufgaben-Blatt mit Reitern Hider | Hunter (`ui.tks`); Hunter-Reiter zeigt den Informanten mit Kartensymbol und seine Einstellungen; Aufgaben-Chip zählt den Informanten mit.
+- Boni-Chip zählt im Kopfgeld Abhören und Störsender mit; beide bleiben im Boni-Blatt sichtbar und sind ohne Informanten ausgegraut.
+- Trennung von Zahlen: „Platz 2 · Agentur 1: 0“, Safehouse-Text „Platz 1: 1:00, Platz 2: 0:30“.
+- Dock: Bei Schutz, Sichtbarkeit usw. bleibt die Rolle stehen („Hider · geschützt · 1:28“), darunter der nächste Ping.
+- Informant erscheint für Hunter schon im Dock, sobald er auf der Karte ist (ausgegraut, Fenster mit Entfernung und „Auf der Karte zeigen“ `infGo`); in Reichweite wie bisher „neu“ mit „Informant treffen“.
+- Abhören: abgehörte Hunter pulsieren dreieckig (Marker `huab`, nur beim abhörenden Team).
+- Ergebnis: Alle dürfen sofort „Zur Lobby“ (die Regeln erlaubten das schon), der Hinweis „… kann eine neue Runde starten“ entfällt.
+- Tests: neu `lobby_feedback2`, angepasst `informanten`, `lobby_feedback`; Ansichten `endespieler`, `kopfgeldaufgaben`, `kopfgeldinformant`, `geschuetzt`.
+
+## 170 – Design: Informant als Raute (19.12.)
+- Kartensymbol des Informanten wie im Prototyp: dunkle Raute mit weißem Rand und weißem Agenten-Symbol (`shape('inf')`), damit auch im Replay und im Kopfgeld-Aufgabenblatt.
+
+## 171 – Feinschliff: Bestandsaufnahme (19.12., nur `dev/`)
+- `dev/design/ansicht.py`: weitere Ansichten (Lobby-Blätter Modus/Dauer/Aufgaben/Mehr/Regeln, Fang-Raster, Fang-Alarm, Aufgabenliste, Terminal, Bonusblatt, Replay-Blätter, Kopfgeld-Ergebnis, Replay-Liste).
+- `dev/design/feinschliff.py` + `feinschliff_vorlage.html`: Abhakliste mit Bildausschnitten (21 Punkte: 8 Fehler, 6 Uneinheitlichkeiten, 7 Geschmacksfragen) → `dev/out/feinschliff/index.html`. Vorher HD-Screenshots: `DSF=2 MAP=1`, je Ansicht nach `dev/out/hd/<name>.png`. Als Artifact „Blown Cover Feinschliff“ an Manuel; er kreuzt an, nur das wird umgesetzt.
+
+## 172 – Design: Feinschliff umgesetzt (19.12., Manuels Auswahl: alles außer 14)
+1. Replay: Funk-Sprechblasen unter der Kartenleiste weichen nach links aus (Messung nur beim Erscheinen).
+2. Statistik: Abstand vor Teamfarbpunkten (`.tdot`).
+3. Testmodus: kleines Schild `#tmb` links unter der Kopfleiste statt Balken über der Kopfleiste.
+4. Rückfrage-Fenster: kein Fokusrahmen beim Öffnen (`focus({focusVisible:false})`), Fokusrahmen sonst weiß statt orange.
+5. Dock: ab 4 Symbolen kleiner und enger (`.bons.n4`), Statuszeile mindestens 118 px.
+6. Ergebnis-Kennzahlen: Unterzeile bricht um statt „…“.
+7. Wischbare Leisten blenden zum Rand aus (`HFS`, `hfAll`); Fehler dabei behoben: die Blickwinkel-Leiste im Replay ließ sich am Handy gar nicht wischen (`overflow:hidden`).
+8. Lobby als Mitspieler: Zonenmitte als kleines Kreuz (Popup „Zonenmitte“) statt festem Etikett.
+9. Ein Blattkopf für alle: Symbol ohne Ring + Titel; Aufgaben-Blätter holen ihre Überschrift in den Kopf (nicht doppelt); Lagebericht mit Symbol; Chat ohne ×, mit Symbol.
+10. Spieler-Blatt: dieselben Formen mit Buchstabe wie Spielerreihe/Karte.
+11. Dock: eigene Form mit Buchstabe, im Zombie-Modus grüner Rand.
+12. Kartenüberschriften in Lobby-Blättern normal fett (`.mzk h4`).
+13. Kopfgeld-Aufgaben: Reiter mit Unterstrich (`.tabs2`).
+15. Etiketten normal geschrieben statt gesperrter Versalien (Operation, Fangmeldung, Dein Name, Ergebnis, Lagebericht …); die Spielanzeige oben (Restzeit/Zone/Ping) bleibt in Versalien.
+16. Startbildschirm: „So geht's“ und „Replays“ als Text-Knöpfe; Karte auf die letzte bekannte Position (`LS.lpos`, sonst Graz, Zoom 13) mit eigenem Punkt, weiter ohne Standortabfrage.
+17. Leere Zustände: Chat-Hinweis oben links mit Verweis auf Schnellnachrichten; leere Replay-Liste mit „Replay-Datei öffnen“ direkt unter dem Satz.
+18. Lagebericht: „Aufgeben“/„Runde beenden“ rot mit Symbol.
+19. Ergebnis: Hintergrund dichter und unscharf.
+20. Wert-Chips im Fließtext: gleichmäßige Zeilenhöhe.
+21. Weniger „·“: Statistik-Zeilen mit Komma/Doppelpunkt, Zuschauer „…, du siehst alle“, Replay-Kopf „Replay der Runde, Sieg: …“.
+- Nicht umgesetzt (Manuel): 14 (gesperrte Knöpfe).
+- Tests: alle grün (`replay_liste`, `lobby_feedback2` angepasst).
+
+## 173 – Design-Durchgang 2: Vorschläge (19.12., nur `dev/`)
+- `dev/design/ansicht.py`: neue Ansichten briefing, festsetzenhunter, festgesetzt (zeigt das Vollbild noch nicht), endezombie, zuschauerblatt; Replay PC wartet auf die Kacheln.
+- `dev/design/vorschlaege.py`: Vorschläge als Umbau der echten App im Browser (echtes CSS, Testdaten), je Vorher/Nachher nach `dev/out/vorschlaege/` (`MAP=1 python3 dev/design/vorschlaege.py [name …]`); `vorschlaege_seite.py` + `vorschlaege_vorlage.html` bauen die Auswahlseite.
+- 5 Vorschläge: Rundenkarte in der Lobby, Einladen mit QR-Code, Ergebnis mit Siegerbild, Spielanzeige (Zone „−55 m in 2:37“, Dock ohne doppelten Ping), Replay-Blickwinkel als Auswahl im Kopf; 7 weitere Ideen nur als Text. Artifact „Blown Cover Design-Vorschläge“; Manuel wählt aus.
+
+## 174 – Design: Vorschläge 1–5 umgesetzt (19.12., Manuels Auswahl: alle; bei 4 Kopfzeile unverändert)
+1. Lobby: Rundenkarte statt wischbarer Chips – sechs Kacheln (Modus, Dauer, Zone, Ping, Aufgaben, Boni) mit Punkt für „von Hand“, darunter Balancing-Stand („Ausgeglichen für H gegen X“ bzw. „Angepasst: n von Hand“) und „Mehr“; Mitspieler lesen nur („Alle Regeln“). `lobChips` liefert jetzt `.rk` + `.rkf`, Container `.rkw`.
+2. Einladen: Code-Knopf `#top .inv` öffnet Blatt `inv` (`invOpen`) mit QR-Code, großem Code, „Link teilen“ (wo möglich) und „Kopieren“. QR-Erzeugung `qrSvg` mit `vendor/qrcode.js` (qrcode-generator 1.4.4, MIT, minifiziert), erst beim Öffnen geladen (`qrLib`). Vorschau: `dev/design/vorschau.py` auf `main` kopiert die Datei nach `design/vendor/`.
+3. Ergebnis: Siegerbild (`sbHTML`, `sbBy`) – Spielerformen, Freie hell, Gefangene blass mit Zeit; Untertauchen/Mission mit „gejagt von“, Zombie mit Rangliste (Infizierte grün) und „Horde ab Start“, Kopfgeld mit Teams (Gewinner groß) und Hidern. Kennzahlen als ruhige Zeile, Statistik-Ladezustand als Fortschrittsbalken, Knöpfe gestaffelt (Replay, dann Lobby/Neue Runde + Alle Spieler, Speichern/Verlassen als Links).
+4. Dock: Unter „Hider · frei“ bzw. einem Zustand steht nicht mehr der Ping (steht oben), sondern offene Aufgaben und bereite Boni (`dkHi`). Kopfzeile unverändert (Manuel).
+5. Replay am Handy: Blickwinkel als Pille im Kopf (`#top .bw`), Auswahl im Blatt `bw` (`rvBwHTML`, `rvVwL`) mit Fangzahl je Team; am PC (≥ 900 px) bleibt die Leiste. Neues Symbol `eye`.
+- Tests: neu `einladen`; angepasst `ux_feinschliff`, `lobby_feedback2`.
+
+## 19.12. – Impeccable-Skill und PRODUCT.md (Zweig design)
+- Design-Skill Impeccable (pbakaus/impeccable, Apache-2.0) als Kopie in `.claude/skills/impeccable/` (ohne `scripts/`, das Hilfsprogramm lädt eine Binärdatei nach; Herkunft in `QUELLE.txt`). Claude-Code-Sitzungen im Repo finden ihn dort.
+- `PRODUCT.md` (Produktbeschreibung nach Impeccable-Vorlage) als Entwurf, noch von Manuel zu bestätigen. `_config.yml`: `PRODUCT.md`, `DESIGN.md` nicht veröffentlichen (`.claude/` ist als Punktordner ohnehin ausgeschlossen).
+
+## 19.12. – DESIGN.md, PRODUCT.md bestätigt (Zweig design)
+- `PRODUCT.md`: Manuels Antworten eingetragen (Grundgefühl „Einsatzzentrale“, Geschichte nicht auf Krampf; auf keinen Fall KI-Look, überfüllt, allzu bunt, uneinheitlich; Lesbarkeit in der Sonne im Hinterkopf, kein eigenes Ziel).
+- `DESIGN.md` (Impeccable „document“, Scan von §CSS-BASIS/§CSS-GERUEST): Tokens, Leitbild „Die Einsatzzentrale“, Regeln (eine Aktionsfarbe, Farbe = Bedeutung, acht Schriftstufen, Schatten nur über der Karte), Komponenten, Do's und Don'ts. Ohne `.impeccable/design.json` (nur für Impeccables Live-Browser nötig).
+
+## 19.12. – Impeccable-Kritik umgesetzt (Zweig design)
+Kritik über alle Bildschirme (28/40), Manuels Auswahl: alle Befunde, F8 nach Mockup „außen leicht“.
+- F1 Aufgaben-Blätter im Spiel: Werte als Zeilen „Bezeichnung … Wert“ (`KV`, `.gkv`) statt Fließtext – Terminal (Dauer, Zone, Versuch, Möglich noch mit `cdT`, Belohnung; beim Hacken Zone/Regel), Safehouse (Freie Plätze, Platz 1/2), Dead Drop (Belohnung).
+- F2 Ergebnis Untertauchen/Mission/Zombie: persönliche Zeile unter der Siegerzeile („Du hast überlebt“, „Du wurdest nach m:ss gefangen, dein Team hat trotzdem gewonnen“, „Du hast n Hider gefangen“, Zombie „infiziert/angesteckt“).
+- F3 Hunter-Boni-Symbol im Dock hell statt rot, „neu“ als roter Punkt.
+- F4 Replay am Handy: Kopf zeigt nur „Sieg: …“ (PC unverändert).
+- F5 Kopfgeld-Dock: Fänge in die Unterzeile, Teamname bleibt lesbar.
+- F6 Zuschauer-Blatt: Zustände als farbiger Text ohne Rahmen. F10: Legende in Worten.
+- F7 Lobby „Aufgaben“ → Terminal: fünf Werte als Zeilen (`.mzkv`) statt Satz.
+- F8 Zone innen klar, außen leicht abgedunkelt (`KZ.f=0`, `KZ.mo=.16`); Replay/Intro zeigen die Zone damit nur als Ring. Mockup-Werkzeug `dev/design/zone_mockup.py` (`ansicht.py` lässt sich jetzt importieren).
+- F9 „Ort unpassend“ → „Ort nicht erreichbar? (n von m)“, Hinweis „Stimmen alle Hider zu, wird ein neuer Ort gewählt.“ (`RRB`). Spielregeln-PDF (`content.py`) beim nächsten PDF-Bau nachziehen.
+- F11 Lagebericht-Filter: gewählt = Graphit mit Rand wie überall.
+- Tests: aufgaben_solo, aufgaben_popup, hacking_*, zombie, kopfgeld(_replay), lagebericht, zuschauer_meeting, einstellungen_vollstaendig, lobby_boni, panel_ruhe, ux_feinschliff, durchsicht, informanten, zone_schrumpfen, lobby_feedback2 grün.
+
+## 20.12. – Impeccable clarify/layout/onboard/polish (Zweig design)
+Ziel 35/40 (Manuels Auftrag, ohne Rückgängig, ohne Sichtbarkeitsanzeige für Hider).
+- clarify: Balancing zeigt „Hunter-Boni 2 auf Vorrat, alle 1:30“ (Live-Standort eigene Zeile im Vergleich); Zombie-Ergebnis ohne Agenten-Kopfzeile (`bfRes`).
+- layout: Lobby-Werte als Zeilen (`KR` → `.mzkv`) in Boni, Informanten, Zone (Schrumpfen, Zone verlassen), Signal, Festsetzen, Terminal; Dock-Aufgabenzahl zählt das Terminal mit wie die Aufgabenliste (`dkHi`); Kopfgeld-Dock ohne Vergleich mit dem nächsten Team (steht im Lagebericht); Testmodus-Schild Graphit statt Lila.
+- onboard: Erklärung auf Abruf in den Aufgaben-Blättern (Safehouse, Dead Drop, Meeting, Evakuierung, Terminal, Terminal der Hunter): kleines „?“ im Blattkopf (`.hlpb`), Text erst nach Antippen (`gdHelp`, `hlpT`, `ui.hlp`, `.hlpx`), Begriffe Satellitenbild/Hunter-Radar/Immunität (`GL`). Andere sehen nur das „?“.
+- polish: Abstand zwischen Einleitung und Zeilen im Terminal-Blatt.
+- `dev/design/ansicht.py`: neue Ansicht `hilfe`. Tests (19 betroffene) grün.
+
+## 20.12. – Etappe e: Intro im neuen Design (Zweig design)
+- Kopfleiste des Intros = Kopfleiste des Spiels (`inHud` baut `.bar` mit Zellen Restzeit/Zone „320 m 0:50“/Ping/Immunität, `data-k` fürs Spotlight); Testmodus-Schild im Intro ausgeblendet.
+- Demo-Fenster bleiben mittig (Manuel), sehen aber aus wie in der App: Fang melden mit Handschellen-Kopf, Fangmeldung rot über der ganzen Karte bis zur Erklärleiste (`#inbx.red`, `--inh` = Höhe von `#intro`), Bonus als „Neuer Bonus“ mit Dreiecks-Optionen und Beschreibung, Ergebnis mit Siegerbild, „gejagt von“ und Kennzahlen.
+- Werkzeug `dev/design/intro_aufnahmen.py` (alle Teile des Intros als Bilder). Tests intro, begruessung, app_hinweis, intro_pdf grün.
+
+## 20.12. – Vorsprung gleitet zur Restzeit, Download-Knopf, Intro-Fangalarm (Zweig design)
+- Kopfleiste im Vorsprung: nur eine Kachel, so breit wie die Restzeit, mittig; beim Start wird die Leiste breiter, die Kachel gleitet nach links und wird zur Restzeit, Zone und Ping fahren aus (`TS.hs`, Klasse `.hs`, eingefahrene Zellen `.cz`, erste Kachel fest `33.34cqw`; `barPatch` aktualisiert Zellen statt die Leiste neu zu bauen). Gleich im Intro (`inHud`). Ohne Bewegung bei `prefers-reduced-motion`.
+- Startbildschirm: App-Download wieder als eigener Knopf in der Kartenleiste (`#dlb`, `dlSync`, oranger Punkt bei Update); Test `app_update` angepasst.
+- Intro: rote Fangmeldung endet genau an der Erklärleiste (ResizeObserver auf `#intro`), Fortschritt bleibt sichtbar.
+
+## 20.12. – Übergänge (§ANIMATION, Zweig design, zur Auswahl)
+Impeccable „animate“, Manuel: alles umsetzen, danach entscheidet er, was bleibt. Jede Animation hat einen Schlüssel in `ANI` (Abschalten = Schlüssel streichen; CSS unter `body.an-<k>` bzw. `§CSS-ANIMATION`), alles aus bei „Bewegung reduzieren“.
+- seg/tab: Auswahl in Leisten, Kacheln und Reitern gleitet (Abbild `.sgg` von alt nach neu, `sgRun`).
+- bh: Blatt und Dock gleiten in der Höhe beim Inhaltswechsel, Blattinhalt blendet über (`anSwap`).
+- dkx/lob: Dock-Symbole und Mitspieler ploppen herein bzw. schrumpfen weg; val: geänderte Werte der Rundenkarte leuchten kurz.
+- zone: Zone schrumpft sichtbar in 1,5 s (`zShow`, `zAnTick`, nur Kreis und Maske je Bild).
+- ping/task: Ping-Ring beim neuen Ping, neue Aufgabe ploppt (`mkAn`, übersteht Neuzeichnen).
+- start: Start-Vollbild schrumpft in die Kopfleiste (`anStartOut`, clip-path).
+- res: Ergebnis-Formen erscheinen nacheinander, Kennzahlen zählen hoch (`anCount`).
+- hot: Ping-Feld färbt sich weich; chat: neue Nachricht gleitet herein.
+- Vorsprung → Restzeit jetzt 1,2 s mit weicher Kurve (Spiel und Intro).
+- Werkzeug `dev/design/animationen.py` (Videos aus der echten App, `dev/harness.py` mit `VIDEO=<ordner>`). Tests (17 betroffene inkl. `last_20`) grün.
+
+## 20.12. – Übergänge nach Manuels Durchsicht (Zweig design)
+Behalten ohne Änderung: 0, 4, 9, 10, 12, 14. Nachgebessert:
+- 0b Intro: Spotlight auf der Kopfleiste erst, wenn sie ganz ausgefahren ist (`b._tEnd`, `inSpot` wartet; Test `intro` wartet mit).
+- 1 Leisten/Kacheln: kein Nachwackeln mehr (Eindrück-Effekt in Auswahlleisten aus).
+- 2/3 Reiter: Dauer nach Entfernung (200 ms + 1,1 ms/px, höchstens 480 ms).
+- 5 Dock-Symbol geht: Abbild bleibt im Dock (kein „neu“-Text mehr).
+- 6 Zone: gestrichelte nächste Zone springt erst nach der roten (`ZA.nrP`, danach neu zeichnen).
+- 7 Ping-Ring sitzt mittig um den Ping.
+- 8 Aufgabe: ploppt mit Überschwingen (0,75 s), der 40-m-Kreis wächst mit (`mkAge`, `path.antc`).
+- 11 Spielstart: Ladebildschirm → Briefing → Vorsprung-Kachel (`anShrink`, `bfClose`); Ecken von Anfang an rund. Ohne Briefing direkt in die Kachel.
+- 13: Video mit echtem Ping-Verlauf (20 s Intervall).
+
+## 20.12. – Übergänge, zweite Durchsicht (Zweig design)
+- 0b Intro: Meldung „Vorsprung vorbei“ entfällt (die Kopfleiste zeigt das).
+- 1 Leisten: Nachwackeln behoben – das gleitende Abbild lag 1 px daneben (Rahmen der Leiste nicht abgezogen) und sprang am Ende.
+- 5 Dock-Symbol geht: Abbild erbte die Kommen-Animation (wuchs, stand); jetzt schrumpft es sofort weg (0,22 s).
+- 6 Zone: gestrichelte Linie springt, sobald die rote sie berührt (≤ 1,5 px, `ZA.hit`).
+- 8 Aufgabe: Ploppen griff bei Aufgaben nie (Symbol steckt in `.tsq`, Regel nur für `>svg`); jetzt `.mkw.anpop>*`, kräftiger (1,5×). Der 40-m-Kreis fährt erst danach aus, ohne Federn (`anGrow`, 0,7 s verzögert).
+- 11 Spielstart neu: `anMorph` (Kasten gleitet mit Lage, Größe, Ecken, Farbe). Ladebildschirm → Briefing-Karte → Vorsprung-Kachel; Text blendet weich aus statt schlagartig, der Hintergrund des Briefings blendet aus (Web Animations), der Kasten landet genau auf der Kachel und blendet in sie über. Maße der Karte werden vor dem Entfernen der id gemessen (sonst Sprung).
+- 13 Ping-Kachel: kein Pulsieren mehr; im letzten Viertel des Intervalls wird sie stetig orangener (`--ph` = Anteil, tiefstes Orange am Ende), Schrift kippt bei 55 % auf dunkel.
+- Werkzeuge: `ansicht.go` setzt das Briefing als gesehen; Aufnahme 8 wartet, bis die Karte geladen ist.
+
+## 20.12. – Übergänge, dritte Durchsicht (Zweig design)
+Manuel: 0b, 1, 5, 8 passen.
+- 6 Zone: die rote ruckte beim Berühren – dort wurde die ganze Karte neu gezeichnet. Jetzt wird nur die gestrichelte versetzt (`ZA.ref.d`, `ZA.nr0`), auch am Ende kein Neuzeichnen mehr.
+- 8b: zusätzliche Aufnahme nah dran (Symbol ploppt, danach fährt der 40-m-Kreis aus).
+- 11 Spielstart: Briefing wurde während seiner Einblend-Skalierung (1,03) gemessen und schrumpfte am Ende sichtbar → `#bfd.anwait` ohne Animation; Kasten deckend (`anBg` ohne Alpha), sonst schien die Karte durch (Aufblitzen). Beim Schließen bleibt die Vorsprung-Kachel sichtbar; das Briefing gleitet auf sie und blendet in sie über.
+- 13 Ping-Kachel: ab 25 % Restzeit sofort deutlich orange (60 % Deckkraft), bis zum Ping voll; Schrift kippt bei 40 % des Verlaufs auf dunkel.
+
+## 20.12. – Übergänge, vierte Durchsicht (Zweig design)
+Manuel: 8b, 13 passen.
+- 6 Zone: rote Linie kroch am Ende (ease-out), während die gestrichelte schon sprang. Jetzt anfahren, dann gleichmäßig bis an die gestrichelte (`zNow`); sie springt genau beim Anstoßen.
+- 11 Spielstart: Briefing blitzte nach dem Ankommen auf (Einblend-Animation `ovin` startete beim Entfernen der Sperrklasse neu) → bleibende Klasse `anno`.
+
+## 20.12. – Spielregeln-PDF auf das neue Design (Zweig design)
+Manuel hat das Intro abgenommen. Spielregeln (28 S.) mit neuen Screens aus dem neuen Gerüst (Kopfleiste, Dock, Blätter); Texte angepasst: Ping-Countdown in der Kopfleiste (im letzten Viertel orange), Aufgaben im Dock/in der Aufgabenliste, Briefing erneut im Lagebericht unter „Lage“, Legende im Lagebericht statt Knopf ⓘ, „Ort nicht erreichbar?“ statt „Ort unpassend“. `dev/doku/screens.py` auf das Gerüst umgestellt, `ausschnitte.py` mit neuen Ausschnitten (Lobby aus `dev/design/ansicht.py lobby`), `dev/harness.py`: `DOKU=1` blendet das Testmodus-Schild aus. `spielregeln.pdf` neu gebaut. Standardwerte gegen `preOf(60)` geprüft (unverändert).
+
+## 20.12. – Neues Design live auf `main` (Manuels Fahrplan 20.12.: Intro abgenommen → PDF → großer Testlauf → main, alte Website als Sicherung)
+- Zweig `design` in `main` zusammengeführt (Konflikte: `index.html`/`CLAUDE.md` von `design`, dort ist der Hotfix 166 schon enthalten; CHANGELOG beide Seiten).
+- Vorher: `sh dev/check.sh` → ALLE TESTS OK; `sh dev/rules.sh` mit den am 19.12. gelieferten und hochgeladenen Regeln: alle festen Fälle wie erwartet, 500 Schreibvorgänge, 1 abgelehnt = Testaufbau (`lobby_feedback` legt die Lobby mit `startAt` an; in echt löscht `newRound` es).
+- **Sicherung der alten Version unter https://blowncover.app/alt/** (`alt/index.html` aus `main` feb0aff, Pfade auf die Wurzel, Einladungslinks auf /alt/?c=, noindex; Werkzeug `dev/design/backup_alt.py`). Nur im Browser; die App lädt immer die Hauptadresse. Gleiche Datenbank.
+- Vorschau `design/` entfernt. Die App braucht keine neue APK.

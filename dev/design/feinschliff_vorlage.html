@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blown Cover Feinschliff</title>
+<meta name="claude:search" content="Abhakliste für den Design-Feinschliff einer Handy-App: jeder Punkt mit Befund, Vorschlag und Bildausschnitten aus der App. Man kreuzt an, was umgesetzt werden soll, und kopiert die Auswahl als Nummernliste. Dunkle Oberfläche im Stil der App.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16191d;--pn:#1f2328;--pn2:#2a2f36;--ln:#ffffff14;--ink:#e8e6e1;--mut:#9aa0a8;--ac:#e5484d;--ok:#3fbf6a;--task:#7c6cff;--d:'Barlow Condensed',system-ui,sans-serif;--b:'Barlow',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--b);overflow-x:clip;padding-bottom:96px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:760px;margin:0 auto;padding:28px 16px}
+</style>
+</head>
+<body>
+<style>
+header h1{font:700 40px/1.05 var(--d);margin:0 0 10px}
+header p{color:var(--mut);margin:0 0 6px;max-width:62ch}
+.gl{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}.gl a{color:var(--ink);text-decoration:none;background:var(--pn);border:1px solid var(--ln);border-radius:999px;padding:8px 14px;font-weight:500}
+h2{font:700 28px/1.1 var(--d);margin:40px 0 4px;display:flex;flex-direction:column;gap:2px}h2 small{font:400 15px/1.4 var(--b);color:var(--mut)}
+article{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px;margin:14px 0}
+article.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.chk{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:44px}
+.chk input{width:24px;height:24px;accent-color:var(--ac);flex:none;margin:0}
+.chk .n{font:700 22px/1 var(--d);color:var(--mut);width:28px;flex:none}.chk b{font:600 18px/1.3 var(--b)}
+.bef{margin:8px 0 6px;color:var(--ink)}
+.vor{margin:0 0 12px;color:var(--mut)}.vor span{color:var(--ok);font-weight:600;margin-right:6px}
+.figs{display:grid;gap:12px}
+figure{margin:0;max-width:100%}figure img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid var(--ln)}
+figcaption{font-size:13px;color:var(--mut);margin-top:4px}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+<main>
+<header>
+<h1>Feinschliff: was soll weg?</h1>
+<p>{{N}} Punkte aus allen Bildschirmen der echten App. Kreuz an, was wirklich ein Problem ist. Nicht Angekreuztes bleibt, wie es ist.</p>
+<p>Unten „Auswahl kopieren“ und in den Chat einfügen, oder einfach die Nummern schreiben.</p>
+<nav class=gl><a href="#gA">Klare Fehler</a><a href="#gB">Uneinheitlich</a><a href="#gC">Geschmack</a></nav>
+</header>
+<!--ITEMS-->
+</main>
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;background:#101316f2;border-top:1px solid var(--ln);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar div{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.bar output{flex:1;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar output b{color:var(--ink)}
+.bar button{font:600 16px var(--b);background:var(--ac);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 18px;cursor:pointer}
+.bar button.ok{background:var(--ok)}
+</style>
+<div class=bar><div><output id=sel>Noch nichts angekreuzt</output><button id=cp type=button>Auswahl kopieren</button></div></div>
+<script>
+{
+const K='bc-feinschliff-1',box=[...document.querySelectorAll('.chk input')],out=document.getElementById('sel'),cp=document.getElementById('cp');
+let s=[];try{s=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+const txt=()=>{const on=box.filter(b=>b.checked).map(b=>b.dataset.n),all=box.map(b=>b.dataset.n);return on.length?`Feinschliff: ja ${on.join(', ')} · nein ${all.filter(n=>!on.includes(n)).join(', ')||'–'}`:''};
+const upd=()=>{const on=box.filter(b=>b.checked).map(b=>b.dataset.n);box.forEach(b=>b.closest('article').classList.toggle('on',b.checked));
+  out.innerHTML=on.length?`<b>${on.length} gewählt:</b> ${on.join(', ')}`:'Noch nichts angekreuzt';try{localStorage.setItem(K,JSON.stringify(on))}catch(e){}};
+box.forEach(b=>{b.checked=s.includes(b.dataset.n);b.addEventListener('change',upd)});upd();
+cp.addEventListener('click',async()=>{const t=txt()||'Feinschliff: nichts davon';try{await navigator.clipboard.writeText(t);cp.textContent='Kopiert';cp.classList.add('ok');setTimeout(()=>{cp.textContent='Auswahl kopieren';cp.classList.remove('ok')},1800)}catch(e){out.textContent=t}});
+addEventListener('claude:export',e=>e.detail.setRows('main',[...document.querySelectorAll('article')].map(a=>({Nr:a.dataset.n,Punkt:a.querySelector('.chk b').textContent,Befund:a.querySelector('.bef').textContent,Vorschlag:a.querySelector('.vor').textContent.replace('Vorschlag',''),Gewählt:a.querySelector('input').checked?'ja':'nein'}))));
+}
+</script>
+</body>
+</html>

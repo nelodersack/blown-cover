@@ -9,7 +9,7 @@ SETUP="""(()=>{__T['.info']={connected:true};notify();const T=Date.now(),b={lat:
              LOBX:{host:'u1',status:'lobby',c:b,s,players:pl(),cols:{0:'u1',1:'u2'}},
              OVRX:{host:'u1',status:'over',winner:'hider',startAt:T-4e6,c:b,s,players:pl(),cols:{0:'u1',1:'u2'}}};
   uid='u9';pos={lat:47.0702,lng:15.4402};lastFix=Date.now()})()"""
-TXT="document.getElementById('pb').innerText.replace(/\\n/g,' | ').slice(0,300)"
+TXT="__ui().innerText.replace(/\\n/g,' | ').slice(0,300)"
 
 # 1) Link auf ein laufendes Spiel → Einladung, dann Zuschauer
 with app(hash='?c=runx#test') as (pg,ev,errs):
@@ -21,7 +21,7 @@ with app(hash='?c=runx#test') as (pg,ev,errs):
     me=ev("JSON.stringify(__T.games.RUNX.players.u9)");print('me:',me)
     assert '"role":"spec"' in me and '"state":"spec"' in me and 'lat' not in me
     print('panel:',ev(TXT))
-    assert 'Du schaust zu' in ev(TXT)
+    assert 'Du schaust zu' in ev("$('dock').innerText")
     ev("write(true)");pg.wait_for_timeout(400)
     print('nach write lat?', ev("__T.games.RUNX.players.u9.lat"))
     assert ev("__T.games.RUNX.players.u9.lat")is None
@@ -40,11 +40,11 @@ with app(hash='?c=runx#test') as (pg,ev,errs):
 with app(hash='?c=OVRX#test') as (pg,ev,errs):
     ev(SETUP);ev("panel(1)");pg.wait_for_timeout(300)
     ev("jn()");pg.wait_for_timeout(1200)
-    print('over:',ev("document.getElementById('toast').innerText"),'| G?',ev("!!G"),'| start:',ev(TXT)[:80])
-    assert ev("!G") and 'geschlossen' in ev("document.getElementById('toast').innerText") and 'eingeladen' not in ev(TXT)
+    print('over:',ev("document.getElementById('hint').innerText"),'| G?',ev("!!G"),'| start:',ev(TXT)[:80])
+    assert ev("!G") and 'geschlossen' in ev("document.getElementById('hint').innerText") and 'eingeladen' not in ev(TXT)
     ev("document.getElementById('cd').value='ZZZZ';jn()");pg.wait_for_timeout(1200)
-    print('unbekannt:',ev("document.getElementById('toast').innerText"))
-    assert 'nicht gefunden' in ev("document.getElementById('toast').innerText")
+    print('unbekannt:',ev("document.getElementById('hint').innerText"))
+    assert 'nicht gefunden' in ev("document.getElementById('hint').innerText")
     ev("document.getElementById('cd').value='LOBX';jn()");pg.wait_for_timeout(1500)
     print('lobby:',ev("JSON.stringify(__T.games.LOBX.players.u9)"))
     assert '"role":"hider"' in ev("JSON.stringify(__T.games.LOBX.players.u9)")

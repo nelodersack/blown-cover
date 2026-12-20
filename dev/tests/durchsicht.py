@@ -28,29 +28,27 @@ for W,H in [(390,844),(360,640)]:
     # Ping nach Besetzung: 4/4 länger als 1/1, 2/4 in 60 Min genau 3:00
     assert ev("balCalc({dur:60},4,4,2,1).o.ping")>ev("balCalc({dur:60},1,1,2,1).o.ping") and ev("balCalc({dur:60},2,4,2,1).o.ping")==180
     z=ev("balCalc({dur:30,mode:'zombie'},1,5,2,1).o");assert (z['r0'],z['rMin'],z['ping'])==(650,400,110),z   # Zombie unverändert
-    # Kompass: an, aber vom Panel verdeckt -> unsichtbar; Panel eingeklappt -> sichtbar
-    ev("rotOn=true;nbPaint()");pg.wait_for_timeout(200)
-    assert ev("getComputedStyle(document.getElementById('nb')).visibility")=='hidden',ev("document.getElementById('nb').getBoundingClientRect().bottom+' '+document.getElementById('panel').getBoundingClientRect().top")
-    ev("document.getElementById('panel').classList.remove('m');document.getElementById('panel').classList.add('c');nbFit()");pg.wait_for_timeout(400);ev("nbFit()")
-    assert ev("getComputedStyle(document.getElementById('nb')).visibility")=='visible'
-    ev("document.getElementById('panel').classList.remove('c');document.getElementById('panel').classList.add('m');pMidSet()")
-    ev("tabGo('lt','set')");pg.wait_for_timeout(400)
-    t=ev("document.getElementById('pb').textContent");assert '✓ Ausgeglichen' in t and 'anpassen' not in t.split('Balancing')[1][:40],t[:300]   # Werte = Balancing für 2/4
-    ev("setPre(60)");pg.wait_for_timeout(400);assert ev("G.s.r0")==900 and ev("G.s.ping")==180 and ev("G.s.dur")==60
-    ev("__T.games.K7QF.players.u7={name:'Kim',role:'hider',state:'alive',j:7,col:6,lat:47.07,lng:15.44,ts:Date.now()};notify()");pg.wait_for_timeout(500)
-    t=ev("document.getElementById('pb').textContent");assert 'an 2 Hunter · 5 Hider anpassen' in t,t[:400]
-    assert ev("document.documentElement.scrollWidth<=innerWidth") and ev("(()=>{const v=document.querySelector('#pb .balw').getBoundingClientRect();return v.right<=innerWidth-8})()")
+    # Balancing automatisch (Design Phase 4): Chip „Ausgeglichen“; neue Besetzung → Werte passen sich selbst an (kein „anpassen“-Knopf mehr)
+    pg.wait_for_timeout(500);t=ev("__ui().textContent");assert 'Ausgeglichen' in t,t[:300]
+    ev("setPre(60)");pg.wait_for_timeout(600);assert ev("G.s.dur")==60 and ev("G.s.r0")==ev("balCalc(G.s,2,4,2,1).o.r0") and ev("G.s.ping")==180
+    ev("__T.games.K7QF.players.u7={name:'Kim',role:'hider',state:'alive',j:7,col:6,lat:47.07,lng:15.44,ts:Date.now()};notify()");pg.wait_for_timeout(900)
+    assert ev("G.s.r0")==ev("balCalc(G.s,2,5,2,1).o.r0") and ev("G.s.ping")==ev("balCalc(G.s,2,5,2,1).o.ping"),ev("[G.s.r0,G.s.ping]")
+    # von Hand geändert → bleibt, Chip zeigt „Angepasst“
+    ev("setS('ping',300,10,900)");pg.wait_for_timeout(500);ev("__T.games.K7QF.players.u8={name:'Ole',role:'hider',state:'alive',j:8,col:7,lat:47.07,lng:15.44,ts:Date.now()};notify()");pg.wait_for_timeout(900)
+    assert ev("G.s.ping")==300 and ev("G.s.r0")==ev("balCalc(G.s,2,6,2,1).o.r0") and 'Angepasst' in ev("__ui().textContent")
+    ev("balReset()");pg.wait_for_timeout(900);assert ev("G.s.ping")==ev("balCalc(G.s,2,6,2,1).o.ping") and 'Ausgeglichen' in ev("__ui().textContent")
+    assert ev("document.documentElement.scrollWidth<=innerWidth")
     pg.screenshot(path=OUT+'/durchsicht_lobby_%d.png'%W);pe(errs)
 
-# 2 Meldungen (Konzept B): neueste oben, gleiche nicht doppelt, höchstens drei
+# 2 Meldungen (Meldungssystem 19.12.): eine Hinweiszeile, die neueste ersetzt die vorige; Farbe nach Art; Dauerhinweis bleibt stehen
 with app(390,844) as (pg,ev,errs):
     game(ev,pg,'u2','running')
-    ev("document.getElementById('toast').innerHTML='';toast('Eins');toast('Zwei')");pg.wait_for_timeout(100)
-    assert ev("[...document.querySelectorAll('#toast .t')].map(e=>e.textContent)")==['Zwei','Eins']
-    ev("toast('Zwei')");assert ev("document.querySelectorAll('#toast .t').length")==2
-    ev("toast('Drei')");assert ev("[...document.querySelectorAll('#toast .t')].map(e=>e.textContent)")==['Drei','Zwei','Eins']
-    pg.screenshot(path=OUT+'/durchsicht_meldungen.png')
-    pg.wait_for_timeout(5000);assert ev("document.querySelectorAll('#toast .t').length")==0
+    ev("msg('info','Eins');msg('fang','Zwei')");pg.wait_for_timeout(100)
+    assert ev("$('hint').innerText")=='Zwei' and ev("$('hint').classList.contains('on')") and ev("$('hint').style.getPropertyValue('--hc')")=='#e5484d'
+    ev("msg('info','Nur Protokoll','p')");pg.wait_for_timeout(50);assert ev("$('hint').innerText")=='Zwei'
+    ev("G=null;hintPerm('GPS-Signal weg')");pg.screenshot(path=OUT+'/durchsicht_meldungen.png')
+    pg.wait_for_timeout(4500);assert ev("$('hint').innerText")=='GPS-Signal weg' and ev("$('hint').classList.contains('perm')")
+    ev("hintPerm(null)");pg.wait_for_timeout(100);assert not ev("$('hint').classList.contains('on')")
     pe(errs)
 
 # 3 Zombie: Grün und Texte
@@ -58,7 +56,7 @@ with app(390,844) as (pg,ev,errs):
     game(ev,pg,'u1','running','zombie',"g.players.u2.role='hunter';g.players.u2.zt=T-200000;g.players.u2.zb='u1';g.players.u2.zd=T-150000;")
     pg.wait_for_timeout(1300)
     assert ev("document.body.classList.contains('zm')&&document.body.classList.contains('zmh')")
-    t=ev("document.getElementById('pb').innerText+document.getElementById('hud').innerText");assert 'Hunter' not in t,t
+    t=ev("document.getElementById('dock').innerText+document.getElementById('top').innerText");assert 'Hunter' not in t,t
     assert ev("zx('Die Hunter merken nichts. 2 Hunter, 1 Hunter, Hunter-Radar, den Huntern, ein Hunter läuft')")=='Die Zombies merken nichts. 2 Zombies, 1 Zombie, Zombie-Radar, den Zombies, ein Zombie läuft'
     assert ev("getComputedStyle(document.querySelector('.mkw.mate svg polygon')).stroke")=='rgb(126, 224, 74)'
     ev("map.setView([47.0706,15.4404],18,{animate:false})");pg.wait_for_timeout(400);pg.screenshot(path=OUT+'/durchsicht_zombie.png');pe(errs)
