@@ -360,7 +360,7 @@ button.gb:active{transform:none;filter:none}button.gb .gci{transition:transform 
 .mkw.snap{opacity:.75}
 .rvn{display:flex;align-items:center;gap:5px;background:#1b1e22f0;border:1.5px solid var(--c);border-radius:999px;padding:3px 9px 3px 5px;font:600 11.5px var(--f-b);color:var(--fg);white-space:nowrap;box-shadow:0 2px 8px #0007;transform:translate(-50%,calc(-100% - 22px));width:max-content;animation:tin .18s cubic-bezier(.2,.8,.2,1)}
 .rvn .ic{width:13px;height:13px;color:var(--c);flex:none}
-#rvpill{position:fixed;top:calc(56px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:2100;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 120px);background:#1b1e22f0;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 8px;font:600 12.5px var(--f-b);color:var(--fg);pointer-events:none;opacity:0;transition:opacity .2s}
+#rvpill{position:fixed;top:calc(var(--topb,60px) + 8px);left:50%;transform:translateX(-50%);z-index:2100;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 120px);background:#1b1e22f0;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 8px;font:600 12.5px var(--f-b);color:var(--fg);pointer-events:none;opacity:0;transition:opacity .2s}
 #rvpill.on{opacity:1}#rvpill .ic{width:13px;height:13px;color:var(--c);flex:none}#rvpill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .leaflet-tooltip.rvbub{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:4px 9px;font:500 12.5px/1.3 var(--f-b);max-width:190px;width:max-content;white-space:normal;box-shadow:0 2px 10px #0006;pointer-events:none}
 .leaflet-tooltip.rvbub small{display:block;font-size:10.5px;color:var(--mut)}.leaflet-tooltip.rvbub.dm{border-style:dashed;border-color:var(--mut)}
@@ -2299,7 +2299,7 @@ function rvBwHTML(){const g=RV.f.game;return `<p class=sub>Was hat welche Seite 
 const RVSH={bw:['Blickwinkel','eye',()=>rvBwHTML()],an:['Ansicht','sliders',()=>rvAnHTML()],aw:['Statistik','star',()=>rvAwHTML()],fk:['Funk','chat',rvFkHTML],ev:['Ereignisse','list',rvEvHTML]};
 function rvSheet(k){if(!RV)return;if(k!=='an'&&rvWide()){RV.sd=k;rvSideSync(1);return}RV.sh=k;rvSheetSync(1)}
 function rvSheetSync(force){const k=RV&&RV.sh,e=$('rvs');if(!k){if(e)shClose(e);return}if(!force&&k==='fk'&&e)return;const d=RVSH[k];
-  shOpen({id:'rvs',t:d[0],ic:d[1],h:d[2](),cls:'lob'+(k==='an'?'':' full'),close:()=>{if(RV)RV.sh=null}});if(k==='fk'){const x=$('rvK');if(x)x._h=null;rvFunk(RV.t)}}
+  shOpen({id:'rvs',t:d[0],ic:d[1],h:d[2](),cls:'lob',close:()=>{if(RV)RV.sh=null}});if(k==='fk'){const x=$('rvK');if(x)x._h=null;rvFunk(RV.t)}}
 const rvWide=()=>innerWidth>=900;
 // PC/Beamer: Seitenleiste mit Reitern (Ehrungen · Funk · Ereignisse)
 function rvSideSync(force){let e=$('rvside');if(!RV||!rvWide()){if(e)e.innerHTML='';return}
@@ -3733,7 +3733,7 @@ function dockSync(){const e=$('dock');if(!e)return;let h='',cl='';const g=G,m=g&
     if(IN)h='';else if(RV){h=rvDock();cl='rvd'}else if(!G)h=dockStart();else if(g.status==='lobby'&&m)h=lobDock(g,g.host===uid,m)}
   document.body.classList.toggle('dk',!!h);const k=h.replace(/(<span data-cd="[^"]*" data-p="[^"]*">)[^<]*/g,'$1');   // Countdowns zählt cdTick, sie lösen kein Neuzeichnen aus
   if(e._h!==k){const keep={};e.querySelectorAll('input[id]').forEach(i=>{keep[i.id]=[i.value,document.activeElement===i]});   // Eingaben (Name, Code) überleben das Neuzeichnen
-    e._h=k;e.className=cl;anSwap(e,()=>{e.innerHTML=zx(h)},{keys:'.pv[data-p],.bn[aria-label],.chip[data-k]',enter:x=>x.classList.contains('pv')?'lob':'dkx',flash:'.chip[data-k]'});Object.entries(keep).forEach(([id,[v,f]])=>{const i=$(id);if(i&&i.type!=='hidden'){i.value=v;if(f)i.focus()}});if(RV)RV.cw=0}}
+    e._h=k;e.className=cl;anSwap(e,()=>{e.innerHTML=zx(h)},{keys:'.pv[data-p],.bn[aria-label],.chip[data-k]',enter:x=>x.classList.contains('pv')?'lob':'dkx',flash:'.chip[data-k]'});Object.entries(keep).forEach(([id,[v,f]])=>{const i=$(id);if(i&&i.type!=='hidden'){i.value=v;if(f)i.focus()}});if(RV){RV.cw=0;try{rvDraw()}catch(x){}}}}   /* Replay: Zeit und Spurlage sofort neu setzen (sonst nach Pause leer/verrutscht) */
 // Blätter zur Hauptaktion: Fang-Raster (wen hast du gefangen?) und Festsetzen-Wahl; offen, solange cand bzw. fsCand gesetzt sind
 function dkSheets(g){
   if(cand&&cand.length)shOpen({id:'fang',t:'Wen hast du gefangen?',ic:'catch',h:`<div class=cgr>`+cand.map(([k,p])=>{const pc=((g.catches||{})[k]||{}).status==='pending';

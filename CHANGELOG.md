@@ -378,3 +378,8 @@ Manuel hat das Intro abgenommen. Spielregeln (28 S.) mit neuen Screens aus dem n
 - Vorher: `sh dev/check.sh` → ALLE TESTS OK; `sh dev/rules.sh` mit den am 19.12. gelieferten und hochgeladenen Regeln: alle festen Fälle wie erwartet, 500 Schreibvorgänge, 1 abgelehnt = Testaufbau (`lobby_feedback` legt die Lobby mit `startAt` an; in echt löscht `newRound` es).
 - **Sicherung der alten Version unter https://blowncover.app/alt/** (`alt/index.html` aus `main` feb0aff, Pfade auf die Wurzel, Einladungslinks auf /alt/?c=, noindex; Werkzeug `dev/design/backup_alt.py`). Nur im Browser; die App lädt immer die Hauptadresse. Gleiche Datenbank.
 - Vorschau `design/` entfernt. Die App braucht keine neue APK.
+
+## 20.12. – Replay-Fixes (direkt auf `main`, Manuels Wort)
+- Blätter Blickwinkel, Funk, Statistik (und Ereignisse) am Handy nur so hoch wie ihr Inhalt (Klasse `full` entfällt in `rvSheetSync`); am PC weiter die Seitenleiste.
+- Pause: Zeit verschwand und die Detailspur sprang, weil das Dock neu gebaut wurde und erst das nächste Bild sie wieder setzte. `dockSync` ruft im Replay danach sofort `rvDraw()`.
+- Meldungs-Pille oben (`#rvpill`) sitzt unter der Kopfleiste (`--topb` + 8 px) statt sie zu überlappen.
