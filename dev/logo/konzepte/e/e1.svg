@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>E1 Piktogramm</title>
+<g fill="#000">
+ <!-- hinteres Bein -->
+ <path d="M112 176 L124 182 L104 222 L82 230 L78 222 L96 214 Z"/>
+ <!-- vorderes Bein -->
+ <path d="M126 178 L140 176 L162 220 L176 222 L176 230 L154 230 Z"/>
+ <!-- Mantel, Saum weht nach hinten (links) -->
+ <path d="M112 92 L142 94 Q152 100 152 116 L150 184 L108 186 Q84 192 58 186 Q80 176 92 158 L98 120 Q100 98 112 92 Z"/>
+ <!-- Kopf, nach hinten gedreht -->
+ <circle cx="124" cy="74" r="13"/>
+ <!-- Hut, Blick nach hinten: Krempe kippt nach links unten -->
+ <g transform="rotate(-12 124 62)">
+  <path d="M108 60 L111 36 Q122 29 130 34 Q138 29 146 36 L148 60 Z"/>
+  <path d="M90 54 L126 64 L162 54 L163 62 L126 73 L89 62 Z"/>
+ </g>
+</g>
+<!-- Akte, an die Brust geklammert -->
+<g transform="rotate(-14 150 122)">
+ <rect x="136" y="104" width="30" height="38" rx="2" fill="#e5484d"/>
+ <rect x="136" y="100" width="12" height="6" rx="1.5" fill="#e5484d"/>
+</g>
+<!-- Arm, umklammert die Akte -->
+<path fill="#000" d="M134 100 L146 106 L160 128 L152 134 L136 116 Z"/>
+<!-- Fußspur hinter ihm -->
+<g fill="#000">
+ <ellipse cx="62" cy="232" rx="6" ry="3.2"/><ellipse cx="44" cy="226" rx="5.4" ry="2.9"/>
+ <ellipse cx="28" cy="232" rx="4.8" ry="2.6"/><ellipse cx="14" cy="226" rx="4.2" ry="2.3"/>
+</g></svg>
