@@ -363,3 +363,8 @@ Manuel: 0b, 1, 5, 8 passen.
 - 8b: zusätzliche Aufnahme nah dran (Symbol ploppt, danach fährt der 40-m-Kreis aus).
 - 11 Spielstart: Briefing wurde während seiner Einblend-Skalierung (1,03) gemessen und schrumpfte am Ende sichtbar → `#bfd.anwait` ohne Animation; Kasten deckend (`anBg` ohne Alpha), sonst schien die Karte durch (Aufblitzen). Beim Schließen bleibt die Vorsprung-Kachel sichtbar; das Briefing gleitet auf sie und blendet in sie über.
 - 13 Ping-Kachel: ab 25 % Restzeit sofort deutlich orange (60 % Deckkraft), bis zum Ping voll; Schrift kippt bei 40 % des Verlaufs auf dunkel.
+
+## 20.12. – Übergänge, vierte Durchsicht (Zweig design)
+Manuel: 8b, 13 passen.
+- 6 Zone: rote Linie kroch am Ende (ease-out), während die gestrichelte schon sprang. Jetzt anfahren, dann gleichmäßig bis an die gestrichelte (`zNow`); sie springt genau beim Anstoßen.
+- 11 Spielstart: Briefing blitzte nach dem Ankommen auf (Einblend-Animation `ovin` startete beim Entfernen der Sperrklasse neu) → bleibende Klasse `anno`.
