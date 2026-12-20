@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>D1 Spur im Blick</title>
+<g fill="#000">
+<path d="M84 194 L97 194 L98 236 L84 236 Z M104 194 L117 194 L121 236 L107 236 Z"/>
+<path d="M86 98 L118 98 Q128 104 128 122 L126 198 L80 198 L76 168 Q58 176 30 170 Q52 158 62 138 Q54 132 40 128 Q66 120 72 108 Q78 100 86 98 Z"/>
+<circle cx="106" cy="84" r="13"/>
+<g transform="rotate(8 104 72)"><path d="M88 70 L91 44 Q102 37 110 42 Q118 37 126 44 L129 70 Z"/><path fill="#e5484d" d="M89 61 L128 61 L129 70 L88 70 Z"/><path d="M72 64 L108 74 L144 64 L145 72 L108 83 L71 72 Z"/></g></g>
+<g fill="#000"><g transform="translate(152 232) rotate(-18) scale(1.05)"><ellipse cx="6" cy="2" rx="6.5" ry="3.6"/><ellipse cx="-6" cy="2" rx="3.6" ry="3"/></g><g transform="translate(172 224) rotate(-18) scale(0.95)"><ellipse cx="6" cy="-2" rx="6.5" ry="3.6"/><ellipse cx="-6" cy="-2" rx="3.6" ry="3"/></g><g transform="translate(190 228) rotate(-18) scale(0.85)"><ellipse cx="6" cy="2" rx="6.5" ry="3.6"/><ellipse cx="-6" cy="2" rx="3.6" ry="3"/></g><g transform="translate(206 220) rotate(-18) scale(0.76)"><ellipse cx="6" cy="-2" rx="6.5" ry="3.6"/><ellipse cx="-6" cy="-2" rx="3.6" ry="3"/></g><g transform="translate(220 224) rotate(-18) scale(0.67)"><ellipse cx="6" cy="2" rx="6.5" ry="3.6"/><ellipse cx="-6" cy="2" rx="3.6" ry="3"/></g><g transform="translate(232 217) rotate(-18) scale(0.58)"><ellipse cx="6" cy="-2" rx="6.5" ry="3.6"/><ellipse cx="-6" cy="-2" rx="3.6" ry="3"/></g></g></svg>

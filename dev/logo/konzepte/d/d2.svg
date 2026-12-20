@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>D2 Unterwegs mit Handy</title>
+<g fill="#000">
+<path d="M104 190 L118 190 L150 232 L164 232 L164 240 L140 240 L108 202 Z"/>
+<path d="M98 192 L112 196 L94 226 L70 238 L64 230 L84 220 Z"/>
+<path d="M104 98 L136 98 Q146 104 146 122 L136 196 L96 196 L92 170 Q70 180 38 172 Q62 160 72 140 Q62 134 48 130 Q76 122 86 108 Q92 100 104 98 Z"/>
+<path d="M132 108 L160 128 L152 136 L126 120 Z"/>
+<rect x="154" y="116" width="12" height="20" rx="2" transform="rotate(-20 160 126)"/>
+<rect fill="#e5484d" x="156" y="118" width="8" height="14" rx="1" transform="rotate(-20 160 126)"/>
+<circle cx="124" cy="84" r="13"/>
+<g transform="translate(18 0) rotate(4 104 72)"><path d="M88 70 L91 44 Q102 37 110 42 Q118 37 126 44 L129 70 Z"/><path fill="#e5484d" d="M89 61 L128 61 L129 70 L88 70 Z"/><path d="M72 64 L108 74 L144 64 L145 72 L108 83 L71 72 Z"/></g></g></svg>
