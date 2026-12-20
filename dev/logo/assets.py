@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Erzeugt die fertigen Logo-Dateien für Website/App (Manuels Wahl 20.12.):
 #   logo/gestapelt-dunkel.svg, logo/gestapelt-hell.svg (BLOWN / COVER, Agent exakt in Schriftzughöhe, Spur unter COVER)
-#   logo/kopfleiste.svg (nur Schriftzug nebeneinander, für die dunkle Leiste; Manuel 20.12.)
+#   logo/kopfleiste.svg (K1: Schriftzug nebeneinander, Kopf mit Hutkrempe blass dahinter; Manuel 20.12.)
 #   logo/symbol-rot.svg (App), logo/symbol-dunkel.svg (Browser-Tab)
 #   PNG: favicon.png (dunkel), apple-touch-icon.png, icon-192.png, icon-512.png, icon-maskable-512.png (rot)
 # Aufruf aus der Repo-Wurzel: python3 dev/logo/assets.py
@@ -17,12 +17,12 @@ def w(n, s): open(os.path.join(O, n), 'w').write(s); return os.path.join(O, n)
 w('gestapelt-dunkel.svg', nobg(B.stacked(0, True, exakt=True)))
 w('gestapelt-hell.svg', nobg(B.stacked(0, False, exakt=True)))
 # Kopfleiste: Leiste weglassen, Schatten etwas heller als die Leiste (#1e2125), Ausblendung zum Schriftzug hin bleibt
-k = K.leiste('nur')
+k = K.leiste('k1')
 k = k.replace('<rect width="370" height="52" rx="14" fill="#1e2125"/>', '')
 m = re.search(r'<g clip-path="url\(#bar\)">(.*)</g></svg>', k, re.S)
 body = m.group(1)
 # Breite: Ende des Schattens bestimmen (Schriftzug + Kopf), Höhe 52
-k2 = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 52" width="210" height="52">{body}</svg>\n'
+k2 = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 52" width="250" height="52">{body}</svg>\n'
 w('kopfleiste.svg', k2)
 def sym(bg, col, akte, rx):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">' + (f'<defs><clipPath id="k"><rect width="256" height="256" rx="{rx}"/></clipPath></defs><g clip-path="url(#k)">' if rx else '<g>') +
