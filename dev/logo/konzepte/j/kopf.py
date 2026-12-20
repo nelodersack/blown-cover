@@ -27,10 +27,14 @@ def leiste(variante):
         body = band(end - 66, 0, 52, FG, .13, RED) + w
     elif variante == 'k2':   # Schatten rechts neben dem Schriftzug (etwas heller als die Leiste), Auge rot
         body = w + band(end - 20, 0, 52, '#34393f', 1, RED)
+    elif variante == 'k2a':  # wie K2, Auge = Aussparung (Leistenfarbe)
+        body = w + band(end - 20, 0, 52, '#34393f', 1, None)
+    elif variante == 'k2b':  # wie K2, Auge hell
+        body = w + band(end - 20, 0, 52, '#34393f', 1, FG)
     else:                    # k3: rechts, leicht transparent hell, überlappt das R, Auge rot
         body = w + band(end - 40, 0, 52, FG, .26, RED)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {Hh}" width="{W*3}" height="{Hh*3}">'
             f'<defs><clipPath id="bar"><rect width="{W}" height="{Hh}" rx="14"/></clipPath></defs><rect width="{W}" height="{Hh}" rx="14" fill="{BAR}"/><g clip-path="url(#bar)">{body}</g></svg>\n')
-for k in ['k1', 'k2', 'k3']:
+for k in ['k1', 'k2', 'k3', 'k2a', 'k2b']:
     open(os.path.join(H, f'kopfleiste-{k}.svg'), 'w').write(leiste(k))
     subprocess.run(['rsvg-convert', '-o', f'/tmp/f1/kopf-{k}.png', os.path.join(H, f'kopfleiste-{k}.svg')])
