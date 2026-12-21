@@ -15,7 +15,7 @@ function rpInit(){const k='rp_'+code+'_'+(G.rn||0);if(RP&&RP.k===k)return;
   if(rpRef){rpRef.off();rpRef=null}
   RP=o&&o.k===k?o:{k,own:[],seen:{},log:[],snap:null,got:{}};RP.got=RP.got||{};RP.log=RP.log||[];RP.mk=RP.mk||[];RP.gf=RP.gf||{};RP.cs=RP.cs||{};RP.prev=null;RP.up=0;
   try{for(let i=LS.length-1;i>=0;i--){const q=LS.key(i);if(q&&q.indexOf('rp_')===0&&q!==k)LS.removeItem(q)}}catch(e){}}
-function rpSave(){if(RP)try{LS[RP.k]=JSON.stringify({k:RP.k,own:RP.own,seen:RP.seen,log:RP.log,snap:RP.snap,got:RP.got,mk:RP.mk,gf:RP.gf,cs:RP.cs,of:RP.of||null})}catch(e){}}
+function rpKeep(){if(RP)try{LS[RP.k]=JSON.stringify({k:RP.k,own:RP.own,seen:RP.seen,log:RP.log,snap:RP.snap,got:RP.got,mk:RP.mk,gf:RP.gf,cs:RP.cs,of:RP.of||null})}catch(e){}}
 function rpOwn(){if(!G||G.status!=='running'||!rpOn(G)||!pos||((G.players||{})[uid]||{}).role==='spec')return;rpInit();const t=now(),o=RP.own,l=o[o.length-1];if(l&&t-l[0]<4000)return;
   o.push([t,+pos.lat.toFixed(5),+pos.lng.toFixed(5),typeof gAcc==='number'?Math.round(gAcc):null])}
 // Spielzustand protokollieren: nur geänderte Werte der relevanten Pfade
@@ -27,8 +27,8 @@ function rpSnap(g){const pl={},tc=bty(g)?tmCols(g):null;Object.entries(g.players
 function rpData(){const g=G;if(!g||!rpOn(g)){if(rpRef&&(!g||g.status!=='over')){rpRef.off();rpRef=null}return}
   if(g.status==='running'){rpInit();rpLog(g);
     Object.entries(g.players||{}).forEach(([k,p])=>{if(k===uid||p.lat==null||!p.ts)return;const a=RP.seen[k]||(RP.seen[k]=[]),l=a[a.length-1];if(!l||p.ts-l[0]>=3000)a.push([p.ts,+(+p.lat).toFixed(5),+(+p.lng).toFixed(5)])});
-    const t=Date.now();if(t-rpT>15000){rpT=t;rpSave()}}
-  else if(g.status==='over'){rpInit();if(!RP.snap){rpLog(g);RP.snap=rpSnap(g);rpSave()}rpUp();rpListen()}
+    const t=Date.now();if(t-rpT>15000){rpT=t;rpKeep()}}
+  else if(g.status==='over'){rpInit();if(!RP.snap){rpLog(g);RP.snap=rpSnap(g);rpKeep()}rpUp();rpListen()}
   else if(rpRef){rpRef.off();rpRef=null}}
 // Funk fürs Replay: eigener Teamkanal (Kopfgeld t<n>, sonst hunter/hider) und die Kartenmarker, die dieser Spieler gesehen hat.
 // Wird mit dem eigenen Weg hochgeladen (rp/<code>/<uid>, nach Rundenende für alle Spieler lesbar); im Spiel bleibt beides geschützt.
@@ -50,7 +50,7 @@ async function rpUp(){if(!RP||RP.up||!code)return;RP.up=1;const o=RP.own,t0=o.le
   db.ref('rp/'+code+'/'+uid).set(s).catch(()=>{RP.up=0;setTimeout(()=>{if(G&&G.status==='over')rpUp()},5000)})}
 function rpListen(){if(rpRef)return;rpRef=db.ref('rp/'+code);
   rpRef.on('value',s=>{const v=s.val()||{};for(const k in v){try{const o=JSON.parse(v[k]);RP.got[k]=o.tr.map(x=>[o.t0+x[0]*1000,x[1]/1e5,x[2]/1e5,x[3]]);if(o.cs||o.mk)RP.gf[k]={cs:o.cs||{},mk:o.mk||[]}}catch(e){}}
-    rpSave();if(G&&G.status==='over')resSync(G)},()=>{})}
+    rpKeep();if(G&&G.status==='over')resSync(G)},()=>{})}
 function rpNeed(){const S=RP.snap;return Object.keys(S.players).filter(k=>!S.players[k].lf)}
 function rpBuild(){const S=RP.snap,ids=Object.keys(S.players).sort((a,b)=>(S.players[a].j||0)-(S.players[b].j||0)),id={};ids.forEach((k,i)=>id[k]='p'+(i+1));
   const mp=x=>typeof x==='string'&&id[x]?id[x]:x,mpP=p=>p.split('/').map(mp).join('/');
