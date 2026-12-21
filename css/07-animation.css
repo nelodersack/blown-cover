@@ -1,0 +1,56 @@
+/* §CSS-ANIMATION (Übergänge, siehe §ANIMATION) */
+.sgg{position:absolute;z-index:0;pointer-events:none}
+.seg>button,.pre>button,.tiles>*,.tabs>button,.tabs2>button,.vw>button,.blf>button,.rvtab>button{transform:none!important;filter:none!important}   /* kein Nachwackeln nach dem Gleiten */
+.seg>button,.pre>button,.tiles>button,.tabs>button,.tabs2>button,.vw>button,.blf>button,.rvtab>button{position:relative;z-index:1}
+body .sgw.sgw.on,body .sgw.sgw[aria-selected=true]{background:transparent!important;box-shadow:none!important}
+.anfd{animation:anFd .22s ease}
+@keyframes anFd{from{opacity:.35}to{opacity:1}}
+body.an-lob .pv.anin,body.an-dkx .bn.anin{animation:anIn .32s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes anIn{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.anout.anout{animation:anOut .22s cubic-bezier(.2,.6,.35,1) forwards!important}   /* Abbild schrumpft sofort weg (nie die Kommen-Animation erben) */
+@keyframes anOut{to{transform:scale(.4);opacity:0}}
+body.an-val .chip.anfl{animation:anFl 1.1s ease-out}
+@keyframes anFl{0%,30%{box-shadow:inset 0 0 0 1.5px #c9c6c0;background:var(--sel)}100%{box-shadow:inset 0 0 0 1.5px transparent}}
+.mkw.anrp::before{content:'';position:absolute;left:0;top:0;width:36px;height:36px;margin:0;box-sizing:border-box;border-radius:50%;border:2.5px solid var(--ping);transform-origin:50% 50%;animation:anRp 1.3s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--ad,0ms);pointer-events:none}
+@keyframes anRp{from{transform:scale(.45);opacity:1}to{transform:scale(2.3);opacity:0}}
+.mkw.anpop>*{transform-origin:50% 50%;animation:anPop .75s cubic-bezier(.3,.7,.3,1) both;animation-delay:var(--ad,0ms)}
+@keyframes anPop{0%{transform:scale(0);opacity:0}50%{transform:scale(1.5);opacity:1}75%{transform:scale(.88)}100%{transform:none;opacity:1}}
+path.antc{transform-box:fill-box;transform-origin:center;animation:anGrow .5s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--ad,0ms) + 700ms)}   /* Kreis fährt erst nach dem Ploppen des Symbols aus, ohne Federn */
+@keyframes anGrow{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+#full.anst>*{transition:opacity .24s ease;opacity:0}
+#bfd.anno{animation:none!important}#bfd.anwait>*{visibility:hidden}   /* ohne Einblend-Skalierung messen (sonst schrumpfte die Karte am Ende um 3 %) */#bfd.anshow>*>*{animation:anFdIn .3s ease both}@keyframes anFdIn{from{opacity:0}}
+.anmo{position:fixed;pointer-events:none;box-shadow:0 12px 40px #0006}
+body.antl #top .bar{opacity:0!important}body.antls #top .bar>*{animation:anFdIn .25s ease}#bfd>*{transition:opacity .2s}
+.anbf{position:fixed;inset:0;z-index:2400;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none;background:#000b}.anbf>:not(.anmo){position:relative;z-index:1;background:transparent!important;border-color:transparent!important;box-shadow:none!important}.anbf>:not(.anmo)>*{opacity:0;transition:opacity .26s ease}
+#resb.anres .sb>div{animation:anIn .4s cubic-bezier(.3,1.5,.5,1) both}
+#resb.anres .sb>div:nth-child(2){animation-delay:.08s}#resb.anres .sb>div:nth-child(3){animation-delay:.16s}#resb.anres .sb>div:nth-child(4){animation-delay:.24s}#resb.anres .sb>div:nth-child(5){animation-delay:.32s}#resb.anres .sb>div:nth-child(n+6){animation-delay:.4s}
+#chm .m.anin{animation:anMsg .26s cubic-bezier(.2,.8,.2,1) both}
+@keyframes anMsg{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+body:not(.an-hot) #top .bar .c,body:not(.an-hot) #hud .bar .c{transition-property:flex-grow,padding,opacity,border-color}
+@media (prefers-reduced-motion:reduce){.sgg,.anfd,.anin,.anout,.anfl,.anrp::before,.anpop>*,path.antc,#resb.anres .sb>div,#chm .m.anin{animation:none!important;transition:none!important}}
+#inbx{position:fixed;left:16px;right:16px;top:calc(108px + env(safe-area-inset-top,0px));z-index:1150;display:none;justify-items:center;pointer-events:none}#inbx.on{display:grid}
+#inbx>div{pointer-events:auto;width:100%;max-width:340px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;box-shadow:0 10px 30px #0008;animation:inUp .25s cubic-bezier(.2,.8,.2,1)}
+#inbx .hd{font:700 19px/1.15 var(--f-d)}#inbx .cgr button{pointer-events:none}#inbx button.cgt.on{border-color:var(--fg)!important;background:#33383f!important}
+#inbx .fa{border-color:#e5484d88;box-shadow:0 0 0 6px #e5484d22,0 10px 30px #0008;justify-items:center;text-align:center}
+#inbx .fe{font:700 12px var(--f-b);letter-spacing:.12em;color:var(--danger)}#inbx .ft{font-size:18px;font-weight:700;line-height:1.25}#inbx .fs{font-size:13px;color:var(--mut)}
+#inbx .fr{width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--danger) 0 var(--p,100%),#ffffff14 var(--p,100%) 100%);display:grid;place-items:center}#inbx .fr>div{width:62px;height:62px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font:700 24px var(--f-m)}
+#inbx .row{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}#inbx .row button{margin:0}#inbx button.fy{background:var(--danger);color:#fff}
+#inbx .bw{display:grid;grid-template-columns:1fr 1fr;gap:8px}#inbx .bw>div{display:grid;justify-items:center;gap:6px;padding:12px 6px;border:1px solid var(--line);border-radius:10px;text-align:center;font:600 14px var(--f-b);transition:border-color .2s,background .2s}
+#inbx .bw>div .ic{width:24px;height:24px;color:#4fb3f0}#inbx .bw>div small{font:400 12px/1.3 var(--f-b)}#inbx .bw>div.on{border-color:#4fb3f0;background:#4fb3f01a}
+#inbx .res{justify-items:stretch}#inbx .res h2{text-align:center;font-size:28px}#inbx .res .rp{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center}#inbx .res .rp .av{width:28px;height:28px;font-size:13px}#inbx .res .ok{color:var(--ok)}#inbx .res .bad{color:var(--danger)}
+#inbx .wt{display:flex;gap:10px;align-items:center;justify-content:center;color:var(--mut);font:500 14px var(--f-b)}#inbx .wt i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--fg);animation:inSp .8s linear infinite}
+.leaflet-tooltip.intt{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:2px 8px;font:600 12px/1.35 var(--f-b);box-shadow:0 2px 8px #0006;white-space:nowrap}
+.leaflet-tooltip.intt::before{display:none}
+.mkw.ghost{opacity:.4}.mkw.pingS{opacity:.45}.mkw.pingS svg{filter:none}.mkw.ghost svg{filter:none}
+.inm.ping svg,.inm.pingme svg,.inm.xping svg,.inm.catch svg,.inm.imm svg{animation:inPop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes inPop{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}@keyframes inUp{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}@keyframes inSp{to{transform:rotate(360deg)}}
+#intro .inbody{display:grid;gap:12px;animation:inFd .22s ease-out}@keyframes inFd{from{opacity:0;transform:translateX(var(--dx,0))}to{opacity:1;transform:none}}
+/* Startbildschirm auf kurzen Bildschirmen (Handy-Browser, Manuel 23.11.): kleineres Logo, engere Abstände, damit mehr Karte bleibt */
+@media (max-height:800px){#pb:has(>.logo2){gap:8px}#pb>.logo2{gap:12px;margin-top:0}#pb>.logo2 svg{width:42px;height:42px}#pb>.logo2 .logo{font-size:34px}
+#pb:has(>.logo2)>p.mut{font-size:14px!important;line-height:1.35!important}#pb:has(>.logo2) .slb{margin:4px 0 -4px}
+#pb:has(>.logo2) input,#pb:has(>.logo2) button:not(.slink){min-height:44px;margin-top:0;margin-bottom:0}#pb:has(>.logo2) .slink{min-height:32px!important}}
+/* Browser mit Leisten (kurzer Bildschirm): Karte kompakter, damit die Szene sichtbar bleibt (Manuel 23.11.) */
+@media (max-height:800px){#intro{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));gap:8px}#intro .insc{margin:0 -14px;padding:0 14px}#intro .inbody{gap:8px}
+#intro h2{font-size:24px}#intro .ink{font-size:12px;margin-bottom:-6px}#intro .inp{font-size:14px;line-height:1.4;min-height:0}
+#intro button.inact,#intro .infoot button,#intro .seg button{min-height:40px;padding-top:6px;padding-bottom:6px}#intro .ink{display:none}#intro .inq{width:30px!important;height:30px}#intro .inpr{margin-bottom:-2px}#intro .inl>div{padding:7px 0;font-size:13.5px}#intro .tabs2 button{font-size:14px!important}}
+@media (prefers-reduced-motion:reduce){#intro .inbody,#inbx>div,.inm svg{animation:none!important}}

@@ -1,0 +1,119 @@
+// §ZONE-AUFGABEN-RECHNUNG rs, Rad, zoneSeq, taskRad, md, Dead-Drop-Plan (ddPlan), Boni-Inventar (hb*, myTk, myItems), Aufgabenorte (ovPts, randPts, mkPts)
+const rs=g=>g.startAt+g.s.head*6e4;
+const sstp=s=>s.step||50;
+const Rad=(g,t)=>!g.startAt?g.s.r0:Math.max(g.s.rMin,g.s.r0-sstp(g.s)*Math.max(0,Math.floor((t-rs(g))/(g.s.shrink*6e4))));
+const AR='<svg width=24 height=14 viewBox="0 0 24 14" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d="M1 7h9M7 4l3 3-3 3M23 7h-9M17 4l-3 3 3 3"/></svg>';
+const fmt=ms=>{ms=Math.max(0,Math.ceil(ms/1000));return Math.floor(ms/60)+':'+String(ms%60).padStart(2,'0')};
+// <helpers>
+const RadS=(s,el)=>Math.max(s.rMin,s.r0-sstp(s)*Math.max(0,Math.floor(el/(s.shrink*6e4))));
+const zsStep=(s,el)=>el<0?0:Math.floor(el/(s.shrink*6e4)); // Schrumpfstufe nach el ms seit Headstart-Ende
+const zsTimes=(s,R0,end)=>{const a=[];for(let k=1;R0+k*s.shrink*6e4<end;k++){const t=R0+k*s.shrink*6e4,r=RadS(s,k*s.shrink*6e4);if(r>=RadS(s,(k-1)*s.shrink*6e4))break;a.push([t,Math.round(r)])}return a};
+const zoneSeq=s=>{const a=[s.r0],st=Math.max(1,sstp(s));let r=s.r0;while(r>s.rMin&&a.length<500){r=Math.max(s.rMin,r-st);a.push(r)}return a};
+const taskRad=s=>s.taskR>0?s.taskR:zoneSeq(s)[Math.max(0,zoneSeq(s).length-3)];
+const md=g=>g.s.mode||'survive';
+// Zombie-Modus (Konzept KONZEPT_Zombie V2): gefangene Hider werden zu Huntern („Zombies“); intern bleibt die Rolle 'hunter'
+const zmb=g=>!!(g&&g.s)&&md(g)==='zombie',HN=g=>zmb(g)?'Zombie':'Hunter',HNP=g=>zmb(g)?'Zombies':'Hunter';
+// Zombie-Modus: übrige „Hunter“-Texte (Boni-Namen, Erklärungen, Legende) als „Zombie(s)“ zeigen. Mehrzahl nach Artikel/Zahl oder vor einem Verb auf -en.
+// Wird an den Ausgabestellen angewendet (Panel, Anzeige, Meldungen, Fenster, Legende, Karten-Popups), nicht an den Texten selbst.
+const zx=h=>!zmb(G)||typeof h!=='string'||h.indexOf('Hunter')<0?h:h.replace(/Huntern/g,'Zombies').replace(/Hunter-/g,'Zombie-').replace(/\b1 Hunter\b/g,'1 Zombie')
+  .replace(/\b((?:[Dd]ie|[Aa]lle[rn]?|[Bb]eide|[Kk]eine|[Vv]iele|\d+) )Hunter\b/g,'$1Zombies').replace(/>Hunter</g,'>Zombies<').replace(/\bHunter(?= [a-zäöü]+en\b)/g,'Zombies').replace(/Hunter/g,'Zombie');
+const isDd=id=>/^d[1-9]$/.test(id),isMt=id=>/^m[1-9]$/.test(id);
+const bonOn=g=>md(g)!=='mission'||g.s.bon!==false;
+const missionOk=g=>md(g)!=='mission'||Object.entries(g.tasks||{}).every(([id,k])=>!(isDd(id)||isMt(id))||k.fin||k.pick||k.ex);
+// Fällt ein Partner aus, übernimmt zuerst ein freier Hider ohne Aufgabe. Erst wenn keiner frei ist: mit Schalter s.tsol (solo) macht der andere allein weiter (alle Modi);
+// wurde der Partner gefangen, erfahren die Hunter dann den Ort (cmp). Wird der Ableger eines abgelegten, noch nicht abgeholten Dead Drops gefangen, ist der Ort ebenfalls verraten.
+function ddPlan(T,pl,mission,t,solo){const out={};if(!T)return out;const cg=u=>!!solo&&!!pl[u]&&(pl[u].state==='caught'||!!pl[u].zt),so=mission||solo;
+  const ids=Object.keys(T).filter(i=>isDd(i)||isMt(i)).sort();if(!ids.length)return out;
+  const gone=u=>!!pl[u]&&(pl[u].state!=='alive'||pl[u].role!=='hider'),used=new Set();
+  ids.forEach(i=>{used.add(T[i].a);used.add(T[i].b)});
+  const free=Object.entries(pl).filter(([u,p])=>p.role==='hider'&&p.state==='alive'&&!used.has(u)).map(e=>e[0]).sort();
+  ids.forEach(i=>{const k=T[i];if(k.fin||k.pick||k.ex)return;const u={};
+    if(k.sol){if(gone(k.sol))u.ex=true}
+    else if(isMt(i)){const nA=gone(k.a),nB=gone(k.b);
+      if(nA&&nB){if(free.length>=2){u.a=free.shift();u.b=free.shift();u.p=null}else u.ex=true}
+      else if(nA){if(free.length){u.a=free.shift();u.p=null}else if(cg(k.a)){u.sol=k.b;u.cmp=true}else if(so)u.sol=k.b;else u.ex=true}
+      else if(nB){if(free.length){u.b=free.shift();u.p=null}else if(cg(k.b)){u.sol=k.a;u.cmp=true}else if(so)u.sol=k.a;else u.ex=true}}
+    else{const nA=gone(k.a)&&!k.dep,nB=gone(k.b)&&!k.pick;
+      if(nA&&nB){if(free.length>=2){u.a=free.shift();u.b=free.shift()}else u.ex=true}
+      else if(nA){if(free.length)u.a=free.shift();else if(cg(k.a)){u.sol=k.b;u.cmp=true}else if(so)u.sol=k.b;else u.ex=true}
+      else if(nB){if(free.length)u.b=free.shift();else if(k.dep)u.fin=t;else if(cg(k.b)){u.sol=k.a;u.cmp=true}else if(so)u.sol=k.a;else u.ex=true}
+      else if(k.dep&&!k.cmp&&cg(k.a))u.cmp=true}
+    if(Object.keys(u).length)out[i]=u});
+  return out}
+const hbOn=g=>g.s.hbOn!==false,HBK={live:'Live-Standort',ping:'Extra-Ping',bm:'Hider-Radar'};
+// Warum ein Hider gerade nicht ortbar ist: 'imm' Schutz, 'hk' hackt, 'old' kein aktuelles Signal (> 30 s), sonst null
+const locWhy=(p,t,u)=>!p||p.state!=='alive'||!p.lat?'old':(p.immUntil||0)>t?'imm':(u&&hkAct(G,u))?'hk':t-p.ts>=30000?'old':null;
+const locMsg=(p,t,u)=>{const n=(p&&p.name)||'Dieser Hider',w=locWhy(p,t,u);return w==='imm'?n+' ist gerade geschützt':w==='hk'?n+' hackt gerade und ist geschützt':n+' hat gerade kein Signal'+(p&&p.ts?' (letzter Standort vor '+fmt(t-p.ts)+')':'')};
+const locatable=(p,t,u)=>!!p&&p.state==='alive'&&!!p.lat&&t-p.ts<30000&&!((p.immUntil||0)>t)&&!(u&&hkAct(G,u));
+const hbMine=(g,u=uid)=>(g.hb&&g.hb[u])||{};
+const hbItems=(g,u=uid)=>Object.entries(hbMine(g,u)).filter(([id,i])=>i.k!=='x'&&!i.u&&!i.d);
+function hbTokens(g,t){const o=[],R0=rs(g),mine=hbMine(g);
+  Object.entries(g.catches||{}).forEach(([h,c])=>{const q=P()[h];if(c.hunter===uid&&c.status==='done'&&q&&(q.state==='caught'||q.zt)&&!mine[h])o.push({id:h,base:c.t,lbl:'Fang: '+esc(q.name)})});
+  if((g.s.hbT||0)>0&&t>=R0+g.s.hbT*6e4&&!mine.time&&!(zmb(g)&&zEarly(g)&&(P()[uid]||{}).zt>R0+g.s.hbT*6e4))o.push({id:'time',base:R0+g.s.hbT*6e4,lbl:'Zeitbonus'});
+  return o}
+function myTk(g,t){const T=g.tasks||{},o=[];['sh','ev'].forEach(id=>{if(tv(g,id,t))o.push(id)});
+  Object.keys(T).filter(i=>isDd(i)||isMt(i)).sort().forEach(id=>{const k=T[id];if(t<k.t0)return;
+    if(k.a!==uid&&k.b!==uid)return;o.push(id+(k.a===uid?'a':'b'));
+    if(k.ex)o.push(id+'x');else if(k.sol===uid)o.push(id+'s');
+    if(k.cmp&&!k.ex&&!k.fin&&!k.pick&&(k.sol===uid||(!k.sol&&k.b===uid)))o.push(id+'c')});
+  return o}
+// Verratene Aufgabenorte (für Hunter): Partner gefangen, Aufgabe noch offen
+const cmpIds=(g,t)=>Object.keys(g.tasks||{}).filter(i=>(isDd(i)||isMt(i))&&g.tasks[i].cmp&&g.tasks[i].loc&&t>=g.tasks[i].t0&&!g.tasks[i].fin&&!g.tasks[i].ex&&!g.tasks[i].pick).sort();
+let lastCT=null;
+const tkMsg=x=>/c$/.test(x)?(x[0]==='m'?'Meeting':'Dead Drop')+' kompromittiert: Die '+HNP(G)+' kennen jetzt den Ort':x==='sh'?'Neue Aufgabe: Safehouse':x==='ev'?'Evakuierung: Erreiche den Zielort!':/x$/.test(x)?(x[0]==='m'?'Meeting':'Dead Drop')+' verfallen: kein Partner':/s$/.test(x)?(x[0]==='m'?'Meeting':'Dead Drop')+': Du musst allein ran':'Neue Aufgabe: '+(x[0]==='m'?'Meeting':'Dead Drop');
+const tv=(g,id,t)=>{const k=g.tasks&&g.tasks[id];return !!k&&t>=k.t0};
+const rankOf=(inn,u)=>{const a=Object.entries(inn||{}).sort((x,y)=>x[1].t-y[1].t||(x[0]<y[0]?-1:1));return a.findIndex(e=>e[0]===u)+1};
+// Radar (Konzept: claude/KONZEPT_Bewegungsmelder.md): Radius/Dauer (0 = auto), Dead-Drop-Verteilung per Hash aus code+rn+id (alle Geräte gleich, ohne DB)
+const sbV=s=>s.sbT>0?s.sbT:60; // Satellitenbild-Dauer in s
+const bmRv=s=>s.bmR>0?s.bmR:Math.max(40,Math.round(.2*(s.r0||500)/5)*5),bmTv=s=>s.bmT>0?s.bmT:(s.ping||120);
+const ddBm=(g,id)=>{const s=(g.code||code)+':'+(g.rn||0)+':'+id;let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h%2===1};
+const solRw=g=>!!g.s.tsol&&bonOn(g); // allein erledigte Aufgabe bringt die Belohnung (nur mit Schalter)
+const cmpTx=g=>'<b class=cmpt>Kompromittiert:</b> Die '+HNP(g)+' kennen den Ort und können dort auf dich warten.';
+const solTx=(g,k)=>(k.cmp?cmpTx(g)+' ':'')+'Dein Partner fällt aus. Erledige den Auftrag allein am markierten Ort'+(solRw(g)?'':' (ohne Belohnung)')+'.',solSb=(g,k)=>(k.cmp?'Kompromittiert · '+HNP(g)+' kennen den Ort':'Partner fällt aus')+(solRw(g)?'':' · ohne Belohnung');
+const ITN=i=>i.type==='radar'?'Satellitenbild':i.type==='bm'?'Hunter-Radar':'Immunität '+fmt((i.sec||0)*1000);
+function myItems(g,u=uid){const r=rankOf(g.tasks&&g.tasks.sh&&g.tasks.sh.in,u),im=g.s.imm||120,o=[];
+  if(r===1)o.push({id:'sh',type:'imm',sec:im});else if(r===2)o.push({id:'sh',type:'imm',sec:Math.round(im/2)});
+  if(bonOn(g))Object.entries(g.tasks||{}).forEach(([id,k])=>{if(!isDd(id))return;
+    if(k.sol){if(k.sol===u&&k.fin&&solRw(g))o.push({id:id+(k.a===u?'a':'b'),type:(k.a===u)===ddBm(g,id)?'bm':'radar'});return}
+    const aBm=ddBm(g,id); // versiegeltes Dossier: A bekommt per Zufall (Hash) einen der beiden Boni, B den anderen
+    if(k.dep&&k.dep.u===u)o.push({id:id+'a',type:aBm?'bm':'radar'});
+    if(k.pick&&k.pick.u===u)o.push({id:id+'b',type:aBm?'radar':'bm'})});
+  if(bonOn(g))Object.entries(g.tasks||{}).forEach(([id,k])=>{if(!isMt(id)||!k.fin)return;if(k.sol){if(k.sol===u&&solRw(g))o.push({id:id+'m',type:ddBm(g,id)?'bm':'radar'});return}const c=k.p&&k.p[u]&&k.p[u].c;
+    if(c==='bm')o.push({id:id+'m',type:'bm'});else if(c==='imm')o.push({id:id+'m',type:'imm',sec:g.s.imm||120});else if(c==='rad')o.push({id:id+'m',type:'radar'})});
+  return o}
+function ovPts(j,c,R){const o=[];((j&&j.elements)||[]).forEach(e=>{
+  if(e.geometry)e.geometry.forEach(n=>o.push({lat:n.lat,lng:n.lon}));
+  else if(e.center)o.push({lat:e.center.lat,lng:e.center.lon})});
+  return o.filter(p=>D(c,p)<=R)}
+function pickSpaced(a,n,d){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[r[i],r[j]]=[r[j],r[i]]}
+  const o=[];for(const p of r){if(o.every(q=>D(p,q)>=d))o.push(p);if(o.length>=n)break}return o}
+function randPts(c,R,n,d,have){const o=(have||[]).slice(),out=[];let k=0;
+  while(out.length<n&&k++<800){const a=Math.random()*6.2832,r=R*Math.sqrt(Math.random()),
+    p={lat:c.lat+r*Math.cos(a)/111320,lng:c.lng+r*Math.sin(a)/(111320*Math.cos(c.lat*Math.PI/180))};
+    if(o.every(q=>D(p,q)>=d)){o.push(p);out.push(p)}}return out}
+let ovErr='';
+function tilePts(c,R){try{const gm=vt&&vt.getMaplibreMap&&vt.getMaplibreMap();if(!gm)return null;
+  const S=gm.getStyle().sources,src=Object.keys(S).find(k=>S[k].type==='vector');if(!src)return null;
+  const minor={},major={},put=(o,x,y)=>{const p={lat:y,lng:x};if(D(c,p)<=R)o[x.toFixed(5)+','+y.toFixed(5)]=p},
+    walk=(a,o)=>{if(typeof a[0]==='number')put(o,a[0],a[1]);else a.forEach(z=>walk(z,o))};
+  gm.querySourceFeatures(src,{sourceLayer:'transportation'}).forEach(f=>{const k=f.properties&&f.properties.class||'';
+    if(/motorway|trunk|rail|ferry|aerialway|transit|bus_guideway|raceway|construction|proposed/.test(k)||!f.geometry)return;
+    walk(f.geometry.coordinates,/^(primary|secondary)/.test(k)?major:minor)});
+  gm.querySourceFeatures(src,{sourceLayer:'park'}).forEach(f=>{if(f.geometry)walk(f.geometry.coordinates,minor)});
+  return{minor:Object.values(minor),major:Object.values(major)}}catch(e){ovErr=String(e).slice(0,30);return null}}
+async function ovPost(q){const hs=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'],acs=[];
+  const run=h=>new Promise((res,rej)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),10000);acs.push(ac);
+    fetch(h,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal})
+      .then(r=>{clearTimeout(tm);if(!r.ok){ovErr='HTTP '+r.status;throw 0}return r.json()}).then(res).catch(e=>{clearTimeout(tm);if(e)ovErr=String(e.name||e).slice(0,20);rej()})});
+  try{const r=await Promise.any(hs.map(run));acs.forEach(a=>{try{a.abort()}catch(e){}});return r}catch(e){return null}}
+async function mkPts(c,R,n){const d=Math.max(40,Math.min(120,R/5)),A=`(around:${Math.round(R)},${c.lat},${c.lng})`;
+  const j1=await ovPost(`[out:json][timeout:20];way${A}["highway"]["highway"!~"^(motorway|motorway_link|trunk|trunk_link|construction|proposed|raceway|bus_guideway|primary|primary_link|secondary|secondary_link)$"]["access"!~"^(private|no)$"];out geom 600;way${A}["leisure"~"^(park|playground|garden)$"];out center 100;`);
+  let sel=pickSpaced(ovPts(j1,c,R),n,d);
+  if(j1&&sel.length<n){const x=ovPts(await ovPost(`[out:json][timeout:20];way${A}["highway"~"^(primary|primary_link|secondary|secondary_link)$"]["access"!~"^(private|no)$"];out geom 500;`),c,R).filter(p=>sel.every(q=>D(p,q)>=d));
+    sel=sel.concat(pickSpaced(x,n-sel.length,d))}
+  let tl=false;
+  if(!j1&&sel.length<n){const T=tilePts(c,R);if(T){sel=pickSpaced(T.minor,n,d);if(sel.length<n)sel=sel.concat(pickSpaced(T.major.filter(p=>sel.every(q=>D(p,q)>=d)),n-sel.length,d));tl=sel.length>0}}
+  let fb=false;const real=sel.length;if(sel.length<n){sel=sel.concat(randPts(c,R,n-sel.length,d,sel));fb=true}
+  return{pts:sel,fb,net:!j1&&!tl,tl,real,n,err:ovErr}}
+// </helpers>
+

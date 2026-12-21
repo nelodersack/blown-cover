@@ -1,0 +1,128 @@
+/* §CSS-FANG Fang melden (Raster), Fang-Alarm beim Hider (#fa) */
+.cgr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button.cgt{display:grid!important;justify-items:center;gap:6px;padding:12px 4px!important;margin:0!important;background:var(--panel2)!important;border:1px solid var(--line)!important;border-radius:10px!important;color:var(--fg)!important;min-width:0}
+.cwt{border-color:#e5484d88}.cwt .cwn{font:700 20px var(--f-m);color:var(--danger)}button.cgt.off{opacity:.45}button.cgt small{font-size:11px;color:var(--mut)}
+button.cgt .av{width:44px;height:44px;font-size:20px}button.cgt b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Fang-Alarm und Festgesetzt: Vollbild in der Sprache des Gerüsts (rot bzw. orange, Ring mit Countdown, eine klare Aktion) */
+#fa,#fz{position:fixed;inset:0;z-index:2400;display:none;flex-direction:column;justify-content:center;padding:calc(28px + env(safe-area-inset-top,0px)) 22px calc(28px + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;background:#b9262bf5}
+#fa.on,#fz{display:flex}#fz{z-index:2300;background:#e39a2df5;color:#1a0d00}
+#fa .fb,#fz .fb{display:grid;gap:18px;justify-items:stretch;max-width:420px;width:100%;margin:0 auto}
+#fa .fe,#fz .fe{font:var(--t-lab);letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+#fa .fr,#fz .fr{width:104px;height:104px;border-radius:50%;background:conic-gradient(#fff 0 var(--p),#ffffff33 var(--p) 100%);display:grid;place-items:center;margin:0 auto}
+#fz .fr{background:conic-gradient(#1a0d00 0 var(--p),#1a0d0026 var(--p) 100%)}
+#fa .fr>div,#fz .fr>div{width:88px;height:88px;border-radius:50%;background:#b9262b;display:grid;place-items:center;font:var(--t-d2)}#fz .fr>div{background:#e39a2d}
+#fa .ft,#fz .ft{font:var(--t-d2)}#fa .fs,#fz .fs{font:var(--t-body);opacity:.85}
+#fa .row{display:grid;gap:8px;margin-top:6px}
+#fa button,#fz button{width:100%;min-height:var(--h-l);margin:0;border:0;border-radius:var(--r-m);font:var(--t-btn)}
+#fa button.fy{background:#fff;color:#b9262b}#fa button.g{background:#0002;color:#fff}
+#fz .who{display:flex;gap:8px;align-items:center;justify-content:center;font:var(--t-btn)}#fz .who .av{width:30px;height:30px;font-size:15px}
+#fz button.fy{background:#1a0d00;color:#ffd9a6;margin-top:6px}
+/* §CSS-FANG-STARTEN „Festsetzen“ in Orange: Knopf (fsb), Karten (fzh), Hider-Alarm (#fz, unter dem Fang-Alarm #fa) */
+.fsrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fsrow button{margin:0}
+button.fsb{background:transparent!important;border:1.5px solid var(--xping)!important;color:var(--xping)!important}button.fsb[disabled]{opacity:.55}
+.card.fzh{border-color:#ffb03b88}.card.fzh .fzn{font:700 20px var(--f-m);color:var(--xping)}.card.fzh .av{width:34px;height:34px;font-size:16px;flex:none}
+.chip.fzc{color:var(--xping);border-color:#ffb03b88;background:#ffb03b14}
+/* §CSS-BEWEGUNG weiches Einblenden für alles, was über der Karte erscheint (Fenster, Alarme, Legende, Menüs, Meldungen); aus bei „Bewegung reduzieren“.
+   Animiert wird nur der bleibende Rahmen, nicht der Inhalt (der wird bei jedem panel() neu gesetzt und würde sonst flackern) */
+@keyframes ovin{from{opacity:0;transform:scale(1.03)}}@keyframes popin{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+@keyframes tin{from{opacity:0;transform:translateY(-10px) scale(.96)}}@keyframes tout{to{opacity:0;transform:translateY(-6px)}}@keyframes upin{from{transform:translateY(40px);opacity:0}}
+#bfd,#res,#fa.on,#fz{animation:ovin .16s ease-out}
+#lg.open{animation:popin .14s ease-out;transform-origin:top left}#mmn.open{animation:popin .14s ease-out;transform-origin:top right}
+@media (prefers-reduced-motion:reduce){#bfd,#res,#fa.on,#fz,#lg.open,#mmn.open,#toast .t,#toast .t.out{animation:none}}
+/* §CSS-ZUSCHAUER kompakte Zeilen (zr) mit Aufgaben-Quadraten (zs) und Bonus-Kreisen (zc) */
+button.zr{display:grid!important;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:9px 12px!important;margin:0!important;background:none!important;border:0!important;border-top:1px solid var(--line2)!important;border-radius:0!important;color:var(--fg)!important;text-align:left;width:100%;min-height:52px}
+.grp>button.zr:first-child{border-top:0!important}button.zr .av{width:30px;height:30px;font-size:14px}
+.zn{display:grid;gap:4px;min-width:0}.zn b{font-size:14px}.zi{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.zi small{color:var(--mut);font-size:12px}
+.zs,.zc{width:20px;height:20px;display:grid;place-items:center;border:1.5px solid var(--task);color:var(--task);border-radius:6px}.zc{border-radius:50%;border-color:#4fb3f0;color:#4fb3f0}
+.zs .ic,.zc .ic{width:12px;height:12px}.zs.done{background:var(--task);color:#fff}.zc.done{background:#4fb3f0;color:#04121c}
+.zs.off,.zc.off{border-color:var(--line);color:var(--mut)}.zs.run{animation:hpPulse2 1.4s ease-in-out infinite}@keyframes hpPulse2{50%{background:#7c6cff55}}
+.zst{font:var(--t-sm6);white-space:nowrap}   /* F6 (Kritik 19.12.): Zustand als farbiger Text wie im Dock und in „Alle Spieler“ */.zst.ok{color:var(--ok)}.zst.safe{color:#4fb3f0}.zst.hu{color:#4fb3f0}.zst.bad{color:var(--danger)}
+.zd{padding:0 12px 10px 52px;font-size:12.5px;color:var(--mut);line-height:1.5}
+.tiles.t3{grid-template-columns:repeat(3,1fr);gap:6px}.tiles.t3 .tile{padding:9px 8px}.tiles.t3 .tile b{font-size:16px}.tiles.t3 .tile span{font-size:11.5px;line-height:1.3}
+.tile.zt.on{border-color:#58c322;box-shadow:inset 0 0 0 1px #58c322}
+.lrnd{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px!important}
+.lall .lallg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lrs{text-align:center;font-size:14px;color:var(--mut)}.lrs b{color:var(--fg);font-size:16px}.lrs span{color:#58c322;font-weight:600}
+.lrh .fl{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+.chip.zmc{color:#7ee04a;border-color:#58c322;background:#58c32222}
+/* Zombie-Modus: Jäger-Seite in Zombie-Grün (Klassen zm/zmh am body, gesetzt in onData) */
+.zm #hud .hp{box-shadow:inset 0 -2px 0 #58c322}.zm .mkw.mate svg polygon,.zm .mkw.hunter svg polygon{stroke:#7ee04a;stroke-width:3.2}.zmh .mkw.me svg [stroke="#1e7cf0"]{stroke:#7ee04a}.chip.zw{color:#7ee04a;border-color:#58c32288;background:#58c3221a}
+.card.zv{border-color:#58c32299}.card.zv .zn{font:700 26px var(--f-m);color:#7ee04a}.card.zv.out{border-color:var(--danger)}.card.zv.out .zn{color:var(--danger)}.card.zv.pause .zn{color:var(--mut)}
+.bfrole{text-align:center;padding:12px 10px 10px;margin:-2px -2px 10px;border-radius:10px;font:600 15px var(--f-b);background:#1e7cf022;border:1px solid #1e7cf066}.bfrole.hu{background:#e5484d22;border-color:#e5484d66}
+.bfrole small{display:block;font:700 11px var(--f-b);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.bfrole b{display:block;font:700 30px var(--f-d);text-transform:uppercase;letter-spacing:.03em}
+/* §CSS-OVERLAYS toast, Marker-Menü (mm*), Farbwahl (pal), Chat-Knopf, Legende, Kartenmarker (mkw), Hacking (hkb, tsq) */
+#toast{display:grid;gap:5px;justify-items:center;position:fixed;top:calc(60px + env(safe-area-inset-top,0px));left:58px;right:58px;z-index:2100;pointer-events:none}
+#toast .t{display:flex;align-items:center;gap:8px;background:#1b1e22ee;color:var(--fg);padding:7px 11px 7px 9px;border-radius:10px;border-left:3px solid var(--c);font:500 13px/1.3 var(--f-b);max-width:100%;text-align:left;box-shadow:0 3px 12px #0007;animation:tin .18s cubic-bezier(.2,.8,.2,1)}
+#toast .t .ic{width:15px;height:15px;color:var(--c);flex:none}#toast .t:nth-child(2){opacity:.78}#toast .t:nth-child(3){opacity:.55}#toast .t.out{animation:tout .16s ease-in forwards}
+#mmbtn{position:fixed;right:10px;top:calc(108px + env(safe-area-inset-top,0px));z-index:1200;display:none;background:color-mix(in srgb,var(--panel) 92%,transparent);border:0;border-radius:999px;padding:7px 13px;min-height:36px;color:var(--fg);width:auto;font-size:13px}
+#mmn{position:fixed;right:10px;top:calc(156px + env(safe-area-inset-top,0px));z-index:1200;display:none;width:min(250px,calc(100% - 20px));background:color-mix(in srgb,var(--panel) 97%,transparent);border-radius:10px;padding:6px;font-size:13px}
+#mmn.open{display:grid}#mmn button{display:flex;justify-content:flex-start;gap:10px;align-items:center;background:none;border:0;color:var(--fg);text-align:left;width:100%;padding:8px 8px;min-height:0;border-radius:10px;font:500 13px var(--f-b)}
+#mmn button:active{background:#ffffff14}#mmn svg{width:28px;height:28px;flex:none}#mmn small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+#mmc{position:fixed;left:10px;top:calc(108px + env(safe-area-inset-top,0px));z-index:1200;display:none;background:color-mix(in srgb,var(--panel) 92%,transparent);color:var(--fg);border:0;border-radius:999px;padding:7px 13px;min-height:36px;width:auto;font-size:13px}
+#mmbar{position:fixed;left:10px;right:10px;top:calc(108px + env(safe-area-inset-top,0px));z-index:1300;display:none;background:color-mix(in srgb,var(--panel) 97%,transparent);border-radius:10px;padding:10px 12px;font-size:13px;gap:8px;align-items:center;flex-wrap:wrap}
+#mmbar span{flex:1;min-width:140px}#mmbar button{width:auto;min-height:34px;padding:6px 12px;font-size:13px;margin:0}
+.bcp button{margin-top:6px;background:#1a1d21;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:600 12px var(--f-b);width:auto;min-height:0;cursor:pointer;display:block}
+.mkh{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid;box-sizing:border-box;box-shadow:0 1px 4px #0007}
+.av.pk{cursor:pointer;box-shadow:0 0 0 2px var(--panel2),0 0 0 3px #ffffff55}
+.pal{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:-4px}
+.pal h4{margin:0 0 10px;font:600 12px var(--f-b);color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.pal .g{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 0;justify-items:center}
+.pal .g div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mut)}
+.pal .g b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--f-d);cursor:pointer;border:0;padding:0;min-height:0;margin:0}
+.pal .g b.x{opacity:.28;cursor:default}.pal .g b.o{box-shadow:0 0 0 2px var(--panel2),0 0 0 4px #fff}
+#cb{position:fixed;right:10px;top:calc(60px + env(safe-area-inset-top,0px));z-index:1200;display:none;background:color-mix(in srgb,var(--panel) 92%,transparent);border:0;border-radius:999px;padding:7px 13px;min-height:36px;color:var(--fg);width:auto;font-size:13px}
+#lgb{position:fixed;left:10px;top:calc(60px + env(safe-area-inset-top,0px));z-index:1200;display:none;background:color-mix(in srgb,var(--panel) 92%,transparent);color:var(--fg);border:0;border-radius:999px;padding:7px 13px;min-height:36px;width:auto;font-size:13px}
+#lg{position:fixed;left:10px;top:calc(102px + env(safe-area-inset-top,0px));z-index:1200;display:none;width:min(260px,calc(100% - 20px));background:color-mix(in srgb,var(--panel) 97%,transparent);border-radius:10px;padding:10px 12px;gap:7px;font-size:13px;max-height:52vh;overflow:auto}
+#lg.open{display:grid}#lg div{display:flex;gap:9px;align-items:center}#lg svg{width:26px;height:26px;flex:none}#lg small{display:block;font-size:12px}
+.mkw{display:grid;place-items:center}.mkw svg{width:36px;height:36px;display:block;filter:drop-shadow(0 1px 2px #0006)}
+.mkw.live::after,.mkw.out::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;box-sizing:border-box;border-radius:50%;border:3px solid var(--live);animation:pl 1.6s ease-out infinite;pointer-events:none}
+@keyframes pl{from{transform:scale(.55);opacity:1}to{transform:scale(1.9);opacity:0}}
+/* Abgehörte Hunter (Kopfgeld, nur beim abhörenden Team): pulsieren dreieckig wie live geortete Hider (Manuel 19.12.) */
+.mkw.huab::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-19px 0 0 -18px;background:var(--live);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpolygon points='18,4 32,30 4,30' fill='none' stroke='%23000' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpolygon points='18,4 32,30 4,30' fill='none' stroke='%23000' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;animation:pl 1.6s ease-out infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.mkw.live::after,.mkw.out::after,.mkw.huab::after,.spin{animation:none}}
+.bmr{overflow:visible;pointer-events:none}.bmr .bf{fill:var(--ok);fill-opacity:.05;stroke:var(--ok);stroke-opacity:.5;stroke-width:1.5px;transition:stroke-opacity .5s,stroke-width .5s,fill-opacity .5s}
+.bmr .bi{fill:none;stroke:var(--ok);stroke-opacity:.16;stroke-width:1px}.bmr .bs{fill:var(--ok);transform-origin:0 0;animation:bmsw 7s linear infinite;transition:opacity .5s}
+.bmr .bn{stroke:var(--ok);stroke-opacity:.8;stroke-width:1.5px}.bmr .bp{fill:none;stroke:var(--ok);stroke-width:2px;opacity:0;transform-origin:0 0}
+.bmr.hit .bs{opacity:0}.bmr.hit .bf{stroke-opacity:.85;stroke-width:2.5px;fill-opacity:.08}.bmr.hit .bp{animation:bmpl 2.5s ease-out infinite}
+#bnd .bnf{display:grid}
+.bnr{display:flex;align-items:center;gap:8px;justify-content:space-between}.bnr>.ic{width:20px;height:20px;flex:none}.bnx .bnr h3{margin:0;flex:1;color:var(--fg)}.bns{display:flex;gap:5px;flex:none}
+.chip.hu{color:#ff8a8d;border-color:#e5484d55}.rw{color:#a99cff}
+.bnt{gap:5px}.bnt b{font-size:17px}.bnt.off{opacity:.5}.bnt.wide{grid-column:1/-1}.bnv{font:500 12px var(--f-m);color:var(--fg)!important}
+button.rl.bnhb{background:none;border:0;border-top:1px solid var(--line2);border-radius:0;color:var(--fg);font:inherit;min-height:44px;margin:4px 0 0;padding:8px 0;align-items:center}button.rl.bnhb small{display:flex;align-items:center;gap:4px;color:var(--mut)}button.rl.bnhb .ic{width:14px;height:14px}
+/* §CSS-SPIEL-PANEL Aufträge-Zeilen, Bonus-Knöpfe, Fenster #gd */
+.gsec{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 -2px}.gsec small{font-size:12px}
+.grow{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:9px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.grow b{display:block;font-size:14px;font-weight:600}.grow small{display:block;color:var(--mut);font-size:12px;line-height:1.3}.grow.done{opacity:.6}.grow.done .gsq{border-color:var(--line);color:var(--mut)}
+.gsq{width:34px;height:34px;border-radius:9px;border:2px solid var(--task);color:var(--task);display:grid;place-items:center}.gsq .ic{width:17px;height:17px}
+.gdst{font:500 12px var(--f-m);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 9px;white-space:nowrap}
+button.ggo{background:var(--task);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 13px var(--f-b);min-height:0;width:auto!important;margin:0}
+.gbons{display:flex;gap:10px;overflow-x:auto;padding:2px 0 4px}
+button.gb{display:grid;justify-items:center;gap:4px;width:76px!important;hyphens:manual;overflow-wrap:break-word;flex:none;background:none;border:0;padding:0;margin:0;min-height:0;color:var(--fg);font:500 12px/1.2 var(--f-b);text-align:center}button.gb small{color:var(--mut);font-size:11px}
+.gci{position:relative;width:50px;height:50px;border-radius:50%;border:2px solid #4fb3f0;color:#4fb3f0;display:grid;place-items:center;background:var(--bg);flex:none}.gci .ic{width:22px;height:22px}
+.gci.off{border-color:var(--line);color:var(--mut)}.gci.tri{border:0;border-radius:0;background:none}.gci.tri svg.t{position:absolute;inset:0;width:100%;height:100%}.gci.tri .ic{position:relative;margin-top:9px;width:18px;height:18px}.gci.tri.off{color:var(--mut)}
+.gnew{position:absolute;top:-4px;right:-6px;background:var(--ok);color:#04150a;font:700 10px var(--f-b);border-radius:999px;padding:2px 6px}
+.gring{position:absolute;inset:-5px;border-radius:50%;border:2px solid #4fb3f0;opacity:.6;animation:pl 1.8s ease-out infinite}
+#gd .gdx{display:grid;gap:10px}#gd .gdx>div:not(.row){display:grid;gap:8px}#gd .hd2 .gci,#bnd .hd2 .gci{flex:none}
+button.guse{background:#4fb3f0;color:#04121c;border:0;flex:1}button.guse:disabled{opacity:.5}
+button.gopt{display:grid;grid-template-columns:50px 1fr;gap:12px;align-items:center;text-align:left;background:var(--panel2);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);margin:0;font:inherit}
+button.gopt b{display:block;font-size:15px}button.gopt small{display:block;color:var(--mut);font-size:12px}button.gopt.on{border-color:#4fb3f0;background:#4fb3f01a}button.gopt.taken{opacity:.55}.gtk{color:var(--ping)!important}.gok{color:var(--ok);font-weight:600}
+@media (prefers-reduced-motion:reduce){.gring{animation:none}}
+/* §CSS-TIPPEN Tipp-Rückmeldung (Variante B): kein blaues Browser-Aufleuchten, Knopf drückt sich kurz ein und wird heller */
+html{-webkit-tap-highlight-color:transparent}
+button,.grow,.tile,.acc>button,[onclick],[role=button]{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+button,.grow{transition:transform .16s cubic-bezier(.3,.7,.4,1),filter .16s}
+button:active:not(:disabled),.grow:active{transform:scale(.96);filter:brightness(1.15);transition-duration:.05s}
+button.gb:active{transform:none;filter:none}button.gb .gci{transition:transform .16s cubic-bezier(.3,.7,.4,1)}button.gb:active .gci{transform:scale(.9);background:#4fb3f022}
+.acc>button:active:not(:disabled){transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){button:active:not(:disabled),.grow:active,.acc>button:active,button.gb:active .gci{transform:none}}
+@keyframes bmsw{to{transform:rotate(360deg)}}@keyframes bmpl{from{transform:scale(.15);opacity:.75}to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bmr .bs{animation:none;opacity:0}.bmr.hit .bp{animation:none}.bmr.hit .bf{fill-opacity:.14}}
+#hud .bmh b{font-weight:700}#hud .bmh.on{background:var(--ok);color:#04150a;font-family:var(--f-b);font-weight:600}
+.hkb{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 2px}.hkb i{display:block;height:100%;background:var(--task);transition:width .8s linear}.tsq.oz{background:#ff5f1f}
+/* Kompromittierte Aufgabe (Ort den Huntern bekannt): Magenta = Aufgabe (lila) + Gefahr (rot) */
+.tsq.cmp{background:var(--cmp)}
+.grow.cmp{border-color:var(--cmp);background:color-mix(in srgb,var(--cmp) 12%,var(--panel2))}
+.grow.cmp .gsq{border-color:var(--cmp);color:var(--cmp)}
+.grow.cmp small,.cmpt{color:var(--cmp)}
+.tsq{width:30px;height:30px;border-radius:8px;background:var(--task);color:#fff;display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 1px 3px #0006}.tsq .ic{width:17px;height:17px;color:#fff}
+#lg .tsq{width:24px;height:24px;border-width:2px;flex:none}#lg .tsq .ic{width:14px;height:14px}
+.bcp .leaflet-popup-content-wrapper{background:var(--panel);color:var(--fg);border-radius:10px;box-shadow:0 4px 14px #0008}.bcp .leaflet-popup-tip{background:var(--panel)}.bcp .leaflet-popup-content{margin:8px 12px;font:13px/1.3 var(--f-b)}.bcp b{display:block;font-weight:600;font-size:14px}.bcp span{color:var(--mut)}

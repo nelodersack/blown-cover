@@ -1,0 +1,39 @@
+{
+ "js": {
+  "js/01-grundlagen.js": ["(Anfang)","INIT","ANALYSE","APP","ANALYSE-DATEI","STATE"],
+  "js/02-ergebnis.js": ["ERGEBNIS"],
+  "js/03-spielregeln.js": ["ZONE-AUFGABEN-RECHNUNG"],
+  "js/04-oberflaeche.js": ["UI-BASIS","MELDUNGEN","KOPFLEISTE","ANIMATION","BLATT"],
+  "js/05-karte.js": ["KARTE","KARTENSTIL","KARTE-DREHEN","AUSRICHTUNG","GESTEN","KOMPASS"],
+  "js/06-replay.js": ["REPLAY-AUFNAHME","REPLAY","REPLAY-LISTE"],
+  "js/07-verbindung.js": ["GPS","JOIN","DIALOG"],
+  "js/08-spieler.js": ["FARBWAHL","KOPFGELD","MARKER"],
+  "js/09-lobby-aktionen.js": ["LOBBY-AKTIONEN"],
+  "js/10-fang.js": ["FANG","FANG-STARTEN"],
+  "js/11-aufgaben.js": ["AUFGABEN","RADAR"],
+  "js/12-lagebericht.js": ["LAGEBERICHT"],
+  "js/13-informanten.js": ["INFORMANTEN"],
+  "js/14-chat.js": ["CHAT"],
+  "js/15-einstellungen.js": ["EINSTELLUNGEN","BALANCING","LOBBY-UI"],
+  "js/16-lobby.js": ["LOBBY","BONI","EINST-SEITEN"],
+  "js/17-dock.js": ["SPIEL-PANEL","DOCK","PANEL"],
+  "js/18-briefing.js": ["BRIEFING"],
+  "js/19-terminal.js": ["HACKING"],
+  "js/20-zeichnen.js": ["ZEICHNEN"],
+  "js/21-ablauf.js": ["ONDATA","TICK"],
+  "js/22-intro.js": ["INTRO"],
+  "js/23-update.js": ["UPDATE"],
+  "js/24-statistik.js": ["STATISTIK"],
+  "js/25-start.js": ["BOOT"]
+ },
+ "css": {
+  "css/01-basis.css": ["(Anfang)","CSS-BASIS","CSS-ELEMENTE","CSS-KOMPONENTEN"],
+  "css/02-spiel.css": ["CSS-FANG","CSS-FANG-STARTEN","CSS-BEWEGUNG","CSS-ZUSCHAUER","CSS-OVERLAYS","CSS-SPIEL-PANEL","CSS-TIPPEN"],
+  "css/03-chat-dialog.css": ["CSS-CHAT","CSS-DIALOG"],
+  "css/04-replay.css": ["CSS-REPLAY","CSS-KNOEPFE","CSS-UPDATE","CSS-KARTENSTIL","CSS-LAGEBERICHT","CSS-REPLAY-SICHT","CSS-REPLAY-LISTE"],
+  "css/05-klar.css": ["CSS-KLAR","CSS-KOPFGELD","CSS-EINST-SEITEN"],
+  "css/06-intro.css": ["CSS-INTRO"],
+  "css/07-animation.css": ["CSS-ANIMATION"],
+  "css/08-geruest.css": ["CSS-GERUEST"]
+ }
+}
