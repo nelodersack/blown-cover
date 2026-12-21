@@ -423,3 +423,6 @@ Nach `claude/KONZEPT_Umbau.md` (Manuels Go, unbeaufsichtigt über Nacht; Schritt
 - **Nachziehen von `main`:** `dev/umbau/nachziehen.py` überträgt Änderungen, die bis zum Livegang noch an der alten `index.html` auf `main` gemacht werden, automatisch in die passende Quelldatei (Zeilenkarte aus `gruppen.json`, `patch` mit Kontext); getestet mit einer CSS- und einer JS-Änderung.
 - **Schritt 4 Ratsche** (`dev/tests/umbau_ratsche.py`): Gerüst ≤ 90 Zeilen, Dateien ≤ 120 KB, alles eingebunden, Hashes aktuell, kein globaler Name doppelt, keine Lade-Aufrufe in spätere Dateien. `CLAUDE.md` mit Dateitabelle und Regeln.
 - Für Schritt 5 (Module) gezählt: 231 `onclick`/`oninput`… in HTML-Bausteinen rufen 131 globale Funktionen; die gemeinsamen Zustandsvariablen aus `§STATE` (G, uid, code, pos …) werden rund 3 000-mal aus anderen Abschnitten benutzt.
+
+## 22.12. ~01:00 – Umbau live (Manuels Wort)
+`umbau` per Fast-Forward auf `main`: die Website lädt jetzt `build/app.css` + `build/app.js`. **Sicherung des alten Stands:** Zweig `backup-vor-umbau` (= e269bf4, nicht als Seite abrufbar). Zurück auf Wunsch: `main` auf `backup-vor-umbau` zurücksetzen bzw. die Umbau-Commits zurücknehmen. Manuel testet vor dem 28.12. mit zwei Geräten (erstellen, beitreten, mitten drin neu laden, Ende, Replay).
