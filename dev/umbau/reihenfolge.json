@@ -1,0 +1,39 @@
+{
+ "css": [
+  "css/01-basis.css",
+  "css/02-spiel.css",
+  "css/03-chat-dialog.css",
+  "css/04-replay.css",
+  "css/05-klar.css",
+  "css/06-intro.css",
+  "css/07-animation.css",
+  "css/08-geruest.css"
+ ],
+ "js": [
+  "js/01-grundlagen.js",
+  "js/02-ergebnis.js",
+  "js/03-spielregeln.js",
+  "js/04-oberflaeche.js",
+  "js/05-karte.js",
+  "js/06-replay.js",
+  "js/07-verbindung.js",
+  "js/08-spieler.js",
+  "js/09-lobby-aktionen.js",
+  "js/10-fang.js",
+  "js/11-aufgaben.js",
+  "js/12-lagebericht.js",
+  "js/13-informanten.js",
+  "js/14-chat.js",
+  "js/15-einstellungen.js",
+  "js/16-lobby.js",
+  "js/17-dock.js",
+  "js/18-briefing.js",
+  "js/19-terminal.js",
+  "js/20-zeichnen.js",
+  "js/21-ablauf.js",
+  "js/22-intro.js",
+  "js/23-update.js",
+  "js/24-statistik.js",
+  "js/25-start.js"
+ ]
+}

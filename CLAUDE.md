@@ -1,6 +1,6 @@
 # Blown Cover – Arbeitsanleitung für Claude
 
-IRL-Versteckspiel (Hunter gegen Hider, schrumpfende GPS-Zone, Pings, Aufgaben). Die Web-App besteht aus **`index.html`** (nur Gerüst + Einbindungen), **`css/*.css`** und **`js/*.js`** (klassische Skripte in fester Reihenfolge, gemeinsamer globaler Namensraum; seit 21.12., vorher eine einzige Datei, siehe `claude/KONZEPT_Umbau.md`), dazu Leaflet + Firebase Realtime DB europe-west1 aus `vendor/`. `main` ist über GitHub Pages live unter der eigenen Domain **https://blowncover.app/** (Namecheap-DNS, Datei `CNAME` in `main` nicht löschen; die alte Adresse https://nelodersack.github.io/blown-cover/ leitet dorthin weiter). Die Android-App (Zweig `android-app`) ist eine WebView-Hülle und lädt die Live-Seite. Website-Änderungen brauchen deshalb keine neue APK, außer die Bridge `BlownNative` oder Java-Code ändert sich.
+IRL-Versteckspiel (Hunter gegen Hider, schrumpfende GPS-Zone, Pings, Aufgaben). Die Web-App besteht aus **`index.html`** (nur Gerüst), den Quelldateien **`css/*.css`** und **`js/*.js`** (gemeinsamer globaler Namensraum, Reihenfolge in `dev/umbau/reihenfolge.json`; seit 21.12., vorher eine einzige Datei, siehe `claude/KONZEPT_Umbau.md`) und dem daraus gebauten Bündel **`build/app.css` + `build/app.js`**, das die Website lädt, dazu Leaflet + Firebase Realtime DB europe-west1 aus `vendor/`. `main` ist über GitHub Pages live unter der eigenen Domain **https://blowncover.app/** (Namecheap-DNS, Datei `CNAME` in `main` nicht löschen; die alte Adresse https://nelodersack.github.io/blown-cover/ leitet dorthin weiter). Die Android-App (Zweig `android-app`) ist eine WebView-Hülle und lädt die Live-Seite. Website-Änderungen brauchen deshalb keine neue APK, außer die Bridge `BlownNative` oder Java-Code ändert sich.
 Mit Manuel auf Deutsch sprechen, knapp und direkt.
 
 ## Sparsam lesen (wichtig)
@@ -9,7 +9,7 @@ Mit Manuel auf Deutsch sprechen, knapp und direkt.
 - Historie und Begründungen stehen in `CHANGELOG.md`. Nur lesen, wenn es nötig ist.
 - Der Projektstand für andere Chats liegt im claude.ai-Projekt „Blown Cover“: `claude/UEBERGABE_App.md` (kurz). Konzepte: `claude/KONZEPT_Hacking.md`, `KONZEPT_Balancing.md`, `KONZEPT_Zombie.md`.
 
-## Dateien (Ladereihenfolge = Reihenfolge in `index.html`; die Reihenfolge zählt: CSS-Kaskade, und Code, der beim Laden läuft, sieht nur Namen aus früheren Dateien)
+## Dateien (Reihenfolge = `dev/umbau/reihenfolge.json`; sie zählt: CSS-Kaskade, und Code, der beim Laden läuft, sieht nur Namen aus früheren Dateien)
 | Datei | Abschnitte |
 |---|---|
 | `css/01-basis.css` | CSS-BASIS, CSS-ELEMENTE, CSS-KOMPONENTEN |
@@ -45,8 +45,8 @@ Mit Manuel auf Deutsch sprechen, knapp und direkt.
 | `js/23-update.js` | UPDATE |
 | `js/24-statistik.js` | STATISTIK |
 | `js/25-start.js` | BOOT |
-- **Nach jeder Änderung an `css/` oder `js/`:** `python3 dev/umbau/versionen.py` (setzt `?v=<Hash>` in `index.html`, sonst mischen Handys alte und neue Teile; `sh dev/check.sh` bricht sonst ab).
-- **Neuer Code** kommt in die Datei seines Abschnitts, nie nach `index.html`. Neue Datei: in `index.html` an der richtigen Stelle einbinden, `versionen.py` laufen lassen, Tabelle hier ergänzen. Test `umbau_ratsche` prüft: Gerüst klein, Dateien < 120 KB, alle eingebunden, **kein globaler Name doppelt** (sonst überschreibt die spätere Datei still die frühere, so geschehen mit `stEnd` und `rpSave`), keine Aufrufe beim Laden in spätere Dateien.
+- **Nach jeder Änderung an `css/` oder `js/`:** `python3 dev/umbau/buendeln.py` (baut `build/app.css`/`build/app.js` und setzt `?v=<Hash>` in `index.html`; ohne das ist die Änderung nicht live, `sh dev/check.sh` bricht ab). Immer die Quelldateien bearbeiten, nie `build/`. Gebündelt, weil 35 Einzeldateien das Laden messbar bremsten (21.12.: 1,2 s statt 0,9 s, CPU 4× gebremst).
+- **Neuer Code** kommt in die Datei seines Abschnitts, nie nach `index.html`. Neue Datei: in `dev/umbau/reihenfolge.json` an der richtigen Stelle eintragen, `buendeln.py` laufen lassen, Tabelle hier ergänzen. Test `umbau_ratsche` prüft: Gerüst klein, Dateien < 120 KB, alle in der Reihenfolge, Bündel aktuell, **kein globaler Name doppelt** (sonst überschreibt die spätere Datei still die frühere, so geschehen mit `stEnd` und `rpSave`), keine Aufrufe beim Laden in spätere Dateien.
 - Werkzeuge, die den Quelltext brauchen: `dev/umbau/quelle.py` (`js()`, `css()`, `dateien()`); Analyse `node dev/umbau/analyse.js` (globale Namen, Abhängigkeiten, Ungenutztes; acorn: `cd dev/umbau && npm i --no-save acorn acorn-walk`).
 
 ## Codekarte (`grep -n "§" js/*.js css/*.css`)
@@ -130,7 +130,7 @@ Eine neue Einstellung braucht: `FD` (oder Schalter), Standardwert (`DEF`/`PRE`/`
 - Startkarte: letzte Position aus `LS.lpos` (`LPOS`, sonst Graz), eigener Punkt `stDotSync` (aus `panel()`).
 
 ## Testen
-- `sh dev/check.sh` prüft die JS-Syntax (jede Datei in `js/` und alles zusammen) und die Versions-Hashes und führt alle Tests in `dev/tests/` aus. `sh dev/check.sh syntax` prüft nur die Syntax, `sh dev/check.sh replay` führt nur passende Tests aus.
+- `sh dev/check.sh` prüft die JS-Syntax (jede Datei in `js/` und `build/app.js`) und ob das Bündel aktuell ist, und führt alle Tests in `dev/tests/` aus. `sh dev/check.sh syntax` prüft nur die Syntax, `sh dev/check.sh replay` führt nur passende Tests aus.
 - Die Tests laufen mit Playwright/Chromium (vorinstalliert) und `dev/memdb.js` als Firebase-Ersatz: `__T` ist die Datenbank, `notify()` löst die Listener aus. Vorlage für neue Tests: `dev/tests/hacking_mit_helfer.py` (Spiel in `__T.games` anlegen, `uid`/`pos` setzen, `join(code)`). Screenshots landen in `dev/out/` (nicht im Repo).
 - **Regeln prüfen ohne Firebase:** `sh dev/rules.sh` (nimmt `db-rules`, oder eine Datei als Argument; `schnell` = nur feste Fälle). Wertet `database.rules.json` offline aus (targaryen): feste Fälle in `dev/rules/faelle.js` plus alle Schreibvorgänge, die die App in den Tests macht (`WLOG`-Protokoll aus `dev/memdb.js`, `dev/rules/replay.js`). Bei neuen Feldern/Regeln dort einen Fall ergänzen und vor dem Liefern laufen lassen.
 - **Manuels Vorgabe (16.11.):** Vor einem Push nach `main` nicht alle Tests laufen lassen, nur die, die die Änderung betrifft (`sh dev/check.sh <stichwort>` oder einzelne Dateien in `dev/tests/`), plus `sh dev/check.sh syntax`. Den ganzen Lauf nur bei großen, querliegenden Änderungen.
@@ -153,7 +153,7 @@ Eine neue Einstellung braucht: `FD` (oder Schalter), Standardwert (`DEF`/`PRE`/`
 - **Bei Formel-Umbauten** alte Grenzen und Sonderfälle der ersetzten Zeile bewusst übernehmen oder ausdrücklich streichen (CHANGELOG), nie stillschweigend.
 
 ## Website-Dateien
-`index.html` + `css/` + `js/` (die App), `404.html` (Einladungslink-Umleitung), `CNAME` (Domain), `alt/index.html` (Sicherung der Website vor dem neuen Design, live unter blowncover.app/alt/, Einladungslinks dort auf /alt/?c=; erzeugt mit `dev/design/backup_alt.py`, nicht weiterentwickeln), `vendor/qrcode.js` (QR beim Einladen), `_config.yml` (Jekyll: `dev/`, `CLAUDE.md`, `CHANGELOG.md` werden nicht veröffentlicht; `.well-known/` schon, für Android App Links). Neue Entwicklerdateien dort in `exclude` eintragen.
+`index.html` + `build/` (die App, gebaut aus `css/` + `js/`), `404.html` (Einladungslink-Umleitung), `CNAME` (Domain), `alt/index.html` (Sicherung der Website vor dem neuen Design, live unter blowncover.app/alt/, Einladungslinks dort auf /alt/?c=; erzeugt mit `dev/design/backup_alt.py`, nicht weiterentwickeln), `vendor/qrcode.js` (QR beim Einladen), `_config.yml` (Jekyll: `dev/`, `CLAUDE.md`, `CHANGELOG.md` werden nicht veröffentlicht; `.well-known/` schon, für Android App Links). Neue Entwicklerdateien dort in `exclude` eintragen.
 
 ## Zweige
 `main` (live), `android-app` (App, `android/`, Workflow baut APK als Artifact `BlownCover-APK`), `db-rules` (nur `database.rules.json`). Signaturschlüssel liegen nur in den GitHub-Secrets.

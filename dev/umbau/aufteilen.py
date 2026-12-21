@@ -4,12 +4,11 @@ Einmaliges Werkzeug (danach sind die Dateien die Quelle); bleibt zur Nachvollzie
   Dateireihenfolge sein, sonst bricht das Werkzeug ab (Reihenfolge entscheidet über Kaskade bzw. Ausführung).
 - Inhalt bleibt zeichengleich; einzige Änderung: relative url(...) im CSS bekommen ../ (die Dateien liegen eine Ebene tiefer).
 - Prüft danach: Zusammenfügen ergibt den alten Inhalt, jede JS-Datei ist für sich gültiges JavaScript.
-- Schreibt das neue Gerüst index.html mit <link>/<script src> und ?v=<Inhalts-Hash> (siehe versionen.py).
+- Schreibt das neue Gerüst index.html mit <link>/<script src> je Datei. (Danach am 21.12. auf Bündel umgestellt: buendeln.py.)
 Aufruf: python3 dev/umbau/aufteilen.py"""
 import os, re, json, subprocess, sys, tempfile
 D = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(D))
 sys.path.insert(0, D)
-from versionen import einbinden
 G = json.load(open(os.path.join(D, 'gruppen.json'), encoding='utf-8'))
 L = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read().split('\n')
 i_st = L.index('<style>'); i_ste = next(i for i, l in enumerate(L) if l.startswith('</style></head><body>'))
@@ -52,5 +51,4 @@ head = L[:i_st] + ['<!--CSS-->', '</head><body>'] + L[i_ste + 1:i_sc] + ['<!--JS
 h = '\n'.join(head).replace('<!--CSS-->', '\n'.join(f'<link rel="stylesheet" href="{f}">' for f in css)).replace(
     '<!--JS-->', '\n'.join(f'<script src="{f}"></script>' for f in js))
 open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(h)
-einbinden()
 print(f'{len(css)} CSS-Dateien, {len(js)} JS-Dateien; index.html {len(h.splitlines())} Zeilen')

@@ -10,14 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://*.firebasedatabase.app; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org https://server.arcgisonline.com; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://tiles.openfreemap.org https://server.arcgisonline.com https://overpass-api.de https://overpass.private.coffee https://overpass.kumi.systems https://api.github.com; worker-src blob:; child-src blob:; frame-src https://*.firebasedatabase.app; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="vendor/fonts.css">
-<link rel="stylesheet" href="css/01-basis.css?v=e706f46f">
-<link rel="stylesheet" href="css/02-spiel.css?v=861c54a0">
-<link rel="stylesheet" href="css/03-chat-dialog.css?v=d387f1dd">
-<link rel="stylesheet" href="css/04-replay.css?v=3493ae78">
-<link rel="stylesheet" href="css/05-klar.css?v=b3b138d0">
-<link rel="stylesheet" href="css/06-intro.css?v=d5dac568">
-<link rel="stylesheet" href="css/07-animation.css?v=fe93bddf">
-<link rel="stylesheet" href="css/08-geruest.css?v=6149f147">
+<link rel="stylesheet" href="build/app.css?v=c3adac46">
 </head><body>
 <!-- §HTML Grundgerüst: map, hud, panel(pb/pf), Chat, Dialoge -->
 <div id="map"></div><div id="hud"></div><div id=top></div><div id=hint role=status aria-live=polite></div><div id=rail></div><div id=dock></div><div id=full role=alertdialog></div><button id=nb onclick="nbTap()" aria-label="Kartenausrichtung"></button><div id=nbt></div><div id="toast"></div><div id=res><div id=resb></div></div>
@@ -35,29 +28,5 @@
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-database-compat.js"></script>
-<script src="js/01-grundlagen.js?v=983638a6"></script>
-<script src="js/02-ergebnis.js?v=7b2c51da"></script>
-<script src="js/03-spielregeln.js?v=99597e86"></script>
-<script src="js/04-oberflaeche.js?v=d459f412"></script>
-<script src="js/05-karte.js?v=58311738"></script>
-<script src="js/06-replay.js?v=3e3b810f"></script>
-<script src="js/07-verbindung.js?v=3723d577"></script>
-<script src="js/08-spieler.js?v=18deba34"></script>
-<script src="js/09-lobby-aktionen.js?v=ddfcc6bb"></script>
-<script src="js/10-fang.js?v=52674335"></script>
-<script src="js/11-aufgaben.js?v=a1b4dafb"></script>
-<script src="js/12-lagebericht.js?v=093b6994"></script>
-<script src="js/13-informanten.js?v=fb78aeef"></script>
-<script src="js/14-chat.js?v=7ebb56c2"></script>
-<script src="js/15-einstellungen.js?v=4363355d"></script>
-<script src="js/16-lobby.js?v=4abe9da9"></script>
-<script src="js/17-dock.js?v=705c7f98"></script>
-<script src="js/18-briefing.js?v=26cd0973"></script>
-<script src="js/19-terminal.js?v=9fc5c8e0"></script>
-<script src="js/20-zeichnen.js?v=b3536cc7"></script>
-<script src="js/21-ablauf.js?v=44276606"></script>
-<script src="js/22-intro.js?v=0664d64f"></script>
-<script src="js/23-update.js?v=0054fa07"></script>
-<script src="js/24-statistik.js?v=cf421513"></script>
-<script src="js/25-start.js?v=fb7e0cbd"></script>
+<script src="build/app.js?v=974528c6"></script>
 </body></html>

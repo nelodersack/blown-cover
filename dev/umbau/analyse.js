@@ -1,5 +1,5 @@
-// Umbau-Analyse (KONZEPT_Umbau.md, Schritt 1): liest den App-Code (index.html mit eingebettetem Skript ODER die Dateien js/*.js in
-// der Reihenfolge der <script src>-Einbindungen), zerlegt ihn in Abschnitte (§-Marken am Zeilenanfang) und ermittelt mit acorn:
+// Umbau-Analyse (KONZEPT_Umbau.md, Schritt 1): liest den App-Code (index.html mit eingebettetem Skript ODER die Quelldateien js/*.js in
+// der Reihenfolge aus dev/umbau/reihenfolge.json), zerlegt ihn in Abschnitte (§-Marken am Zeilenanfang) und ermittelt mit acorn:
 //   - globale Namen je Abschnitt (function, const/let/var, class auf oberster Ebene) und doppelt definierte Namen
 //   - wer welche globalen Namen aus welchem Abschnitt nutzt (auch in Texten wie onclick="draw()")
 //   - ungenutzte globale Namen (auch nicht in index.html-Gerüst, CSS-Texten oder Tests)
@@ -16,7 +16,7 @@ let parts=[];   // {file, text}
 const inl=html.match(/<script>([\s\S]*?)<\/script>/g)||[];
 const big=inl.map(s=>s.slice(8,-9)).sort((a,b)=>b.length-a.length)[0];
 if(big&&big.length>100000)parts=[{file:'index.html',text:big}];
-else for(const m of html.matchAll(/<script src="(js\/[^"?]+)(?:\?[^"]*)?"><\/script>/g))parts.push({file:m[1],text:fs.readFileSync(path.join(ROOT,m[1]),'utf8')});
+else for(const f of JSON.parse(fs.readFileSync(path.join(__dirname,'reihenfolge.json'),'utf8')).js)parts.push({file:f,text:fs.readFileSync(path.join(ROOT,f),'utf8')});
 const src=parts.map(p=>p.text).join('\n');
 // Zeilen → Datei
 const fileAt=[];{let ln=1;for(const p of parts){const n=p.text.split('\n').length;for(let i=0;i<n;i++)fileAt[ln+i]=p.file;ln+=n}}
