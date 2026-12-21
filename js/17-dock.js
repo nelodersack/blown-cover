@@ -145,7 +145,6 @@ let GDH={t:'',hp:''};
 // als zweiter Knopf daneben (Variante A, Manuel 18.12.). Zuschauer/Ausgeschiedene: Statuszeile, Tippen öffnet das Spieler-Blatt.
 // Antippen der Statuszeile öffnet den Lagebericht (Reiter Lage: Wertung, Hider-Status). Fang-Raster, Festsetzen-Wahl, Aufgabenliste = Blätter.
 const SPT={spec:'Du schaust zu',caught:'Du wurdest gefangen',dq:'Disqualifiziert (GPS-Signal verloren)',safe:'Du bist in Sicherheit',quit:'Du hast aufgegeben'};
-const DRING='M22 1.5H34a8.5 8.5 0 0 1 8.5 8.5V34a8.5 8.5 0 0 1-8.5 8.5H10A8.5 8.5 0 0 1 1.5 34V10A8.5 8.5 0 0 1 10 1.5Z';
 const dkBn=(o,cls='')=>`<button class="bn ${cls}${o.off?' cool':''}${o.run?' on':''}" onclick="gdShow('${o.dk}')" aria-label="${esc(String(o.n).replace(/<[^>]*>/g,''))}">${ic(o.i)}${o.nw?'<i>neu</i>':o.cd?`<i class=cd>${cdT(o.cd,'')}</i>`:''}</button>`;
 const dkMe=(hu,k)=>{let s=SHPL(hu,colOf(k),inkOf(k),letOf(k));if(hu&&G&&zmb(G))s=s.replace('stroke="#fff"','stroke="#7ee04a"');return `<span class=me>${s}</span>`};   // Feinschliff 11: wie auf der Karte (Buchstabe, Zombie grün)
 // Zustand für die Statuszeile: [Titel-HTML, Zeile darunter, Farbe]
@@ -236,7 +235,6 @@ function panel(force){if(IN&&(G||RV))inClose();document.body.classList.toggle('s
   rlSync();startSync();
   if(!G){$('res').style.display='none';return}
   const g=G;resSync(g);lobSheet();bnSync();gdSync();if(g.status==='lobby'&&g.host===uid)balAutoQ()}
-let pSt='';
 // Start (Etappe d): Karte am Standort, Kopfleiste mit Logo + „So geht's“ + Replays (+ App laden), Dock mit Name, „Spiel erstellen“, Code + Beitreten.
 // Einladungslink: dasselbe Dock, nur „Lobby K7QF beitreten“. Die Replay-Liste ist ein Blatt (rlSync).
 function topStart(){const nw=!LS.inS,ub=$('upb'),up=ub&&ub.dataset.on==='1';

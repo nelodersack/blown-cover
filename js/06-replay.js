@@ -129,11 +129,6 @@ function rlRow(f,v){const k=esc(rlKey(f)),i=RL.items.indexOf(f);
   const mn=MDN[v.mo]||(v.z?'Zombie':'');
   return`<button class=rlr data-k="${k}" onclick="rlPlay(${i})"><span class=d>${rlDate(v.d)}</span><span class=o>${esc(v.op||'Replay')}</span><span class=du>${du}</span><span class=w title="${wl}" aria-label="${mn}${wl?', '+wl:''}"><span class=wt>${mn||(w?'':wt.replace(/<[^>]+>/g,''))}</span></span></button>`}
 const MDN={survive:'Untertauchen',mission:'Mission',zombie:'Zombie',bounty:'Kopfgeld'};
-function rlHTML(){const c=rlCache(),app=RL.src==='app';
-  return`<div class=rlh><button class=lback onclick="rlClose()">${ic('chev')} Start</button><h2>${app?'Replays':'Zuletzt abgespielt'}</h2></div>`+
-   (RL.items.length?`<div class=rll>${RL.items.map(f=>rlRow(f,app?c[rlKey(f)]:f.sum)).join('')}</div>`:
-    `<p class=rle>${app?'Noch keine Replays gespeichert. Nach einer Runde im Endscreen „Replay ansehen“ tippen, dann wird es gespeichert und erscheint hier.':'Hier erscheinen die Replays, die du in diesem Browser ansiehst: nach einer Runde über „Replay ansehen“ oder über „Andere Datei öffnen…“. Gespeichert werden die letzten '+RLMAX+'.'}</p>`)+
-   `<button class=g onclick="rvPick()" style="margin-top:14px">Andere Datei öffnen…</button>`}
 async function rlPlay(i){const f=RL.items[i];if(!f)return;let t='';
   if(RL.src==='app'){try{t=NB.readReplay(f.id)}catch(e){}}
   else{try{const r=await rlReq('data','readonly',tx=>tx.objectStore('data').get(f.id));t=r&&r.txt||''}catch(e){}}
@@ -609,5 +604,4 @@ function rvAwHTML(){const g=RV.f.game,st=RV.st,nm=k=>(RV.bt&&RV.pl[k]&&RV.pl[k].
   return h||'<p class=sub>Keine Statistik</p>'}
 // Kartenleiste im Replay: drei Knöpfe (nur mit body.rv sichtbar)
 [['rvbF','fk','chat','Funk'],['rvbA','aw','star','Statistik'],['rvbE','ev','list','Ereignisse']].forEach(([id,k,i,l])=>{const b=document.createElement('button');b.id=id;b.className='rvb';b.setAttribute('aria-label',l);b.innerHTML=ic(i);b.onclick=()=>rvSheet(k);$('rail').appendChild(b)});
-function rvPanel(){}   // (früher Panel; Abspielleiste ist das Dock)
 

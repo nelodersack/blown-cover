@@ -149,6 +149,5 @@ function hkDraw(g,t,m,spec){const k=hkK(g);if(!k||g.status!=='running')return;co
     L.circle([o.lat,o.lng],{radius:ozRv(g),color:'#ff5f1f',weight:on?3:2.5,dashArray:on?null:'7 6',fillColor:'#ff5f1f',fillOpacity:on?.2:.08}).addTo(lay);
     mkr('oz',[o.lat,o.lng],'tkoz',()=>['Sperrgebiet',(on?'aktiv, noch '+fmt(op.e-t):'aktiv in '+fmt(op.w-t))+' · '+((P()[o.u]||{}).name||'?')]);
     if(on&&m.role==='hunter'&&!spec)Object.entries(P()).forEach(([u,p])=>{if(p.role!=='hider'||u===uid||!p.lat)return;if(D(p,o)<=ozRv(g)&&locatable(p,t,u))mkr('live',[p.lat,p.lng],'oz'+u,()=>['Hider '+p.name,'im Sperrgebiet'],u)})}}
-const hkSig=(g,t)=>{const H=hkK(g)?hkSt(g,t):null;if(!H)return 0;const o=H.k.oz;return[H.n,H.open,H.dead,H.seen,H.res&&H.res.k,H.run?Math.floor(hkProg(g,H.run,t)*40):0,hkHolder(g),ozHolder(g),!!H.k.cm,hkCmOn(g,t),o?ozPh(g,t).p:0,H.run&&Object.keys(H.run.p||{}).join(),H.run&&Object.keys(H.run.x||{}).join(),pos?Math.round(D(pos,H.k.loc)/10):0]};
 // ===== Ende Hacking =====
 

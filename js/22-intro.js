@@ -41,9 +41,7 @@ function inMk(id,kind,k,p,tip){if(!IN)return;const ll=inLL(p),tk=/^t-/.test(kind
   return m}
 const inDel=id=>{const m=IN&&IN.mk[id];if(m){IN.L.removeLayer(m);delete IN.mk[id]}};
 // Zeitgeber/Animationen, die beim Schrittwechsel verfallen
-const inT=(f,ms)=>{const g=IN.gen;setTimeout(()=>{if(IN&&IN.gen===g)f()},ms)};
 function inAnim(ms,f,done){const g=IN.gen,t0=performance.now(),st=n=>{if(!IN||IN.gen!==g)return;const q=Math.min(1,(n-t0)/ms);f(q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2,q);if(q<1)requestAnimationFrame(st);else if(done)done()};requestAnimationFrame(st)}
-function inGo(id,to,ms,done){const m=IN.mk[id];if(!m)return;const a=m.getLatLng(),b=L.latLng(inLL(to));inAnim(ms,e=>m.setLatLng([a.lat+(b.lat-a.lat)*e,a.lng+(b.lng-a.lng)*e]),done)}
 function inZone(r,nr,ms){const c=inLL([0,0]);
   if(!IN.z){IN.z=L.circle(c,{radius:r,color:KZ.c,fillColor:KZ.c,fillOpacity:KZ.f,weight:2,interactive:false}).addTo(IN.L);IN.nz=L.circle(c,{radius:nr||1,color:KZ.nz,weight:2,dashArray:'6 6',fill:false,opacity:nr?.85:0,interactive:false}).addTo(IN.L);return}
   const a=IN.z.getRadius(),b=IN.nz.getRadius();inAnim(ms||1,e=>{IN.z.setRadius(a+(r-a)*e);IN.nz.setRadius(b+((nr||b)-b)*e)});IN.nz.setStyle({opacity:nr?.85:0})}
@@ -57,7 +55,6 @@ function inHud(h){IN.h=Object.assign(IN.h||{},h);const o=IN.h,hp=(l,v,c='',k='')
       :(o.r!=null?c('Restzeit',fmt(o.r*1000),'r'):'')+(o.z?c('Zone',z,'z'):'')+(o.p!=null?c('Ping',fmt(o.p*1000),'p',o.hot?' hot':''):'')+(o.im?c('Immunität',fmt(o.im*1000),'im',' gold'):'');
   barPatch($('hud'),'bar g'+(hs?' hs':''),cells)}
 // Countdown im HUD: Feld k von a nach b Sekunden in ms, danach done
-function inCnt(k,a,b,ms,done){IN.cnt=IN.cnt||{};IN.cnt[k]=1;const g=IN.gen;inAnim(ms,(e,q)=>inHud({[k]:Math.round(a+(b-a)*q)}),()=>{if(IN&&IN.gen===g)delete IN.cnt[k];if(done)done()})}
 // Während einer Szene läuft die Spielzeit im HUD mit (4-fach): Restzeit, Zone, Ping, Immunität; Felder mit eigenem Countdown (inCnt) ausgenommen
 setInterval(()=>{if(!IN||!IN.run||performance.now()>IN.run||!IN.h)return;const o={};['r','zn','p','im'].forEach(k=>{if(IN.h[k]>0&&!(IN.cnt&&IN.cnt[k]))o[k]=IN.h[k]-1});if(Object.keys(o).length)inHud(o)},250);
 function inToast(m,keep){const e=$('toast');while(e.children.length>=2)e.lastChild.remove();const k=tCat(m),d=document.createElement('div');d.className='t';d.style.setProperty('--c',k[0]);
@@ -71,7 +68,6 @@ const inCatchGrid=sel=>`<div class=ihd>${ic('catch')}<b>Wen hast du gefangen?</b
 const inAlarm=()=>`<div class=fe>FANGMELDUNG</div><div class=fr><div>30</div></div><div class=ft>Anna meldet,<br>dich gefangen zu haben</div><div class=fs>Antworte ehrlich. Gilt automatisch nach 30 s.</div><div class=row><button class=fy onclick="inYes()">Ja, erwischt</button><button class=g onclick="inToast('Im Spiel geht der Fall dann an die Gruppe.')">Nein</button></div>`;
 // „Ja, erwischt“ im Introspiel: kurz bis zum Fang weiterspielen (Tom ist gefangen); Weiter läuft von dort zum nächsten Halt
 function inYes(){if(!IN||IN.play)return;const s=INS[IN.i];if(s.p)return inNext();if(s.act)inAct()}
-function inAlarmRun(){const r=$('inbx').querySelector('.fr');if(!r)return;inAnim(9000,(e,q)=>{r.style.setProperty('--p',(100-q*30)+'%');r.firstChild.textContent=Math.ceil(30-q*9)})}
 // Grundaufstellung nach dem Vorsprung (Zuschauersicht): alle sichtbar
 function inAll(o={}){const P_=Object.assign({},INX,o.p||{});['a','b'].forEach(k=>inMk(k,'hunter',k,P_[k],o.tip?INP[k][0]:undefined));['l','m','t'].forEach(k=>{if(o.no&&o.no.includes(k))return;inMk(k,'hider',k,P_[k],o.tip?INP[k][0]:undefined)})}
 

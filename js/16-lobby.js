@@ -139,9 +139,6 @@ function bnDefs(g){const s=g.s,sv=md(g)!=='mission',bo=bonOn(g),tk=(s.ddN||0)+(s
       f:()=>nfl('bmR','Radius','0 = auto')+nfl('bmT','Dauer','0 = auto')+aut+(hb?nfl('hbT','Hider-Radar kommt nach','Zeitbonus für die Hunter, 0 = aus'):'')},
     hb:{i:'hunter',n:'Hunter-Boni',sd:'hu',on:true,src:'',val:'',d:'Nach jedem Fang wählt der Hunter Live-Standort oder Extra-Ping. Dazu kommt das Hider-Radar als Zeitbonus.',
       f:()=>swt('hbOn',hb,'Hunter-Boni',hb?'an':'aus')+(hb?nfl('hbN','Vorrat','So viele Boni auf einmal')+nfl('hbC','Wartezeit','Bis ein neuer Bonus einsatzbereit ist'):'')}}}
-function bnAcc(g){const D_=bnDefs(g),n=['imm','sat','live','ping','bm'].filter(k=>D_[k].on).length;
-  return acc('bon','gift','Boni','',pgBon(g),n+' von 5')}
-function bnShow(k){ui.bn=k;bnSync()}
 function bnClose(){ui.bn=null;shClose('bnd')}
 function bnSync(){const k=ui.bn;let e=$('bnd');if(!k||!G||G.status!=='lobby'||G.host!==uid){ui.bn=null;if(e)shClose(e);return}
   if(e&&e.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;

@@ -65,4 +65,3 @@ function infGd(g,t,kind,n){const x=INF[n],m=P()[uid]||{};if(!x)return null;const
   if(x.b==='ab')return b+`<div class=row><button class=g onclick="gdClose()">Später</button><button class=guse onclick="infUse('${n}')">Jetzt einsetzen</button></div>`;
   const ts=Array.from({length:tmN(g)},(_,i)=>i+1).filter(k=>k!==m.tm&&tmMem(k).length);
   return b+`<p>Welches Team störst du?</p>`+ts.map(k=>`<button class=g onclick="infUse('${n}',${k})"><span class=tdot style="background:${PAL[tmCols(g)[k]]||'#888'}"></span> ${esc(tmName(g,k))}</button>`).join('')+`<button class=g onclick="gdClose()">Später</button>`}
-const infSig=()=>JSON.stringify(INF)+'|'+infNear().map(([n])=>n).join();

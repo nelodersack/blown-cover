@@ -50,24 +50,6 @@ function balCalc(s,H,X,k,pure){
   if(!ui.balRoll||ui.balRoll.n!==n){let dd=0,mt=0;if(n===1){if(Math.random()<.5)dd=1;else mt=1}else if(n>=2){dd=mt=1;for(let i=2;i<n;i++)if(Math.random()<.5)dd++;else mt++}ui.balRoll={n,dd,mt}}
   return{o,n,dd:ui.balRoll.dd,mt:ui.balRoll.mt}}
 // Zombie-Einstellungen (nur im Zombie-Modus, direkt unter den Modus-Kacheln)
-function zAcc(g){const s=g.s,zt=s.zT??DEF.zT,zr=s.zR??DEF.zR,mm=v=>v%60?v+' s':v/60+' Min';
-  return acc('zmb','skull','Zombie','',pgZmb(g),mm(zt)+' · '+zr+' m')}
-function balAcc(g){const s=g.s,{H,X}=balRoster(),k=ui.balK==null?2:ui.balK,pl=plGet(),lr=lobRoster();
-  const stp_=(q,v,l)=>`<div class=mzb><small>${l}</small><div class=r><b>${v}</b><span class=pm><button class=n onclick="plStep('${q}',-1)" aria-label="${l} weniger">−</button><button class=n onclick="plStep('${q}',1)" aria-label="${l} mehr">+</button></span></div></div>`;
-  const bt=bty(g),nT=tmN(g),tpt=bt?(pl&&pl.t)||Math.max(1,Math.round(H/nT)):0,lob=bt?(()=>{const a=[];for(let n=1;n<=nT;n++)a.push(tmMem(n).length);return 'Teams '+a.join(' · ')+', '+lr.X+' Hider'})():lr.H+' · '+lr.X;
-  const ros=(bt?`<div class="mz2 mz3">${big('tN','Teams')}${stp_('t',tpt,'Hunter je Team')}${stp_('X',X,'Hider')}</div>`:`<div class=mz2>${stp_('H',H,HNP(g))}${stp_('X',X,'Hider')}</div>`)
-    +`<div class=zhint>${pl?`Geplante Besetzung · in der Lobby ${lob} <button onclick="plOff()">Lobby verwenden</button>`:'Besetzung aus der Lobby. Zum Planen die Zahlen ändern.'}</div>`;
-  if(!H||!X)return acc('bal','bal','Balancing','',ros+'<p class=mzlead>Sobald es '+HNP(g)+' und Hider gibt, passt das Balancing die Werte an eure Besetzung an. Du kannst die Zahlen auch oben eintragen.</p>','—');
-  const c=balCalc(s,H,X,k),o=c.o,sv=md(g)!=='mission',dd=s.ddN||0,mt=s.mtN||0;
-  const tOk=dd+mt===c.n&&(c.n<2||(dd>=1&&mt>=1)),same=Object.keys(o).every(q=>s[q]===o[q])&&tOk&&(!sv||!!s.shOn);
-  const moved=ui.balLast&&(ui.balLast.H!==H||ui.balLast.X!==X);
-  const dial=`<div class=mzd><div class=tr><span class=bar></span>${BALN.map((x,i)=>`<button class="st${i===k?' on':''}" style="left:${i*25}%" onclick="ui.balK=${i};panel(1)" aria-label="${x}"></button>`).join('')}</div><div class=lb><span>Hider</span><b>${BALN[k]}</b><span>${HNP(g)}</span></div></div>`;
-  const rows=[['Zone',s.r0+' m',o.r0+' m'],['Mindestradius',s.rMin+' m',o.rMin+' m'],['Schrumpfen',`${sstp(s)} m · ${s.shrink} Min`,`${o.step} m · ${o.shrink} Min`],['Headstart',s.head+' Min',o.head+' Min'],['Ping',mmss(s.ping),mmss(o.ping)],['Immunität',mmss(s.imm||0),mmss(o.imm)],
-    ['Hunter-Boni',`${s.hbN||0} auf Vorrat, alle ${mmss(s.hbC||0)}`,`${o.hbN} auf Vorrat, alle ${mmss(o.hbC)}`],['Live-Standort',mmss(s.hbL||0),mmss(o.hbL)]].concat(sv?[['Safehouse',s.shOn?'an':'aus','an']]:[],[['Dead Drops',String(dd),String(c.dd)],['Meetings',String(mt),String(c.mt)]]);
-  const cmp=`<div class=mzcmp>${rows.map(([a,v0,v1])=>`<span>${a}</span>${v0===v1?`<i>${v1}</i>`:`<s>${v0}</s><b>${v1}</b>`}`).join('')}</div><small class=mut>Hunter-Boni: Vorrat · Wartezeit · Live-Dauer. Dead Drop und Meeting werden zufällig verteilt.</small>`;
-  let b=ros+dial+card(same?'Übernommen':'Das ändert sich',cmp)+`<p class=mzlead>Ziel: Beide Seiten gewinnen etwa gleich oft. Die Stufe verschiebt das in eine Richtung.</p>`;
-  b+=same?`<p class=mzok>✓ Übernommen für ${H} · ${X}</p>`:(moved?`<small style="color:var(--xping)">Besetzung geändert, übernommen war ${ui.balLast.H} · ${ui.balLast.X}</small>`:'')+`<button onclick="balGo()">${moved?'Neu übernehmen':'Übernehmen'}</button>`;
-  return acc('bal','bal','Balancing','',b,same?'✓ '+BALN[k]:`<span class=balw><i></i>an ${H} ${H===1?HN(g):HNP(g)} · ${X} Hider anpassen</span>`)}
 function balGo(){if(!G||G.host!==uid||G.status!=='lobby')return;const{H,X}=balRoster();if(!H||!X)return;const k=ui.balK==null?2:ui.balK,c=balCalc(G.s,H,X,k);
   const u=Object.assign({},c.o,{ddN:c.dd,mtN:c.mt});if(md(G)!=='mission')u.shOn=true;if(G.s.hk)Object.assign(u,hkDef(Object.assign({},G.s,u)));
   db.ref(`games/${code}/s`).update(u).then(()=>{ui.balLast={H,X};ui.balRoll=null;msg('ok','Balancing angewendet','f');panel(1)}).catch(e=>msg('fehler','Fehler beim Speichern ('+(e&&e.code||e)+')','f'))}
@@ -76,8 +58,6 @@ function balGo(){if(!G||G.host!==uid||G.status!=='lobby')return;const{H,X}=balRo
 const nf=(k,sb)=>{const f=FD[k],v=G.s[k]??DEF[k]??hkDef(G.s)[k];return `<div class="fl${sb?' sub':''}"><label>${f[0]}</label><div class=num><button class=n onclick="stp('${k}',-1)" aria-label="weniger">−</button><input type=number inputmode=numeric value="${v}" min=${f[1]} max=${f[2]} onchange="setS('${k}',this.value,${f[1]},${f[2]})" aria-label="${f[0]}"><span class=u>${f[4]}</span><button class=n onclick="stp('${k}',1)" aria-label="mehr">+</button></div></div>`};
 const swt=(k,on,l,sub='',sb)=>`<div class="fl${sb?' sub':''}"><label>${l}${sub?`<small>${sub}</small>`:''}</label><button class="sw ${on?'on':''}" role=switch aria-checked="${on}" aria-label="${l}" onclick="setB('${k}','${on?0:1}')"></button></div>`;
 // acc: Zeile in der Einstellungsliste; Antippen öffnet die Unterseite (ui.sub), lobbyUI zeigt dann nur deren Inhalt (SUBP)
-let SUBP=null;
-const acc=(id,icn,title,sum,body,val)=>{if(ui.sub===id)SUBP={t:title,sum,b:body};return `<button class=lrw onclick="subGo('${id}')"><span>${title}</span>${val!=null?`<span class=v>${val}</span>`:''}${ic('chev')}</button>`};
 const subGo=id=>{if(id)lobOpen(id,1);else{ui.sub=null;lobSheet()}};   // ältere Aufrufe (Tests): Unterseite = Blatt
 const grp=(h,sub,x)=>(h?`<div class=gh><span>${h}</span>${sub?`<small>${sub}</small>`:''}</div>`:'')+`<div class="grp lrws">${x}</div>`;
 const cpCode=()=>{const l=LINK(code);try{navigator.clipboard.writeText(l).then(()=>msg('ok','Einladungslink kopiert','f')).catch(()=>msg('info',l,'f'))}catch(e){msg('info',l,'f')}};
