@@ -408,3 +408,6 @@ Im Replay sprang der Zonenkreis bei jeder Verkleinerung. `rvZr` (vor `rvDraw`) l
 
 ## 21.12. ~04:10 – Lobby: Zone ziehen nimmt den Radius-Griff nicht mehr mit (direkt auf `main`, Manuels Wort)
 Beim Ziehen der Zonenmitte fuhr nur der Radius-Griff mit, die Zone blieb bis zum Loslassen stehen – sah aus, als zöge man den Griff. Jetzt fährt die ganze Zone (Kreis, Mindestzone, Abdunklung außen) mit dem ✥ mit, der Griff ist solange ausgeblendet und sitzt danach wieder am Rand (gleicher Winkel, gleicher Radius). Überdecken sich ✥ und Griff (kleine Zone, weit herausgezoomt), liegt die Mitte oben. Test `zone_ziehen`.
+
+## 21.12. ~04:30 – Skill für den Umbau von index.html (Zweig `umbau`)
+Manuel will `index.html` wegen der Wartung in Dateien und später Module aufteilen (nach der Geburtstagsrunde live). Zwei Community-Skills geprüft: **Godfile Ratchet Split** (oyi77/1ai-skills, MIT) übernommen nach `.claude/skills/godfile-ratchet-split/` (Herkunft `QUELLE.md`): Nahtstellen suchen, Ausgangszustand mit Tests sichern, Blatt-Bausteine zuerst herauslösen, keine Logikänderung beim Verschieben, Zyklen prüfen, Größen-„Ratsche“ als Test. **Modular Decomposition** (tech-leads-club) nicht übernommen (Microservices/DDD, zu groß). Konzept: `claude/KONZEPT_Umbau.md` im Projekt.
