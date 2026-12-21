@@ -4061,10 +4061,11 @@ function draw(){if(mvg&&Date.now()-mvT<1500){pendD=true;return}if(G&&!MKS0)setTi
   const key=r+(g.host===uid?'':c0.join());
   if(!fitted||(g.status==='lobby'&&key!==lastKey)){fitted=1;lastKey=key;fitZ(z.getBounds())}
   // Lobby: Mindestzone gestrichelt; Host zieht die Mitte (✥) und den Rand (Griff rechts) direkt auf der Karte (Etappe c)
-  if(g.status==='lobby'&&!zpo)L.circle(c0,{radius:g.s.rMin,color:KZ.c,fill:false,weight:1.5,dashArray:'6 6',opacity:.7,interactive:false}).addTo(lay);
+  const zmn=g.status==='lobby'&&!zpo?L.circle(c0,{radius:g.s.rMin,color:KZ.c,fill:false,weight:1.5,dashArray:'6 6',opacity:.7,interactive:false}).addTo(lay):null;ZA.mn=zmn;
   if(g.status==='lobby'&&g.host===uid){const rp_=()=>{const c=cm?cm.getLatLng():L.latLng(c0),a=ui.zAng||0;return L.latLng(c.lat+r*Math.sin(a)/111320,c.lng+r*Math.cos(a)/(111320*Math.cos(c.lat*Math.PI/180)))};
-    if(!cm){cm=L.marker(c0,{draggable:true,icon:L.divIcon({className:'',html:'<div class=cm>✥</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map);
-      cm.on('dragstart',()=>drag=1);cm.on('drag',()=>{if(rm)rm.setLatLng(rp_())});cm.on('dragend',()=>{drag=0;const p=cm.getLatLng();db.ref(`games/${code}/c`).set({lat:p.lat,lng:p.lng})})}
+    if(!cm){cm=L.marker(c0,{draggable:true,icon:L.divIcon({className:'',html:'<div class=cm>✥</div>',iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:1000}).addTo(map);
+      cm.on('dragstart',()=>{drag=1;if(rm)rm.setOpacity(0)});cm.on('drag',()=>{const p=cm.getLatLng(),f=ZA.ref;try{if(f){f.z.setLatLng(p);if(f.m)f.m.setLatLngs([[[89,-179],[89,179],[-89,179],[-89,-179]],zMaskPts([p.lat,p.lng],f.z.getRadius())])}if(ZA.mn)ZA.mn.setLatLng(p)}catch(e){}});
+      cm.on('dragend',()=>{drag=0;const p=cm.getLatLng();if(rm){rm.setLatLng(rp_());rm.setOpacity(1)}db.ref(`games/${code}/c`).set({lat:p.lat,lng:p.lng})})}
     else if(!drag)cm.setLatLng(c0);
     if(!rm){rm=L.marker(rp_(),{draggable:true,icon:L.divIcon({className:'',html:'<div class=zrh></div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:900}).addTo(map);
       rm.bindTooltip('',{permanent:true,direction:'right',offset:[16,0],className:'zrt',opacity:1});rm.closeTooltip();

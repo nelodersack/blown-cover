@@ -405,3 +405,6 @@ Kopf der Blätter „Aufgaben“ (Liste), Terminal und Meeting zeigte das Symbol
 
 ## 20.12. ~20:25 – Replay: Zone schrumpft weich wie in der Runde
 Im Replay sprang der Zonenkreis bei jeder Verkleinerung. `rvZr` (vor `rvDraw`) lässt den Radius beim Abspielen in 1,5 s Echtzeit mit derselben Kurve wie `zNow` zum neuen Wert gleiten (Schalter `ANI` 'zone'); Springen, Zurückspulen und Pause setzen sofort bzw. laufen zu Ende. Replay-Tests grün. Direkt auf `main` (Manuels Wort).
+
+## 21.12. ~04:10 – Lobby: Zone ziehen nimmt den Radius-Griff nicht mehr mit (direkt auf `main`, Manuels Wort)
+Beim Ziehen der Zonenmitte fuhr nur der Radius-Griff mit, die Zone blieb bis zum Loslassen stehen – sah aus, als zöge man den Griff. Jetzt fährt die ganze Zone (Kreis, Mindestzone, Abdunklung außen) mit dem ✥ mit, der Griff ist solange ausgeblendet und sitzt danach wieder am Rand (gleicher Winkel, gleicher Radius). Überdecken sich ✥ und Griff (kleine Zone, weit herausgezoomt), liegt die Mitte oben. Test `zone_ziehen`.
