@@ -47,6 +47,7 @@ Mit Manuel auf Deutsch sprechen, knapp und direkt.
 | `js/25-start.js` | BOOT |
 - **Nach jeder Änderung an `css/` oder `js/`:** `python3 dev/umbau/buendeln.py` (baut `build/app.css`/`build/app.js` und setzt `?v=<Hash>` in `index.html`; ohne das ist die Änderung nicht live, `sh dev/check.sh` bricht ab). Immer die Quelldateien bearbeiten, nie `build/`. Gebündelt, weil 35 Einzeldateien das Laden messbar bremsten (21.12.: 1,2 s statt 0,9 s, CPU 4× gebremst).
 - **Neuer Code** kommt in die Datei seines Abschnitts, nie nach `index.html`. Neue Datei: in `dev/umbau/reihenfolge.json` an der richtigen Stelle eintragen, `buendeln.py` laufen lassen, Tabelle hier ergänzen. Test `umbau_ratsche` prüft: Gerüst klein, Dateien < 120 KB, alle in der Reihenfolge, Bündel aktuell, **kein globaler Name doppelt** (sonst überschreibt die spätere Datei still die frühere, so geschehen mit `stEnd` und `rpSave`), keine Aufrufe beim Laden in spätere Dateien.
+- Bis zum Livegang des Umbaus (Zweig `umbau`) gemachte Änderungen an der alten `index.html` auf `main`: `python3 dev/umbau/nachziehen.py` überträgt sie in die Quelldateien.
 - Werkzeuge, die den Quelltext brauchen: `dev/umbau/quelle.py` (`js()`, `css()`, `dateien()`); Analyse `node dev/umbau/analyse.js` (globale Namen, Abhängigkeiten, Ungenutztes; acorn: `cd dev/umbau && npm i --no-save acorn acorn-walk`).
 
 ## Codekarte (`grep -n "§" js/*.js css/*.css`)
