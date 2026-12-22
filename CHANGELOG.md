@@ -426,3 +426,9 @@ Nach `claude/KONZEPT_Umbau.md` (Manuels Go, unbeaufsichtigt über Nacht; Schritt
 
 ## 22.12. ~01:00 – Umbau live (Manuels Wort)
 `umbau` per Fast-Forward auf `main`: die Website lädt jetzt `build/app.css` + `build/app.js`. **Sicherung des alten Stands:** Zweig `backup-vor-umbau` (= e269bf4, nicht als Seite abrufbar). Zurück auf Wunsch: `main` auf `backup-vor-umbau` zurücksetzen bzw. die Umbau-Commits zurücknehmen. Manuel testet vor dem 28.12. mit zwei Geräten (erstellen, beitreten, mitten drin neu laden, Ende, Replay).
+
+## 22.12. – Prüfung (Zweig `pruefung`, nicht auf `main`)
+- **Generalprobe** `dev/pruefung/generalprobe.py`: 13 Browser mit gemeinsamer Datenbank (`memdb_netz.js`), Spieler-Bots (`bot.js`) spielen ganze Runden im Zeitraffer über die echten App-Funktionen (Fang/Ablehnung, Festsetzen, Dead Drop, Meeting, Safehouse, Evakuierung, Terminal, Boni, Neuladen, Offline-Phase, Host-Ausfall). Alle vier Modi liefen durch: Ende, Sieger, Ergebnis bei allen, Replay-Upload 13/13, Statistik, Replay öffnet, keine JS-Fehler.
+- **Regelprüfung der Generalprobe** `dev/pruefung/regeln_probe.js`: alle ~19 000 Schreibvorgänge gegen `db-rules`; abgelehnt nur Wettläufe (erstes Schreiben gewinnt).
+- **Typprüfung** `dev/pruefung/typen.py` (tsc über das Bündel, Fehler zurück auf die Quelldatei). Behoben: Oktal-Literal `01` in `js/18-briefing.js` (gleicher Wert).
+- Befunde mit Vorschlägen: `dev/pruefung/befunde.md` (Manuel entscheidet).

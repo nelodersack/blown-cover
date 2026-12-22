@@ -1,0 +1,3 @@
+{ "compilerOptions": { "allowJs": true, "checkJs": true, "noEmit": true, "target": "es2022", "lib": ["es2022", "dom", "dom.iterable"],
+  "strict": false, "noImplicitAny": false, "skipLibCheck": true, "maxNodeModuleJsDepth": 0 },
+  "files": ["globals.d.ts", "../../build/app.js"] }
