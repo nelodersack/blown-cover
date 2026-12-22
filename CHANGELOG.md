@@ -438,3 +438,6 @@ Nach `claude/KONZEPT_Umbau.md` (Manuels Go, unbeaufsichtigt über Nacht; Schritt
 - **R3 Hack gleichzeitig gestartet** (§HACKING `hkJoin`): Lehnt die DB den eigenen Start ab, weil ein anderer Hider gerade gestartet hat, wird man automatisch als Helfer eingetragen.
 - **R4 Aufgaben neu verteilen** (§TICK, `ddPlan`): rechnet nur noch der Host; ist er länger als 30 s ohne Standortmeldung, wieder alle. Verhindert, dass verzögerte Handys einen freien Hider doppelt vergeben. Test `aufgaben_solo` spielt dafür den Host.
 - Test `dev/tests/pruef_fixes.py` (alle drei).
+
+## 22.12. – Impeccable-Kritik 31/40, Mockups
+Neue Kritik über 49 Bildschirme (31/40, „Gut“; 19.12. 28, 20.12. 30). Mockups zu fünf Vorschlägen (Terminal-Werte einklappen, Informant als Aufgabenzeile, Schrift ≥ 12 px, Statistik-Symbole farbig, Briefing-Ziele eingeklappt) mit `dev/design/mockups_kritik2.py` (Vorher/Nachher aus der echten App, nichts umgesetzt). Ergebnis: im Spiel sind nur wenige Texte unter 12 px, in der Lobby keine.
