@@ -1418,8 +1418,11 @@ function jn(){if(!appReady(jn))return;me.name=($('nm').value.trim()||'Agent').sl
 async function join(c){
   if(!/^[A-Z2-9]{4,6}$/.test(c))return msg('fehler','Code unbekannt','f');
   let st,had;
-  try{const [a,b]=await Promise.all([db.ref('games/'+c+'/status').get(),db.ref(`games/${c}/players/${uid}`).get()]);st=a.val();had=b.val()}
-  catch(e){return msg('fehler','Beitritt nicht möglich','f')}
+  try{const [a,b]=await Promise.race([Promise.all([db.ref('games/'+c+'/status').get(),db.ref(`games/${c}/players/${uid}`).get()]),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))]);st=a.val();had=b.val()}
+  catch(e){// Wiedereinstieg (gespeicherter Code) ohne Netz: alle 5 s neu versuchen statt auf dem Startbildschirm zu bleiben
+    if(LS.c===c&&!code){lg('rejoin',String(e&&e.message||e).slice(0,40));msg('info','Keine Verbindung – neuer Versuch …',join.rt?'p':'h');clearTimeout(join.rt);join.rt=setTimeout(()=>{if(!code&&LS.c===c)join(c)},5000);return}
+    return msg('fehler','Beitritt nicht möglich','f')}
+  clearTimeout(join.rt);join.rt=0;
   if(st==null){LS.removeItem('c');return msg('fehler','Lobby nicht gefunden','f')}
   if(st==='over'&&!had){LS.removeItem('c');return msg('info','Lobby ist bereits geschlossen','f')}
   const spec=st!=='lobby'&&!had;
@@ -2920,7 +2923,8 @@ function hkJoin(){const g=G,t=now(),m=P()[uid]||{},H=hkSt(g,t);if(!H||m.role!=='
   if(H.run){const a=H.run;if(a.p&&a.p[uid])return msg('aufgabe',a.x&&a.x[uid]?'Du bist aus diesem Versuch ausgeschieden':'Du hackst bereits','f');
     return hkRef().child('at/'+H.ln+'/p/'+uid).set({t}).then(()=>{evW('hk_h'+H.ln+'_'+uid,m.name+' hilft beim Hack','hk');msg('aufgabe','Du hilfst beim Hack');fx()}).catch(()=>msg('fehler','Fehler','f'))}
   if(!H.open)return;const n=H.n+1;
-  hkRef().child('at/'+n).set({s:t,u:uid,p:{[uid]:{t}}}).then(()=>{evW('hk_s'+n,m.name+' hackt das Terminal','hk');msg('aufgabe','Hack gestartet. Bleib in der Zone!');fx()}).catch(()=>msg('aufgabe','Hack bereits gestartet','f'))}
+  hkRef().child('at/'+n).set({s:t,u:uid,p:{[uid]:{t}}}).then(()=>{evW('hk_s'+n,m.name+' hackt das Terminal','hk');msg('aufgabe','Hack gestartet. Bleib in der Zone!');fx()}).catch(()=>setTimeout(()=>{   // gleichzeitig gestartet: als Helfer eintragen
+    const H2=hkSt(G,now());if(H2&&H2.run&&!(H2.run.p||{})[uid])hkJoin();else msg('aufgabe','Hack bereits gestartet','f')},700))}
 function hkLeave(H){const g=G,t=now();
   hkRef().child('at/'+H.ln+'/x/'+uid).set(t).then(()=>{db.ref(`games/${code}/players/${uid}`).update({revealUntil:t+(g.s.hbL||60)*1000}).catch(()=>{});
     msg('sicht','Terminal-Zone verlassen: Standort für '+(g.s.hbL||60)+' s sichtbar');navigator.vibrate&&navigator.vibrate([200,100,200]);panel(1)}).catch(()=>{})}
@@ -3236,7 +3240,9 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
   if(m.role&&t>=R0){const zk=zsStep(g.s,t-R0);if(zsK===null)zsK=zk;else if(zk>zsK){const r0_=RadS(g.s,(zk-1)*g.s.shrink*6e4),r1_=RadS(g.s,zk*g.s.shrink*6e4);zsK=zk;
     if(r1_<r0_&&t-(R0+zk*g.s.shrink*6e4)<10000){note('zone','Zone schrumpft auf '+Math.round(r1_)+' m'+(r1_<=g.s.rMin?' (Endgröße)':''));draw()}}}
   TS.x+=hkTick(g,m,t)+bmTick(g,t);
-  if(m.role&&t>=g.startAt&&t>=ddLock){const up=ddPlan(g.tasks,P(),md(g)==='mission',t,!!g.s.tsol),ks=Object.keys(up);
+  // Aufgaben neu verteilen: nur einer rechnet (Host; ist er > 30 s still, alle), sonst könnten verzögerte Handys einen freien Hider doppelt vergeben
+  const hoP=P()[g.host],ddLead=g.host===uid||!hoP||hoP.lf||t-(hoP.ts||0)>30000;
+  if(m.role&&ddLead&&t>=g.startAt&&t>=ddLock){const up=ddPlan(g.tasks,P(),md(g)==='mission',t,!!g.s.tsol),ks=Object.keys(up);
     if(ks.length){ddLock=t+2500;ks.forEach(i=>db.ref(`games/${code}/tasks/${i}`).update(up[i]).catch(()=>{}))}}
   if(m.role==='hider'&&m.state==='alive'){mtTick(g);const sk=g.tasks&&g.tasks.sh;
     if(sk&&sk.rv&&!Object.keys(sk.in||{}).length&&t>=rvLock){const el=rvEl();if(el.length&&el.every(u=>sk.rv[u])){rvLock=t+4000;rvApply(sk)}}}

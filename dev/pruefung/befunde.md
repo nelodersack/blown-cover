@@ -16,10 +16,10 @@
 - Klassisch 4868 Schreibvorgänge, 59 abgelehnt; Zombie 5674/25; Kopfgeld 4876/30; Mission 4179/29: ausschließlich Wettläufe („erstes Schreiben gewinnt“: Spielende, Hack-Ende, Fang auf schon gemeldeten Hider, doppelte Meldungen). Keine Regel-Lücke.
 
 ## Code-Durchsicht (Kern: Ablauf, Fang, Verbindung, Lobby-Aktionen, Aufgaben-Plan, Terminal)
-- R1 (mittel, Regel-Frage) „Ja, erwischt“ wird überstimmt: ok() prüft catchWhy (Abstand ≤ 40 m, beide Standorte < 30 s alt). Bei GPS-Streuung in der Stadt (oft 20–50 m) oder kurz ohne Fix lehnt die App das ehrliche Ja ab („zu weit weg“), der Hunter muss neu melden. Vorschlag: bei ok() nicht mehr prüfen (Hider bestätigt selbst), Prüfung nur beim automatischen Fang nach 30 s.
-- R2 (niedrig-mittel) Neuladen ohne Netz während des Spiels: join() scheitert („Beitritt nicht möglich“), man landet auf dem Startbildschirm; erst erneutes Neuladen hilft. Vorschlag: bei gespeichertem Code automatisch alle 5 s neu versuchen, mit Hinweis.
-- R3 (niedrig) Zwei Hider starten den Hack gleichzeitig: der zweite bekommt „Hack bereits gestartet“ und muss nochmal tippen, um zu helfen. Vorschlag: bei Fehlschlag direkt als Helfer eintragen.
-- R4 (niedrig) Aufgaben-Neuverteilung (ddPlan) rechnet jeder Client selbst; bei Verzögerung könnte ein freier Hider zwei Aufgaben bekommen. Unwahrscheinlich, nicht beobachtet.
+- R1 (mittel, Regel-Frage) **Manuel 22.12.: bleibt so.** „Ja, erwischt“ wird überstimmt: ok() prüft catchWhy (Abstand ≤ 40 m, beide Standorte < 30 s alt). Bei GPS-Streuung in der Stadt (oft 20–50 m) oder kurz ohne Fix lehnt die App das ehrliche Ja ab („zu weit weg“), der Hunter muss neu melden. Vorschlag: bei ok() nicht mehr prüfen (Hider bestätigt selbst), Prüfung nur beim automatischen Fang nach 30 s.
+- R2 (niedrig-mittel) **umgesetzt 22.12.** Neuladen ohne Netz während des Spiels: join() scheitert („Beitritt nicht möglich“), man landet auf dem Startbildschirm; erst erneutes Neuladen hilft. Vorschlag: bei gespeichertem Code automatisch alle 5 s neu versuchen, mit Hinweis.
+- R3 (niedrig) **umgesetzt 22.12.** Zwei Hider starten den Hack gleichzeitig: der zweite bekommt „Hack bereits gestartet“ und muss nochmal tippen, um zu helfen. Vorschlag: bei Fehlschlag direkt als Helfer eintragen.
+- R4 (niedrig) **umgesetzt 22.12. (nur der Host verteilt um; ist er > 30 s still, alle)** Aufgaben-Neuverteilung (ddPlan) rechnet jeder Client selbst; bei Verzögerung könnte ein freier Hider zwei Aufgaben bekommen. Unwahrscheinlich, nicht beobachtet.
 - Geprüft, in Ordnung: Spielende ohne Host, Host-Übergabe, Fang-Zeitüberschreitung (veraltete Standorte → abgelehnt statt gefangen), Zeitbasis (Spielzeit überall now(), Date.now() nur für lokale Abstände), Signal-DQ ist Standard aus.
 
 ## Werkzeuge

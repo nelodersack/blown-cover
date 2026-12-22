@@ -1,3 +1,4 @@
+# (Aufgaben neu verteilen rechnet seit 22.12. nur der Host – darum ist hier der gespielte Client Host)
 # Test: Schalter „Aufgabe geht allein weiter“ (s.tsol): Partner gefangen -> allein am markierten Ort, Ort für Hunter sichtbar, Belohnung bleibt;
 # Partner ohne Fang weg -> allein, Ort geheim; Schalter aus -> wie bisher verfallen (Untertauchen)
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -9,8 +10,8 @@ PL="""u1:{name:'Anna',role:'hunter',state:'alive',j:1,col:0,lat:47.0709,lng:15.4
 TK="tasks:{d1:{t0:T-60000,loc:{lat:47.0716,lng:15.4425},rr:0,a:'u2',b:'u3'},m1:{t0:T-60000,loc:{lat:47.0700,lng:15.4410},rr:0,a:'u5',b:'u6'}},"
 def game(ev,pg,me,sol=True):
     ev("""(()=>{__T['.info']={connected:true};notify();const T=Date.now();
-      __T.games={K7QF:{host:'u1',status:'running',rn:0,startAt:T-580000,%s c:{lat:47.07,lng:15.44},s:%s,players:{%s},cols:{0:'u1',1:'u2',2:'u3',3:'u4',4:'u5',5:'u6'}}};const g=__T.games.K7QF;
-      uid='%s';const p=g.players['%s'];pos={lat:p.lat,lng:p.lng};lastFix=Date.now()})()"""%(TK,S%(',tsol:true' if sol else ''),PL,me,me))
+      __T.games={K7QF:{host:'%s',status:'running',rn:0,startAt:T-580000,%s c:{lat:47.07,lng:15.44},s:%s,players:{%s},cols:{0:'u1',1:'u2',2:'u3',3:'u4',4:'u5',5:'u6'}}};const g=__T.games.K7QF;
+      uid='%s';const p=g.players['%s'];pos={lat:p.lat,lng:p.lng};lastFix=Date.now()})()"""%(me,TK,S%(',tsol:true' if sol else ''),PL,me,me))
     ev("join('K7QF')");pg.wait_for_timeout(1400);ev("typeof bfClose==='function'&&bfClose()")
     ev("window.__k=setInterval(()=>{const p=(__T.games.K7QF||{}).players||{};for(const u in p)p[u].ts=Date.now();lastFix=Date.now()},700)");pg.wait_for_timeout(1500)
 T_="__T.games.K7QF.tasks"

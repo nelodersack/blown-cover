@@ -40,7 +40,8 @@ function hkJoin(){const g=G,t=now(),m=P()[uid]||{},H=hkSt(g,t);if(!H||m.role!=='
   if(H.run){const a=H.run;if(a.p&&a.p[uid])return msg('aufgabe',a.x&&a.x[uid]?'Du bist aus diesem Versuch ausgeschieden':'Du hackst bereits','f');
     return hkRef().child('at/'+H.ln+'/p/'+uid).set({t}).then(()=>{evW('hk_h'+H.ln+'_'+uid,m.name+' hilft beim Hack','hk');msg('aufgabe','Du hilfst beim Hack');fx()}).catch(()=>msg('fehler','Fehler','f'))}
   if(!H.open)return;const n=H.n+1;
-  hkRef().child('at/'+n).set({s:t,u:uid,p:{[uid]:{t}}}).then(()=>{evW('hk_s'+n,m.name+' hackt das Terminal','hk');msg('aufgabe','Hack gestartet. Bleib in der Zone!');fx()}).catch(()=>msg('aufgabe','Hack bereits gestartet','f'))}
+  hkRef().child('at/'+n).set({s:t,u:uid,p:{[uid]:{t}}}).then(()=>{evW('hk_s'+n,m.name+' hackt das Terminal','hk');msg('aufgabe','Hack gestartet. Bleib in der Zone!');fx()}).catch(()=>setTimeout(()=>{   // gleichzeitig gestartet: als Helfer eintragen
+    const H2=hkSt(G,now());if(H2&&H2.run&&!(H2.run.p||{})[uid])hkJoin();else msg('aufgabe','Hack bereits gestartet','f')},700))}
 function hkLeave(H){const g=G,t=now();
   hkRef().child('at/'+H.ln+'/x/'+uid).set(t).then(()=>{db.ref(`games/${code}/players/${uid}`).update({revealUntil:t+(g.s.hbL||60)*1000}).catch(()=>{});
     msg('sicht','Terminal-Zone verlassen: Standort für '+(g.s.hbL||60)+' s sichtbar');navigator.vibrate&&navigator.vibrate([200,100,200]);panel(1)}).catch(()=>{})}

@@ -432,3 +432,9 @@ Nach `claude/KONZEPT_Umbau.md` (Manuels Go, unbeaufsichtigt über Nacht; Schritt
 - **Regelprüfung der Generalprobe** `dev/pruefung/regeln_probe.js`: alle ~19 000 Schreibvorgänge gegen `db-rules`; abgelehnt nur Wettläufe (erstes Schreiben gewinnt).
 - **Typprüfung** `dev/pruefung/typen.py` (tsc über das Bündel, Fehler zurück auf die Quelldatei). Behoben: Oktal-Literal `01` in `js/18-briefing.js` (gleicher Wert).
 - Befunde mit Vorschlägen: `dev/pruefung/befunde.md` (Manuel entscheidet).
+
+## 22.12. – Befunde R2–R4 umgesetzt (auf `main`, Manuels Wort; R1 bleibt wie es ist)
+- **R2 Wiedereinstieg ohne Netz** (§JOIN `join`): Scheitert beim Öffnen mit gespeichertem Code die Abfrage (oder dauert > 8 s), versucht die App es alle 5 s neu („Keine Verbindung – neuer Versuch …“) statt auf dem Startbildschirm zu bleiben.
+- **R3 Hack gleichzeitig gestartet** (§HACKING `hkJoin`): Lehnt die DB den eigenen Start ab, weil ein anderer Hider gerade gestartet hat, wird man automatisch als Helfer eingetragen.
+- **R4 Aufgaben neu verteilen** (§TICK, `ddPlan`): rechnet nur noch der Host; ist er länger als 30 s ohne Standortmeldung, wieder alle. Verhindert, dass verzögerte Handys einen freien Hider doppelt vergeben. Test `aufgaben_solo` spielt dafür den Host.
+- Test `dev/tests/pruef_fixes.py` (alle drei).

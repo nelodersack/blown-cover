@@ -45,8 +45,11 @@ function jn(){if(!appReady(jn))return;me.name=($('nm').value.trim()||'Agent').sl
 async function join(c){
   if(!/^[A-Z2-9]{4,6}$/.test(c))return msg('fehler','Code unbekannt','f');
   let st,had;
-  try{const [a,b]=await Promise.all([db.ref('games/'+c+'/status').get(),db.ref(`games/${c}/players/${uid}`).get()]);st=a.val();had=b.val()}
-  catch(e){return msg('fehler','Beitritt nicht möglich','f')}
+  try{const [a,b]=await Promise.race([Promise.all([db.ref('games/'+c+'/status').get(),db.ref(`games/${c}/players/${uid}`).get()]),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),8000))]);st=a.val();had=b.val()}
+  catch(e){// Wiedereinstieg (gespeicherter Code) ohne Netz: alle 5 s neu versuchen statt auf dem Startbildschirm zu bleiben
+    if(LS.c===c&&!code){lg('rejoin',String(e&&e.message||e).slice(0,40));msg('info','Keine Verbindung – neuer Versuch …',join.rt?'p':'h');clearTimeout(join.rt);join.rt=setTimeout(()=>{if(!code&&LS.c===c)join(c)},5000);return}
+    return msg('fehler','Beitritt nicht möglich','f')}
+  clearTimeout(join.rt);join.rt=0;
   if(st==null){LS.removeItem('c');return msg('fehler','Lobby nicht gefunden','f')}
   if(st==='over'&&!had){LS.removeItem('c');return msg('info','Lobby ist bereits geschlossen','f')}
   const spec=st!=='lobby'&&!had;
