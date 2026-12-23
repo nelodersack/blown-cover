@@ -474,3 +474,6 @@ Test `probe_seite` prüft zusätzlich: kein Radar beim Hider, „Halbzeit“ vor
 
 ## 23.12. ~19:55 – Belohnende Momente LIVE (Manuels Wort)
 `fxOn()` ist jetzt Standard (`LS.fxn!=='0'`); auf `/probe/` schaltet „Heute“ (`LS.fxn='0'`) weiter den alten Stand zum Vergleich. Sieg-Vibration wie vorher (Manuel: passte, Eindruck kam vom Ergebnis-Fehler, siehe oben). Ganzer Testlauf `sh dev/check.sh`: ALLE TESTS OK.
+
+## 23.12. – Operation „Entrümpeln“: Mockups
+Neun Vorschläge als Vorher/Nachher aus der echten App (`dev/design/mockups_entruempeln.py` → `dev/out/entr_*.png`, nichts umgesetzt): 1 Kopfleiste mit Symbolen statt Wörtern, 2 Karte ruhiger (Kompass nur bei gedrehter Karte, ohne Straßennummern/Nebenstraßennamen/Stadtnamen), 3 Aufgabenliste einzeilig, 4 Terminal-Blatt ohne Erklärung/Dauer/Zone, 5 Bonus-Wahl kurz, 6 Festsetzen ohne Regelsatz, 7 Lagebericht ohne Filterleiste, 8 Lobby-Aufgaben kürzer, 9 Briefing mit eingeklappten Zielen.
