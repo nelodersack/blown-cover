@@ -178,7 +178,9 @@ const dqOn=g=>!!(g.s&&g.s.dq===true),hpOn=g=>!(g.s&&g.s.hp===false); // Signal-D
 function evW(key,x,u){if(!code||evSeen.has(key))return;evSeen.add(key);db.ref(`games/${code}/ev/${key}`).set({t:now(),x,u:u||uid}).catch(()=>{})}
 // Meldung mit kurzer Vibration (Hinweis/Alarm); Meldungen an alle (G.ev) bekommen Art und Stufe aus dem Schlüssel, den die Quelle vergibt (evW):
 // Terminal (hk_) und Letzter Überlebender (ls_) betreffen alle → Hinweis; alles andere über andere Spieler → Protokoll
-function note(a,m,s='h'){msg(a,m,s);if(s!=='p'&&navigator.vibrate)navigator.vibrate(120)}
+// Vibration: vib(muster) statt navigator.vibrate. Gesperrt, solange ein Moment aus §BELOHNUNG gerade selbst vibriert (vibLock), damit nichts doppelt brummt; vib(0) stoppt immer.
+let vibLock=0;function vib(p){if(p!==0&&Date.now()<vibLock)return true;try{return !!(navigator.vibrate&&navigator.vibrate(p))}catch(e){return false}}
+function note(a,m,s='h'){msg(a,m,s);if(s!=='p')vib(120)}
 const evArt=k=>/^hk_/.test(k)?['aufgabe','h']:/^ls_/.test(k)?['zombie','h']:/_c$/.test(k)?['zombie','p']:/_f$/.test(k)?['fang','p']:['info','p'];   // _f = Fang (Schlüssel für Fangmeldungen an alle)
 // ===== js/02-ergebnis.js =====
 // §ERGEBNIS Fang-Ablehnungsgründe (CW, catchWhy), Ergebnisfenster (buildRes, resHTML, resSync)
@@ -416,12 +418,12 @@ let lastE=0;addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reaso
 const MART={fang:['#e5484d','catch'],sicht:['#ff8a1f','knapp'],ping:['#ff8a1f','ping'],bonus:['#4fb3f0','extra'],aufgabe:['#7c6cff','box'],kmp:['#e2459b','box'],
   zone:['#9ca1a8','zone'],zombie:['#3fb56a','hunter'],info:['#9ca1a8','info'],fehler:['#e5484d','info'],ok:['#3fb56a','check']};
 const HNT={t:0,a:null,m:'',perm:null};
-function msg(a,m,s='h'){if(!MART[a])a='info';m=zx(String(m));lg('msg',a+':'+m.slice(0,120));if(window.__MS)window.__MS.push(m);if(a==='aufgabe'&&s!=='f')try{rwTask(m)}catch(e){}   // Tests: Mitschnitt aller Meldungen; §BELOHNUNG: Stempel bei erledigter Aufgabe
+function msg(a,m,s='h'){if(!MART[a])a='info';m=zx(String(m));lg('msg',a+':'+m.slice(0,120));if(window.__MS)window.__MS.push(m);try{rwMsg(a,m,s)}catch(e){}   // Tests: Mitschnitt aller Meldungen; §BELOHNUNG: rwMsg (Stempel, Ping, Zone)
   
   if(s!=='f'){blAdd(m,0,blRef,a);blRef=null}if(s==='p')return;
   if(G&&G.status==='over'&&s!=='f')return;
   if(s!=='f'&&NB&&(document.hidden||window.bcHidden)){try{NB.notify('Blown Cover',m)}catch(e){}}
-  if(s==='a'&&navigator.vibrate)navigator.vibrate([300,100,300]);
+  if(s==='a')vib([300,100,300]);
   HNT.a=a;HNT.m=m;HNT.t=Date.now()+4000;clearTimeout(HNT.to);HNT.to=setTimeout(hintShow,4050);hintShow()}
 // Dauerhinweis (rot): bleibt stehen, solange der Zustand gilt (GPS weg, Netz weg, Signal-Ausschluss droht); null = weg
 function hintPerm(m){if((HNT.perm||null)===(m||null))return;HNT.perm=m||null;hintShow()}
@@ -472,7 +474,7 @@ function anSwap(el,fn,o={}){if(!el||!el.isConnected||ANR()){fn();return}
 const ZA={to:null,from:0,t0:0,ref:null,raf:0};
 function zShow(r,run){if(!run||!anOn('zone')){ZA.to=r;ZA.t0=0;return r}if(ZA.to===null){ZA.to=r;return r}
   if(r!==ZA.to){ZA.from=zNow();ZA.to=r;ZA.t0=performance.now();ZA.hit=0}return zNow()}
-function zNow(){if(!ZA.t0)return ZA.to;const q=Math.min(1,(performance.now()-ZA.t0)/1500),e=q<.4?1.5625*q*q:.25+1.25*(q-.4);   /* anfahren, dann gleichmäßig bis an die gestrichelte (kein Kriechen am Ende) */if(q>=1)ZA.t0=0;return ZA.from+(ZA.to-ZA.from)*e}
+function zNow(){if(!ZA.t0)return ZA.to;const q=Math.min(1,(performance.now()-ZA.t0)/1500),e=fxOn()?rwEase(q):q<.4?1.5625*q*q:.25+1.25*(q-.4);   /* anfahren, dann gleichmäßig bis an die gestrichelte (kein Kriechen am Ende) */if(q>=1)ZA.t0=0;return ZA.from+(ZA.to-ZA.from)*e}
 const zMaskPts=(c0,r)=>{const pts=[],R_=r/111320,cl=Math.cos(c0[0]*Math.PI/180);for(let i=0;i<72;i++){const a=i/72*2*Math.PI;pts.push([c0[0]+R_*Math.sin(a),c0[1]+R_*Math.cos(a)/cl])}return pts};
 function zAnTick(){ZA.raf=0;const f=ZA.ref;if(!f||!ZA.t0)return;const r=zNow();if(ZA.nrP!=null&&!ZA.hit){let mpp=1;try{mpp=40075016*Math.cos(f.c0[0]*Math.PI/180)/Math.pow(2,map.getZoom()+8)}catch(e){}if(r-ZA.nrP<=1.5*mpp){ZA.hit=1;ZA.nrP=ZA.nr0;try{if(f.d)f.d.setRadius(ZA.nr0)}catch(e){}}}   // nur die gestrichelte versetzen, kein Neuzeichnen (das ruckelte die rote)   // gestrichelte springt, sobald die rote sie berührt
   try{f.z.setRadius(r);if(f.m)f.m.setLatLngs([[[89,-179],[89,179],[-89,179],[-89,-179]],zMaskPts(f.c0,r)])}catch(e){}if(ZA.t0)ZA.raf=requestAnimationFrame(zAnTick)}
@@ -1580,7 +1582,7 @@ function mkHold(e){const m=(G&&P()[uid])||{};if(!mkL||m.state!=='alive'||mkMode|
   MKLL=e.latlng;const n=$('mmn'),p=e.containerPoint,it=[['arrow','Unterwegs'],['excl','Gesichtet'],['zone','Bereich'],['pin','Nadel']],used=mkMine().filter(id=>MK[id]).length;
   n.innerHTML=it.map(([k,a])=>`<button onclick="mkAt('${k}')">${shape(k,uid)}<span>${a}</span></button>`).join('')+`<small>${used} von 3 gesetzt</small>`;
   n.className='open fing';const w=n.offsetWidth||300,hh=n.offsetHeight||84;n.style.left=Math.max(8,Math.min(innerWidth-w-8,p.x-w/2))+'px';n.style.top=Math.max(80,p.y-hh-34)+'px';
-  const d=$('mmdot');d.style.left=p.x+'px';d.style.top=p.y+'px';d.className='on';navigator.vibrate&&navigator.vibrate(30)}
+  const d=$('mmdot');d.style.left=p.x+'px';d.style.top=p.y+'px';d.className='on';vib(30)}
 function mkAt(k){mkOff();if(!MKLL)return;mkMode=k;mkUI();mkTap(MKLL)}
 function mkOff(){const n=$('mmn');n.className='';n.style.left=n.style.top='';$('mmdot').className=''}
 map.on('contextmenu',e=>{if(e.originalEvent)e.originalEvent.preventDefault();mkHold(e)});map.on('movestart click',()=>{if($('mmn').classList.contains('fing'))mkOff()});
@@ -1748,12 +1750,12 @@ function zTick(g,m,t){if(!zLock(g,uid)||g.status!=='running'){ZV=null;return}
   const dt=Math.max(0,t-(ZV.lt||t));ZV.lt=t;const zl=m.zl,fresh=pos&&(TEST||Date.now()-lastFix<15000);
   if(!zl||!fresh){ZV.st+=dt;ZV.ph='pause'}
   else{const d=D(pos,zl),was=ZV.in;ZV.in=ZV.in?d<=zRad(g)+ZRH:d<=zRad(g);
-    if(!ZV.in){ZV.ph='out';if(was){lg('zr',[Math.round(d)]);msg('zombie','Verwandlung abgebrochen: Kehre zum Fangort zurück!');navigator.vibrate&&navigator.vibrate([200,100,200])}ZV.st=t}
+    if(!ZV.in){ZV.ph='out';if(was){lg('zr',[Math.round(d)]);msg('zombie','Verwandlung abgebrochen: Kehre zum Fangort zurück!');vib([200,100,200])}ZV.st=t}
     else{if(!was)msg('zombie','Verwandlung neu gestartet');ZV.ph='in'}}
   const rem=Math.max(0,zDur(g)-(t-ZV.st));ZV.rem=rem;
   try{LS[zKey()]=JSON.stringify(ZV)}catch(e){}
   const e=$('zcd');if(e)e.textContent=ZV.ph==='out'?fmt(zDur(g)):fmt(rem);
-  if(ZV.ph==='in'&&rem<=0&&!ZV.done){ZV.done=1;db.ref(`games/${code}/players/${uid}/zd`).set(now()).then(()=>{msg('zombie','Verwandlung abgeschlossen');navigator.vibrate&&navigator.vibrate(400)}).catch(()=>{ZV.done=0})}}
+  if(ZV.ph==='in'&&rem<=0&&!ZV.done){ZV.done=1;db.ref(`games/${code}/players/${uid}/zd`).set(now()).then(()=>{msg('zombie','Verwandlung abgeschlossen');vib(400)}).catch(()=>{ZV.done=0})}}
 function no(){db.ref(`games/${code}/catches/${uid}/status`).set('denied')}
 // Fang-Alarm (Variante 7A): Vollbild beim Hider, solange eine Fangmeldung offen ist; nach 30 s gilt der Fang
 let faK=null;
@@ -1761,8 +1763,8 @@ function faSync(g,m,t){let e=$('fa');const c=(g&&g.status==='running'&&m&&m.role
   if(!on){if(e)e.classList.remove('on');faK=null;return}
   if(!e){e=document.createElement('div');e.id='fa';e.setAttribute('role','alertdialog');e.setAttribute('aria-modal','true');document.body.appendChild(e)}
   const rem=Math.max(0,Math.ceil((30000-(t-c.t))/1000)),k=c.hunter+'_'+c.t;
-  if(faK!==k){faK=k;navigator.vibrate&&navigator.vibrate([400,150,400,150,400]);
-    e.innerHTML=`<div class=fb><div class=fe>FANGMELDUNG</div><div class=fr><div></div></div><div class=ft>${esc(hq.name||'Ein '+HN(g))} meldet,<br>dich gefangen zu haben</div><div class=fs>Antworte ehrlich. Gilt automatisch nach 30 s.</div><div class=row><button class=fy onclick="ok()">Ja, erwischt</button><button class=g onclick="no()">Nein</button></div></div>`}
+  if(faK!==k){faK=k;if(!fxOn())vib([400,150,400,150,400]);
+    e.innerHTML=`<div class=fb><div class=fe>FANGMELDUNG</div><div class=fr><div></div></div><div class=ft>${esc(hq.name||'Ein '+HN(g))} meldet,<br>dich gefangen zu haben</div><div class=fs>Antworte ehrlich. Gilt automatisch nach 30 s.</div><div class=row><button class=fy onclick="ok()">Ja, erwischt</button><button class=g onclick="no()">Nein</button></div></div>`;if(fxOn())rwAlarm(e)}
   e.querySelector('.fr').style.setProperty('--p',(rem/30*100).toFixed(1)+'%');e.querySelector('.fr>div').textContent=rem;e.classList.add('on')}
 async function fin(){if(!(await dlg({t:'Spiel auflösen?',x:'Das Spiel wird beendet und alle Daten werden gelöscht.',ok:'Auflösen',no:'Abbrechen',bad:1})))return;try{await db.ref('chats/'+code).remove()}catch(e){}try{await db.ref('analysis/'+code).remove()}catch(e){}try{await db.ref('rp/'+code).remove()}catch(e){}db.ref('games/'+code).remove()}
 function psave(){try{LS['bp_'+code+'_'+(G.rn||0)]=JSON.stringify({ping,xping,lk})}catch(e){}}
@@ -1814,15 +1816,15 @@ function fsStand(){if(!FSH||FSH.a)return;FSH.a=now();fsSave();db.ref(`fzp/${code
 function fsOv(H,end,t){let e=$('fz');if(!H){if(e)e.remove();return}
   const q=P()[H.h]||{},rem=Math.max(0,Math.ceil((end-t)/1000)),T=fsTv(G)/1000;
   if(!e){e=document.createElement('div');e.id='fz';e.setAttribute('role','alertdialog');e.setAttribute('aria-modal','true');
-    e.innerHTML=`<div class=fb><div class=fe>FESTGESETZT</div><div class=fr><div></div></div><div class=ft>Enttarnt!<br>Bleib stehen</div><div class=who><span class=av style="background:${colOf(H.h)};color:${inkOf(H.h)}">${esc(String(q.name||'?')[0].toUpperCase())}</span><b>${esc(q.name||'Ein '+HN(G))} hat dich im Visier</b></div><button class=fy onclick="fsStand()">Ich bleibe stehen</button></div>`;document.body.appendChild(e)}
+    e.innerHTML=`<div class=fb><div class=fe>FESTGESETZT</div><div class=fr><div></div></div><div class=ft>Enttarnt!<br>Bleib stehen</div><div class=who><span class=av style="background:${colOf(H.h)};color:${inkOf(H.h)}">${esc(String(q.name||'?')[0].toUpperCase())}</span><b>${esc(q.name||'Ein '+HN(G))} hat dich im Visier</b></div><button class=fy onclick="fsStand()">Ich bleibe stehen</button></div>`;document.body.appendChild(e);if(fxOn())rwFix(e)}
   e.querySelector('.fr').style.setProperty('--p',(rem/T*100).toFixed(1)+'%');e.querySelector('.fr>div').textContent=rem}
 // Alarm: Vibration (Android) bzw. Ton (iPhone), jede Sekunde neu bis „Ich bleibe stehen“
 function fsAudio(){try{if(!fsAud){const C=window.AudioContext||window.webkitAudioContext;if(C)fsAud=new C()}if(fsAud&&fsAud.state==='suspended')fsAud.resume()}catch(e){}}
 document.addEventListener('pointerdown',()=>{if(fsOn(G))fsAudio()},{passive:true});
-function fsAlarm(on){if(!on){if(fsAK){fsAK=0;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}return}
+function fsAlarm(on){if(!on){if(fsAK){fsAK=0;try{vib(0)}catch(e){}}return}
   const n=Date.now();if(n-fsAK<950)return;const first=!fsAK;fsAK=n;
   if(first&&(document.hidden||window.bcHidden))msg('fang','Festgesetzt! Bleib stehen','a');
-  let v=false;try{v=!!(navigator.vibrate&&navigator.vibrate([600,400]))}catch(e){}
+  let v=false;try{v=fxOn()?hap('fix'):vib([600,400])}catch(e){}
   if(!v){fsAudio();try{if(fsAud){const o=fsAud.createOscillator(),gn=fsAud.createGain(),c=fsAud.currentTime;o.type='square';o.frequency.value=880;gn.gain.setValueAtTime(.0001,c);gn.gain.exponentialRampToValueAtTime(.25,c+.02);gn.gain.setValueAtTime(.25,c+.25);gn.gain.exponentialRampToValueAtTime(.0001,c+.45);o.connect(gn).connect(fsAud.destination);o.start(c);o.stop(c+.5)}}catch(e){}}}
 // Ping-Ausfall nach missglücktem Fang: der erste Ping nach Ende der Immunität (pS = dessen Zeitpunkt)
 const fsSkip=(p,at)=>!!(p&&p.pS)&&Math.abs(p.pS-at)<3000;
@@ -1843,7 +1845,7 @@ function hbUse(id){const i=hbMine(G)[id];if(!i||i.u||i.d||now()<i.av)return;
   Object.entries(P()).forEach(([u,p])=>{if(p.role!=='hider'||p.state!=='alive')return;
     if(locatable(p,t,u)){pts[u]={lat:p.lat,lng:p.lng,name:p.name};lk[u]=pts[u]}else{(locWhy(p,t,u)==='old'?ol:nm).push(p.name);if(lk[u])grey[u]=lk[u]}});
   hbRef(id+'/u').set(t).then(()=>{xping={t,pts,grey};psave();db.ref(`games/${code}/xp`).push({t});
-    blRef={p:Object.entries(pts).map(([k,v])=>[k,+(+v.lat).toFixed(5),+(+v.lng).toFixed(5)])};msg('ping','Extra-Ping!'+(nm.length?' Geschützt: '+nm.join(', '):'')+(ol.length?' Kein Signal: '+ol.join(', '):''));navigator.vibrate&&navigator.vibrate(300);draw();panel(1)})}
+    blRef={p:Object.entries(pts).map(([k,v])=>[k,+(+v.lat).toFixed(5),+(+v.lng).toFixed(5)])};msg('ping','Extra-Ping!'+(nm.length?' Geschützt: '+nm.join(', '):'')+(ol.length?' Kein Signal: '+ol.join(', '):''));vib(300);draw();panel(1)})}
 function hbLiveGo(h){const g=G,t=now(),id=hbLive,i=id&&hbMine(g)[id];if(!i||i.u||i.d)return;
   if(t<hbLock)return msg('info','Noch '+Math.ceil((hbLock-t)/1000)+' s','f');
   if(!locatable(P()[h],t,h)){hbLock=t+10000;return msg('info',locMsg(P()[h],t,h),'f')}
@@ -1985,7 +1987,7 @@ function bmTick(g,t){const a=g.status==='running'?bmMine(g,t):null;
   BM.in=s;const n=s.size;
   if(n!==BM.n){const was=BM.n;BM.n=n;lg('bm',n);
     msg('bonus',n?`${nm}: ${n} ${gg} in der Nähe`:first?`${nm} aktiv: niemand in der Nähe`:`${nm}: niemand mehr in der Nähe`);
-    if(n>Math.max(0,was))navigator.vibrate&&navigator.vibrate([150,80,150])}
+    if(n>Math.max(0,was))vib([150,80,150])}
   bmOv(pos,bmRv(g.s),n>0);
   TS.st.push({k:'bm',l:`Radar · ${n} Gegner`,e:a.end,c:'var(--ok)',two:1});return''}
 // Sonar-Kreis als SVG-Overlay (skaliert mit der Karte); Drehung und Puls nur per CSS, kein Neuzeichnen pro Bild
@@ -2927,7 +2929,7 @@ function hkJoin(){const g=G,t=now(),m=P()[uid]||{},H=hkSt(g,t);if(!H||m.role!=='
     const H2=hkSt(G,now());if(H2&&H2.run&&!(H2.run.p||{})[uid])hkJoin();else msg('aufgabe','Hack bereits gestartet','f')},700))}
 function hkLeave(H){const g=G,t=now();
   hkRef().child('at/'+H.ln+'/x/'+uid).set(t).then(()=>{db.ref(`games/${code}/players/${uid}`).update({revealUntil:t+(g.s.hbL||60)*1000}).catch(()=>{});
-    msg('sicht','Terminal-Zone verlassen: Standort für '+(g.s.hbL||60)+' s sichtbar');navigator.vibrate&&navigator.vibrate([200,100,200]);panel(1)}).catch(()=>{})}
+    msg('sicht','Terminal-Zone verlassen: Standort für '+(g.s.hbL||60)+' s sichtbar');vib([200,100,200]);panel(1)}).catch(()=>{})}
 function hkCmUse(){const g=G;if(hkHolder(g)!==uid)return;
   hkRef().child('cm').set({u:uid,t:now()}).then(()=>{msg('bonus','Gegenüberwachung aktiv');panel(1)}).catch(()=>msg('fehler','Fehler','f'))}
 // Sperrgebiet setzen: Kreis auf die Karte legen und bestätigen
@@ -2945,7 +2947,7 @@ function ozGo(){if(!mkTmp||!mkTmp.oz||ozHolder(G)!==uid)return mkCancel();const 
 // Sekundentakt: Fortschritt schreiben, Zone verlassen, Versuch beenden, Meldungen. Liefert HUD-Text.
 function hkTick(g,m,t){const H=hkSt(g,t);if(!H)return'';let h='';const nw=Date.now(),tg=hkTv(g)*1000,k=H.k;
   const act=hkAct(g,uid);
-  if(hkSP===undefined)hkSP=H.seen;else if(H.seen&&!hkSP){hkSP=true;if(m.state==='alive'&&(m.role==='hider'||m.role==='hunter')){msg('aufgabe',m.role==='hider'?'Terminal entdeckt':'Terminal für Hider aktiv');navigator.vibrate&&navigator.vibrate([200,100,200])}draw();panel(1)}
+  if(hkSP===undefined)hkSP=H.seen;else if(H.seen&&!hkSP){hkSP=true;if(m.state==='alive'&&(m.role==='hider'||m.role==='hunter')){msg('aufgabe',m.role==='hider'?'Terminal entdeckt':'Terminal für Hider aktiv');vib([200,100,200])}draw();panel(1)}
   if(act&&H.run){const a=H.run,fresh=!!pos&&nw-lastFix<10000,dt=hkLT?Math.min(3000,nw-hkLT):0;hkLT=nw;
     if(fresh){const outs=D(pos,k.loc)-(typeof gAcc==='number'?gAcc:0)>hkZv(g);hkOutMs=outs?hkOutMs+dt:0}
     if(hkOutMs>=10000){hkOutMs=0;hkLeave(H)}
@@ -2975,21 +2977,21 @@ function hkTick(g,m,t){const H=hkSt(g,t);if(!H)return'';let h='';const nw=Date.n
   // Gegenüberwachung
   const cmT=k.cm?k.cm.t:0,cmOn=hkCmOn(g,t);
   if(lastCm===null)lastCm=cmT;
-  else if(cmT&&cmT!==lastCm){lastCm=cmT;if(t-cmT<15000){if(m.role==='hunter'){msg('sicht','Standorte enttarnt!');navigator.vibrate&&navigator.vibrate([300,100,300])}else if(m.role==='hider')msg('bonus','Gegenüberwachung aktiv: Du siehst die Hunter')}}
+  else if(cmT&&cmT!==lastCm){lastCm=cmT;if(t-cmT<15000){if(m.role==='hunter'){msg('sicht','Standorte enttarnt!');vib([300,100,300])}else if(m.role==='hider')msg('bonus','Gegenüberwachung aktiv: Du siehst die Hunter')}}
   if(cmOn!==cmWas){if(cmWas&&!cmOn&&m.state==='alive'&&(m.role==='hider'||m.role==='hunter'))msg('bonus',m.role==='hunter'?'Überwachung beendet':'Gegenüberwachung beendet');cmWas=cmOn;draw()}
   if(cmOn){const rem=fmt(cmT+hkRv(g)*1000-t);h+=m.role==='hunter'?`<span class=w>${ic('live')}Enttarnt ${rem}</span>`:`<span>${ic('live')}Gegenüberwachung ${rem}</span>`}
   // Sperrgebiet
   const op=ozPh(g,t),pk=op?op.p:null;
   if(ozPrev===undefined)ozPrev=pk;
   else if(pk!==ozPrev){ozPrev=pk;draw();panel(1);
-    if(pk==='warn'&&m.role==='hider'&&m.state==='alive'){msg('sicht','Sperrgebiet! Aktiv in '+fmt(op.w-t));navigator.vibrate&&navigator.vibrate([200,100,200])}
+    if(pk==='warn'&&m.role==='hider'&&m.state==='alive'){msg('sicht','Sperrgebiet! Aktiv in '+fmt(op.w-t));vib([200,100,200])}
     else if(pk==='warn'&&m.role==='hunter'&&m.state==='alive'&&k.oz.u!==uid)msg('bonus','Sperrgebiet platziert');
     else if(pk==='on'&&m.state==='alive')msg('bonus','Sperrgebiet aktiv');
     else if(pk==='end'&&m.role)msg('bonus','Sperrgebiet beendet')}
   if(pk==='warn')TS.st.push({k:'ozw',l:'Sperrgebiet in',e:op.w,c:'var(--ping)',two:1});
   else if(pk==='on'){TS.st.push({k:'oz',l:'Sperrgebiet',e:op.e,c:'var(--mut)',two:1});
     const inn=m.role==='hider'&&m.state==='alive'&&pos&&D(pos,k.oz)<=ozRv(g)&&(m.immUntil||0)<=t&&!act;
-    if(inn){TS.st.push({k:'ozl',l:'Live geortet',v:'Sperrgebiet',c:'var(--live)'});if(!ozIn){ozIn=true;msg('sicht','Live-Standort wird geteilt (Sperrgebiet)!');navigator.vibrate&&navigator.vibrate([300,100,300])}}else ozIn=false}
+    if(inn){TS.st.push({k:'ozl',l:'Live geortet',v:'Sperrgebiet',c:'var(--live)'});if(!ozIn){ozIn=true;msg('sicht','Live-Standort wird geteilt (Sperrgebiet)!');vib([300,100,300])}}else ozIn=false}
   else ozIn=false;
   return h}
 // Karten-Hinweise und Karten für Hider und Hunter
@@ -3193,7 +3195,7 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
     const gap=Date.now()-Math.max(lastFix,BOOT),GW=gwv(g),GD=gdv(g); // ab Seitenstart zählen: Neuladen ≠ „seit Ewigkeit kein GPS“
     if(gap>gwE(g))perm='GPS-Signal weg'+(dqOn(g)?' · Ausschluss in '+Math.max(0,GD-Math.floor(gap/1000))+' s':'');
     const ng=netGap();
-    if(ng>GW*1000){perm='Keine Internetverbindung'+(dqOn(g)?' · Ausschluss in '+Math.max(0,GD-Math.floor(ng/1000))+' s':'');if(!netW){netW=1;lg('netwarn',1);msg('info','Keine Internetverbindung','p');navigator.vibrate&&navigator.vibrate([200,100,200])}}
+    if(ng>GW*1000){perm='Keine Internetverbindung'+(dqOn(g)?' · Ausschluss in '+Math.max(0,GD-Math.floor(ng/1000))+' s':'');if(!netW){netW=1;lg('netwarn',1);msg('info','Keine Internetverbindung','p');vib([200,100,200])}}
     else if(netW&&ng<5000){netW=0;lg('netwarn',0);msg('ok','Internetverbindung wieder da');rcn()}
     if(dqOn(g)&&gap>GD*1000){db.ref(`games/${code}/players/${uid}`).update({state:'dq',sT:now()});evW(uid+'_d',m.name+' wurde disqualifiziert (Signal verloren)')}
     if(m.role==='hider'&&pos){const out=!hkAct(g,uid)&&D(pos,g.c)>Rad(g,t);
@@ -3207,7 +3209,7 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
         if(oaL!==oaLast&&t>=oaW){oaW=t+5000;oaLast=oaL;db.ref(`games/${code}/players/${uid}`).update({oa:Math.round(oaL)}).catch(()=>{})}
         const rem=lim-oaL;
         if(out)TS.st.push({k:'ot',l:'Außerhalb',v:'zurück in '+fmt(Math.max(0,rem)),c:'var(--ping)'});else if(oaL>0)TS.oa=fmt(Math.max(0,rem));
-        if(rem<=60000&&rem>0&&!oaWarn){oaWarn=true;msg('sicht','Weniger als 1 Minute außerhalb der Zone übrig!');navigator.vibrate&&navigator.vibrate([200,100,200])}
+        if(rem<=60000&&rem>0&&!oaWarn){oaWarn=true;msg('sicht','Weniger als 1 Minute außerhalb der Zone übrig!');vib([200,100,200])}
         if(rem>60000)oaWarn=false;
         if(rem<=0){db.ref(`games/${code}/players/${uid}`).update({oa:Math.round(oaL),state:'dq',sT:now()}).catch(()=>{});evW(uid+'_o',m.name+' wurde disqualifiziert (zu lange außerhalb der Zone)')}}}}
   // Zonenzeit: alle prüfen mit (falls der Hider selbst nicht mehr schreibt)
@@ -3221,22 +3223,22 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
   if(m.role==='hider'&&m.state==='alive'&&(m.immUntil||0)>t)TS.st.push({k:'imm',l:'Geschützt',e:m.immUntil,c:'#f2c94c'});
   if(m.role==='hider'&&m.state==='alive'){const vis=myTk(g,t).join();
     if(vis!==lastTV){const was=lastTV.split(',');lastTV=vis;
-      vis.split(',').filter(x=>x&&!was.includes(x)).forEach(x=>{msg('aufgabe',tkMsg(x));navigator.vibrate&&navigator.vibrate([200,100,200])});
+      vis.split(',').filter(x=>x&&!was.includes(x)).forEach(x=>{msg('aufgabe',tkMsg(x));vib([200,100,200])});
       draw();panel(1)}}
   if(m.role==='hunter'&&m.state==='alive'){const T=g.tasks||{},ids=Object.keys(T).filter(i=>(i==='sh'||i==='ev'||isDd(i)||isMt(i))&&T[i]&&t>=T[i].t0&&!T[i].ex).sort().join();
     if(ids!==lastHT){const was=lastHT===null?[]:lastHT.split(','),ms=new Set();lastHT=ids;
       ids.split(',').filter(x=>x&&!was.includes(x)&&t-T[x].t0<20000).forEach(x=>ms.add(x==='sh'?'Safehouse':x==='ev'?'Evakuierung':x[0]==='m'?'Meeting':'Dead Drop'));
       ms.forEach(n=>note('aufgabe',n+' gestartet'))}}
   if(m.role==='hunter'&&m.state==='alive'){const cs=cmpIds(g,t).join();if(cs!==lastCT){const was=lastCT===null?cs.split(','):lastCT.split(',');lastCT=cs;
-      cs.split(',').filter(x=>x&&!was.includes(x)).forEach(x=>{note('kmp',(x[0]==='m'?'Meeting':'Dead Drop')+' kompromittiert');navigator.vibrate&&navigator.vibrate(200)});draw()}}
+      cs.split(',').filter(x=>x&&!was.includes(x)).forEach(x=>{note('kmp',(x[0]==='m'?'Meeting':'Dead Drop')+' kompromittiert');vib(200)});draw()}}
   if(radar&&t-radar.t>=sbV(g.s)*1000){radar=null;draw();msg('bonus','Satellitenbild beendet')}
   if(m.role==='hunter'&&m.state==='alive'){let act=0;Object.entries(g.live||{}).forEach(([hid,o])=>{const un=o&&o[uid];if(un>t&&(P()[hid]||{}).role==='hider'){act=1;TS.st.push({k:'lv_'+hid,l:'Live: '+esc((P()[hid]||{}).name||'?'),e:un,c:'var(--ping)',two:1})}});if(act)draw()}
   if(m.role==='hider'&&m.state==='alive'){
     const lv=Math.max(0,...Object.values((g.live||{})[uid]||{}));
-    if(lv>t){TS.st.push({k:'live',l:'Live geortet',e:lv,c:'var(--live)'});if(lv>lastLv&&lv-t>1500){msg('sicht','Du wirst live geortet!');navigator.vibrate&&navigator.vibrate([300,100,300])}}
+    if(lv>t){TS.st.push({k:'live',l:'Live geortet',e:lv,c:'var(--live)'});if(lv>lastLv&&lv-t>1500){msg('sicht','Du wirst live geortet!');vib([300,100,300])}}
     lastLv=Math.max(lastLv,lv);
     const xs=Object.values(g.xp||{}).map(e=>e.t),mx=xs.length?Math.max(...xs):0;
-    if(lastXp===null)lastXp=mx;else if(mx>lastXp){lastXp=mx;msg('ping','📡 Extra-Ping!');navigator.vibrate&&navigator.vibrate(300)}}
+    if(lastXp===null)lastXp=mx;else if(mx>lastXp){lastXp=mx;msg('ping','📡 Extra-Ping!');vib(300)}}
   if(m.role&&t>=R0){const zk=zsStep(g.s,t-R0);if(zsK===null)zsK=zk;else if(zk>zsK){const r0_=RadS(g.s,(zk-1)*g.s.shrink*6e4),r1_=RadS(g.s,zk*g.s.shrink*6e4);zsK=zk;
     if(r1_<r0_&&t-(R0+zk*g.s.shrink*6e4)<10000){note('zone','Zone schrumpft auf '+Math.round(r1_)+' m'+(r1_<=g.s.rMin?' (Endgröße)':''));draw()}}}
   TS.x+=hkTick(g,m,t)+bmTick(g,t);
@@ -3251,7 +3253,7 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
     if(k>=1&&k!==lastK){const fr=t-pk.at<5000;lastK=k;if(fr){const q=P()[uid];
       const pts={};
       if(q&&((q.immUntil||0)>t||hkAct(g,uid)||fsSkip(q,pk.at)))msg('ping','Ping ausgesetzt: '+(hkAct(g,uid)?'Du hackst gerade':fsSkip(q,pk.at)?'Du bist entkommen':'Du bist geschützt'));
-      else if(q&&q.lat&&!liveNow(g,uid,t)){pts[uid]={lat:q.lat,lng:q.lng,name:q.name};navigator.vibrate&&navigator.vibrate(150);msg('ping','📡 Ping!')}
+      else if(q&&q.lat&&!liveNow(g,uid,t)){pts[uid]={lat:q.lat,lng:q.lng,name:q.name};vib(150);msg('ping','📡 Ping!')}
       // Mitspieler genau so, wie die Hunter sie beim Ping sehen (ohne Geschützte und nicht aktuelle)
       if(hpOn(g))Object.entries(P()).forEach(([id,p])=>{if(id===uid||p.role!=='hider'||p.state!=='alive'||!p.lat||(p.immUntil||0)>t||hkAct(g,id)||fsSkip(p,pk.at)||liveNow(g,id,t)||(!TEST&&t-(p.ts||0)>30000))return;pts[id]={lat:p.lat,lng:p.lng,name:p.name}});
       if(Object.keys(pts).length){ping={k,t:now(),pts};psave();draw()}}}}
@@ -3265,7 +3267,7 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
         if((p.immUntil||0)>t||hkAct(g,id)){nm.push(p.name);if(lk[id])ping.grey[id]=lk[id]}
         else if(p.lat){if(!TEST&&(offl||t-(p.ts||0)>30000)){old.push(p.name);ping.grey[id]={lat:p.lat,lng:p.lng,name:p.name,old:1,ts:p.ts||0}}
           else{ping.pts[id]={lat:p.lat,lng:p.lng,name:p.name};lk[id]=ping.pts[id]}}});
-      blRef={p:Object.entries(ping.pts).map(([k,v])=>[k,+(+v.lat).toFixed(5),+(+v.lng).toFixed(5)])};navigator.vibrate&&navigator.vibrate(300);msg('ping','📡 Ping!'+(nm.length?' Geschützt: '+nm.join(', '):'')+(old.length?(offl?' Du bist offline – Standorte veraltet':' Kein Signal: '+old.join(', ')):''));psave();draw()}}}
+      blRef={p:Object.entries(ping.pts).map(([k,v])=>[k,+(+v.lat).toFixed(5),+(+v.lng).toFixed(5)])};vib(300);msg('ping','📡 Ping!'+(nm.length?' Geschützt: '+nm.join(', '):'')+(old.length?(offl?' Du bist offline – Standorte veraltet':' Kein Signal: '+old.join(', ')):''));psave();draw()}}}
   // Fang-Anfragen
   {const c=(g.catches||{})[uid];if(c&&c.status==='pending'){const hq=P()[c.hunter];if(!hq||hq.state!=='alive')db.ref(`games/${code}/catches/${uid}`).remove().catch(()=>{})}}
   Object.entries(g.catches||{}).forEach(([k,c])=>{if(c.hunter!==uid||m.state!=='alive')return;
@@ -3659,42 +3661,60 @@ panel();welChk();apChk();setTimeout(updCheck,1500);ksBadge();
 setInterval(()=>{if(G&&G.status==='lobby')panel()},3000);
 // ===== js/26-belohnung.js =====
 // §BELOHNUNG Belohnende Momente (Manuel 23.12.: cleaner, „more satisfying“ wie in Games; keine Töne, nur Vibration + Animation).
-// Noch im Test: nur aktiv mit LS.fxn==='1' (Umschalter „heute / neu“ auf blowncover.app/probe/), live unverändert.
+// Noch im Test: nur aktiv mit LS.fxn==='1' (Umschalter „Heute / Neu“ auf blowncover.app/probe/), live unverändert, bis alles fertig ist.
 // Vibrationssprache HAP: wenige feste Muster, ohne Hinschauen unterscheidbar. App ab v0.4.1 nutzt die eingebauten Effekte
-// (BlownNative.haptic), sonst navigator.vibrate (Motor an/aus); iPhone-Browser kann nicht vibrieren.
-// Momente: Aufgabe erledigt = Stempel (rwTask, aus msg()), neuer Bonus = Karte dreht sich auf und fliegt ins Dock (rwSync, aus dem Dock),
-// Rundenende = Stempel über dem Ergebnis (rwEnd, aus resSync).
+// (BlownNative.haptic), sonst navigator.vibrate (Motor an/aus); iPhone-Browser kann nicht vibrieren. Solange ein Moment vibriert,
+// sperrt vibLock die alten Muster (vib() in §STATE), damit nichts doppelt brummt.
+// Momente (Einstieg rwMsg aus msg(), rwSync aus dem Dock, rwEnd aus resSync, rwAlarm/rwFix aus §FANG, rwWatch im Halbsekundentakt):
+//   Aufgabe erledigt = lila Stempel · neuer Bonus = Karte dreht sich auf und fliegt ins Dock · Ping = Radar-Wisch (Hider: zwei harte Klopfer)
+//   Zone schrumpft = Warnbrummen (außerhalb stärker) + Kreis federt (rwEase in zNow) · Fang-Alarm = Wackeln + Dreifachstoß
+//   eigener Fang (Hunter) = roter Stempel · Festgesetzt = Fadenkreuz-Ringe + stotterndes Vibrieren · Rundenende = Stempel je Modus
 const fxOn=()=>LS.fxn==='1';
-// Schritte [Effekt oder Muster „ms,stärke,…“, Verzögerung ms]; dazu Ersatz für navigator.vibrate
+// Schritte [Effekt oder Muster „ms,stärke,…“ (Vibration/Pause abwechselnd), Verzögerung ms]; dazu Ersatz für navigator.vibrate
 const HAP={tap:[[['tick',0]],[12]],
   ok:[[['heavy',0],['click',120]],[45,90,30]],                                  // Stempel: schwer – leicht („tak-tak“)
   bonus:[[['tick',0],['tick',90],['heavy',190]],[15,70,15,70,45]],             // drei steigende Schläge
+  ping:[[['tick',0],['tick',110]],[12,100,12]],                                 // Ping gesehen (Hunter): zwei leichte Ticks
+  seen:[[['heavy',0],['heavy',150]],[60,90,60]],                                // selbst gepingt (Hider): zwei harte Klopfer
+  warn:[[['220,140',0]],[220]],                                                 // Zone schrumpft: mittleres Brummen
+  warn2:[[['220,230,100,0,220,230',0]],[220,100,220]],                          // … und du stehst danach draußen
+  alarm:[[['90,255,60,0,90,255,60,0,90,255,350,0,90,255,60,0,90,255,60,0,90,255',0]],[90,60,90,60,90,350,90,60,90,60,90]],  // Fang-Alarm: zweimal Dreifachstoß
+  fix:[[['60,255,40,0,50,180,40,0,70,255,40,0,40,160',0]],[60,40,50,40,70,40,40]],                                          // Festgesetzt: stotternd, jede Sekunde
   win:[[['heavy',0],['heavy',140],['260,150',300]],[45,95,45,140,260]],        // zwei Schläge, dann langes Ausklingen
   lose:[[['420,90',0]],[420]]};                                                // ein langes, dumpfes Brummen
-function hap(k){const h=HAP[k];if(!h)return;let nb=null;try{nb=NB&&NB.haptic?NB:null}catch(e){}
-  if(nb){h[0].forEach(([x,d])=>setTimeout(()=>{try{nb.haptic(x)}catch(e){}},d));return}
-  try{navigator.vibrate&&navigator.vibrate(h[1])}catch(e){}}
-// Warteschlange: Momente laufen nacheinander (Stempel, dann Karte), nie übereinander
+function hap(k){const h=HAP[k];if(!h)return false;let nb=null;try{nb=NB&&NB.haptic?NB:null}catch(e){}
+  vibLock=Date.now()+h[1].reduce((a,b)=>a+b,0)+300;
+  if(nb){h[0].forEach(([x,d])=>setTimeout(()=>{try{nb.haptic(x)}catch(e){}},d));return true}
+  try{return !!(navigator.vibrate&&navigator.vibrate(h[1]))}catch(e){return false}}
+// Warteschlange: große Momente laufen nacheinander (Stempel, dann Karte), nie übereinander
 let rwQ=Promise.resolve();const rwAdd=f=>{rwQ=rwQ.then(()=>new Promise(r=>{try{f(r)}catch(e){r()}}))};
 const rwMot=()=>!ANR();
 function rwEl(cls,html){const e=document.createElement('div');e.className=cls;e.innerHTML=html;document.body.appendChild(e);return e}
 
+// Einstieg aus msg(): Art + Wortlaut entscheiden, welcher Moment läuft
+function rwMsg(a,m,s){if(!fxOn()||s==='f'||s==='p')return;
+  if(a==='aufgabe')return rwTask(m);
+  if(a==='ping'&&/^📡 (Extra-)?Ping!/.test(m))return rwPing();
+  if(/^Zone schrumpft/.test(m))return rwZone()}
+
 // Aufgabe erledigt: Stempel in Aufgaben-Lila knallt auf die Karte (Vibration im Moment des Aufschlags)
 const RWT=[[/^(Aufgabe erledigt|Dossier abgelegt|Dossier geöffnet|Datenträger)/,'Erledigt'],[/^Eingecheckt/,'Eingecheckt'],[/^Evakuiert/,'In Sicherheit']];
-function rwTask(text){if(!fxOn())return;const w=RWT.find(x=>x[0].test(text));if(!w)return;
-  rwAdd(done=>{const e=rwEl('rwst',`<b>${w[1]}</b><small>${esc(text.split(':')[0])}</small>`);
-    if(!rwMot()){hap('ok');setTimeout(()=>{e.remove();done()},900);return}
-    requestAnimationFrame(()=>e.classList.add('in'));setTimeout(()=>hap('ok'),150);
+function rwTask(text){const w=RWT.find(x=>x[0].test(text));if(!w)return;rwStamp(w[1],text.split(':')[0],'','ok')}
+function rwStamp(t,sub,cls,hk){
+  (window.__RW=window.__RW||[]).push(t);   // Tests: Mitschnitt der Stempel
+  rwAdd(done=>{const e=rwEl('rwst'+(cls?' '+cls:''),`<b>${t}</b>${sub?`<small>${esc(sub)}</small>`:''}`);
+    if(!rwMot()){hap(hk);setTimeout(()=>{e.remove();done()},900);return}
+    requestAnimationFrame(()=>e.classList.add('in'));setTimeout(()=>hap(hk),150);
     setTimeout(()=>e.classList.add('out'),1050);setTimeout(()=>{e.remove();done()},1350)})}
 
 // Neuer Bonus: sobald im Dock ein Bonus-Symbol mehr auftaucht als bisher (gezählt je Fenster-Schlüssel), dreht sich eine Karte auf und fliegt an seinen Platz
 const rwCnt={};let rwInit=false;
 function rwSync(){const d=$('dock');if(!d)return;const bs=[...d.querySelectorAll('.bn')],c={};
   bs.forEach(b=>{const k=(code||'')+'|'+((b.getAttribute('onclick')||'').match(/gdShow\('([^']*)'/)||[])[1];(c[k]=c[k]||[]).push(b)});
-  const on=rwInit&&fxOn();rwInit=true;
+  const on=rwInit&&fxOn();rwInit=true;if(on)try{rwWatch()}catch(e){}   // erst der Fang-Stempel, dann die Bonus-Karte
   Object.entries(c).forEach(([k,a])=>{const n=rwCnt[k]||0;if(a.length>n){rwCnt[k]=a.length;if(on){const b=a[a.length-1];rwBonus(b.getAttribute('aria-label'),b.innerHTML.split('<i')[0])}}})}
-function rwBonus(name,icon){
-  rwAdd(done=>{const e=rwEl('rwcd',`<div class=rwcf><span class=rwi>${icon}</span><small>Neuer Bonus</small><b>${esc(name)}</b></div>`);
+function rwBonus(name,icon){const nm=name==='Neuer Bonus'?'Bonus wählen':name;   // Hunter-Bonus nach einem Fang: Wahl folgt im Blatt
+  rwAdd(done=>{const e=rwEl('rwcd',`<div class=rwcf><span class=rwi>${icon}</span><small>Neuer Bonus</small><b>${esc(nm)}</b></div>`);
     const tgt=()=>[...document.querySelectorAll('#dock .bn')].find(b=>b.getAttribute('aria-label')===name);
     const t0=tgt();if(t0)t0.classList.add('rwh');
     if(!rwMot()){hap('bonus');setTimeout(()=>{e.remove();const t=tgt();t&&t.classList.remove('rwh');done()},1100);return}
@@ -3707,10 +3727,35 @@ function rwBonus(name,icon){
       setTimeout(()=>{e.remove();const t2=tgt();if(t2){t2.classList.remove('rwh');t2.classList.add('rwpop');setTimeout(()=>t2.classList.remove('rwpop'),450)}hap('tap');done()},420)},1300)})}
 new MutationObserver(()=>{try{rwSync()}catch(e){}}).observe($('dock'),{childList:true,subtree:true});
 
-// Rundenende: Stempel „Mission erfüllt“ / „Aufgeflogen“ über dem Ergebnis (nur beim ersten Erscheinen; Untertauchen und Mission)
-function rwEnd(b,r){if(!fxOn()||!b||!r||(r.m!=='survive'&&r.m!=='mission'))return;const m=P()[uid]||{};if(!r.w||!(m.role==='hider'||m.role==='hunter'))return;
-  const win=m.role==='hunter'?r.w==='hunter':(r.w==='hider'&&(m.state==='alive'||m.state==='safe'));
-  const s=document.createElement('div');s.className='rwend'+(win?' win':'');s.innerHTML=`<b>${win?'Mission erfüllt':'Aufgeflogen'}</b>`;
-  const h=b.querySelector('h1,h2,.rt')||b.firstElementChild;(h&&h.parentElement||b).insertBefore(s,h&&h.nextSibling);
+// Ping: ein Radar-Wisch läuft einmal von der Zonenmitte über die Karte (Hunter: zwei Ticks; Hider, der selbst gepingt wurde: zwei harte Klopfer)
+function rwPing(){const m=P()[uid]||{};hap(m.role==='hider'?'seen':'ping');if(!rwMot()||!G||!G.c)return;
+  let p;try{p=map.latLngToContainerPoint([G.c.lat,G.c.lng])}catch(e){return}const mr=$('map').getBoundingClientRect();
+  const e=rwEl('rwsw','');e.style.left=(mr.left+p.x)+'px';e.style.top=(mr.top+p.y)+'px';requestAnimationFrame(()=>e.classList.add('in'));setTimeout(()=>e.remove(),1100)}
+
+// Zone schrumpft: Warnbrummen, stärker wenn man danach außerhalb steht; der Kreis federt beim Zusammenziehen (zNow nutzt rwEase)
+function rwZone(){const m=P()[uid]||{};let out=false;try{out=m.role==='hider'&&m.state==='alive'&&pos&&G&&D(pos,G.c)>Rad(G,now())}catch(e){}hap(out?'warn2':'warn')}
+// Gummiband: zieht über das Ziel hinaus und schwingt zurück
+const rwEase=q=>{const c1=1.4,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2)};
+
+// Fang-Alarm (Hider): Fenster wackelt beim Erscheinen, Dreifachstoß zweimal (aus faSync)
+function rwAlarm(e){hap('alarm');if(!rwMot()||!e)return;const b=e.querySelector('.fb');if(!b)return;b.classList.remove('rwsh');void b.offsetWidth;b.classList.add('rwsh')}
+// Festgesetzt (Hider): Fadenkreuz-Ringe ziehen sich um den Countdown zusammen (aus fsOv), Vibration stotternd im Sekundentakt (fsAlarm → hap('fix'))
+function rwFix(e){if(e&&rwMot())e.classList.add('rwfz')}
+
+// Eigener Fang (Hunter): roter Stempel „Gefangen“, sobald die Fangmeldung bestätigt ist (aus den Daten, nicht aus Meldungen)
+const rwCaught=new Set();let rwW0=false;
+function rwWatch(){if(typeof G==='undefined'||!G||G.status!=='running'){rwW0=false;return}
+  const cs=Object.entries(G.catches||{}).filter(([h,c])=>c&&c.status==='done'&&c.hunter===uid).map(([h,c])=>h+'_'+c.t);
+  if(!rwW0||!fxOn()){cs.forEach(k=>rwCaught.add(k));rwW0=true;return}
+  cs.forEach(k=>{if(rwCaught.has(k))return;rwCaught.add(k);const q=P()[k.split('_')[0]]||{};rwStamp(zmb(G)?'Infiziert':'Gefangen',q.name||'','rwred','ok')})}
+setInterval(()=>{try{rwWatch()}catch(e){}},500);
+
+// Rundenende: Stempel zwischen Titel und eigener Zeile (nur beim ersten Erscheinen), je Modus eigener Text
+function rwEnd(b,r){if(!fxOn()||!b||!r||!r.w)return;const m=P()[uid]||{};if(!(m.role==='hider'||m.role==='hunter'))return;let win,t,cls='';
+  if(r.m==='bounty'){win=/Du hast gewonnen/.test(b.textContent);t=win?'Kopfgeld kassiert':'Leer ausgegangen'}
+  else if(r.m==='zombie'){const zb=m.role==='hunter';win=zb?r.w==='hunter':m.state==='alive';t=zb?(win?'Alle infiziert':'Entkommen lassen'):(win?'Überlebt':'Infiziert');if(zb&&win)cls=' zmb'}
+  else{win=m.role==='hunter'?r.w==='hunter':(r.w==='hider'&&(m.state==='alive'||m.state==='safe'));t=win?'Mission erfüllt':'Aufgeflogen'}
+  const s=document.createElement('div');s.className='rwend'+(win?' win':'')+cls;s.innerHTML=`<b>${t}</b>`;
+  const h=b.querySelector('h2')||b.firstElementChild;(h&&h.parentElement||b).insertBefore(s,h&&h.nextSibling);
   if(!rwMot()){hap(win?'win':'lose');return}
   setTimeout(()=>{s.classList.add('in');setTimeout(()=>hap(win?'win':'lose'),160)},450)}

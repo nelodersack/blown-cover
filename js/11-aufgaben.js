@@ -12,7 +12,7 @@ function hbUse(id){const i=hbMine(G)[id];if(!i||i.u||i.d||now()<i.av)return;
   Object.entries(P()).forEach(([u,p])=>{if(p.role!=='hider'||p.state!=='alive')return;
     if(locatable(p,t,u)){pts[u]={lat:p.lat,lng:p.lng,name:p.name};lk[u]=pts[u]}else{(locWhy(p,t,u)==='old'?ol:nm).push(p.name);if(lk[u])grey[u]=lk[u]}});
   hbRef(id+'/u').set(t).then(()=>{xping={t,pts,grey};psave();db.ref(`games/${code}/xp`).push({t});
-    blRef={p:Object.entries(pts).map(([k,v])=>[k,+(+v.lat).toFixed(5),+(+v.lng).toFixed(5)])};msg('ping','Extra-Ping!'+(nm.length?' Geschützt: '+nm.join(', '):'')+(ol.length?' Kein Signal: '+ol.join(', '):''));navigator.vibrate&&navigator.vibrate(300);draw();panel(1)})}
+    blRef={p:Object.entries(pts).map(([k,v])=>[k,+(+v.lat).toFixed(5),+(+v.lng).toFixed(5)])};msg('ping','Extra-Ping!'+(nm.length?' Geschützt: '+nm.join(', '):'')+(ol.length?' Kein Signal: '+ol.join(', '):''));vib(300);draw();panel(1)})}
 function hbLiveGo(h){const g=G,t=now(),id=hbLive,i=id&&hbMine(g)[id];if(!i||i.u||i.d)return;
   if(t<hbLock)return msg('info','Noch '+Math.ceil((hbLock-t)/1000)+' s','f');
   if(!locatable(P()[h],t,h)){hbLock=t+10000;return msg('info',locMsg(P()[h],t,h),'f')}
@@ -154,7 +154,7 @@ function bmTick(g,t){const a=g.status==='running'?bmMine(g,t):null;
   BM.in=s;const n=s.size;
   if(n!==BM.n){const was=BM.n;BM.n=n;lg('bm',n);
     msg('bonus',n?`${nm}: ${n} ${gg} in der Nähe`:first?`${nm} aktiv: niemand in der Nähe`:`${nm}: niemand mehr in der Nähe`);
-    if(n>Math.max(0,was))navigator.vibrate&&navigator.vibrate([150,80,150])}
+    if(n>Math.max(0,was))vib([150,80,150])}
   bmOv(pos,bmRv(g.s),n>0);
   TS.st.push({k:'bm',l:`Radar · ${n} Gegner`,e:a.end,c:'var(--ok)',two:1});return''}
 // Sonar-Kreis als SVG-Overlay (skaliert mit der Karte); Drehung und Puls nur per CSS, kein Neuzeichnen pro Bild

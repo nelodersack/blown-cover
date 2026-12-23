@@ -48,6 +48,8 @@
       ['Festgesetzt', () => set(g => { g.players.u1 = Object.assign(g.players.u1, near(pos, 20)); g.fz = {u2: {h: 'u1', t: now()}} })],
       ['Sieg', () => set(g => { g.status = 'over'; g.winner = 'hider'; g.end = now() })],
       ['Niederlage', () => set(g => { g.status = 'over'; g.winner = 'hunter'; g.end = now() })],
+      ['Ende Kopfgeld (frei)', () => set(g => { bounty(g); g.status = 'over'; g.winner = 'hider'; g.end = now() })],
+      ['Ende Zombie (überlebt)', () => set(g => { g.s.mode = 'zombie'; g.status = 'over'; g.winner = 'hider'; g.end = now() })],
     ],
     u1: [
       ['Ping', () => { const k = pgK(G, now()).k; jumpTo(t => pgK(G, t).k > k) }],
@@ -61,8 +63,13 @@
       ['Zeitbonus', () => jumpTo(t => t >= rs(G) + G.s.hbT * 6e4)],
       ['Sieg', () => set(g => { g.status = 'over'; g.winner = 'hunter'; g.end = now() })],
       ['Niederlage', () => set(g => { g.status = 'over'; g.winner = 'hider'; g.end = now() })],
+      ['Ende Kopfgeld (Team vorn)', () => set(g => { bounty(g); g.status = 'over'; g.winner = 'hunter'; g.end = now() })],
+      ['Ende Zombie (alle infiziert)', () => set(g => { g.s.mode = 'zombie'; g.status = 'over'; g.winner = 'hunter'; g.end = now() })],
     ]
   };
+  // Kopfgeld-Ende: Anna (Schattenkartell) hat Jana gefangen, Ben (Die Füchse) niemanden
+  function bounty(g) { g.s.mode = 'bounty'; g.s.tN = 2; g.teams = {1: {name: 'Schattenkartell', col: 0}, 2: {name: 'Die Füchse', col: 4}};
+    Object.assign(g.players.u1, {tm: 1, tj: 1}); Object.assign(g.players.u5, {tm: 2, tj: 5}) }
 
   // Vibrationen: so, wie sie heute im Code stehen, plus die eingebauten Effekte der App (ab v0.4.1)
   const VIB = [

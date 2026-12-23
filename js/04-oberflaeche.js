@@ -7,12 +7,12 @@ let lastE=0;addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reaso
 const MART={fang:['#e5484d','catch'],sicht:['#ff8a1f','knapp'],ping:['#ff8a1f','ping'],bonus:['#4fb3f0','extra'],aufgabe:['#7c6cff','box'],kmp:['#e2459b','box'],
   zone:['#9ca1a8','zone'],zombie:['#3fb56a','hunter'],info:['#9ca1a8','info'],fehler:['#e5484d','info'],ok:['#3fb56a','check']};
 const HNT={t:0,a:null,m:'',perm:null};
-function msg(a,m,s='h'){if(!MART[a])a='info';m=zx(String(m));lg('msg',a+':'+m.slice(0,120));if(window.__MS)window.__MS.push(m);if(a==='aufgabe'&&s!=='f')try{rwTask(m)}catch(e){}   // Tests: Mitschnitt aller Meldungen; §BELOHNUNG: Stempel bei erledigter Aufgabe
+function msg(a,m,s='h'){if(!MART[a])a='info';m=zx(String(m));lg('msg',a+':'+m.slice(0,120));if(window.__MS)window.__MS.push(m);try{rwMsg(a,m,s)}catch(e){}   // Tests: Mitschnitt aller Meldungen; §BELOHNUNG: rwMsg (Stempel, Ping, Zone)
   
   if(s!=='f'){blAdd(m,0,blRef,a);blRef=null}if(s==='p')return;
   if(G&&G.status==='over'&&s!=='f')return;
   if(s!=='f'&&NB&&(document.hidden||window.bcHidden)){try{NB.notify('Blown Cover',m)}catch(e){}}
-  if(s==='a'&&navigator.vibrate)navigator.vibrate([300,100,300]);
+  if(s==='a')vib([300,100,300]);
   HNT.a=a;HNT.m=m;HNT.t=Date.now()+4000;clearTimeout(HNT.to);HNT.to=setTimeout(hintShow,4050);hintShow()}
 // Dauerhinweis (rot): bleibt stehen, solange der Zustand gilt (GPS weg, Netz weg, Signal-Ausschluss droht); null = weg
 function hintPerm(m){if((HNT.perm||null)===(m||null))return;HNT.perm=m||null;hintShow()}
@@ -63,7 +63,7 @@ function anSwap(el,fn,o={}){if(!el||!el.isConnected||ANR()){fn();return}
 const ZA={to:null,from:0,t0:0,ref:null,raf:0};
 function zShow(r,run){if(!run||!anOn('zone')){ZA.to=r;ZA.t0=0;return r}if(ZA.to===null){ZA.to=r;return r}
   if(r!==ZA.to){ZA.from=zNow();ZA.to=r;ZA.t0=performance.now();ZA.hit=0}return zNow()}
-function zNow(){if(!ZA.t0)return ZA.to;const q=Math.min(1,(performance.now()-ZA.t0)/1500),e=q<.4?1.5625*q*q:.25+1.25*(q-.4);   /* anfahren, dann gleichmäßig bis an die gestrichelte (kein Kriechen am Ende) */if(q>=1)ZA.t0=0;return ZA.from+(ZA.to-ZA.from)*e}
+function zNow(){if(!ZA.t0)return ZA.to;const q=Math.min(1,(performance.now()-ZA.t0)/1500),e=fxOn()?rwEase(q):q<.4?1.5625*q*q:.25+1.25*(q-.4);   /* anfahren, dann gleichmäßig bis an die gestrichelte (kein Kriechen am Ende) */if(q>=1)ZA.t0=0;return ZA.from+(ZA.to-ZA.from)*e}
 const zMaskPts=(c0,r)=>{const pts=[],R_=r/111320,cl=Math.cos(c0[0]*Math.PI/180);for(let i=0;i<72;i++){const a=i/72*2*Math.PI;pts.push([c0[0]+R_*Math.sin(a),c0[1]+R_*Math.cos(a)/cl])}return pts};
 function zAnTick(){ZA.raf=0;const f=ZA.ref;if(!f||!ZA.t0)return;const r=zNow();if(ZA.nrP!=null&&!ZA.hit){let mpp=1;try{mpp=40075016*Math.cos(f.c0[0]*Math.PI/180)/Math.pow(2,map.getZoom()+8)}catch(e){}if(r-ZA.nrP<=1.5*mpp){ZA.hit=1;ZA.nrP=ZA.nr0;try{if(f.d)f.d.setRadius(ZA.nr0)}catch(e){}}}   // nur die gestrichelte versetzen, kein Neuzeichnen (das ruckelte die rote)   // gestrichelte springt, sobald die rote sie berührt
   try{f.z.setRadius(r);if(f.m)f.m.setLatLngs([[[89,-179],[89,179],[-89,179],[-89,-179]],zMaskPts(f.c0,r)])}catch(e){}if(ZA.t0)ZA.raf=requestAnimationFrame(zAnTick)}

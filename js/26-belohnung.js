@@ -1,40 +1,58 @@
 // §BELOHNUNG Belohnende Momente (Manuel 23.12.: cleaner, „more satisfying“ wie in Games; keine Töne, nur Vibration + Animation).
-// Noch im Test: nur aktiv mit LS.fxn==='1' (Umschalter „heute / neu“ auf blowncover.app/probe/), live unverändert.
+// Noch im Test: nur aktiv mit LS.fxn==='1' (Umschalter „Heute / Neu“ auf blowncover.app/probe/), live unverändert, bis alles fertig ist.
 // Vibrationssprache HAP: wenige feste Muster, ohne Hinschauen unterscheidbar. App ab v0.4.1 nutzt die eingebauten Effekte
-// (BlownNative.haptic), sonst navigator.vibrate (Motor an/aus); iPhone-Browser kann nicht vibrieren.
-// Momente: Aufgabe erledigt = Stempel (rwTask, aus msg()), neuer Bonus = Karte dreht sich auf und fliegt ins Dock (rwSync, aus dem Dock),
-// Rundenende = Stempel über dem Ergebnis (rwEnd, aus resSync).
+// (BlownNative.haptic), sonst navigator.vibrate (Motor an/aus); iPhone-Browser kann nicht vibrieren. Solange ein Moment vibriert,
+// sperrt vibLock die alten Muster (vib() in §STATE), damit nichts doppelt brummt.
+// Momente (Einstieg rwMsg aus msg(), rwSync aus dem Dock, rwEnd aus resSync, rwAlarm/rwFix aus §FANG, rwWatch im Halbsekundentakt):
+//   Aufgabe erledigt = lila Stempel · neuer Bonus = Karte dreht sich auf und fliegt ins Dock · Ping = Radar-Wisch (Hider: zwei harte Klopfer)
+//   Zone schrumpft = Warnbrummen (außerhalb stärker) + Kreis federt (rwEase in zNow) · Fang-Alarm = Wackeln + Dreifachstoß
+//   eigener Fang (Hunter) = roter Stempel · Festgesetzt = Fadenkreuz-Ringe + stotterndes Vibrieren · Rundenende = Stempel je Modus
 const fxOn=()=>LS.fxn==='1';
-// Schritte [Effekt oder Muster „ms,stärke,…“, Verzögerung ms]; dazu Ersatz für navigator.vibrate
+// Schritte [Effekt oder Muster „ms,stärke,…“ (Vibration/Pause abwechselnd), Verzögerung ms]; dazu Ersatz für navigator.vibrate
 const HAP={tap:[[['tick',0]],[12]],
   ok:[[['heavy',0],['click',120]],[45,90,30]],                                  // Stempel: schwer – leicht („tak-tak“)
   bonus:[[['tick',0],['tick',90],['heavy',190]],[15,70,15,70,45]],             // drei steigende Schläge
+  ping:[[['tick',0],['tick',110]],[12,100,12]],                                 // Ping gesehen (Hunter): zwei leichte Ticks
+  seen:[[['heavy',0],['heavy',150]],[60,90,60]],                                // selbst gepingt (Hider): zwei harte Klopfer
+  warn:[[['220,140',0]],[220]],                                                 // Zone schrumpft: mittleres Brummen
+  warn2:[[['220,230,100,0,220,230',0]],[220,100,220]],                          // … und du stehst danach draußen
+  alarm:[[['90,255,60,0,90,255,60,0,90,255,350,0,90,255,60,0,90,255,60,0,90,255',0]],[90,60,90,60,90,350,90,60,90,60,90]],  // Fang-Alarm: zweimal Dreifachstoß
+  fix:[[['60,255,40,0,50,180,40,0,70,255,40,0,40,160',0]],[60,40,50,40,70,40,40]],                                          // Festgesetzt: stotternd, jede Sekunde
   win:[[['heavy',0],['heavy',140],['260,150',300]],[45,95,45,140,260]],        // zwei Schläge, dann langes Ausklingen
   lose:[[['420,90',0]],[420]]};                                                // ein langes, dumpfes Brummen
-function hap(k){const h=HAP[k];if(!h)return;let nb=null;try{nb=NB&&NB.haptic?NB:null}catch(e){}
-  if(nb){h[0].forEach(([x,d])=>setTimeout(()=>{try{nb.haptic(x)}catch(e){}},d));return}
-  try{navigator.vibrate&&navigator.vibrate(h[1])}catch(e){}}
-// Warteschlange: Momente laufen nacheinander (Stempel, dann Karte), nie übereinander
+function hap(k){const h=HAP[k];if(!h)return false;let nb=null;try{nb=NB&&NB.haptic?NB:null}catch(e){}
+  vibLock=Date.now()+h[1].reduce((a,b)=>a+b,0)+300;
+  if(nb){h[0].forEach(([x,d])=>setTimeout(()=>{try{nb.haptic(x)}catch(e){}},d));return true}
+  try{return !!(navigator.vibrate&&navigator.vibrate(h[1]))}catch(e){return false}}
+// Warteschlange: große Momente laufen nacheinander (Stempel, dann Karte), nie übereinander
 let rwQ=Promise.resolve();const rwAdd=f=>{rwQ=rwQ.then(()=>new Promise(r=>{try{f(r)}catch(e){r()}}))};
 const rwMot=()=>!ANR();
 function rwEl(cls,html){const e=document.createElement('div');e.className=cls;e.innerHTML=html;document.body.appendChild(e);return e}
 
+// Einstieg aus msg(): Art + Wortlaut entscheiden, welcher Moment läuft
+function rwMsg(a,m,s){if(!fxOn()||s==='f'||s==='p')return;
+  if(a==='aufgabe')return rwTask(m);
+  if(a==='ping'&&/^📡 (Extra-)?Ping!/.test(m))return rwPing();
+  if(/^Zone schrumpft/.test(m))return rwZone()}
+
 // Aufgabe erledigt: Stempel in Aufgaben-Lila knallt auf die Karte (Vibration im Moment des Aufschlags)
 const RWT=[[/^(Aufgabe erledigt|Dossier abgelegt|Dossier geöffnet|Datenträger)/,'Erledigt'],[/^Eingecheckt/,'Eingecheckt'],[/^Evakuiert/,'In Sicherheit']];
-function rwTask(text){if(!fxOn())return;const w=RWT.find(x=>x[0].test(text));if(!w)return;
-  rwAdd(done=>{const e=rwEl('rwst',`<b>${w[1]}</b><small>${esc(text.split(':')[0])}</small>`);
-    if(!rwMot()){hap('ok');setTimeout(()=>{e.remove();done()},900);return}
-    requestAnimationFrame(()=>e.classList.add('in'));setTimeout(()=>hap('ok'),150);
+function rwTask(text){const w=RWT.find(x=>x[0].test(text));if(!w)return;rwStamp(w[1],text.split(':')[0],'','ok')}
+function rwStamp(t,sub,cls,hk){
+  (window.__RW=window.__RW||[]).push(t);   // Tests: Mitschnitt der Stempel
+  rwAdd(done=>{const e=rwEl('rwst'+(cls?' '+cls:''),`<b>${t}</b>${sub?`<small>${esc(sub)}</small>`:''}`);
+    if(!rwMot()){hap(hk);setTimeout(()=>{e.remove();done()},900);return}
+    requestAnimationFrame(()=>e.classList.add('in'));setTimeout(()=>hap(hk),150);
     setTimeout(()=>e.classList.add('out'),1050);setTimeout(()=>{e.remove();done()},1350)})}
 
 // Neuer Bonus: sobald im Dock ein Bonus-Symbol mehr auftaucht als bisher (gezählt je Fenster-Schlüssel), dreht sich eine Karte auf und fliegt an seinen Platz
 const rwCnt={};let rwInit=false;
 function rwSync(){const d=$('dock');if(!d)return;const bs=[...d.querySelectorAll('.bn')],c={};
   bs.forEach(b=>{const k=(code||'')+'|'+((b.getAttribute('onclick')||'').match(/gdShow\('([^']*)'/)||[])[1];(c[k]=c[k]||[]).push(b)});
-  const on=rwInit&&fxOn();rwInit=true;
+  const on=rwInit&&fxOn();rwInit=true;if(on)try{rwWatch()}catch(e){}   // erst der Fang-Stempel, dann die Bonus-Karte
   Object.entries(c).forEach(([k,a])=>{const n=rwCnt[k]||0;if(a.length>n){rwCnt[k]=a.length;if(on){const b=a[a.length-1];rwBonus(b.getAttribute('aria-label'),b.innerHTML.split('<i')[0])}}})}
-function rwBonus(name,icon){
-  rwAdd(done=>{const e=rwEl('rwcd',`<div class=rwcf><span class=rwi>${icon}</span><small>Neuer Bonus</small><b>${esc(name)}</b></div>`);
+function rwBonus(name,icon){const nm=name==='Neuer Bonus'?'Bonus wählen':name;   // Hunter-Bonus nach einem Fang: Wahl folgt im Blatt
+  rwAdd(done=>{const e=rwEl('rwcd',`<div class=rwcf><span class=rwi>${icon}</span><small>Neuer Bonus</small><b>${esc(nm)}</b></div>`);
     const tgt=()=>[...document.querySelectorAll('#dock .bn')].find(b=>b.getAttribute('aria-label')===name);
     const t0=tgt();if(t0)t0.classList.add('rwh');
     if(!rwMot()){hap('bonus');setTimeout(()=>{e.remove();const t=tgt();t&&t.classList.remove('rwh');done()},1100);return}
@@ -47,10 +65,35 @@ function rwBonus(name,icon){
       setTimeout(()=>{e.remove();const t2=tgt();if(t2){t2.classList.remove('rwh');t2.classList.add('rwpop');setTimeout(()=>t2.classList.remove('rwpop'),450)}hap('tap');done()},420)},1300)})}
 new MutationObserver(()=>{try{rwSync()}catch(e){}}).observe($('dock'),{childList:true,subtree:true});
 
-// Rundenende: Stempel „Mission erfüllt“ / „Aufgeflogen“ über dem Ergebnis (nur beim ersten Erscheinen; Untertauchen und Mission)
-function rwEnd(b,r){if(!fxOn()||!b||!r||(r.m!=='survive'&&r.m!=='mission'))return;const m=P()[uid]||{};if(!r.w||!(m.role==='hider'||m.role==='hunter'))return;
-  const win=m.role==='hunter'?r.w==='hunter':(r.w==='hider'&&(m.state==='alive'||m.state==='safe'));
-  const s=document.createElement('div');s.className='rwend'+(win?' win':'');s.innerHTML=`<b>${win?'Mission erfüllt':'Aufgeflogen'}</b>`;
-  const h=b.querySelector('h1,h2,.rt')||b.firstElementChild;(h&&h.parentElement||b).insertBefore(s,h&&h.nextSibling);
+// Ping: ein Radar-Wisch läuft einmal von der Zonenmitte über die Karte (Hunter: zwei Ticks; Hider, der selbst gepingt wurde: zwei harte Klopfer)
+function rwPing(){const m=P()[uid]||{};hap(m.role==='hider'?'seen':'ping');if(!rwMot()||!G||!G.c)return;
+  let p;try{p=map.latLngToContainerPoint([G.c.lat,G.c.lng])}catch(e){return}const mr=$('map').getBoundingClientRect();
+  const e=rwEl('rwsw','');e.style.left=(mr.left+p.x)+'px';e.style.top=(mr.top+p.y)+'px';requestAnimationFrame(()=>e.classList.add('in'));setTimeout(()=>e.remove(),1100)}
+
+// Zone schrumpft: Warnbrummen, stärker wenn man danach außerhalb steht; der Kreis federt beim Zusammenziehen (zNow nutzt rwEase)
+function rwZone(){const m=P()[uid]||{};let out=false;try{out=m.role==='hider'&&m.state==='alive'&&pos&&G&&D(pos,G.c)>Rad(G,now())}catch(e){}hap(out?'warn2':'warn')}
+// Gummiband: zieht über das Ziel hinaus und schwingt zurück
+const rwEase=q=>{const c1=1.4,c3=c1+1;return 1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2)};
+
+// Fang-Alarm (Hider): Fenster wackelt beim Erscheinen, Dreifachstoß zweimal (aus faSync)
+function rwAlarm(e){hap('alarm');if(!rwMot()||!e)return;const b=e.querySelector('.fb');if(!b)return;b.classList.remove('rwsh');void b.offsetWidth;b.classList.add('rwsh')}
+// Festgesetzt (Hider): Fadenkreuz-Ringe ziehen sich um den Countdown zusammen (aus fsOv), Vibration stotternd im Sekundentakt (fsAlarm → hap('fix'))
+function rwFix(e){if(e&&rwMot())e.classList.add('rwfz')}
+
+// Eigener Fang (Hunter): roter Stempel „Gefangen“, sobald die Fangmeldung bestätigt ist (aus den Daten, nicht aus Meldungen)
+const rwCaught=new Set();let rwW0=false;
+function rwWatch(){if(typeof G==='undefined'||!G||G.status!=='running'){rwW0=false;return}
+  const cs=Object.entries(G.catches||{}).filter(([h,c])=>c&&c.status==='done'&&c.hunter===uid).map(([h,c])=>h+'_'+c.t);
+  if(!rwW0||!fxOn()){cs.forEach(k=>rwCaught.add(k));rwW0=true;return}
+  cs.forEach(k=>{if(rwCaught.has(k))return;rwCaught.add(k);const q=P()[k.split('_')[0]]||{};rwStamp(zmb(G)?'Infiziert':'Gefangen',q.name||'','rwred','ok')})}
+setInterval(()=>{try{rwWatch()}catch(e){}},500);
+
+// Rundenende: Stempel zwischen Titel und eigener Zeile (nur beim ersten Erscheinen), je Modus eigener Text
+function rwEnd(b,r){if(!fxOn()||!b||!r||!r.w)return;const m=P()[uid]||{};if(!(m.role==='hider'||m.role==='hunter'))return;let win,t,cls='';
+  if(r.m==='bounty'){win=/Du hast gewonnen/.test(b.textContent);t=win?'Kopfgeld kassiert':'Leer ausgegangen'}
+  else if(r.m==='zombie'){const zb=m.role==='hunter';win=zb?r.w==='hunter':m.state==='alive';t=zb?(win?'Alle infiziert':'Entkommen lassen'):(win?'Überlebt':'Infiziert');if(zb&&win)cls=' zmb'}
+  else{win=m.role==='hunter'?r.w==='hunter':(r.w==='hider'&&(m.state==='alive'||m.state==='safe'));t=win?'Mission erfüllt':'Aufgeflogen'}
+  const s=document.createElement('div');s.className='rwend'+(win?' win':'')+cls;s.innerHTML=`<b>${t}</b>`;
+  const h=b.querySelector('h2')||b.firstElementChild;(h&&h.parentElement||b).insertBefore(s,h&&h.nextSibling);
   if(!rwMot()){hap(win?'win':'lose');return}
   setTimeout(()=>{s.classList.add('in');setTimeout(()=>hap(win?'win':'lose'),160)},450)}

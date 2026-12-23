@@ -44,7 +44,7 @@ function hkJoin(){const g=G,t=now(),m=P()[uid]||{},H=hkSt(g,t);if(!H||m.role!=='
     const H2=hkSt(G,now());if(H2&&H2.run&&!(H2.run.p||{})[uid])hkJoin();else msg('aufgabe','Hack bereits gestartet','f')},700))}
 function hkLeave(H){const g=G,t=now();
   hkRef().child('at/'+H.ln+'/x/'+uid).set(t).then(()=>{db.ref(`games/${code}/players/${uid}`).update({revealUntil:t+(g.s.hbL||60)*1000}).catch(()=>{});
-    msg('sicht','Terminal-Zone verlassen: Standort für '+(g.s.hbL||60)+' s sichtbar');navigator.vibrate&&navigator.vibrate([200,100,200]);panel(1)}).catch(()=>{})}
+    msg('sicht','Terminal-Zone verlassen: Standort für '+(g.s.hbL||60)+' s sichtbar');vib([200,100,200]);panel(1)}).catch(()=>{})}
 function hkCmUse(){const g=G;if(hkHolder(g)!==uid)return;
   hkRef().child('cm').set({u:uid,t:now()}).then(()=>{msg('bonus','Gegenüberwachung aktiv');panel(1)}).catch(()=>msg('fehler','Fehler','f'))}
 // Sperrgebiet setzen: Kreis auf die Karte legen und bestätigen
@@ -62,7 +62,7 @@ function ozGo(){if(!mkTmp||!mkTmp.oz||ozHolder(G)!==uid)return mkCancel();const 
 // Sekundentakt: Fortschritt schreiben, Zone verlassen, Versuch beenden, Meldungen. Liefert HUD-Text.
 function hkTick(g,m,t){const H=hkSt(g,t);if(!H)return'';let h='';const nw=Date.now(),tg=hkTv(g)*1000,k=H.k;
   const act=hkAct(g,uid);
-  if(hkSP===undefined)hkSP=H.seen;else if(H.seen&&!hkSP){hkSP=true;if(m.state==='alive'&&(m.role==='hider'||m.role==='hunter')){msg('aufgabe',m.role==='hider'?'Terminal entdeckt':'Terminal für Hider aktiv');navigator.vibrate&&navigator.vibrate([200,100,200])}draw();panel(1)}
+  if(hkSP===undefined)hkSP=H.seen;else if(H.seen&&!hkSP){hkSP=true;if(m.state==='alive'&&(m.role==='hider'||m.role==='hunter')){msg('aufgabe',m.role==='hider'?'Terminal entdeckt':'Terminal für Hider aktiv');vib([200,100,200])}draw();panel(1)}
   if(act&&H.run){const a=H.run,fresh=!!pos&&nw-lastFix<10000,dt=hkLT?Math.min(3000,nw-hkLT):0;hkLT=nw;
     if(fresh){const outs=D(pos,k.loc)-(typeof gAcc==='number'?gAcc:0)>hkZv(g);hkOutMs=outs?hkOutMs+dt:0}
     if(hkOutMs>=10000){hkOutMs=0;hkLeave(H)}
@@ -92,21 +92,21 @@ function hkTick(g,m,t){const H=hkSt(g,t);if(!H)return'';let h='';const nw=Date.n
   // Gegenüberwachung
   const cmT=k.cm?k.cm.t:0,cmOn=hkCmOn(g,t);
   if(lastCm===null)lastCm=cmT;
-  else if(cmT&&cmT!==lastCm){lastCm=cmT;if(t-cmT<15000){if(m.role==='hunter'){msg('sicht','Standorte enttarnt!');navigator.vibrate&&navigator.vibrate([300,100,300])}else if(m.role==='hider')msg('bonus','Gegenüberwachung aktiv: Du siehst die Hunter')}}
+  else if(cmT&&cmT!==lastCm){lastCm=cmT;if(t-cmT<15000){if(m.role==='hunter'){msg('sicht','Standorte enttarnt!');vib([300,100,300])}else if(m.role==='hider')msg('bonus','Gegenüberwachung aktiv: Du siehst die Hunter')}}
   if(cmOn!==cmWas){if(cmWas&&!cmOn&&m.state==='alive'&&(m.role==='hider'||m.role==='hunter'))msg('bonus',m.role==='hunter'?'Überwachung beendet':'Gegenüberwachung beendet');cmWas=cmOn;draw()}
   if(cmOn){const rem=fmt(cmT+hkRv(g)*1000-t);h+=m.role==='hunter'?`<span class=w>${ic('live')}Enttarnt ${rem}</span>`:`<span>${ic('live')}Gegenüberwachung ${rem}</span>`}
   // Sperrgebiet
   const op=ozPh(g,t),pk=op?op.p:null;
   if(ozPrev===undefined)ozPrev=pk;
   else if(pk!==ozPrev){ozPrev=pk;draw();panel(1);
-    if(pk==='warn'&&m.role==='hider'&&m.state==='alive'){msg('sicht','Sperrgebiet! Aktiv in '+fmt(op.w-t));navigator.vibrate&&navigator.vibrate([200,100,200])}
+    if(pk==='warn'&&m.role==='hider'&&m.state==='alive'){msg('sicht','Sperrgebiet! Aktiv in '+fmt(op.w-t));vib([200,100,200])}
     else if(pk==='warn'&&m.role==='hunter'&&m.state==='alive'&&k.oz.u!==uid)msg('bonus','Sperrgebiet platziert');
     else if(pk==='on'&&m.state==='alive')msg('bonus','Sperrgebiet aktiv');
     else if(pk==='end'&&m.role)msg('bonus','Sperrgebiet beendet')}
   if(pk==='warn')TS.st.push({k:'ozw',l:'Sperrgebiet in',e:op.w,c:'var(--ping)',two:1});
   else if(pk==='on'){TS.st.push({k:'oz',l:'Sperrgebiet',e:op.e,c:'var(--mut)',two:1});
     const inn=m.role==='hider'&&m.state==='alive'&&pos&&D(pos,k.oz)<=ozRv(g)&&(m.immUntil||0)<=t&&!act;
-    if(inn){TS.st.push({k:'ozl',l:'Live geortet',v:'Sperrgebiet',c:'var(--live)'});if(!ozIn){ozIn=true;msg('sicht','Live-Standort wird geteilt (Sperrgebiet)!');navigator.vibrate&&navigator.vibrate([300,100,300])}}else ozIn=false}
+    if(inn){TS.st.push({k:'ozl',l:'Live geortet',v:'Sperrgebiet',c:'var(--live)'});if(!ozIn){ozIn=true;msg('sicht','Live-Standort wird geteilt (Sperrgebiet)!');vib([300,100,300])}}else ozIn=false}
   else ozIn=false;
   return h}
 // Karten-Hinweise und Karten für Hider und Hunter

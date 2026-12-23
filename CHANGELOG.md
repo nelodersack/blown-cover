@@ -454,3 +454,14 @@ Neue Datei `js/26-belohnung.js` + `css/09-belohnung.css` (§BELOHNUNG). Aktiv nu
 - **Neuer Bonus:** Karte dreht sich auf (Name + Symbol in Boni-Blau), fliegt dann an ihr Symbol im Dock, das aufploppt (`rwSync` zählt die Bonus-Symbole im Dock, erkennt so jede Quelle).
 - **Rundenende** (Untertauchen/Mission): Stempel „Mission erfüllt“ (grün) bzw. „Aufgeflogen“ (rot) unter dem Titel.
 Momente laufen nacheinander (Warteschlange), bei „Bewegung reduzieren“ ohne Animation, nur Vibration. Tests probe_seite, meldungen, panel_ruhe, ux_feinschliff, umbau_ratsche grün.
+
+## 23.12. – Belohnende Momente vollständig (weiter nur auf /probe/ aktiv)
+Manuel: Richtung „genau so“, live erst alles zusammen. Ergänzt in §BELOHNUNG (weiter nur mit `LS.fxn`):
+- **Ping:** Radar-Wisch von der Zonenmitte über die Karte; Hunter zwei leichte Ticks, selbst gepingter Hider zwei harte Klopfer.
+- **Zone schrumpft:** Warnbrummen, doppelt und stärker, wenn man danach draußen steht; der rote Kreis zieht sich wie ein Gummiband zusammen (`rwEase` statt der bisherigen Kurve in `zNow`).
+- **Fang-Alarm:** Fenster wackelt beim Erscheinen, zweimal Dreifachstoß.
+- **Festgesetzt:** Fadenkreuz-Ringe ziehen sich um den Countdown zusammen, stotterndes Vibrieren im Sekundentakt (statt 600/400).
+- **Eigener Fang (Hunter):** roter Stempel „Gefangen“ (Zombie: „Infiziert“) mit dem Namen, sobald bestätigt; danach die Bonus-Karte „Bonus wählen“.
+- **Rundenende je Modus:** Kopfgeld „Kopfgeld kassiert“ / „Leer ausgegangen“, Zombie „Überlebt“ / „Infiziert“ / „Alle infiziert“ (grün) / „Entkommen lassen“.
+- Alle Vibrationen laufen jetzt über `vib()` (§STATE); solange ein neuer Moment vibriert, ist das alte Muster gesperrt (`vibLock`), nichts brummt doppelt. Ohne `LS.fxn` vibriert alles wie bisher.
+- `/probe/`: zusätzlich Kopfgeld- und Zombie-Ende je Rolle; Test `probe_seite` prüft alle 18 Momente. Tests probe_seite, meldungen, panel_ruhe, fang_starten, zombie, kopfgeld, ux_feinschliff, begruessung, umbau_ratsche grün.

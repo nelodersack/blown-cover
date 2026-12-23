@@ -29,12 +29,12 @@ function zTick(g,m,t){if(!zLock(g,uid)||g.status!=='running'){ZV=null;return}
   const dt=Math.max(0,t-(ZV.lt||t));ZV.lt=t;const zl=m.zl,fresh=pos&&(TEST||Date.now()-lastFix<15000);
   if(!zl||!fresh){ZV.st+=dt;ZV.ph='pause'}
   else{const d=D(pos,zl),was=ZV.in;ZV.in=ZV.in?d<=zRad(g)+ZRH:d<=zRad(g);
-    if(!ZV.in){ZV.ph='out';if(was){lg('zr',[Math.round(d)]);msg('zombie','Verwandlung abgebrochen: Kehre zum Fangort zurück!');navigator.vibrate&&navigator.vibrate([200,100,200])}ZV.st=t}
+    if(!ZV.in){ZV.ph='out';if(was){lg('zr',[Math.round(d)]);msg('zombie','Verwandlung abgebrochen: Kehre zum Fangort zurück!');vib([200,100,200])}ZV.st=t}
     else{if(!was)msg('zombie','Verwandlung neu gestartet');ZV.ph='in'}}
   const rem=Math.max(0,zDur(g)-(t-ZV.st));ZV.rem=rem;
   try{LS[zKey()]=JSON.stringify(ZV)}catch(e){}
   const e=$('zcd');if(e)e.textContent=ZV.ph==='out'?fmt(zDur(g)):fmt(rem);
-  if(ZV.ph==='in'&&rem<=0&&!ZV.done){ZV.done=1;db.ref(`games/${code}/players/${uid}/zd`).set(now()).then(()=>{msg('zombie','Verwandlung abgeschlossen');navigator.vibrate&&navigator.vibrate(400)}).catch(()=>{ZV.done=0})}}
+  if(ZV.ph==='in'&&rem<=0&&!ZV.done){ZV.done=1;db.ref(`games/${code}/players/${uid}/zd`).set(now()).then(()=>{msg('zombie','Verwandlung abgeschlossen');vib(400)}).catch(()=>{ZV.done=0})}}
 function no(){db.ref(`games/${code}/catches/${uid}/status`).set('denied')}
 // Fang-Alarm (Variante 7A): Vollbild beim Hider, solange eine Fangmeldung offen ist; nach 30 s gilt der Fang
 let faK=null;
@@ -42,8 +42,8 @@ function faSync(g,m,t){let e=$('fa');const c=(g&&g.status==='running'&&m&&m.role
   if(!on){if(e)e.classList.remove('on');faK=null;return}
   if(!e){e=document.createElement('div');e.id='fa';e.setAttribute('role','alertdialog');e.setAttribute('aria-modal','true');document.body.appendChild(e)}
   const rem=Math.max(0,Math.ceil((30000-(t-c.t))/1000)),k=c.hunter+'_'+c.t;
-  if(faK!==k){faK=k;navigator.vibrate&&navigator.vibrate([400,150,400,150,400]);
-    e.innerHTML=`<div class=fb><div class=fe>FANGMELDUNG</div><div class=fr><div></div></div><div class=ft>${esc(hq.name||'Ein '+HN(g))} meldet,<br>dich gefangen zu haben</div><div class=fs>Antworte ehrlich. Gilt automatisch nach 30 s.</div><div class=row><button class=fy onclick="ok()">Ja, erwischt</button><button class=g onclick="no()">Nein</button></div></div>`}
+  if(faK!==k){faK=k;if(!fxOn())vib([400,150,400,150,400]);
+    e.innerHTML=`<div class=fb><div class=fe>FANGMELDUNG</div><div class=fr><div></div></div><div class=ft>${esc(hq.name||'Ein '+HN(g))} meldet,<br>dich gefangen zu haben</div><div class=fs>Antworte ehrlich. Gilt automatisch nach 30 s.</div><div class=row><button class=fy onclick="ok()">Ja, erwischt</button><button class=g onclick="no()">Nein</button></div></div>`;if(fxOn())rwAlarm(e)}
   e.querySelector('.fr').style.setProperty('--p',(rem/30*100).toFixed(1)+'%');e.querySelector('.fr>div').textContent=rem;e.classList.add('on')}
 async function fin(){if(!(await dlg({t:'Spiel auflösen?',x:'Das Spiel wird beendet und alle Daten werden gelöscht.',ok:'Auflösen',no:'Abbrechen',bad:1})))return;try{await db.ref('chats/'+code).remove()}catch(e){}try{await db.ref('analysis/'+code).remove()}catch(e){}try{await db.ref('rp/'+code).remove()}catch(e){}db.ref('games/'+code).remove()}
 function psave(){try{LS['bp_'+code+'_'+(G.rn||0)]=JSON.stringify({ping,xping,lk})}catch(e){}}
@@ -95,15 +95,15 @@ function fsStand(){if(!FSH||FSH.a)return;FSH.a=now();fsSave();db.ref(`fzp/${code
 function fsOv(H,end,t){let e=$('fz');if(!H){if(e)e.remove();return}
   const q=P()[H.h]||{},rem=Math.max(0,Math.ceil((end-t)/1000)),T=fsTv(G)/1000;
   if(!e){e=document.createElement('div');e.id='fz';e.setAttribute('role','alertdialog');e.setAttribute('aria-modal','true');
-    e.innerHTML=`<div class=fb><div class=fe>FESTGESETZT</div><div class=fr><div></div></div><div class=ft>Enttarnt!<br>Bleib stehen</div><div class=who><span class=av style="background:${colOf(H.h)};color:${inkOf(H.h)}">${esc(String(q.name||'?')[0].toUpperCase())}</span><b>${esc(q.name||'Ein '+HN(G))} hat dich im Visier</b></div><button class=fy onclick="fsStand()">Ich bleibe stehen</button></div>`;document.body.appendChild(e)}
+    e.innerHTML=`<div class=fb><div class=fe>FESTGESETZT</div><div class=fr><div></div></div><div class=ft>Enttarnt!<br>Bleib stehen</div><div class=who><span class=av style="background:${colOf(H.h)};color:${inkOf(H.h)}">${esc(String(q.name||'?')[0].toUpperCase())}</span><b>${esc(q.name||'Ein '+HN(G))} hat dich im Visier</b></div><button class=fy onclick="fsStand()">Ich bleibe stehen</button></div>`;document.body.appendChild(e);if(fxOn())rwFix(e)}
   e.querySelector('.fr').style.setProperty('--p',(rem/T*100).toFixed(1)+'%');e.querySelector('.fr>div').textContent=rem}
 // Alarm: Vibration (Android) bzw. Ton (iPhone), jede Sekunde neu bis „Ich bleibe stehen“
 function fsAudio(){try{if(!fsAud){const C=window.AudioContext||window.webkitAudioContext;if(C)fsAud=new C()}if(fsAud&&fsAud.state==='suspended')fsAud.resume()}catch(e){}}
 document.addEventListener('pointerdown',()=>{if(fsOn(G))fsAudio()},{passive:true});
-function fsAlarm(on){if(!on){if(fsAK){fsAK=0;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}return}
+function fsAlarm(on){if(!on){if(fsAK){fsAK=0;try{vib(0)}catch(e){}}return}
   const n=Date.now();if(n-fsAK<950)return;const first=!fsAK;fsAK=n;
   if(first&&(document.hidden||window.bcHidden))msg('fang','Festgesetzt! Bleib stehen','a');
-  let v=false;try{v=!!(navigator.vibrate&&navigator.vibrate([600,400]))}catch(e){}
+  let v=false;try{v=fxOn()?hap('fix'):vib([600,400])}catch(e){}
   if(!v){fsAudio();try{if(fsAud){const o=fsAud.createOscillator(),gn=fsAud.createGain(),c=fsAud.currentTime;o.type='square';o.frequency.value=880;gn.gain.setValueAtTime(.0001,c);gn.gain.exponentialRampToValueAtTime(.25,c+.02);gn.gain.setValueAtTime(.25,c+.25);gn.gain.exponentialRampToValueAtTime(.0001,c+.45);o.connect(gn).connect(fsAud.destination);o.start(c);o.stop(c+.5)}}catch(e){}}}
 // Ping-Ausfall nach missglücktem Fang: der erste Ping nach Ende der Immunität (pS = dessen Zeitpunkt)
 const fsSkip=(p,at)=>!!(p&&p.pS)&&Math.abs(p.pS-at)<3000;

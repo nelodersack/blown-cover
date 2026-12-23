@@ -43,7 +43,7 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
     const gap=Date.now()-Math.max(lastFix,BOOT),GW=gwv(g),GD=gdv(g); // ab Seitenstart zählen: Neuladen ≠ „seit Ewigkeit kein GPS“
     if(gap>gwE(g))perm='GPS-Signal weg'+(dqOn(g)?' · Ausschluss in '+Math.max(0,GD-Math.floor(gap/1000))+' s':'');
     const ng=netGap();
-    if(ng>GW*1000){perm='Keine Internetverbindung'+(dqOn(g)?' · Ausschluss in '+Math.max(0,GD-Math.floor(ng/1000))+' s':'');if(!netW){netW=1;lg('netwarn',1);msg('info','Keine Internetverbindung','p');navigator.vibrate&&navigator.vibrate([200,100,200])}}
+    if(ng>GW*1000){perm='Keine Internetverbindung'+(dqOn(g)?' · Ausschluss in '+Math.max(0,GD-Math.floor(ng/1000))+' s':'');if(!netW){netW=1;lg('netwarn',1);msg('info','Keine Internetverbindung','p');vib([200,100,200])}}
     else if(netW&&ng<5000){netW=0;lg('netwarn',0);msg('ok','Internetverbindung wieder da');rcn()}
     if(dqOn(g)&&gap>GD*1000){db.ref(`games/${code}/players/${uid}`).update({state:'dq',sT:now()});evW(uid+'_d',m.name+' wurde disqualifiziert (Signal verloren)')}
     if(m.role==='hider'&&pos){const out=!hkAct(g,uid)&&D(pos,g.c)>Rad(g,t);
@@ -57,7 +57,7 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
         if(oaL!==oaLast&&t>=oaW){oaW=t+5000;oaLast=oaL;db.ref(`games/${code}/players/${uid}`).update({oa:Math.round(oaL)}).catch(()=>{})}
         const rem=lim-oaL;
         if(out)TS.st.push({k:'ot',l:'Außerhalb',v:'zurück in '+fmt(Math.max(0,rem)),c:'var(--ping)'});else if(oaL>0)TS.oa=fmt(Math.max(0,rem));
-        if(rem<=60000&&rem>0&&!oaWarn){oaWarn=true;msg('sicht','Weniger als 1 Minute außerhalb der Zone übrig!');navigator.vibrate&&navigator.vibrate([200,100,200])}
+        if(rem<=60000&&rem>0&&!oaWarn){oaWarn=true;msg('sicht','Weniger als 1 Minute außerhalb der Zone übrig!');vib([200,100,200])}
         if(rem>60000)oaWarn=false;
         if(rem<=0){db.ref(`games/${code}/players/${uid}`).update({oa:Math.round(oaL),state:'dq',sT:now()}).catch(()=>{});evW(uid+'_o',m.name+' wurde disqualifiziert (zu lange außerhalb der Zone)')}}}}
   // Zonenzeit: alle prüfen mit (falls der Hider selbst nicht mehr schreibt)
@@ -71,22 +71,22 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
   if(m.role==='hider'&&m.state==='alive'&&(m.immUntil||0)>t)TS.st.push({k:'imm',l:'Geschützt',e:m.immUntil,c:'#f2c94c'});
   if(m.role==='hider'&&m.state==='alive'){const vis=myTk(g,t).join();
     if(vis!==lastTV){const was=lastTV.split(',');lastTV=vis;
-      vis.split(',').filter(x=>x&&!was.includes(x)).forEach(x=>{msg('aufgabe',tkMsg(x));navigator.vibrate&&navigator.vibrate([200,100,200])});
+      vis.split(',').filter(x=>x&&!was.includes(x)).forEach(x=>{msg('aufgabe',tkMsg(x));vib([200,100,200])});
       draw();panel(1)}}
   if(m.role==='hunter'&&m.state==='alive'){const T=g.tasks||{},ids=Object.keys(T).filter(i=>(i==='sh'||i==='ev'||isDd(i)||isMt(i))&&T[i]&&t>=T[i].t0&&!T[i].ex).sort().join();
     if(ids!==lastHT){const was=lastHT===null?[]:lastHT.split(','),ms=new Set();lastHT=ids;
       ids.split(',').filter(x=>x&&!was.includes(x)&&t-T[x].t0<20000).forEach(x=>ms.add(x==='sh'?'Safehouse':x==='ev'?'Evakuierung':x[0]==='m'?'Meeting':'Dead Drop'));
       ms.forEach(n=>note('aufgabe',n+' gestartet'))}}
   if(m.role==='hunter'&&m.state==='alive'){const cs=cmpIds(g,t).join();if(cs!==lastCT){const was=lastCT===null?cs.split(','):lastCT.split(',');lastCT=cs;
-      cs.split(',').filter(x=>x&&!was.includes(x)).forEach(x=>{note('kmp',(x[0]==='m'?'Meeting':'Dead Drop')+' kompromittiert');navigator.vibrate&&navigator.vibrate(200)});draw()}}
+      cs.split(',').filter(x=>x&&!was.includes(x)).forEach(x=>{note('kmp',(x[0]==='m'?'Meeting':'Dead Drop')+' kompromittiert');vib(200)});draw()}}
   if(radar&&t-radar.t>=sbV(g.s)*1000){radar=null;draw();msg('bonus','Satellitenbild beendet')}
   if(m.role==='hunter'&&m.state==='alive'){let act=0;Object.entries(g.live||{}).forEach(([hid,o])=>{const un=o&&o[uid];if(un>t&&(P()[hid]||{}).role==='hider'){act=1;TS.st.push({k:'lv_'+hid,l:'Live: '+esc((P()[hid]||{}).name||'?'),e:un,c:'var(--ping)',two:1})}});if(act)draw()}
   if(m.role==='hider'&&m.state==='alive'){
     const lv=Math.max(0,...Object.values((g.live||{})[uid]||{}));
-    if(lv>t){TS.st.push({k:'live',l:'Live geortet',e:lv,c:'var(--live)'});if(lv>lastLv&&lv-t>1500){msg('sicht','Du wirst live geortet!');navigator.vibrate&&navigator.vibrate([300,100,300])}}
+    if(lv>t){TS.st.push({k:'live',l:'Live geortet',e:lv,c:'var(--live)'});if(lv>lastLv&&lv-t>1500){msg('sicht','Du wirst live geortet!');vib([300,100,300])}}
     lastLv=Math.max(lastLv,lv);
     const xs=Object.values(g.xp||{}).map(e=>e.t),mx=xs.length?Math.max(...xs):0;
-    if(lastXp===null)lastXp=mx;else if(mx>lastXp){lastXp=mx;msg('ping','📡 Extra-Ping!');navigator.vibrate&&navigator.vibrate(300)}}
+    if(lastXp===null)lastXp=mx;else if(mx>lastXp){lastXp=mx;msg('ping','📡 Extra-Ping!');vib(300)}}
   if(m.role&&t>=R0){const zk=zsStep(g.s,t-R0);if(zsK===null)zsK=zk;else if(zk>zsK){const r0_=RadS(g.s,(zk-1)*g.s.shrink*6e4),r1_=RadS(g.s,zk*g.s.shrink*6e4);zsK=zk;
     if(r1_<r0_&&t-(R0+zk*g.s.shrink*6e4)<10000){note('zone','Zone schrumpft auf '+Math.round(r1_)+' m'+(r1_<=g.s.rMin?' (Endgröße)':''));draw()}}}
   TS.x+=hkTick(g,m,t)+bmTick(g,t);
@@ -101,7 +101,7 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
     if(k>=1&&k!==lastK){const fr=t-pk.at<5000;lastK=k;if(fr){const q=P()[uid];
       const pts={};
       if(q&&((q.immUntil||0)>t||hkAct(g,uid)||fsSkip(q,pk.at)))msg('ping','Ping ausgesetzt: '+(hkAct(g,uid)?'Du hackst gerade':fsSkip(q,pk.at)?'Du bist entkommen':'Du bist geschützt'));
-      else if(q&&q.lat&&!liveNow(g,uid,t)){pts[uid]={lat:q.lat,lng:q.lng,name:q.name};navigator.vibrate&&navigator.vibrate(150);msg('ping','📡 Ping!')}
+      else if(q&&q.lat&&!liveNow(g,uid,t)){pts[uid]={lat:q.lat,lng:q.lng,name:q.name};vib(150);msg('ping','📡 Ping!')}
       // Mitspieler genau so, wie die Hunter sie beim Ping sehen (ohne Geschützte und nicht aktuelle)
       if(hpOn(g))Object.entries(P()).forEach(([id,p])=>{if(id===uid||p.role!=='hider'||p.state!=='alive'||!p.lat||(p.immUntil||0)>t||hkAct(g,id)||fsSkip(p,pk.at)||liveNow(g,id,t)||(!TEST&&t-(p.ts||0)>30000))return;pts[id]={lat:p.lat,lng:p.lng,name:p.name}});
       if(Object.keys(pts).length){ping={k,t:now(),pts};psave();draw()}}}}
@@ -115,7 +115,7 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
         if((p.immUntil||0)>t||hkAct(g,id)){nm.push(p.name);if(lk[id])ping.grey[id]=lk[id]}
         else if(p.lat){if(!TEST&&(offl||t-(p.ts||0)>30000)){old.push(p.name);ping.grey[id]={lat:p.lat,lng:p.lng,name:p.name,old:1,ts:p.ts||0}}
           else{ping.pts[id]={lat:p.lat,lng:p.lng,name:p.name};lk[id]=ping.pts[id]}}});
-      blRef={p:Object.entries(ping.pts).map(([k,v])=>[k,+(+v.lat).toFixed(5),+(+v.lng).toFixed(5)])};navigator.vibrate&&navigator.vibrate(300);msg('ping','📡 Ping!'+(nm.length?' Geschützt: '+nm.join(', '):'')+(old.length?(offl?' Du bist offline – Standorte veraltet':' Kein Signal: '+old.join(', ')):''));psave();draw()}}}
+      blRef={p:Object.entries(ping.pts).map(([k,v])=>[k,+(+v.lat).toFixed(5),+(+v.lng).toFixed(5)])};vib(300);msg('ping','📡 Ping!'+(nm.length?' Geschützt: '+nm.join(', '):'')+(old.length?(offl?' Du bist offline – Standorte veraltet':' Kein Signal: '+old.join(', ')):''));psave();draw()}}}
   // Fang-Anfragen
   {const c=(g.catches||{})[uid];if(c&&c.status==='pending'){const hq=P()[c.hunter];if(!hq||hq.state!=='alive')db.ref(`games/${code}/catches/${uid}`).remove().catch(()=>{})}}
   Object.entries(g.catches||{}).forEach(([k,c])=>{if(c.hunter!==uid||m.state!=='alive')return;

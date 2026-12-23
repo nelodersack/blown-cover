@@ -127,7 +127,7 @@ function mkHold(e){const m=(G&&P()[uid])||{};if(!mkL||m.state!=='alive'||mkMode|
   MKLL=e.latlng;const n=$('mmn'),p=e.containerPoint,it=[['arrow','Unterwegs'],['excl','Gesichtet'],['zone','Bereich'],['pin','Nadel']],used=mkMine().filter(id=>MK[id]).length;
   n.innerHTML=it.map(([k,a])=>`<button onclick="mkAt('${k}')">${shape(k,uid)}<span>${a}</span></button>`).join('')+`<small>${used} von 3 gesetzt</small>`;
   n.className='open fing';const w=n.offsetWidth||300,hh=n.offsetHeight||84;n.style.left=Math.max(8,Math.min(innerWidth-w-8,p.x-w/2))+'px';n.style.top=Math.max(80,p.y-hh-34)+'px';
-  const d=$('mmdot');d.style.left=p.x+'px';d.style.top=p.y+'px';d.className='on';navigator.vibrate&&navigator.vibrate(30)}
+  const d=$('mmdot');d.style.left=p.x+'px';d.style.top=p.y+'px';d.className='on';vib(30)}
 function mkAt(k){mkOff();if(!MKLL)return;mkMode=k;mkUI();mkTap(MKLL)}
 function mkOff(){const n=$('mmn');n.className='';n.style.left=n.style.top='';$('mmdot').className=''}
 map.on('contextmenu',e=>{if(e.originalEvent)e.originalEvent.preventDefault();mkHold(e)});map.on('movestart click',()=>{if($('mmn').classList.contains('fing'))mkOff()});
