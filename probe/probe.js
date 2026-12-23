@@ -87,6 +87,8 @@
     let h = `<div class=pbs><div class=pbh><b>Probe</b><span>${r === 'u2' ? 'Lena · Hider' : 'Anna · Hunter'}</span><button class=pbx onclick="document.getElementById('pbw').classList.remove('on')">✕</button></div>
       <div class=pbt><button data-t=m class="${t === 'm' ? 'on' : ''}">Momente</button><button data-t=v class="${t === 'v' ? 'on' : ''}">Vibration</button></div>`;
     if (t === 'm') {
+      const nw = LS.fxn === '1';
+      h += `<div class=pbg><button data-f=0 class="${nw ? '' : 'on'}">Heute</button><button data-f=1 class="${nw ? 'on' : ''}">Neu</button></div>`;
       h += M[r].map((m, i) => row(m[0], i, 'm')).join('');
       h += `<div class=pbg><button data-r=u2 class="${r === 'u2' ? 'on' : ''}">Als Hider</button><button data-r=u1 class="${r === 'u1' ? 'on' : ''}">Als Hunter</button></div>
         <button class="pbr pbn" data-k=reset>Runde neu starten</button>
@@ -97,6 +99,7 @@
     }
     w.innerHTML = h + '</div>'; w.classList.add('on');
     w.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { SS.pt = x.dataset.t; openP(x.dataset.t) });
+    w.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { LS.fxn = x.dataset.f; openP('m') });
     w.querySelectorAll('[data-r]').forEach(x => x.onclick = () => { if (role() !== x.dataset.r) { SS.pr = x.dataset.r; location.reload() } });
     w.querySelectorAll('[data-k]').forEach(x => x.onclick = () => {
       const k = x.dataset.k, i = +x.dataset.i;
@@ -109,5 +112,5 @@
   function closeP() { document.getElementById('pbw').classList.remove('on') }
 
   window.__PROBE = {M, role};
-  addEventListener('load', () => setTimeout(() => { ui(); setup(role()) }, 700));
+  addEventListener('load', () => setTimeout(() => { if (LS.fxn == null) LS.fxn = '1'; ui(); setup(role()) }, 700));
 })();

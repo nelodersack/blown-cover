@@ -57,7 +57,7 @@ function rpView(){if(!RP||!RP.snap)return;let f;try{f=JSON.parse(JSON.stringify(
 function resSync(g){const e=$('res'),me_=P()[uid]||{};let r=null;if(RV){e.style.display='none';document.body.classList.remove('resv');return}
   if(g.status==='over'){r=buildRes(g)}
   else if(g.status==='lobby'&&me_.w&&g.prev){try{r=JSON.parse(g.prev.j)}catch(x){}}
-  document.body.classList.toggle('resv',!!r||resMode==='prev'&&g.status==='lobby');if(r){resMode='live';const x=resHTML(r,'live'),b=$('resb');if(b._h!==x){const c=$('awc'),sl=c?c.scrollLeft:0,first=!b._h;b._ff=first;b._h=x;b.innerHTML=x;if(first&&anOn('res')){b.classList.add('anres');anCount(b);setTimeout(()=>b.classList.remove('anres'),1500)}const c2=$('awc');if(c2&&sl){c2.scrollLeft=sl;ehScr(c2)}}e.style.display='flex'}
+  document.body.classList.toggle('resv',!!r||resMode==='prev'&&g.status==='lobby');if(r){resMode='live';const x=resHTML(r,'live'),b=$('resb');if(b._h!==x){const c=$('awc'),sl=c?c.scrollLeft:0,first=!b._h;b._ff=first;b._h=x;b.innerHTML=x;if(first&&anOn('res')){b.classList.add('anres');anCount(b);setTimeout(()=>b.classList.remove('anres'),1500)}if(first)try{rwEnd(b,r)}catch(e){}const c2=$('awc');if(c2&&sl){c2.scrollLeft=sl;ehScr(c2)}}e.style.display='flex'}
   else if(resMode==='prev'&&g.status==='lobby'){}
   else{resMode=null;e.style.display='none'}}
 // Ergebnis (Etappe d, KONZEPT_Design.md „Ende“): Vollbild über der Karte mit Sieger, eigener Zeile, drei Kennzahlen, Ehrungen zum Durchwischen

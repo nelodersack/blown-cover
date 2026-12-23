@@ -7,7 +7,7 @@ let lastE=0;addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reaso
 const MART={fang:['#e5484d','catch'],sicht:['#ff8a1f','knapp'],ping:['#ff8a1f','ping'],bonus:['#4fb3f0','extra'],aufgabe:['#7c6cff','box'],kmp:['#e2459b','box'],
   zone:['#9ca1a8','zone'],zombie:['#3fb56a','hunter'],info:['#9ca1a8','info'],fehler:['#e5484d','info'],ok:['#3fb56a','check']};
 const HNT={t:0,a:null,m:'',perm:null};
-function msg(a,m,s='h'){if(!MART[a])a='info';m=zx(String(m));lg('msg',a+':'+m.slice(0,120));if(window.__MS)window.__MS.push(m);   // Tests: Mitschnitt aller Meldungen
+function msg(a,m,s='h'){if(!MART[a])a='info';m=zx(String(m));lg('msg',a+':'+m.slice(0,120));if(window.__MS)window.__MS.push(m);if(a==='aufgabe'&&s!=='f')try{rwTask(m)}catch(e){}   // Tests: Mitschnitt aller Meldungen; §BELOHNUNG: Stempel bei erledigter Aufgabe
   
   if(s!=='f'){blAdd(m,0,blRef,a);blRef=null}if(s==='p')return;
   if(G&&G.status==='over'&&s!=='f')return;
