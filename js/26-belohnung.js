@@ -18,8 +18,8 @@ const HAP={tap:[[['tick',0]],[12]],
   warn2:[[['220,230,100,0,220,230',0]],[220,100,220]],                          // … und du stehst danach draußen
   alarm:[[['90,255,60,0,90,255,60,0,90,255,350,0,90,255,60,0,90,255,60,0,90,255',0]],[90,60,90,60,90,350,90,60,90,60,90]],  // Fang-Alarm: zweimal Dreifachstoß
   fix:[[['60,255,40,0,50,180,40,0,70,255,40,0,40,160',0]],[60,40,50,40,70,40,40]],                                          // Festgesetzt: stotternd, jede Sekunde
-  win:[[['heavy',0],['heavy',140],['260,150',300]],[45,95,45,140,260]],        // zwei Schläge, dann langes Ausklingen
-  lose:[[['heavy',0],['450,170',120]],[40,80,450]]};                          // ein Schlag, dann langes, dumpfes Brummen (Manuel 23.12.: 420/90 war nicht zu spüren)
+  win:[[['50,255,90,0,50,255,140,0,300,170',0]],[50,90,50,140,300]],         // zwei Schläge, dann langes Ausklingen (als Muster: die eingebauten Effekte kamen am Sieg nicht an, Manuel 23.12.)
+  lose:[[['420,90',0]],[420]]};                                                // ein langes, dumpfes Brummen
 function hap(k){const h=HAP[k];if(!h)return false;let nb=null;try{nb=NB&&NB.haptic?NB:null}catch(e){}
   vibLock=Date.now()+h[1].reduce((a,b)=>a+b,0)+300;
   if(nb){h[0].forEach(([x,d])=>setTimeout(()=>{try{nb.haptic(x)}catch(e){}},d));return true}

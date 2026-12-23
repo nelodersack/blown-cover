@@ -469,5 +469,5 @@ Manuel: Richtung „genau so“, live erst alles zusammen. Ergänzt in §BELOHNU
 ## 23.12. – Belohnende Momente: Manuels Punkte 1–3 (nur /probe/ Neu)
 1. Ping: Radar-Wisch nur noch für Hunter/Zuschauer (die orten); Hider spüren nur die zwei Klopfer.
 2. Zeitbonus der Hunter: zuerst ein blauer Stempel mit dem Grund („Halbzeit“, sonst „Minute n“; „Zeitbonus für die Hunter/Zombies“), dann die Bonus-Karte (`rwHalf`).
-3. Niederlage: Vibration war am Handy nicht zu spüren (420 ms bei Stärke 90) → ein Schlag + 450 ms bei Stärke 170.
+3. Sieg: Vibration kam am Handy nicht an (eingebaute Effekte heavy/heavy + Muster) → jetzt nur ein Muster: zwei Schläge (50 ms, Stärke 255) und 300 ms Ausklingen (170). Niederlage bleibt (Manuel: passt; eine kurzzeitige Änderung wurde zurückgenommen).
 Test `probe_seite` prüft zusätzlich: kein Radar beim Hider, „Halbzeit“ vor dem Zeitbonus.
