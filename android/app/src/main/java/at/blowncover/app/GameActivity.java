@@ -19,6 +19,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import android.webkit.ConsoleMessage;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
@@ -61,6 +62,7 @@ public class GameActivity extends Activity {
     private static final int REQ_FILE = 7;
     private long loadStart;
     private String loadedUrl;
+    private int loadedGen;
     /** Eigener Ordner für Replays und Analysen (MediaStore, ohne Speicherrecht, seit v0.3.6). */
     static final String DIR = "Documents/Blown Cover";
     private FrameLayout frame;
@@ -267,8 +269,10 @@ public class GameActivity extends Activity {
         // Start über einen Einladungslink (blowncover.app/CODE, App Links seit v0.3.3)? Dann den Link laden, sonst die Live-Seite.
         String link = linkUrl(getIntent());
         loadedUrl = link != null ? link : Prefs.url(this);
+        loadedGen = Prefs.urlGen(this);
         Diag.log(this, "App v" + Prefs.ver(this) + " · Spiel öffnen: " + loadedUrl + (link != null ? " (Link)" : ""));
         web.loadUrl(fresh(loadedUrl));
+        testHint();
         h.postDelayed(probeLoop, 30000);
         h.postDelayed(gameWatch, 3000);
 
@@ -379,6 +383,12 @@ public class GameActivity extends Activity {
     }
 
     /** Seite immer frisch laden (GitHub Pages lässt sie sonst bis zu 10 Min im Zwischenspeicher). */
+    /** Hinweis, solange eine Testadresse eingestellt ist (Diagnose → Adresse). */
+    private void testHint() {
+        if (Prefs.isTest(this))
+            Toast.makeText(this, "Testadresse: " + Prefs.url(this).replace("https://", "") + " (Diagnose → Live)", Toast.LENGTH_LONG).show();
+    }
+
     static String fresh(String url) {
         return Uri.parse(url).buildUpon().appendQueryParameter("app", String.valueOf(System.currentTimeMillis())).build().toString();
     }
@@ -584,6 +594,14 @@ public class GameActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        // Adresse in der Diagnose geändert (seit v0.4.1): neu laden
+        if (web != null && loadedGen != Prefs.urlGen(this)) {
+            loadedGen = Prefs.urlGen(this);
+            loadedUrl = Prefs.url(this);
+            Diag.log(this, "Adresse geändert: " + loadedUrl);
+            web.loadUrl(fresh(loadedUrl));
+            testHint();
+        }
         Updater.resume(this);
         applyRender();
         web.resumeTimers();
@@ -914,6 +932,13 @@ public class GameActivity extends Activity {
                     }
                 });
             }
+        }
+
+        /** Haptik (seit v0.4.1). kind = Name eines eingebauten Effekts (click, tick, heavy, double) oder
+         *  Muster "ms,amp,ms,amp,…" (Pause/Vibration abwechselnd beginnend mit Vibration, amp 1–255). */
+        @JavascriptInterface
+        public void haptic(String kind) {
+            Haptic.play(GameActivity.this, kind);
         }
 
         @JavascriptInterface

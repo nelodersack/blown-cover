@@ -13,6 +13,9 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.util.TypedValue;
+import android.text.InputType;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -20,7 +23,7 @@ import android.widget.Toast;
 
 import java.util.Locale;
 
-/** Diagnose (erreichbar über langes Drücken aufs App-Icon): Status, Protokoll, Log teilen, Seitenwahl für Tests. */
+/** Diagnose (erreichbar über langes Drücken aufs App-Icon): Status, Protokoll, Log teilen, Adresse für Tests (seit v0.4.1). */
 public class DiagActivity extends Activity {
     private TextView treeInfo;
 
@@ -90,6 +93,51 @@ public class DiagActivity extends Activity {
         rr.addView(pre, hl);
         rr.addView(hz, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         root.addView(rr, Ui.lp(this, 6));
+
+        // Adresse (seit v0.4.1): zum Testen einen anderen Pfad auf blowncover.app laden, z. B. /probe/
+        root.addView(Ui.label(this, "Adresse (zum Testen)"), Ui.lp(this, 14));
+        final TextView urlInfo = Ui.small(this, urlText());
+        root.addView(urlInfo, Ui.lp(this, 4));
+        final EditText urlIn = new EditText(this);
+        urlIn.setSingleLine(true);
+        urlIn.setText(Prefs.url(this).replace(Prefs.LIVE, "/"));
+        urlIn.setTextColor(0xFFE4E2DD);
+        urlIn.setHintTextColor(Ui.MUT);
+        urlIn.setHint("/probe/");
+        urlIn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        urlIn.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        int pd = Ui.dp(this, 12);
+        urlIn.setPadding(pd, pd, pd, pd);
+        urlIn.setBackground(Ui.box(this, Ui.PANEL2, Ui.LINE, 10));
+        root.addView(urlIn, Ui.lp(this, 6));
+        LinearLayout ur = new LinearLayout(this);
+        ur.setOrientation(LinearLayout.HORIZONTAL);
+        Button uSet = Ui.button(this, "Übernehmen", false, true, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setAddr(urlIn.getText().toString(), urlIn, urlInfo);
+            }
+        });
+        Button uProbe = Ui.button(this, "Probe", false, true, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setAddr("/probe/", urlIn, urlInfo);
+            }
+        });
+        Button uLive = Ui.button(this, "Live", false, true, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setAddr("/", urlIn, urlInfo);
+            }
+        });
+        LinearLayout.LayoutParams th = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        th.rightMargin = Ui.dp(this, 8);
+        LinearLayout.LayoutParams th2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        th2.rightMargin = Ui.dp(this, 8);
+        ur.addView(uSet, th);
+        ur.addView(uProbe, th2);
+        ur.addView(uLive, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        root.addView(ur, Ui.lp(this, 6));
 
         // Replay-Ordner (SAF-Freigabe, seit v0.3.8): damit auch kopierte Replays in der Auswahl erscheinen
         root.addView(Ui.label(this, "Replay-Ordner"), Ui.lp(this, 14));
@@ -211,5 +259,22 @@ public class DiagActivity extends Activity {
             ReplayTree.onResult(this, res, data);
             if (treeInfo != null) treeInfo.setText(ReplayTree.label(this));
         }
+    }
+
+    private String urlText() {
+        return Prefs.isTest(this) ? "Lädt gerade: " + Prefs.url(this) + " (nicht die Live-Seite)" : "Lädt gerade die Live-Seite (" + Prefs.LIVE + ")";
+    }
+
+    /** Neue Adresse speichern; die Spielansicht lädt beim Zurückkehren neu. */
+    private void setAddr(String in, EditText f, TextView info) {
+        String u = Prefs.setUrl(this, in);
+        if (u == null) {
+            Toast.makeText(this, "Nur Adressen auf blowncover.app", Toast.LENGTH_LONG).show();
+            return;
+        }
+        f.setText(u.replace(Prefs.LIVE, "/"));
+        info.setText(urlText());
+        Diag.log(this, "Adresse eingestellt: " + u);
+        Toast.makeText(this, "Gilt beim Zurückkehren ins Spiel", Toast.LENGTH_SHORT).show();
     }
 }

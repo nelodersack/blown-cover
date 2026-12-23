@@ -10,8 +10,8 @@ android {
         applicationId 'at.blowncover.app'
         minSdk 26
         targetSdk 34
-        versionCode 26
-        versionName '0.4.0'
+        versionCode 27
+        versionName '0.4.1'
     }
 
     // Feste Signatur, damit sich spätere APKs über die installierte App drüberinstallieren lassen.
