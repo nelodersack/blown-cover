@@ -182,7 +182,8 @@ function dockRun(g,m,t,host,run){
     tk.sort((x,y)=>(x.r&&x.r.j?0:1)-(y.r&&y.r.j?0:1)||(x.d??1e7)-(y.d??1e7));
     if(tk.length){const x=tk[0],more=tk.length-1,dd=x.d!=null&&x.d<1e6?` <small>· ${gDis(x.d)}</small>`:'';
       const nm=x.n.replace(/ ·.*$/,''),vb=x.r&&x.r.l==='Wählen'?'Bonus wählen':x.r&&x.r.l,lb=!vb||nm.toLowerCase().includes(vb.toLowerCase())?nm:nm+': '+vb;
-      a=x.r&&x.r.j?`<button class="btn t" onclick="${x.r.j}">${ic(x.i)}${lb}</button>`
+      const mb=more?`<button class="btn sec sm" style="color:var(--task)" onclick="gdShow('tl')" aria-label="Alle Aufgaben">+${more}</button>`:'';
+      a=x.r&&x.r.j?(entOn()&&more?`<div class=two><button class="btn t" onclick="${x.r.j}">${ic(x.i)}${lb}</button>${mb}</div>`:`<button class="btn t" onclick="${x.r.j}">${ic(x.i)}${lb}</button>`)
         :`<div class=two><button class="btn sec" onclick="gdShow('t:${x.id}')">${ic(x.i)}${x.n.replace(/ ·.*$/,'')}${dd}</button>${more?`<button class="btn sec sm" style="color:var(--task)" onclick="gdShow('tl')" aria-label="Alle Aufgaben">+${more}</button>`:''}</div>`}
     else if(gTasks(g,t).length)bn.push(`<button class="bn tk" onclick="gdShow('tl')" aria-label="Aufgaben">${ic('box')}</button>`)}
   else{const zl=zLock(g,uid);

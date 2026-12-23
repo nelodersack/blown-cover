@@ -180,7 +180,7 @@ function evW(key,x,u){if(!code||evSeen.has(key))return;evSeen.add(key);db.ref(`g
 // Terminal (hk_) und Letzter Überlebender (ls_) betreffen alle → Hinweis; alles andere über andere Spieler → Protokoll
 // Vibration: vib(muster) statt navigator.vibrate. Gesperrt, solange ein Moment aus §BELOHNUNG gerade selbst vibriert (vibLock), damit nichts doppelt brummt; vib(0) stoppt immer.
 // Entrümpeln (23.12., im Test auf /probe/ mit „Neu“): entOn() schaltet die gestrafften Blätter/Karte ein; live aus, bis Manuel abnimmt
-const entOn=()=>LS.ent==='1';
+const entOn=()=>LS.ent==='1';if(entOn())document.documentElement.classList.add('ent');
 let vibLock=0;function vib(p){if(p!==0&&Date.now()<vibLock)return true;try{return !!(navigator.vibrate&&navigator.vibrate(p))}catch(e){return false}}
 function note(a,m,s='h'){msg(a,m,s);if(s!=='p')vib(120)}
 const evArt=k=>/^hk_/.test(k)?['aufgabe','h']:/^ls_/.test(k)?['zombie','h']:/_c$/.test(k)?['zombie','p']:/_f$/.test(k)?['fang','p']:['info','p'];   // _f = Fang (Schlüssel für Fangmeldungen an alle)
@@ -437,6 +437,18 @@ function hintShow(){const e=$('hint');if(!e)return;const tr=HNT.t>Date.now(),m=t
 // c = Zellen, st = Zustände für die Statuszeile im Dock ({k,l Beschriftung,v Wert|e Ende,c Farbe,two: zweite Zeile}).
 let TS={c:'',st:[],x:''};
 const tcl=(l,v,c='',k='',pr=null,st='')=>`<div class="c ${c}"${k?` data-k=${k}`:''}${st?` style="${st}"`:''}><small>${l}</small><b>${v}</b>${pr!=null?`<span class=zp><u style="width:${Math.round(Math.min(1,Math.max(0,pr))*100)}%"></u></span>`:''}</div>`;
+// Finger-Menü (Entrümpeln, Manuel 23.12.): erscheint mit Abstand über (bzw. links neben) dem Finger, damit es nicht verdeckt ist,
+// gleich breite Spalten, wächst aus dem Finger heraus. it = [[symbol-html, beschriftung, fn], …], sel = aktiver Eintrag, dir 'up'|'left'
+function fgMenu(it,x,y,sel,dir,note){fgOff();const n=document.createElement('div');n.id='fgm';
+  n.innerHTML=(note?`<small>${note}</small>`:'')+`<div class=fgr style="--n:${it.length}">${it.map(([s,l],i)=>`<button class="${i===sel?'on':''}" style="--i:${i}">${s}<span>${l}</span></button>`).join('')}</div>`;
+  document.body.appendChild(n);const w=n.offsetWidth,h=n.offsetHeight,top0=(parseFloat(getComputedStyle(document.body).getPropertyValue('--topb'))||70)+8;
+  let L,T;if(dir==='left'){L=x-w-28;T=y-h/2}else{L=x-w/2;T=y-h-72;if(T<top0)T=y+72}   // 72 px Abstand: über der Fingerkuppe sichtbar
+  L=Math.max(8,Math.min(innerWidth-w-8,L));T=Math.max(top0,Math.min(innerHeight-h-8,T));n.style.left=L+'px';n.style.top=T+'px';
+  n.style.transformOrigin=`${x-L}px ${y-T}px`;n.querySelectorAll('button').forEach((b,i)=>b.onclick=ev=>{ev.stopPropagation();fgOff();it[i][2]()});
+  const d=document.createElement('i');d.id='fgd';d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);
+  requestAnimationFrame(()=>n.classList.add('in'));setTimeout(()=>document.addEventListener('pointerdown',fgOut,true),0)}
+function fgOut(e){if(!e.target.closest('#fgm'))fgOff()}
+function fgOff(){document.removeEventListener('pointerdown',fgOut,true);const n=$('fgm'),d=$('fgd');if(n)n.remove();if(d)d.remove()}
 // §ANIMATION Übergänge (Impeccable „animate“, Manuel 20.12.: alles umsetzen, danach entscheidet er, was bleibt).
 // Jede Animation hängt an einem Schlüssel in ANI; zum Abschalten den Schlüssel streichen (CSS ist mit body.an-<k> markiert).
 // seg Auswahl gleitet · tab Reiter-Strich gleitet · bh Blatt/Dock gleiten in der Höhe · dkx Symbole kommen/gehen · zone Zone schrumpft sichtbar
@@ -685,7 +697,7 @@ function rotSize(on){if(rotSq===on&&!on)return;rotSq=on;const s=mapEl.style;
   map.invalidateSize({pan:true,animate:false})}
 // Zone einpassen: bei gedrehter Karte nur in den sichtbaren Bildschirmausschnitt (nicht in das größere Quadrat)
 function fitZ(b){if(fmOn())return;const tp=($('top')&&$('top').offsetHeight||0)+20,bt=pVis()+16;if(!rotSq)return map.fitBounds(b,{paddingTopLeft:[16,tp],paddingBottomRight:[16,bt]});const S=map.getSize(),px=Math.max(0,(S.x-innerWidth)/2)+16,py=Math.max(0,(S.y-innerHeight)/2);map.fitBounds(b,{paddingTopLeft:[px,py+tp],paddingBottomRight:[px,py+bt]})}
-function rotSet(a){a=((a%360)+540)%360-180;if(Math.abs(a)<0.3)a=0;const w=!!ROT;ROT=a;if(entOn()&&w!==!!a)try{nbPaint()}catch(e){}if(a&&!rotSq)rotSize(true);
+function rotSet(a){a=((a%360)+540)%360-180;if(Math.abs(a)<0.3)a=0;ROT=a;if(a&&!rotSq)rotSize(true);
   mapEl.style.transform=a?`rotate(${a}deg)`:'';mapEl.style.setProperty('--cr',(-a)+'deg');
   nbPaint();hdPaint()}
 
@@ -697,11 +709,16 @@ const NBI=['<svg viewBox="0 0 26 26"><path d="M13 2L17.5 13H8.5Z" fill="#e5484d"
  '<svg class=l viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>',
  '<svg class=l viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l6.5 16L12 15.8l-6.5 3.7z"/></svg>'];
 function nbFit(){}   // Kompass sitzt in der Kartenleiste #rail, nichts verdeckt ihn mehr
-function nbPaint(){const n=$('nb');n.style.display=rotOn&&(!entOn()||Math.abs(ROT)>.5||FM!==0)?'grid':'none';   /* Entrümpeln: Kompass nur, wenn gedreht oder Mitlauf-Modus */nbFit();n.style.color='var(--fg)';
+function nbPaint(){const n=$('nb');n.style.display=rotOn?'grid':'none';nbFit();n.style.color='var(--fg)';
   if(nbFM!==FM){nbFM=FM;n.innerHTML=NBI[FM];n.setAttribute('aria-label',['Norden oben','Mitlaufen','Blickrichtung'][FM])}
   if(FM===0)n.firstChild.style.transform=`rotate(${ROT}deg)`}
 function nbTip(t){const e=$('nbt');e.textContent=t;e.style.display='block';clearTimeout(nbtT);nbtT=setTimeout(()=>e.style.display='none',1600)}
 function fmCenter(anim){if(!fmOn()||!pos)return;const c=map.getCenter();if(map.distance(c,[pos.lat,pos.lng])<1)return;map.setView([pos.lat,pos.lng],map.getZoom(),anim?{animate:true,duration:.4}:{animate:false})}
+// Neu (Manuel 23.12.): langes Drücken auf den Kompass öffnet das Modus-Menü am Finger (Norden oben · Mitlaufen · Blickrichtung)
+const NBL=['Norden oben','Mitlaufen','Blickrichtung'];
+function nbMenu(){const b=$('nb').getBoundingClientRect();fgMenu(NBL.map((l,i)=>[NBI[i],l,()=>fmSet(i)]),b.left+b.width/2,b.top+b.height/2,FM,'left');vib(30)}
+(()=>{const n=$('nb');if(!n)return;let tm=0;n.addEventListener('pointerdown',()=>{if(!entOn()||RV)return;clearTimeout(tm);tm=setTimeout(()=>{nbN=performance.now()+700;nbMenu()},430)});
+  ['pointerup','pointerleave','pointercancel'].forEach(e=>n.addEventListener(e,()=>clearTimeout(tm)));n.addEventListener('contextmenu',e=>{if(entOn())e.preventDefault()})})();
 function fmSet(m,quiet){if(m&&!pos){nbTip('Noch kein Standort');m=0}FM=m;FA=true;nbPaint();cancelAnimationFrame(fmRaf);fmRaf=0;
   if(m===0){if(!quiet){rotReset();nbTip('Norden oben')}return}
   if(m===1){rotReset();nbTip('Mitlaufen')}
@@ -710,6 +727,7 @@ function fmSet(m,quiet){if(m&&!pos){nbTip('Noch kein Standort');m=0}FM=m;FA=true
 // Nadel bei gedrehter Karte: erster Tipp nur nach Norden, erst der nächste wechselt den Modus
 // Tipp: pausierten bzw. nicht mehr erfüllten Modus wiederherstellen; nur wenn er schon aktiv ist, zum nächsten wechseln
 let nbN=0;function nbTap(){if(RV){rotReset();return}const t=performance.now();if(t<nbN)return;nbN=t+400;
+  if(entOn()){fmSet(0);return}   // Neu (Manuel 23.12.): Tippen = Norden oben, Modi per langem Drücken (nbMenu)
   if(FM===0?Math.abs(ROT)>.5:!FA){fmSet(FM);return}fmSet((FM+1)%3)}
 // Folgt der Blickrichtung weich; dreht erst ab 3° Abweichung los, damit die Karte nicht zittert
 function fmTurn(){if(FM!==2||!FA||fmRaf||!hdOk())return;const t=-HD,d=((t-ROT)%360+540)%360-180;if(Math.abs(d)<3)return;
@@ -1581,13 +1599,15 @@ function mmTog(){const n=$('mmn');if(n.className==='open'){n.className='';$('mmb
 // die Wahl setzt den Marker an dieser Stelle (Bereich: danach Größe ziehen, Stecknadel: Betreff).
 let MKLL=null;
 function mkHold(e){const m=(G&&P()[uid])||{};if(!mkL||m.state!=='alive'||mkMode||SHL.length)return;if(!mkFree()){msg('info','Maximal 3 Marker','f');return}
-  MKLL=e.latlng;const n=$('mmn'),p=e.containerPoint,it=[['arrow','Unterwegs'],['excl','Gesichtet'],['zone','Bereich'],['pin','Nadel']],used=mkMine().filter(id=>MK[id]).length;
+  MKLL=e.latlng;if(entOn()){const p=e.containerPoint,mr=$('map').getBoundingClientRect(),used=mkMine().filter(id=>MK[id]).length;
+    fgMenu([['arrow','Unterwegs'],['excl','Gesichtet'],['zone','Bereich'],['pin','Nadel']].map(([k,a])=>[shape(k,uid),a,()=>mkAt(k)]),mr.left+p.x,mr.top+p.y,-1,'up',used+' von 3 gesetzt');vib(30);return}
+  const n=$('mmn'),p=e.containerPoint,it=[['arrow','Unterwegs'],['excl','Gesichtet'],['zone','Bereich'],['pin','Nadel']],used=mkMine().filter(id=>MK[id]).length;
   n.innerHTML=it.map(([k,a])=>`<button onclick="mkAt('${k}')">${shape(k,uid)}<span>${a}</span></button>`).join('')+`<small>${used} von 3 gesetzt</small>`;
   n.className='open fing';const w=n.offsetWidth||300,hh=n.offsetHeight||84;n.style.left=Math.max(8,Math.min(innerWidth-w-8,p.x-w/2))+'px';n.style.top=Math.max(80,p.y-hh-34)+'px';
   const d=$('mmdot');d.style.left=p.x+'px';d.style.top=p.y+'px';d.className='on';vib(30)}
 function mkAt(k){mkOff();if(!MKLL)return;mkMode=k;mkUI();mkTap(MKLL)}
 function mkOff(){const n=$('mmn');n.className='';n.style.left=n.style.top='';$('mmdot').className=''}
-map.on('contextmenu',e=>{if(e.originalEvent)e.originalEvent.preventDefault();mkHold(e)});map.on('movestart click',()=>{if($('mmn').classList.contains('fing'))mkOff()});
+map.on('contextmenu',e=>{if(e.originalEvent)e.originalEvent.preventDefault();mkHold(e)});map.on('movestart click',()=>{if($('mmn').classList.contains('fing'))mkOff();fgOff()});
 function mkBar(t,btns){const b=$('mmbar');b.innerHTML=`<span>${t}</span>`+btns;b.style.display='flex'}
 function mkStart(k){$('mmn').className='';if(!mkFree())return msg('info','Maximal 3 Marker','f');mkMode=k;mkUI();
   mkBar(k==='zone'?'Tippe auf die Karte, um die Mitte zu setzen':k==='excl'?'Tippe dorthin, wo du den Hider gesehen hast':k==='arrow'?'Tippe auf das Ziel, zu dem du läufst':'Tippe auf die Karte, um die Nadel zu setzen','<button class=g onclick="mkCancel()">Abbrechen</button>')}
@@ -2738,7 +2758,8 @@ function dockRun(g,m,t,host,run){
     tk.sort((x,y)=>(x.r&&x.r.j?0:1)-(y.r&&y.r.j?0:1)||(x.d??1e7)-(y.d??1e7));
     if(tk.length){const x=tk[0],more=tk.length-1,dd=x.d!=null&&x.d<1e6?` <small>· ${gDis(x.d)}</small>`:'';
       const nm=x.n.replace(/ ·.*$/,''),vb=x.r&&x.r.l==='Wählen'?'Bonus wählen':x.r&&x.r.l,lb=!vb||nm.toLowerCase().includes(vb.toLowerCase())?nm:nm+': '+vb;
-      a=x.r&&x.r.j?`<button class="btn t" onclick="${x.r.j}">${ic(x.i)}${lb}</button>`
+      const mb=more?`<button class="btn sec sm" style="color:var(--task)" onclick="gdShow('tl')" aria-label="Alle Aufgaben">+${more}</button>`:'';
+      a=x.r&&x.r.j?(entOn()&&more?`<div class=two><button class="btn t" onclick="${x.r.j}">${ic(x.i)}${lb}</button>${mb}</div>`:`<button class="btn t" onclick="${x.r.j}">${ic(x.i)}${lb}</button>`)
         :`<div class=two><button class="btn sec" onclick="gdShow('t:${x.id}')">${ic(x.i)}${x.n.replace(/ ·.*$/,'')}${dd}</button>${more?`<button class="btn sec sm" style="color:var(--task)" onclick="gdShow('tl')" aria-label="Alle Aufgaben">+${more}</button>`:''}</div>`}
     else if(gTasks(g,t).length)bn.push(`<button class="bn tk" onclick="gdShow('tl')" aria-label="Aufgaben">${ic('box')}</button>`)}
   else{const zl=zLock(g,uid);

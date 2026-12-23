@@ -947,6 +947,20 @@ body.rv #cb,body.rv #lgk,body.rv #hud,body.rv #rail>.rvb.no{display:none!importa
 .bf .bfzr .q .ic{width:16px;height:16px}.bf .bfzr .q.w{background:none;border:1.5px solid var(--task);color:var(--task)}
 .bf .bfzr .mzc{margin-left:auto;display:inline-flex;align-items:center;gap:2px}.bf .bfzr .mzc .ic{width:14px;height:14px}
 .gopt{justify-content:flex-start}.gopt>span:last-child{flex:1;min-width:0}
+/* Lagebericht → Legende: im Blatt die volle Höhe (die alte Legende war auf 52vh begrenzt und brach ab) */
+.blatt #lg{max-height:none;overflow:visible}
+/* Finger-Menü (fgMenu): gleich breite Spalten, wächst aus dem Finger, Einträge kommen kurz nacheinander */
+#fgm{position:fixed;z-index:1300;padding:6px;background:#1e2125f5;border-radius:var(--r-l);box-shadow:0 10px 30px #0008;transform:scale(.15);opacity:0}
+#fgm.in{animation:fgIn .26s cubic-bezier(.2,.9,.3,1.25) forwards}
+@keyframes fgIn{0%{transform:scale(.15);opacity:0}60%{opacity:1}100%{transform:scale(1);opacity:1}}
+#fgm .fgr{display:grid;grid-template-columns:repeat(var(--n),68px);gap:2px}
+#fgm button{min-height:0;margin:0;padding:8px 2px 7px;border:0;border-radius:var(--r-m);background:none;color:var(--fg);display:grid;justify-items:center;gap:3px;font:var(--t-lab);text-align:center;opacity:0;animation:fgB .2s ease-out forwards;animation-delay:calc(60ms + var(--i)*35ms)}
+#fgm button.on{background:var(--panel2)}#fgm button:active{background:var(--panel2)}
+#fgm svg{width:30px;height:30px;overflow:visible}
+#fgm>small{display:block;text-align:center;font:var(--t-lab);color:var(--mut);padding:2px 0 6px}
+@keyframes fgB{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+#fgd{position:fixed;z-index:1299;width:22px;height:22px;margin:-11px;border-radius:50%;border:2px solid #fff;background:#ffffff44;pointer-events:none;animation:hal 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#fgm,#fgm button{animation:none;opacity:1;transform:none}}
 /* ===== css/09-belohnung.css ===== */
 /* §CSS-BELOHNUNG Belohnende Momente (js/26-belohnung.js, nur mit LS.fxn): Stempel, Bonus-Karte, Ergebnis-Stempel.
    Stempel wie „Streng geheim“ im Briefing: Versalien mit Sperrung, Rand, leicht schräg; knallt aus der Größe auf (Überschwingen). */

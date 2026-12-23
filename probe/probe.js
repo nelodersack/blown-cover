@@ -33,14 +33,20 @@
   }
 
   const near = (a, m = 12) => ({lat: a.lat + m / 111000, lng: a.lng + m / 75000});
+  const at = l => { pos = {lat: l.lat, lng: l.lng}; lastFix = Date.now(); panel(1) };   // eigenen Standort setzen (wie ein GPS-Fix)
   function toast(t) { try { msg('info', t, 'f') } catch (e) {} }
 
   // ===== Laufender Test: Operation „Entrümpeln“ (23.12.) =====
   const SCHALTER = 'ent';   // LS-Schlüssel: '1' = Neu, sonst Heute (entOn() in §STATE)
   // Ansichten: [Name, Rolle (u2 Lena/Hider, u1 Anna/Hunter), Phase, was danach geöffnet wird]
   const ANS = [
-    ['Spiel als Hider (Karte, Kompass)', 'u2', 'running', () => {}],
+    ['Hider: unterwegs (4 Aufgaben)', 'u2', 'running', () => {}],
+    ['Hider: am Dead Drop', 'u2', 'running', () => at(G.tasks.d1.loc)],
+    ['Hider: am Safehouse', 'u2', 'running', () => at(G.tasks.sh.loc)],
+    ['Hider: im Terminal-Bereich', 'u2', 'running', () => at(G.tasks.hk.loc)],
+    ['Kompass lang drücken', 'u2', 'running', () => nbMenu()],
     ['Spiel als Hunter', 'u1', 'running', () => {}],
+    ['Hunter: Marker (lang drücken)', 'u1', 'running', () => { const p = map.latLngToContainerPoint(map.getCenter()); mkHold({latlng: map.getCenter(), containerPoint: p}) }],
     ['Aufgabenliste', 'u2', 'running', () => gdShow('tl')],
     ['Terminal', 'u2', 'running', () => gdShow('t:hk')],
     ['Bonus-Wahl (Hunter nach Fang)', 'u1', 'running', () => { const b = document.querySelector('#dock .bn'); b && b.click() }],

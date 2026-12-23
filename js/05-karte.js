@@ -72,7 +72,7 @@ function rotSize(on){if(rotSq===on&&!on)return;rotSq=on;const s=mapEl.style;
   map.invalidateSize({pan:true,animate:false})}
 // Zone einpassen: bei gedrehter Karte nur in den sichtbaren Bildschirmausschnitt (nicht in das größere Quadrat)
 function fitZ(b){if(fmOn())return;const tp=($('top')&&$('top').offsetHeight||0)+20,bt=pVis()+16;if(!rotSq)return map.fitBounds(b,{paddingTopLeft:[16,tp],paddingBottomRight:[16,bt]});const S=map.getSize(),px=Math.max(0,(S.x-innerWidth)/2)+16,py=Math.max(0,(S.y-innerHeight)/2);map.fitBounds(b,{paddingTopLeft:[px,py+tp],paddingBottomRight:[px,py+bt]})}
-function rotSet(a){a=((a%360)+540)%360-180;if(Math.abs(a)<0.3)a=0;const w=!!ROT;ROT=a;if(entOn()&&w!==!!a)try{nbPaint()}catch(e){}if(a&&!rotSq)rotSize(true);
+function rotSet(a){a=((a%360)+540)%360-180;if(Math.abs(a)<0.3)a=0;ROT=a;if(a&&!rotSq)rotSize(true);
   mapEl.style.transform=a?`rotate(${a}deg)`:'';mapEl.style.setProperty('--cr',(-a)+'deg');
   nbPaint();hdPaint()}
 
@@ -84,11 +84,16 @@ const NBI=['<svg viewBox="0 0 26 26"><path d="M13 2L17.5 13H8.5Z" fill="#e5484d"
  '<svg class=l viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>',
  '<svg class=l viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l6.5 16L12 15.8l-6.5 3.7z"/></svg>'];
 function nbFit(){}   // Kompass sitzt in der Kartenleiste #rail, nichts verdeckt ihn mehr
-function nbPaint(){const n=$('nb');n.style.display=rotOn&&(!entOn()||Math.abs(ROT)>.5||FM!==0)?'grid':'none';   /* Entrümpeln: Kompass nur, wenn gedreht oder Mitlauf-Modus */nbFit();n.style.color='var(--fg)';
+function nbPaint(){const n=$('nb');n.style.display=rotOn?'grid':'none';nbFit();n.style.color='var(--fg)';
   if(nbFM!==FM){nbFM=FM;n.innerHTML=NBI[FM];n.setAttribute('aria-label',['Norden oben','Mitlaufen','Blickrichtung'][FM])}
   if(FM===0)n.firstChild.style.transform=`rotate(${ROT}deg)`}
 function nbTip(t){const e=$('nbt');e.textContent=t;e.style.display='block';clearTimeout(nbtT);nbtT=setTimeout(()=>e.style.display='none',1600)}
 function fmCenter(anim){if(!fmOn()||!pos)return;const c=map.getCenter();if(map.distance(c,[pos.lat,pos.lng])<1)return;map.setView([pos.lat,pos.lng],map.getZoom(),anim?{animate:true,duration:.4}:{animate:false})}
+// Neu (Manuel 23.12.): langes Drücken auf den Kompass öffnet das Modus-Menü am Finger (Norden oben · Mitlaufen · Blickrichtung)
+const NBL=['Norden oben','Mitlaufen','Blickrichtung'];
+function nbMenu(){const b=$('nb').getBoundingClientRect();fgMenu(NBL.map((l,i)=>[NBI[i],l,()=>fmSet(i)]),b.left+b.width/2,b.top+b.height/2,FM,'left');vib(30)}
+(()=>{const n=$('nb');if(!n)return;let tm=0;n.addEventListener('pointerdown',()=>{if(!entOn()||RV)return;clearTimeout(tm);tm=setTimeout(()=>{nbN=performance.now()+700;nbMenu()},430)});
+  ['pointerup','pointerleave','pointercancel'].forEach(e=>n.addEventListener(e,()=>clearTimeout(tm)));n.addEventListener('contextmenu',e=>{if(entOn())e.preventDefault()})})();
 function fmSet(m,quiet){if(m&&!pos){nbTip('Noch kein Standort');m=0}FM=m;FA=true;nbPaint();cancelAnimationFrame(fmRaf);fmRaf=0;
   if(m===0){if(!quiet){rotReset();nbTip('Norden oben')}return}
   if(m===1){rotReset();nbTip('Mitlaufen')}
@@ -97,6 +102,7 @@ function fmSet(m,quiet){if(m&&!pos){nbTip('Noch kein Standort');m=0}FM=m;FA=true
 // Nadel bei gedrehter Karte: erster Tipp nur nach Norden, erst der nächste wechselt den Modus
 // Tipp: pausierten bzw. nicht mehr erfüllten Modus wiederherstellen; nur wenn er schon aktiv ist, zum nächsten wechseln
 let nbN=0;function nbTap(){if(RV){rotReset();return}const t=performance.now();if(t<nbN)return;nbN=t+400;
+  if(entOn()){fmSet(0);return}   // Neu (Manuel 23.12.): Tippen = Norden oben, Modi per langem Drücken (nbMenu)
   if(FM===0?Math.abs(ROT)>.5:!FA){fmSet(FM);return}fmSet((FM+1)%3)}
 // Folgt der Blickrichtung weich; dreht erst ab 3° Abweichung los, damit die Karte nicht zittert
 function fmTurn(){if(FM!==2||!FA||fmRaf||!hdOk())return;const t=-HD,d=((t-ROT)%360+540)%360-180;if(Math.abs(d)<3)return;

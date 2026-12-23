@@ -487,3 +487,10 @@ Manuels Auswahl: 2 (Nebenstraßennamen bleiben), 3–9. Alles hinter `entOn()` (
 - Lagebericht ohne Filterleiste; Lobby-Aufgaben ohne Einleitungssatz, Terminal-Werte eingeklappt („Werte ›“ → `ui.hkv`).
 - Briefing: Ziele als Symbolzeile („4 anzeigen ›“ → `ui.bfz`), ohne Schlusssatz, „2 Hunter“ statt „2 Jäger“.
 `/probe/` neu aufgebaut: Umschalter „Heute / Neu“ + Ansichten des laufenden Tests (`SCHALTER`, `ANS` in `dev/probe/probe.js`), die Momente/Vibrationen sind raus (live). Test `probe_seite` prüft alle 9 Ansichten in beiden Ständen.
+
+## 23.12. – Entrümpeln Runde 2 (Manuels Punkte 1–4)
+- **Fehler (live behoben):** Legende im Lagebericht brach ab, weil die alte Legende `#lg` auf 52vh begrenzt ist; im Blatt jetzt volle Höhe (`.blatt #lg`).
+- Neu (`entOn`): **Kompass** bleibt sichtbar (das Ausblenden hätte die Modi unerreichbar gemacht); Tippen = Norden oben, **langes Drücken** öffnet das Modus-Menü (Norden oben · Mitlaufen · Blickrichtung) am Finger (`nbMenu`).
+- Neu: **Finger-Menü** `fgMenu` (§UI-BASIS, js/04) für Marker und Kompass: 72 px über dem Finger (oben zu wenig Platz → darunter), Kompass links daneben; gleich breite Spalten; wächst aus dem Finger (transform-origin = Fingerpunkt), Einträge kommen nacheinander; Zähler „x von 3 gesetzt“ oben.
+- Neu: **Dock des Hiders** zeigt auch neben einer Aufgaben-Aktion („Dead Drop deponieren“, „Bonus wählen“ …) den Knopf „+n“ zur Aufgabenliste (vorher waren die übrigen Aufgaben dann nur über das Symbol erreichbar).
+- `/probe/`: Hider unterwegs / am Dead Drop / am Safehouse / im Terminal-Bereich, Kompass lang drücken, Hunter-Marker; Test `probe_seite` (14 Ansichten × Heute/Neu + Legenden-Höhe).
