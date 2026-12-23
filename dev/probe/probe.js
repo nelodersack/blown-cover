@@ -94,7 +94,7 @@
     let h = `<div class=pbs><div class=pbh><b>Probe</b><span>${r === 'u2' ? 'Lena · Hider' : 'Anna · Hunter'}</span><button class=pbx onclick="document.getElementById('pbw').classList.remove('on')">✕</button></div>
       <div class=pbt><button data-t=m class="${t === 'm' ? 'on' : ''}">Momente</button><button data-t=v class="${t === 'v' ? 'on' : ''}">Vibration</button></div>`;
     if (t === 'm') {
-      const nw = LS.fxn === '1';
+      const nw = LS.fxn !== '0';
       h += `<div class=pbg><button data-f=0 class="${nw ? '' : 'on'}">Heute</button><button data-f=1 class="${nw ? 'on' : ''}">Neu</button></div>`;
       h += M[r].map((m, i) => row(m[0], i, 'm')).join('');
       h += `<div class=pbg><button data-r=u2 class="${r === 'u2' ? 'on' : ''}">Als Hider</button><button data-r=u1 class="${r === 'u1' ? 'on' : ''}">Als Hunter</button></div>

@@ -469,5 +469,8 @@ Manuel: Richtung „genau so“, live erst alles zusammen. Ergänzt in §BELOHNU
 ## 23.12. – Belohnende Momente: Manuels Punkte 1–3 (nur /probe/ Neu)
 1. Ping: Radar-Wisch nur noch für Hunter/Zuschauer (die orten); Hider spüren nur die zwei Klopfer.
 2. Zeitbonus der Hunter: zuerst ein blauer Stempel mit dem Grund („Halbzeit“, sonst „Minute n“; „Zeitbonus für die Hunter/Zombies“), dann die Bonus-Karte (`rwHalf`).
-3. Sieg: Vibration kam am Handy nicht an (eingebaute Effekte heavy/heavy + Muster) → jetzt nur ein Muster: zwei Schläge (50 ms, Stärke 255) und 300 ms Ausklingen (170). Niederlage bleibt (Manuel: passt; eine kurzzeitige Änderung wurde zurückgenommen).
+3. Vibrationen am Rundenende unverändert (Manuel: passten; kurzzeitige Änderungen an Sieg/Niederlage zurückgenommen). Ursache des Eindrucks: `resSync` baute das Ergebnis nur beim ersten Mal nach dem Laden auf (`first=!b._h`), ein zweites Ergebnis – auf `/probe/`, aber auch eine zweite Runde ohne Neuladen – kam ohne Aufbau, Stempel und Vibration. Jetzt gilt „erstes Mal“ je Runde (`b._rk` = Code + Startzeit).
 Test `probe_seite` prüft zusätzlich: kein Radar beim Hider, „Halbzeit“ vor dem Zeitbonus.
+
+## 23.12. ~19:55 – Belohnende Momente LIVE (Manuels Wort)
+`fxOn()` ist jetzt Standard (`LS.fxn!=='0'`); auf `/probe/` schaltet „Heute“ (`LS.fxn='0'`) weiter den alten Stand zum Vergleich. Sieg-Vibration wie vorher (Manuel: passte, Eindruck kam vom Ergebnis-Fehler, siehe oben). Ganzer Testlauf `sh dev/check.sh`: ALLE TESTS OK.

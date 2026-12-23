@@ -242,7 +242,7 @@ function rpView(){if(!RP||!RP.snap)return;let f;try{f=JSON.parse(JSON.stringify(
 function resSync(g){const e=$('res'),me_=P()[uid]||{};let r=null;if(RV){e.style.display='none';document.body.classList.remove('resv');return}
   if(g.status==='over'){r=buildRes(g)}
   else if(g.status==='lobby'&&me_.w&&g.prev){try{r=JSON.parse(g.prev.j)}catch(x){}}
-  document.body.classList.toggle('resv',!!r||resMode==='prev'&&g.status==='lobby');if(r){resMode='live';const x=resHTML(r,'live'),b=$('resb');if(b._h!==x){const c=$('awc'),sl=c?c.scrollLeft:0,first=!b._h;b._ff=first;b._h=x;b.innerHTML=x;if(first&&anOn('res')){b.classList.add('anres');anCount(b);setTimeout(()=>b.classList.remove('anres'),1500)}if(first)try{rwEnd(b,r)}catch(e){}const c2=$('awc');if(c2&&sl){c2.scrollLeft=sl;ehScr(c2)}}e.style.display='flex'}
+  document.body.classList.toggle('resv',!!r||resMode==='prev'&&g.status==='lobby');if(r){resMode='live';const x=resHTML(r,'live'),b=$('resb');if(b._h!==x){const c=$('awc'),sl=c?c.scrollLeft:0,rk=code+'|'+(g.startAt||0),first=!b._h||b._rk!==rk;b._rk=rk;b._ff=first;b._h=x;   /* first je Runde: auch die zweite Runde baut sich auf (vorher nur die erste nach dem Laden) */b.innerHTML=x;if(first&&anOn('res')){b.classList.add('anres');anCount(b);setTimeout(()=>b.classList.remove('anres'),1500)}if(first)try{rwEnd(b,r)}catch(e){}const c2=$('awc');if(c2&&sl){c2.scrollLeft=sl;ehScr(c2)}}e.style.display='flex'}
   else if(resMode==='prev'&&g.status==='lobby'){}
   else{resMode=null;e.style.display='none'}}
 // Ergebnis (Etappe d, KONZEPT_Design.md „Ende“): Vollbild über der Karte mit Sieger, eigener Zeile, drei Kennzahlen, Ehrungen zum Durchwischen
@@ -3661,7 +3661,7 @@ panel();welChk();apChk();setTimeout(updCheck,1500);ksBadge();
 setInterval(()=>{if(G&&G.status==='lobby')panel()},3000);
 // ===== js/26-belohnung.js =====
 // §BELOHNUNG Belohnende Momente (Manuel 23.12.: cleaner, „more satisfying“ wie in Games; keine Töne, nur Vibration + Animation).
-// Noch im Test: nur aktiv mit LS.fxn==='1' (Umschalter „Heute / Neu“ auf blowncover.app/probe/), live unverändert, bis alles fertig ist.
+// Live seit 23.12. (Manuels Abnahme auf /probe/). Mit LS.fxn='0' läuft der alte Stand (Umschalter „Heute / Neu“ auf /probe/ zum Vergleichen).
 // Vibrationssprache HAP: wenige feste Muster, ohne Hinschauen unterscheidbar. App ab v0.4.1 nutzt die eingebauten Effekte
 // (BlownNative.haptic), sonst navigator.vibrate (Motor an/aus); iPhone-Browser kann nicht vibrieren. Solange ein Moment vibriert,
 // sperrt vibLock die alten Muster (vib() in §STATE), damit nichts doppelt brummt.
@@ -3669,7 +3669,7 @@ setInterval(()=>{if(G&&G.status==='lobby')panel()},3000);
 //   Aufgabe erledigt = lila Stempel · neuer Bonus = Karte dreht sich auf und fliegt ins Dock · Ping = Radar-Wisch (Hider: zwei harte Klopfer)
 //   Zone schrumpft = Warnbrummen (außerhalb stärker) + Kreis federt (rwEase in zNow) · Fang-Alarm = Wackeln + Dreifachstoß
 //   eigener Fang (Hunter) = roter Stempel · Festgesetzt = Fadenkreuz-Ringe + stotterndes Vibrieren · Rundenende = Stempel je Modus
-const fxOn=()=>LS.fxn==='1';
+const fxOn=()=>LS.fxn!=='0';   // live seit 23.12.; LS.fxn='0' = alter Stand (Umschalter „Heute“ auf /probe/)
 // Schritte [Effekt oder Muster „ms,stärke,…“ (Vibration/Pause abwechselnd), Verzögerung ms]; dazu Ersatz für navigator.vibrate
 const HAP={tap:[[['tick',0]],[12]],
   ok:[[['heavy',0],['click',120]],[45,90,30]],                                  // Stempel: schwer – leicht („tak-tak“)
@@ -3680,7 +3680,7 @@ const HAP={tap:[[['tick',0]],[12]],
   warn2:[[['220,230,100,0,220,230',0]],[220,100,220]],                          // … und du stehst danach draußen
   alarm:[[['90,255,60,0,90,255,60,0,90,255,350,0,90,255,60,0,90,255,60,0,90,255',0]],[90,60,90,60,90,350,90,60,90,60,90]],  // Fang-Alarm: zweimal Dreifachstoß
   fix:[[['60,255,40,0,50,180,40,0,70,255,40,0,40,160',0]],[60,40,50,40,70,40,40]],                                          // Festgesetzt: stotternd, jede Sekunde
-  win:[[['50,255,90,0,50,255,140,0,300,170',0]],[50,90,50,140,300]],         // zwei Schläge, dann langes Ausklingen (als Muster: die eingebauten Effekte kamen am Sieg nicht an, Manuel 23.12.)
+  win:[[['heavy',0],['heavy',140],['260,150',300]],[45,95,45,140,260]],        // zwei Schläge, dann langes Ausklingen
   lose:[[['420,90',0]],[420]]};                                                // ein langes, dumpfes Brummen
 function hap(k){const h=HAP[k];if(!h)return false;let nb=null;try{nb=NB&&NB.haptic?NB:null}catch(e){}
   vibLock=Date.now()+h[1].reduce((a,b)=>a+b,0)+300;
