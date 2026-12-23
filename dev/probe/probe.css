@@ -1,0 +1,14 @@
+/* Probe-Leiste (nur blowncover.app/probe/): Knopf am linken Rand + Blatt. Farben/Schrift aus den App-Tokens. */
+#tmb{display:none!important}
+#pbk{position:fixed;left:0;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;z-index:2147483646;border:1px solid var(--line,#2a2e33);border-left:0;
+  background:#e5484d;color:#fff;font:600 12px/1 var(--f-b,system-ui);letter-spacing:.06em;text-transform:uppercase;padding:12px 7px;border-radius:0 10px 10px 0;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;display:block!important;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#pbw{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:none;align-items:flex-end}
+#pbw.on{display:flex}
+.pbs{width:100%;max-height:82vh;overflow:auto;background:var(--panel,#1e2125);border-radius:16px 16px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));color:var(--fg,#e4e2dd);font-family:var(--f-b,system-ui)}
+.pbh{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.pbh b{font-size:20px}.pbh span{color:var(--mut,#9ca1a8);font-size:14px;flex:1;white-space:nowrap;display:inline}
+.pbx{width:auto!important;background:none;border:0;color:var(--mut,#9ca1a8);font-size:18px;padding:4px 8px}
+.pbt,.pbg{display:flex;gap:8px;margin:6px 0 10px}.pbt button,.pbg button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line,#2a2e33);background:transparent;color:var(--mut,#9ca1a8);font:600 14px var(--f-b,system-ui)}
+.pbt button.on,.pbg button.on{background:#2a2e33;color:var(--fg,#e4e2dd)}
+.pbr{display:block;width:100%;text-align:left;padding:13px 14px;margin:6px 0;border-radius:10px;border:0;background:#2a2e33;color:var(--fg,#e4e2dd);font:500 15px var(--f-b,system-ui)}
+.pbr:active{transform:scale(.98)}.pbn{text-align:center;background:transparent;border:1px solid var(--line,#2a2e33)}
+.pbf{color:var(--mut,#9ca1a8);font-size:13px;line-height:1.4;margin:10px 2px 2px}

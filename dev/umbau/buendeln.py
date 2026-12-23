@@ -36,3 +36,5 @@ if __name__ == '__main__':
     if '--pruefen' in sys.argv:
         ok = bauen(True); print('build/ aktuell' if ok else 'build/ veraltet: python3 dev/umbau/buendeln.py'); sys.exit(0 if ok else 1)
     bauen(); print('build/app.css, build/app.js und index.html aktualisiert')
+    # Testseite probe/ lädt dasselbe Bündel: mit neuem ?v= nachziehen (dev/probe/bauen.py)
+    import subprocess; subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'probe', 'bauen.py')], check=True)
