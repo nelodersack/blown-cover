@@ -26,14 +26,24 @@ let TS={c:'',st:[],x:''};
 const tcl=(l,v,c='',k='',pr=null,st='')=>`<div class="c ${c}"${k?` data-k=${k}`:''}${st?` style="${st}"`:''}><small>${l}</small><b>${v}</b>${pr!=null?`<span class=zp><u style="width:${Math.round(Math.min(1,Math.max(0,pr))*100)}%"></u></span>`:''}</div>`;
 // Finger-Menü (Entrümpeln, Manuel 23.12.): erscheint mit Abstand über (bzw. links neben) dem Finger, damit es nicht verdeckt ist,
 // gleich breite Spalten, wächst aus dem Finger heraus. it = [[symbol-html, beschriftung, fn], …], sel = aktiver Eintrag, dir 'up'|'left'
-function fgMenu(it,x,y,sel,dir,note){fgOff();const n=document.createElement('div');n.id='fgm';
+function fgMenu(it,x,y,sel,dir,note){fgOff();const n=document.createElement('div');n.id='fgm';if(dir==='side')n.className='col';
   n.innerHTML=(note?`<small>${note}</small>`:'')+`<div class=fgr style="--n:${it.length}">${it.map(([s,l],i)=>`<button class="${i===sel?'on':''}" style="--i:${i}">${s}<span>${l}</span></button>`).join('')}</div>`;
   document.body.appendChild(n);const w=n.offsetWidth,h=n.offsetHeight,top0=(parseFloat(getComputedStyle(document.body).getPropertyValue('--topb'))||70)+8;
-  let L,T;if(dir==='left'){L=x-w-28;T=y-h/2}else{L=x-w/2;T=y-h-72;if(T<top0)T=y+72}   // 72 px Abstand: über der Fingerkuppe sichtbar
+  let L,T;if(dir==='side'){L=x-w;T=y}else if(dir==='left'){L=x-w-28;T=y-h/2}else{L=x-w/2;T=y-h-72;if(T<top0)T=y+72}   // 72 px Abstand: über der Fingerkuppe sichtbar
   L=Math.max(8,Math.min(innerWidth-w-8,L));T=Math.max(top0,Math.min(innerHeight-h-8,T));n.style.left=L+'px';n.style.top=T+'px';
   n.style.transformOrigin=`${x-L}px ${y-T}px`;n.querySelectorAll('button').forEach((b,i)=>b.onclick=ev=>{ev.stopPropagation();fgOff();it[i][2]()});
-  const d=document.createElement('i');d.id='fgd';d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);
+  if(dir!=='side'){const d=document.createElement('i');d.id='fgd';d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d)}
   requestAnimationFrame(()=>n.classList.add('in'));setTimeout(()=>document.addEventListener('pointerdown',fgOut,true),0)}
+// Langes Drücken (Finger und Maus): fn(x,y) nach ms; Bewegen > 10 px, zweiter Finger oder Loslassen bricht ab.
+// Danach schluckt lpEat den Klick des Loslassens (sonst schließt die Karte das Menü bzw. setzt im Testmodus den Standort).
+let lpEat=0;
+function lpOn(el,fn,ms=480,ok=()=>true){let tm=0,x0=0,y0=0,n=0,on=0;const stop=()=>{clearTimeout(tm);tm=0};
+  el.addEventListener('pointerdown',e=>{n++;if(n>1||e.button>0||!ok(e)){stop();return}x0=e.clientX;y0=e.clientY;on=0;stop();
+    tm=setTimeout(()=>{tm=0;on=1;lpEat=performance.now()+1e5;fn(x0,y0)},ms)},true);
+  el.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()},true);
+  ['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,()=>{n=Math.max(0,n-1);stop();if(on){on=0;lpEat=performance.now()+450}},true));
+  el.addEventListener('contextmenu',e=>{if(entOn()||on||performance.now()<lpEat)e.preventDefault()})}
+document.addEventListener('click',e=>{if(performance.now()<lpEat&&!(e.target.closest&&e.target.closest('#fgm'))){e.stopPropagation();e.preventDefault()}},true);
 function fgOut(e){if(!e.target.closest('#fgm'))fgOff()}
 function fgOff(){document.removeEventListener('pointerdown',fgOut,true);const n=$('fgm'),d=$('fgd');if(n)n.remove();if(d)d.remove()}
 // §ANIMATION Übergänge (Impeccable „animate“, Manuel 20.12.: alles umsetzen, danach entscheidet er, was bleibt).

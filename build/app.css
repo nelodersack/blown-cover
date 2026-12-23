@@ -957,6 +957,11 @@ body.rv #cb,body.rv #lgk,body.rv #hud,body.rv #rail>.rvb.no{display:none!importa
 #fgm button{min-height:0;margin:0;padding:8px 2px 7px;border:0;border-radius:var(--r-m);background:none;color:var(--fg);display:grid;justify-items:center;gap:3px;font:var(--t-lab);text-align:center;opacity:0;animation:fgB .2s ease-out forwards;animation-delay:calc(60ms + var(--i)*35ms)}
 #fgm button.on{background:var(--panel2)}#fgm button:active{background:var(--panel2)}
 #fgm svg{width:30px;height:30px;overflow:visible}
+#fgm.col{padding:4px;transform-origin:100% 0}#fgm.col .fgr{grid-template-columns:none;grid-auto-rows:auto;gap:1px}
+#fgm.col button{width:100%;grid-template-columns:20px 1fr;justify-content:start;justify-items:start;text-align:left;align-items:center;gap:8px;padding:8px 12px 8px 9px;font:var(--t-sm6);white-space:nowrap;animation-name:fgC}
+#fgm.col svg{width:20px;height:20px}#fgm.col.in{animation-name:fgS}
+@keyframes fgS{0%{transform:scale(.3,.15);opacity:0}50%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes fgC{0%{opacity:0;transform:translateX(8px)}100%{opacity:1;transform:none}}
 #fgm>small{display:block;text-align:center;font:var(--t-lab);color:var(--mut);padding:2px 0 6px}
 @keyframes fgB{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
 #fgd{position:fixed;z-index:1299;width:22px;height:22px;margin:-11px;border-radius:50%;border:2px solid #fff;background:#ffffff44;pointer-events:none;animation:hal 1.2s ease-in-out infinite}

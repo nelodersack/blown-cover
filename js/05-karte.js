@@ -91,9 +91,8 @@ function nbTip(t){const e=$('nbt');e.textContent=t;e.style.display='block';clear
 function fmCenter(anim){if(!fmOn()||!pos)return;const c=map.getCenter();if(map.distance(c,[pos.lat,pos.lng])<1)return;map.setView([pos.lat,pos.lng],map.getZoom(),anim?{animate:true,duration:.4}:{animate:false})}
 // Neu (Manuel 23.12.): langes Drücken auf den Kompass öffnet das Modus-Menü am Finger (Norden oben · Mitlaufen · Blickrichtung)
 const NBL=['Norden oben','Mitlaufen','Blickrichtung'];
-function nbMenu(){const b=$('nb').getBoundingClientRect();fgMenu(NBL.map((l,i)=>[NBI[i],l,()=>fmSet(i)]),b.left+b.width/2,b.top+b.height/2,FM,'left');vib(30)}
-(()=>{const n=$('nb');if(!n)return;let tm=0;n.addEventListener('pointerdown',()=>{if(!entOn()||RV)return;clearTimeout(tm);tm=setTimeout(()=>{nbN=performance.now()+700;nbMenu()},430)});
-  ['pointerup','pointerleave','pointercancel'].forEach(e=>n.addEventListener(e,()=>clearTimeout(tm)));n.addEventListener('contextmenu',e=>{if(entOn())e.preventDefault()})})();
+function nbMenu(){const b=$('nb').getBoundingClientRect();fgMenu(NBL.map((l,i)=>[NBI[i],l,()=>fmSet(i)]),b.left-6,b.top,FM,'side');vib(30)}   // Manuel: klein, seitlich nach unten (wie ein „г“)
+lpOn($('nb'),()=>nbMenu(),430,()=>entOn()&&!RV);
 function fmSet(m,quiet){if(m&&!pos){nbTip('Noch kein Standort');m=0}FM=m;FA=true;nbPaint();cancelAnimationFrame(fmRaf);fmRaf=0;
   if(m===0){if(!quiet){rotReset();nbTip('Norden oben')}return}
   if(m===1){rotReset();nbTip('Mitlaufen')}

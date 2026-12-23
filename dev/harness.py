@@ -27,6 +27,7 @@ def app(width=400, height=800, page='index.html', hash='#test', init=None):
         b = p.chromium.launch()
         vid = os.environ.get('VIDEO')          # Ordner: nimmt die Sitzung als Video auf (webm), Pfad in app.last_video
         ctx = b.new_context(viewport={'width': width, 'height': height}, device_scale_factor=float(os.environ.get('DSF', '1')),
+                            **({'has_touch': True, 'is_mobile': True} if os.environ.get('TOUCH') else {}),
                             **({'record_video_dir': vid, 'record_video_size': {'width': width, 'height': height}} if vid else {}))
         pg = ctx.new_page()
         errs = []
@@ -79,3 +80,13 @@ def app(width=400, height=800, page='index.html', hash='#test', init=None):
 
 def shot(pg, name):
     pg.screenshot(path=os.path.join(OUT, name))
+
+
+def hold(pg, x, y, ms=700, up=True):
+    """Langes Drücken mit echtem Touch (TOUCH=1): Finger bei (x,y) ms lang halten, optional loslassen."""
+    c = pg.context.new_cdp_session(pg)
+    c.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+    pg.wait_for_timeout(ms)
+    if up:
+        c.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    return c

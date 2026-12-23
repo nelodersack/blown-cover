@@ -494,3 +494,9 @@ Manuels Auswahl: 2 (Nebenstraßennamen bleiben), 3–9. Alles hinter `entOn()` (
 - Neu: **Finger-Menü** `fgMenu` (§UI-BASIS, js/04) für Marker und Kompass: 72 px über dem Finger (oben zu wenig Platz → darunter), Kompass links daneben; gleich breite Spalten; wächst aus dem Finger (transform-origin = Fingerpunkt), Einträge kommen nacheinander; Zähler „x von 3 gesetzt“ oben.
 - Neu: **Dock des Hiders** zeigt auch neben einer Aufgaben-Aktion („Dead Drop deponieren“, „Bonus wählen“ …) den Knopf „+n“ zur Aufgabenliste (vorher waren die übrigen Aufgaben dann nur über das Symbol erreichbar).
 - `/probe/`: Hider unterwegs / am Dead Drop / am Safehouse / im Terminal-Bereich, Kompass lang drücken, Hunter-Marker; Test `probe_seite` (14 Ansichten × Heute/Neu + Legenden-Höhe).
+
+## 23.12. – Langes Drücken repariert, Kompass-Menü seitlich
+- **Ursache „funktioniert nicht“:** Das Marker-Menü hing am `contextmenu` des Browsers; mit Finger kommt das in Chrome/WebView nicht verlässlich, und der Klick beim Loslassen schloss das Menü wieder (im Testmodus versetzte er sogar den Standort).
+- Neu: `lpOn(el,fn,ms,ok)` (js/04) erkennt langes Drücken selbst (Bewegen > 10 px, zweiter Finger, Loslassen brechen ab); `lpEat` schluckt den Klick des Loslassens. Genutzt für Karte (Finger, 500 ms; Maus weiter Rechtsklick) und Kompass (430 ms). Gilt auch live für das alte Marker-Menü.
+- Kompass-Menü (Neu) klein als Liste, oben bündig links neben dem Kompass, öffnet zur Seite und nach unten („г“, Manuel); `fgMenu(…,'side')`, CSS `#fgm.col`.
+- `dev/harness.py`: `TOUCH=1` (Touch-Kontext) und `hold()` (langes Drücken per CDP). Test `finger_menue`.

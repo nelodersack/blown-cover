@@ -132,7 +132,10 @@ function mkHold(e){const m=(G&&P()[uid])||{};if(!mkL||m.state!=='alive'||mkMode|
   const d=$('mmdot');d.style.left=p.x+'px';d.style.top=p.y+'px';d.className='on';vib(30)}
 function mkAt(k){mkOff();if(!MKLL)return;mkMode=k;mkUI();mkTap(MKLL)}
 function mkOff(){const n=$('mmn');n.className='';n.style.left=n.style.top='';$('mmdot').className=''}
-map.on('contextmenu',e=>{if(e.originalEvent)e.originalEvent.preventDefault();mkHold(e)});map.on('movestart click',()=>{if($('mmn').classList.contains('fing'))mkOff();fgOff()});
+// Langes Drücken: eigene Erkennung (lpOn), weil Touch-Browser/WebView das contextmenu nicht verlässlich schicken; Maus: Rechtsklick
+lpOn($('map'),(x,y)=>{const r=$('map').getBoundingClientRect(),p=L.point(x-r.left,y-r.top);mkHold({latlng:map.containerPointToLatLng(p),containerPoint:p})},500,e=>e.pointerType!=='mouse');
+map.on('contextmenu',e=>{if(e.originalEvent)e.originalEvent.preventDefault();if(performance.now()<lpEat)return;mkHold(e)});
+map.on('movestart click',()=>{if(performance.now()<lpEat)return;if($('mmn').classList.contains('fing'))mkOff();fgOff()});
 function mkBar(t,btns){const b=$('mmbar');b.innerHTML=`<span>${t}</span>`+btns;b.style.display='flex'}
 function mkStart(k){$('mmn').className='';if(!mkFree())return msg('info','Maximal 3 Marker','f');mkMode=k;mkUI();
   mkBar(k==='zone'?'Tippe auf die Karte, um die Mitte zu setzen':k==='excl'?'Tippe dorthin, wo du den Hider gesehen hast':k==='arrow'?'Tippe auf das Ziel, zu dem du läufst':'Tippe auf die Karte, um die Nadel zu setzen','<button class=g onclick="mkCancel()">Abbrechen</button>')}
