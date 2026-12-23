@@ -17,6 +17,7 @@ with app(390,844) as (pg,ev,errs):
     ev("tabGo('lt','players')");pg.wait_for_timeout(200);grab()
     ev("setRnd(1)");pg.wait_for_timeout(400);grab()
     ev("tabGo('lt','set')");pg.wait_for_timeout(200);grab()
+    ev('ui.hkv=1')   # Terminal-Werte sind seit dem Entrümpeln eingeklappt („Werte ›“)
     for sp in ['zmb','bal','zone','game','tasks','bon','tech','more','mode','dur']:
         ev("subGo('%s')"%sp);pg.wait_for_timeout(250);grab()
         keys=ev("[...__ui().querySelectorAll('button.mzc,button.mzi')].map(b=>(b.getAttribute('onclick').match(/edGo\\('([^']+)'/)||[])[1]).filter(Boolean)")

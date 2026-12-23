@@ -23,7 +23,7 @@ with app(width=412,height=915) as (pg,ev,errs):
     assert any('fängt Felix' in r and 'zeigen' in r for r in rows) and any('Zone schrumpft' in r for r in rows) and any('Ping!' in r and 'Karte' in r for r in rows)
     assert not ev("$('lgk').classList.contains('new')")
     shot(pg,'lagebericht_verlauf.png')
-    ev("blF='catch';blRender()");assert ev("document.querySelectorAll('#blg .blr').length")==1;ev("blF='all';blRender()")
+    assert not ev("document.querySelector('#blg .blf')")   # Filterzeile seit dem Entrümpeln (24.12.) entfernt
     ev("blTab='l';blRender()");pg.wait_for_timeout(300)
     t=ev("$('blg').innerText");print('Lage:',t.replace('\n',' | ')[:400])
     assert 'Die Füchse' in t and 'Schattenkartell' in t and '1 / 2 FREI' in t.upper() and 'Tobias' in t and 'RESTZEIT' in t.upper()

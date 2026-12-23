@@ -508,3 +508,7 @@ Manuels Auswahl: 2 (Nebenstraßennamen bleiben), 3–9. Alles hinter `entOn()` (
 - Blattkopf: Symbol saß 11 px zu tief, weil die Klasse `tk` (Karten-Innenabstand) mitwirkte; `.ent .blatt .hd2 .gci{padding:0}`.
 - Hunter-Terminal-Blatt ohne zweite Überschrift „Terminal-Zone“.
 - /probe/: Ansichten „Aufgabe: Dead Drop (? antippen)“, „Hunter: Terminal“; Test `aufgaben_wahl`.
+
+## 24.12. ~00:40 – Entrümpeln LIVE (Manuels Wort)
+- `entOn()` ist jetzt immer an (`LS.ent!=='0'`); `LS.ent='0'` bzw. „Heute“ auf `/probe/` zeigt den alten Stand zum Vergleich. Live damit alle Punkte aus den Runden 1–4: Karte ohne Straßennummern/Stadtname, Kompass (Tippen = Modus zurück, lang drücken = Menü), Finger-Menü für Marker, Aufgabenliste einzeilig + Stecknadel für die Hauptaufgabe, Terminal-Blatt knapp, Bonus-Wahl kurz, Festsetzen-Text, Lagebericht ohne Filter, Lobby-Aufgaben kürzer, Briefing-Ziele eingeklappt („Hunter“ statt „Jäger“), „?“ klappt nur die Erklärung auf, Blattkopf-Symbol mittig.
+- Tests angepasst: `einstellungen_vollstaendig` (Terminal-Werte über „Werte ›“), `lagebericht` (keine Filterzeile mehr). Ganzer Testlauf sonst grün.
