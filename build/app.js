@@ -3681,7 +3681,7 @@ const HAP={tap:[[['tick',0]],[12]],
   alarm:[[['90,255,60,0,90,255,60,0,90,255,350,0,90,255,60,0,90,255,60,0,90,255',0]],[90,60,90,60,90,350,90,60,90,60,90]],  // Fang-Alarm: zweimal Dreifachstoß
   fix:[[['60,255,40,0,50,180,40,0,70,255,40,0,40,160',0]],[60,40,50,40,70,40,40]],                                          // Festgesetzt: stotternd, jede Sekunde
   win:[[['heavy',0],['heavy',140],['260,150',300]],[45,95,45,140,260]],        // zwei Schläge, dann langes Ausklingen
-  lose:[[['420,90',0]],[420]]};                                                // ein langes, dumpfes Brummen
+  lose:[[['heavy',0],['450,170',120]],[40,80,450]]};                          // ein Schlag, dann langes, dumpfes Brummen (Manuel 23.12.: 420/90 war nicht zu spüren)
 function hap(k){const h=HAP[k];if(!h)return false;let nb=null;try{nb=NB&&NB.haptic?NB:null}catch(e){}
   vibLock=Date.now()+h[1].reduce((a,b)=>a+b,0)+300;
   if(nb){h[0].forEach(([x,d])=>setTimeout(()=>{try{nb.haptic(x)}catch(e){}},d));return true}
@@ -3712,7 +3712,9 @@ const rwCnt={};let rwInit=false;
 function rwSync(){const d=$('dock');if(!d)return;const bs=[...d.querySelectorAll('.bn')],c={};
   bs.forEach(b=>{const k=(code||'')+'|'+((b.getAttribute('onclick')||'').match(/gdShow\('([^']*)'/)||[])[1];(c[k]=c[k]||[]).push(b)});
   const on=rwInit&&fxOn();rwInit=true;if(on)try{rwWatch()}catch(e){}   // erst der Fang-Stempel, dann die Bonus-Karte
-  Object.entries(c).forEach(([k,a])=>{const n=rwCnt[k]||0;if(a.length>n){rwCnt[k]=a.length;if(on){const b=a[a.length-1];rwBonus(b.getAttribute('aria-label'),b.innerHTML.split('<i')[0])}}})}
+  Object.entries(c).forEach(([k,a])=>{const n=rwCnt[k]||0;if(a.length>n){rwCnt[k]=a.length;if(on){const b=a[a.length-1];if(k.endsWith('|hk:time'))rwHalf();rwBonus(b.getAttribute('aria-label'),b.innerHTML.split('<i')[0])}}})}
+// Zeitbonus der Hunter: erst der Grund („Halbzeit“ bzw. „Minute n“), dann die Karte (Manuel 23.12.)
+function rwHalf(){const g=G||{},s=g.s||{},h=s.hbT||0,half=Math.abs(h*2-(s.dur||0))<=2;rwStamp(half?'Halbzeit':'Minute '+h,'Zeitbonus für die '+HNP(g),'rwblue','ok')}
 function rwBonus(name,icon){const nm=name==='Neuer Bonus'?'Bonus wählen':name;   // Hunter-Bonus nach einem Fang: Wahl folgt im Blatt
   rwAdd(done=>{const e=rwEl('rwcd',`<div class=rwcf><span class=rwi>${icon}</span><small>Neuer Bonus</small><b>${esc(nm)}</b></div>`);
     const tgt=()=>[...document.querySelectorAll('#dock .bn')].find(b=>b.getAttribute('aria-label')===name);
@@ -3727,8 +3729,8 @@ function rwBonus(name,icon){const nm=name==='Neuer Bonus'?'Bonus wählen':name; 
       setTimeout(()=>{e.remove();const t2=tgt();if(t2){t2.classList.remove('rwh');t2.classList.add('rwpop');setTimeout(()=>t2.classList.remove('rwpop'),450)}hap('tap');done()},420)},1300)})}
 new MutationObserver(()=>{try{rwSync()}catch(e){}}).observe($('dock'),{childList:true,subtree:true});
 
-// Ping: ein Radar-Wisch läuft einmal von der Zonenmitte über die Karte (Hunter: zwei Ticks; Hider, der selbst gepingt wurde: zwei harte Klopfer)
-function rwPing(){const m=P()[uid]||{};hap(m.role==='hider'?'seen':'ping');if(!rwMot()||!G||!G.c)return;
+// Ping: Hunter/Zuschauer sehen einen Radar-Wisch von der Zonenmitte über die Karte (zwei Ticks); Hider spüren nur zwei harte Klopfer
+function rwPing(){const m=P()[uid]||{},hi=m.role==='hider';hap(hi?'seen':'ping');if(hi||!rwMot()||!G||!G.c)return;   // Radar nur für die, die orten (Manuel 23.12.)
   let p;try{p=map.latLngToContainerPoint([G.c.lat,G.c.lng])}catch(e){return}const mr=$('map').getBoundingClientRect();
   const e=rwEl('rwsw','');e.style.left=(mr.left+p.x)+'px';e.style.top=(mr.top+p.y)+'px';requestAnimationFrame(()=>e.classList.add('in'));setTimeout(()=>e.remove(),1100)}
 

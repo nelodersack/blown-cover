@@ -7,11 +7,11 @@ subprocess.run([sys.executable,os.path.join(ROOT,'dev','probe','bauen.py')],chec
 diff=[f for f in os.listdir(alt) if not filecmp.cmp(os.path.join(alt,f),os.path.join(ROOT,'probe',f),shallow=False)]
 errors=['probe/ war nicht aktuell (python3 dev/probe/bauen.py): '+', '.join(diff)] if diff else []
 # 2) Momente: (Rolle, Nr., Prüfung als JS-Ausdruck nach dem Auslösen)
-ERW={('u2',0):"__MS.some(m=>/Ping/.test(m))",('u2',1):"__MS.some(m=>/Zone/.test(m))",('u2',2):"__MS.some(m=>/Dossier abgelegt/.test(m))",
+ERW={('u2',0):"__MS.some(m=>/Ping/.test(m))&&!document.querySelector('.rwsw')",('u2',1):"__MS.some(m=>/Zone/.test(m))",('u2',2):"__MS.some(m=>/Dossier abgelegt/.test(m))",
      ('u2',3):"__MS.some(m=>/Eingecheckt/.test(m))",('u2',4):"!!document.querySelector('#fa.on,#fa:not([hidden])')||(G.catches.u2||{}).status==='pending'",
      ('u2',5):"!!(G.fz&&G.fz.u2)",('u2',6):"G.status==='over'&&document.body.classList.contains('resv')&&/Mission erfüllt/.test(document.querySelector('.rwend').textContent)",('u2',7):"G.status==='over'",
      ('u1',0):"__MS.some(m=>/Ping/.test(m))",('u1',1):"__MS.some(m=>/Zone/.test(m))",('u1',2):"P().u2.state==='caught'&&!!window.__RW",
-     ('u1',3):"__MS.some(m=>/Bonus|bonus/.test(m))||hbTokens(G,now()).some(x=>x.id==='time')",('u1',4):"G.status==='over'",('u1',5):"G.status==='over'",
+     ('u1',3):"hbTokens(G,now()).some(x=>x.id==='time')&&(window.__RW||[]).includes('Halbzeit')",('u1',4):"G.status==='over'",('u1',5):"G.status==='over'",
      ('u2',8):"G.status==='over'&&!!document.querySelector('.rwend b')",('u2',9):"G.status==='over'&&!!document.querySelector('.rwend b')",
      ('u1',6):"G.status==='over'&&!!document.querySelector('.rwend b')",('u1',7):"G.status==='over'&&!!document.querySelector('.rwend b')"}
 for (r,i),chkjs in ERW.items():

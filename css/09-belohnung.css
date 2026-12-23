@@ -55,3 +55,7 @@
 #fz.rwfz .fe::before{content:'';display:inline-block}
 @keyframes rwLock{0%{opacity:0;transform:scale(1.3)}25%{opacity:.55}100%{opacity:0;transform:scale(.62)}}
 @media (prefers-reduced-motion:reduce){.rwsw,#fz.rwfz .fr::before,#fz.rwfz .fr::after{display:none}}
+/* Zeitbonus-Grund („Halbzeit“): Stempel in Boni-Blau */
+.rwst.rwblue{border-color:#4fb3f0;color:#4fb3f0}.rwst.rwblue small{color:#bfe6fb}
+.rwst.rwblue.in{animation:rwSlam .32s cubic-bezier(.2,.9,.3,1.25) forwards,rwInkB .7s .15s ease-out}
+@keyframes rwInkB{0%{box-shadow:0 0 0 0 rgba(79,179,240,.5)}100%{box-shadow:0 0 0 26px rgba(79,179,240,0)}}
