@@ -54,6 +54,8 @@
     ['Lagebericht', 'u2', 'running', () => { msg('ping', '📡 Ping!'); blToggle() }],
     ['Lobby: Aufgaben', 'u1', 'lobby', () => lobOpen('tasks', 1)],
     ['Briefing', 'u2', 'running', () => { ui.bfz = 0; bfShow(true) }],
+    ['Aufgabe: Dead Drop (? antippen)', 'u2', 'running', () => gdShow('t:d1')],
+    ['Hunter: Terminal', 'u1', 'running', () => gdShow('hh')],
   ];
   const cur = () => Math.min(ANS.length - 1, +SS.pa || 0);
 

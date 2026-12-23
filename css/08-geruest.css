@@ -139,6 +139,8 @@ body.notop #rail{top:calc(10px + env(safe-area-inset-top,0px))}body.resv #rail{d
 .mzkv{display:grid;margin:2px 0}.mzkv>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid #ffffff10;font:var(--t-sm);color:var(--mut)}.mzkv>div:last-child{border-bottom:0}
 .hlpb{margin-left:auto;flex:none;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mut);font:var(--t-sm6);display:grid;place-items:center}
 .hlpb.on{background:var(--sel);color:var(--fg)}
+.hlpw{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),opacity .2s}.hlpw.on{grid-template-rows:1fr;opacity:1;margin-bottom:12px}.hlpw{transition-property:grid-template-rows,opacity,margin}.hlpw .hlpx{margin:0}.hlpw>.hlpx{overflow:hidden;min-height:0}
+@media (prefers-reduced-motion:reduce){.hlpw{transition:none}}
 .hlpx{margin:0 0 12px;padding:2px 0 2px 12px;border-left:2px solid var(--line);color:var(--mut);font:var(--t-sm)}.hlpx p{margin:0 0 6px}.hlpx b{color:var(--fg);font-weight:600}
 .gkv{display:grid;margin:-2px 0 2px}.gkv>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff10;font:var(--t-body)}.gkv>div:last-child{border-bottom:0}.gkv span{color:var(--mut)}.gkv b{font:var(--t-body6);text-align:right}#gd .gdx .row>button{flex:1}#gd .gdx p,#gd .gdx small{font:var(--t-body)}#gd .gdx small.sub,#gd .gdx .mut{font:var(--t-sm);color:var(--mut)}
 #gd .gdx button.gopt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--panel2);color:var(--fg);min-height:60px;padding:10px 12px;border:2px solid transparent}#gd .gdx button.gopt.on{border-color:var(--fg)}
@@ -271,3 +273,9 @@ body.rv #cb,body.rv #lgk,body.rv #hud,body.rv #rail>.rvb.no{display:none!importa
 @keyframes fgB{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
 #fgd{position:fixed;z-index:1299;width:22px;height:22px;margin:-11px;border-radius:50%;border:2px solid #fff;background:#ffffff44;pointer-events:none;animation:hal 1.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#fgm,#fgm button{animation:none;opacity:1;transform:none}}
+
+/* Hauptaufgabe wählen (Aufgabenliste, Neu) */
+#gd .grow:has(>.gpn){grid-template-columns:30px 1fr auto 34px}
+#gd .grow .gpn{width:34px;height:34px;min-height:0;padding:0;margin:0;border:0;border-radius:var(--r-m);background:none;color:var(--mut);display:grid;place-items:center}
+#gd .grow .gpn .ic{width:18px;height:18px}#gd .grow .gpn.on{color:var(--task);background:color-mix(in srgb,var(--task) 16%,transparent)}#gd .grow .gpn.on .ic{fill:currentColor}
+.ent .blatt .hd2 .gci{padding:0;border-radius:0}   /* Symbol im Blattkopf mittig (.tk-Karte gab ihm Innenabstand) */

@@ -500,3 +500,11 @@ Manuels Auswahl: 2 (Nebenstraßennamen bleiben), 3–9. Alles hinter `entOn()` (
 - Neu: `lpOn(el,fn,ms,ok)` (js/04) erkennt langes Drücken selbst (Bewegen > 10 px, zweiter Finger, Loslassen brechen ab); `lpEat` schluckt den Klick des Loslassens. Genutzt für Karte (Finger, 500 ms; Maus weiter Rechtsklick) und Kompass (430 ms). Gilt auch live für das alte Marker-Menü.
 - Kompass-Menü (Neu) klein als Liste, oben bündig links neben dem Kompass, öffnet zur Seite und nach unten („г“, Manuel); `fgMenu(…,'side')`, CSS `#fgm.col`.
 - `dev/harness.py`: `TOUCH=1` (Touch-Kontext) und `hold()` (langes Drücken per CDP). Test `finger_menue`.
+
+## 24.12. – Entrümpeln Runde 4 (nur „Neu“ auf /probe/)
+- Kompass: kurzes Tippen holt den gewählten Modus zurück (Mitlaufen/Blickrichtung wieder aktiv, Norden dreht zurück), nicht mehr immer Norden.
+- Hauptaufgabe im Dock selbst wählen: Stecknadel je offener Aufgabe in der Aufgabenliste (`tkPin`, `LS tkp_<code>_<rn>`); gewählte Aufgabe steht oben, bis sie erledigt ist oder die Nadel gelöst wird. Ohne Wahl wie bisher: erst Aufgaben mit Knopf (vor Ort bzw. Meeting-Wahl), dann die nächste.
+- „?“ in Aufgaben-Blättern: nur die Erklärung klappt auf (`.hlpw`, Zeilenhöhe 0fr→1fr), das Blatt wächst nach oben, der Inhalt darunter bleibt stehen; kein Neuaufbau/Überblenden (`shOpen` `nf`).
+- Blattkopf: Symbol saß 11 px zu tief, weil die Klasse `tk` (Karten-Innenabstand) mitwirkte; `.ent .blatt .hd2 .gci{padding:0}`.
+- Hunter-Terminal-Blatt ohne zweite Überschrift „Terminal-Zone“.
+- /probe/: Ansichten „Aufgabe: Dead Drop (? antippen)“, „Hunter: Terminal“; Test `aufgaben_wahl`.

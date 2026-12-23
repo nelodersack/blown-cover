@@ -17,7 +17,7 @@ with app(390,844,page='probe/index.html',init="sessionStorage.pa='0';sessionStor
         pg.touchscreen.tap(*ev(c%1));pg.wait_for_timeout(400)
         if ev("FM")!=1 or ev("!!$('fgm')"):errors.append('Kompass: Mitlaufen nicht gewählt')
     pg.touchscreen.tap(b[0]+b[2]/2,b[1]+b[3]/2);pg.wait_for_timeout(500)
-    if ev("FM")!=0:errors.append('Kompass: Tippen stellt nicht Norden ein')
+    if ev("[FM,FA]")!=[1,True]:errors.append('Kompass: Tippen holt den Modus nicht zurück')
 with app(390,844,page='probe/index.html',init="sessionStorage.pa='5';sessionStorage.ent='1'") as (pg,ev,errs):
     pg.wait_for_timeout(2500);p0=ev("JSON.stringify(pos)")
     hold(pg,200,500,800);pg.wait_for_timeout(500)

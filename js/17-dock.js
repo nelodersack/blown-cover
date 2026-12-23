@@ -3,7 +3,11 @@
 const gDis=d=>d===null?'–':d>=1000?(d/1000).toFixed(1).replace('.',',')+' km':d+' m';
 const gGo=(t,fn,cl='')=>`<button class="ggo ${cl}" onclick="event.stopPropagation();${fn}">${t}</button>`,gDst=d=>`<span class=gdst>${gDis(d)}</span>`,gOk='<span class="chip ok">✓</span>';
 const gG=(l,j)=>({l,j,toString(){return gGo(l,j)}});   // Aktion einer Aufgabe: als Knopf in Zeilen, als Hauptaktion im Dock
-const gRow=o=>`<div class="grow${o.done?' done':''}${o.c&&!o.done?' cmp':''}" onclick="gdShow('${o.dk}')" role=button aria-label="${esc(o.n)}: Details"><span class=gsq>${ic(o.i)}</span><div><b>${o.n}</b><small>${o.sub}</small></div>${o.r||''}</div>`;
+const gRow=o=>`<div class="grow${o.done?' done':''}${o.c&&!o.done?' cmp':''}" onclick="gdShow('${o.dk}')" role=button aria-label="${esc(o.n)}: Details"><span class=gsq>${ic(o.i)}</span><div><b>${o.n}</b><small>${o.sub}</small></div>${o.r||''}${o.pn||''}</div>`;
+// Hauptaufgabe im Dock selbst wählen (Neu, Manuel 23.12.): Stecknadel in der Aufgabenliste; gilt, bis die Aufgabe erledigt ist
+const tkPk=()=>'tkp_'+code+'_'+((G&&G.rn)||0),tkPn=()=>entOn()?LS[tkPk()]||'':'';
+function tkPin(id,e){if(e)e.stopPropagation();LS[tkPk()]=tkPn()===id?'':id;vib(15);gdSync();panel(1)}
+const gPin=id=>`<button class="gpn${tkPn()===id?' on':''}" onclick="tkPin('${id}',event)" aria-label="${tkPn()===id?'Nicht mehr im Dock anzeigen':'Im Dock anzeigen'}" aria-pressed="${tkPn()===id}">${ic('pn')}</button>`;
 const GTRI='<svg class=t viewBox="0 0 50 46" aria-hidden=true><path d="M25 3L47.5 43H2.5Z" fill="#0b0e12" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 // Countdown im Panel ohne Neuaufbau: Text wird jede Sekunde in cdTick aktualisiert (Neuaufbau störte das Scrollen, v. a. am iPhone)
 const cdT=(end,p)=>`<span data-cd="${end}" data-p="${p}">${p}${fmt(Math.max(0,end-now()))}</span>`;
@@ -60,7 +64,7 @@ function gTaskH(g,t,me_){const o=gTasks(g,t),H=hkSt(g,t);let x='';
     else if(H.dead)o.push({id:'hk',i:'hack',n:'Terminal',sub:'Nicht mehr möglich',done:1})}
   if(!o.length&&!x)return'';
   o.sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.d??1e7)-(b.d??1e7));
-  return x+`<div class=gsec><h3>Aufträge</h3><small class=mut>Antippen für Details</small></div>`+o.map(r=>gRow(Object.assign({dk:'t:'+r.id},r))).join('')}
+  return x+`<div class=gsec><h3>Aufträge</h3><small class=mut>Antippen für Details</small></div>`+o.map(r=>gRow(Object.assign({dk:'t:'+r.id},r,entOn()&&!r.done&&r.d!==1e7?{pn:gPin(r.id)}:{}))).join('')}
 // --- Hunter: Boni
 // Entrümpeln: kurze Zeile je Bonus in der Bonus-Wahl
 const HBS={live:g=>`Einen Hider ${g.s.hbL||60} s live sehen`,ping:()=>'Alle Hider sofort einmal orten',bm:g=>`Hider im Umkreis von ${bmRv(g.s)} m zählen`};
@@ -92,7 +96,7 @@ function gdBody(k,g,t,me_){const [kind,id]=k.split(/:(.*)/);
   if(kind==='hk'||kind==='hi'||kind==='hr')return gdHb(g,t,kind,id);
   if(kind==='if'||kind==='ib'||kind==='ia')return infGd(g,t,kind,id);
   if(kind==='tl'){let x=gTaskH(g,t,me_);if(x&&entOn())x=x.replace(/<small>Belohnung[^<]*<\/small>/g,'');return x?gdHead('box','Aufgaben')+x.replace(/<div class=gsec>.*?<\/div>/,''):null}
-  if(kind==='hh'){const x=hkHunterCard(g,t,me_);return x?gdHead('hack','Terminal')+x:null}
+  if(kind==='hh'){const x=hkHunterCard(g,t,me_);return x?gdHead('hack','Terminal')+(entOn()?x.replace(/<div class=hd>[\s\S]*?<\/div>/g,''):x):null}   // Blattkopf sagt schon „Terminal“
   return null}
 function gdMeet(g,t,id){const k=(g.tasks||{})[id];if(!k)return null;const ot=k.a===uid?k.b:k.a,on=esc((P()[ot]||{}).name||'Partner'),my=(k.p||{})[uid]||{},op=(k.p||{})[ot]||{},CH=MTC(g),bon=bonOn(g)&&!k.sol;
   if(k.fin||k.ex||k.sol)return gdHead('meet','Meeting mit '+on)+`<p>${k.fin?'Treffen erfolgreich.'+(bon&&my.c?' Du hast '+CH[my.c]+' erhalten.':''):k.ex?'Verfallen: dein Partner ist ausgeschieden.':solTx(g,k)}</p><button class=g onclick="gdClose()">Schließen</button>`;
@@ -130,7 +134,10 @@ function gdHelp(k,g){const [kind,id]=k.split(/:(.*)/),p=x=>`<p>${x}</p>`;
   if(kind==='t'&&isMt(id))return p('Macht im privaten Chat einen Treffpunkt aus. Vorher wählt jeder seine Belohnung, nicht beide dieselbe. Seid ihr höchstens 40 m auseinander, bestätigt ihr beide das Treffen.')+p(GL.sat)+p(GL.rad);
   if(kind==='hh')return p('Die Hider hacken in dieser Zone. Fangt ihr alle Hacker oder brechen sie alle Versuche ab, bekommt einer von euch das Sperrgebiet: einen Kreis in der Zone, in dem jeder Hider nach kurzer Vorwarnung live angezeigt wird, bis er hinausgeht.');
   return ''}
-function hlpT(){ui.hlp=!ui.hlp;gdSync()}
+// Erklärung klappt nur selbst auf (nach oben, das Blatt wächst), der Rest bleibt stehen; kein Neuaufbau des Blatts
+function hlpT(){ui.hlp=!ui.hlp;if(!entOn()){gdSync();return}const e=$('gd'),w=e&&e.querySelector('.hlpw'),b=e&&e.querySelector('.hlpb');
+  if(!w){gdSync();return}w.classList.toggle('on',ui.hlp);if(b){b.classList.toggle('on',ui.hlp);b.setAttribute('aria-expanded',ui.hlp)}
+  clearTimeout(hlpT.t);hlpT.t=setTimeout(()=>{const d=e.querySelector('.bd'),h=e.querySelector('.hd2');if(d)d._v=null;gdSync()},340)}
 function gdSync(){let e=$('gd');const g=G,me_=g&&P()[uid];
   if(!gdK||!g||g.status!=='running'||!me_||me_.state!=='alive'){gdK=null;if(e)shClose(e);return}
   if(e&&e.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
@@ -139,7 +146,7 @@ function gdSync(){let e=$('gd');const g=G,me_=g&&P()[uid];
   if(!GDH.t){const m=b.match(/<div class=hd>(<svg[\s\S]*?<\/svg>)([^<]*)<\/div>/);if(m){GDH={t:m[2],hp:`<span class="gci tk">${m[1]}</span>`};b=b.replace(m[0],'')}}
   const hl=gdHelp(gdK,g);if(!hl)ui.hlp=false;
   shOpen({id:'gd',t:GDH.t,hp:GDH.hp,hx:hl?`<button class="hlpb${ui.hlp?' on':''}" onclick="hlpT()" aria-label="So funktioniert's" aria-expanded="${!!ui.hlp}">?</button>`:'',
-    h:(hl&&ui.hlp?`<div class=hlpx>${hl}</div>`:'')+`<div class=gdx>${b}</div>`,close:()=>{ui.hlp=false;if(gdK){gdK=null;hbPick=null;hbLive=null;panel(1)}}})}
+    nf:entOn(),h:!entOn()?(hl&&ui.hlp?`<div class=hlpx>${hl}</div>`:'')+`<div class=gdx>${b}</div>`:(hl?`<div class="hlpw${ui.hlp?' on':''}"><div class=hlpx>${hl}</div></div>`:'')+`<div class=gdx>${b}</div>`,close:()=>{ui.hlp=false;if(gdK){gdK=null;hbPick=null;hbLive=null;panel(1)}}})}
 let GDH={t:'',hp:''};
 // §DOCK Dock unten im Spiel (KONZEPT_Design.md „Gerüst“, „Status“, Feature-Zuordnung „Spiel“): Statuszeile (wer bin ich, wie geht es mir;
 // Zustände aus TS.st des Sekundentakts, Countdowns m:ss über cdT) · bis zu 5 Symbole (Boni, Terminal, Informanten) · eine Hauptaktion.
@@ -179,7 +186,7 @@ function dockRun(g,m,t,host,run){
     gItems(g,m,t).forEach(o=>bn.push(dkBn(o)));
     const tk=gTasks(g,t).filter(r=>!r.done&&r.d!==1e7),H=hkSt(g,t);
     if(H&&H.seen&&(H.open||H.run))tk.push({id:'hk',i:'hack',n:H.run?'Terminal wird gehackt':'Terminal',d:pos?Math.max(0,Math.round(D(pos,H.k.loc))-hkZv(g)):null,r:(H.run&&H.run.p&&H.run.p[uid]&&!(H.run.x&&H.run.x[uid]))?{l:'Hack läuft',j:"gdShow('t:hk')"}:pos&&D(pos,H.k.loc)<=hkZv(g)?{l:H.run?'Mithelfen':'Hacken',j:'hkJoin()'}:null});
-    tk.sort((x,y)=>(x.r&&x.r.j?0:1)-(y.r&&y.r.j?0:1)||(x.d??1e7)-(y.d??1e7));
+    const pn=tkPn();tk.sort((x,y)=>(pn?(x.id===pn?0:1)-(y.id===pn?0:1):0)||(x.r&&x.r.j?0:1)-(y.r&&y.r.j?0:1)||(x.d??1e7)-(y.d??1e7));
     if(tk.length){const x=tk[0],more=tk.length-1,dd=x.d!=null&&x.d<1e6?` <small>· ${gDis(x.d)}</small>`:'';
       const nm=x.n.replace(/ ·.*$/,''),vb=x.r&&x.r.l==='Wählen'?'Bonus wählen':x.r&&x.r.l,lb=!vb||nm.toLowerCase().includes(vb.toLowerCase())?nm:nm+': '+vb;
       const mb=more?`<button class="btn sec sm" style="color:var(--task)" onclick="gdShow('tl')" aria-label="Alle Aufgaben">+${more}</button>`:'';

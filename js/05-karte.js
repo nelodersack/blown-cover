@@ -101,7 +101,7 @@ function fmSet(m,quiet){if(m&&!pos){nbTip('Noch kein Standort');m=0}FM=m;FA=true
 // Nadel bei gedrehter Karte: erster Tipp nur nach Norden, erst der nächste wechselt den Modus
 // Tipp: pausierten bzw. nicht mehr erfüllten Modus wiederherstellen; nur wenn er schon aktiv ist, zum nächsten wechseln
 let nbN=0;function nbTap(){if(RV){rotReset();return}const t=performance.now();if(t<nbN)return;nbN=t+400;
-  if(entOn()){fmSet(0);return}   // Neu (Manuel 23.12.): Tippen = Norden oben, Modi per langem Drücken (nbMenu)
+  if(entOn()){fmSet(FM);return}   // Neu (Manuel 23.12.): Tippen holt den gewählten Modus zurück (Norden: dreht zurück), wechseln per langem Drücken (nbMenu)
   if(FM===0?Math.abs(ROT)>.5:!FA){fmSet(FM);return}fmSet((FM+1)%3)}
 // Folgt der Blickrichtung weich; dreht erst ab 3° Abweichung los, damit die Karte nicht zittert
 function fmTurn(){if(FM!==2||!FA||fmRaf||!hdOk())return;const t=-HD,d=((t-ROT)%360+540)%360-180;if(Math.abs(d)<3)return;
