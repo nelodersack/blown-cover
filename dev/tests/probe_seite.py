@@ -6,20 +6,21 @@ alt=tempfile.mkdtemp();shutil.copytree(os.path.join(ROOT,'probe'),alt,dirs_exist
 subprocess.run([sys.executable,os.path.join(ROOT,'dev','probe','bauen.py')],check=True,capture_output=True)
 diff=[f for f in os.listdir(alt) if not filecmp.cmp(os.path.join(alt,f),os.path.join(ROOT,'probe',f),shallow=False)]
 errors=['probe/ war nicht aktuell (python3 dev/probe/bauen.py): '+', '.join(diff)] if diff else []
-# 2) Momente: (Rolle, Nr., Prüfung als JS-Ausdruck nach dem Auslösen)
-ERW={('u2',0):"__MS.some(m=>/Ping/.test(m))&&!document.querySelector('.rwsw')",('u2',1):"__MS.some(m=>/Zone/.test(m))",('u2',2):"__MS.some(m=>/Dossier abgelegt/.test(m))",
-     ('u2',3):"__MS.some(m=>/Eingecheckt/.test(m))",('u2',4):"!!document.querySelector('#fa.on,#fa:not([hidden])')||(G.catches.u2||{}).status==='pending'",
-     ('u2',5):"!!(G.fz&&G.fz.u2)",('u2',6):"G.status==='over'&&document.body.classList.contains('resv')&&/Mission erfüllt/.test(document.querySelector('.rwend').textContent)",('u2',7):"G.status==='over'",
-     ('u1',0):"__MS.some(m=>/Ping/.test(m))",('u1',1):"__MS.some(m=>/Zone/.test(m))",('u1',2):"P().u2.state==='caught'&&!!window.__RW",
-     ('u1',3):"hbTokens(G,now()).some(x=>x.id==='time')&&(window.__RW||[]).includes('Halbzeit')",('u1',4):"G.status==='over'",('u1',5):"G.status==='over'",
-     ('u2',8):"G.status==='over'&&!!document.querySelector('.rwend b')",('u2',9):"G.status==='over'&&!!document.querySelector('.rwend b')",
-     ('u1',6):"G.status==='over'&&!!document.querySelector('.rwend b')",('u1',7):"G.status==='over'&&!!document.querySelector('.rwend b')"}
-for (r,i),chkjs in ERW.items():
-    with app(390,844,page='probe/index.html',init="sessionStorage.pr='%s';window.__MS=[]"%r) as (pg,ev,errs):
-        pg.wait_for_timeout(2600)
-        if not ev("!!(G&&G.players)"):errors.append(r+": Runde nicht gestartet "+str(errs[:3]));continue
-        name=ev("__PROBE.M['%s'][%d][0]"%(r,i));ev("__PROBE.M['%s'][%d][1]()"%(r,i));pg.wait_for_timeout(4200)
-        ok=ev(chkjs);print(r,name,'ok' if ok else 'FEHLT', ('| '+' / '.join(ev("__MS.slice(-3)"))) if not ok else '')
-        if not ok:errors.append('%s %s: %s'%(r,name,chkjs))
-        errors+=[r+' '+name+': '+e for e in errs if 'Blocked call to navigator.vibrate' not in e]
+# 2) Laufender Test (Entrümpeln, 23.12.): jede Ansicht in „Heute“ und „Neu“; Prüfung als JS-Ausdruck
+T=lambda: "[...document.querySelectorAll('.blatt.on,#bfd')].map(b=>b.textContent).join(' ')"
+NEU={0:"getComputedStyle($('nb')).display==='none'",2:"!/Belohnung/.test(%s)"%T(),3:"!/Betrete die Terminal-Zone/.test(%s)&&/Möglich noch/.test(%s)"%(T(),T()),
+     4:"/Alle Hider sofort einmal orten/.test(%s)"%T(),5:"/Sekunden stehen bleiben/.test(%s)"%T(),6:"!document.querySelector('.blatt .blf')",
+     7:"!document.querySelector('#lob .mzlead')&&/Zone \\d+ m/.test($('lob').textContent)",8:"!!document.querySelector('#bfd .bfzr')&&/Hunter auf euch/.test($('bfd').textContent)&&!/Jäger/.test($('bfd').textContent)"}
+HEUTE={2:"/Belohnung/.test(%s)"%T(),6:"!!document.querySelector('.blatt .blf')",7:"!!document.querySelector('#lob .mzlead')",8:"/Jäger/.test($('bfd').textContent)"}
+n=9
+for f,chk in (('0',HEUTE),('1',NEU)):
+    for i in range(n):
+        with app(390,844,page='probe/index.html',init="sessionStorage.pa='%d';sessionStorage.ent='%s'"%(i,f)) as (pg,ev,errs):
+            pg.wait_for_timeout(3600)
+            name=ev("__PROBE.ANS[%d][0]"%i)
+            if not ev("!!(G&&G.players)"):errors.append(name+': Runde nicht gestartet '+str(errs[:3]));continue
+            ok=ev(chk[i]) if i in chk else True
+            print('Neu' if f=='1' else 'Heute',name,'ok' if ok else 'FEHLT')
+            if not ok:errors.append('%s %s: %s'%(f,name,chk[i]))
+            errors+=[name+': '+e for e in errs if 'Blocked call to navigator.vibrate' not in e]
 print('errors:',errors);sys.exit(1 if errors else 0)

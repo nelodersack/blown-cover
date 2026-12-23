@@ -114,7 +114,7 @@ const hkBar=p=>`<div class=hkb><i style="width:${Math.round(p*100)}%"></i></div>
 const hkNames=a=>hkPs(a).filter(([u])=>!hkGone(a,u)).map(([u])=>esc((P()[u]||{}).name||'?')).join(', ');
 function hkHCard(g,t,m){const H=hkSt(g,t);if(!H||!H.seen)return'';const k=H.k,Z=hkZv(g),d=pos?Math.round(D(pos,k.loc)):null,inz=d!==null&&d<=Z,
   btn=(txt,fn)=>`<button ${inz?'':'class=g disabled'} onclick="${fn}">${txt}${inz?'':(d===null?' (warte auf GPS)':' (noch '+Math.max(0,d-Z)+' m)')}</button>`,
-  C=x=>`<div class=tk>${TH('hack','Terminal')}<small>${x[0]}</small>${x[1]?'<br>'+x[1]:''}</div>`;let h='';
+  C=x=>`<div class=tk>${TH('hack','Terminal')}${x[0]?`<small>${x[0]}</small>`:''}${x[1]?(x[0]?'<br>':'')+x[1]:''}</div>`;let h='';
   if(H.res){
     if(H.res.k==='ok'){const ho=hkHolder(g),cm=k.cm;
       if(ho===uid&&0)h+=`<div class=tk>${TH('live','Gegenüberwachung')}<small>Du hältst die Gegenüberwachung. Beim Einsetzen sehen alle Hider ${hkRv(g)} s lang die Standorte aller Hunter. Die Hunter bekommen sofort eine Meldung.</small><br><button class="s" onclick="hkCmUse()">Einsetzen</button></div>`;
@@ -125,6 +125,7 @@ function hkHCard(g,t,m){const H=hkSt(g,t);if(!H||!H.seen)return'';const k=H.k,Z=
     if(me&&!gone)return C([`Du hackst das Terminal. Bleib in der Terminal-Zone! Mit einem Helfer geht es schneller.`,KV([['Zone','Radius '+Z+' m'],['Länger als 10 s draußen',`scheidet aus, ${g.s.hbL||60} s sichtbar`]])+hkBar(pr)+`<small>${Math.round(pr*100)} % · Hacker: ${hs||'–'}</small>`]);
     if(me&&gone)return C([`Du bist aus diesem Versuch ausgeschieden.`,hkBar(pr)+`<small>${Math.round(pr*100)} % · Hacker: ${hs||'–'}</small>`]);
     return C([`${hs||'Ein Hider'} hackt gerade. Hilf mit, dann geht es 50 % schneller. Für dich gilt dasselbe: Immunität endet, keine Pings, Zone nicht verlassen.`,hkBar(pr)+`<small>${Math.round(pr*100)} %</small><br>`+btn('Mithelfen','hkJoin()')])}
+  if(H.open&&entOn())return C(['',KV([['Versuch',(H.n+1)+' von '+hkNv(g)],['Möglich noch',cdT(hkLast(g),'')],['Belohnung','Immunität + Gegenüberwachung']])+btn('Hacken starten','hkJoin()')]);   // Entrümpeln: Erklärung, Dauer, Zone im „?“
   if(H.open)return C([`Betrete die Terminal-Zone und starte den Hack. Die Hunter kennen die Zone und sehen den Fortschritt.`,KV([['Dauer',fmt(hkTv(g)*1000)],['Zone','Radius '+Z+' m'],['Versuch',(H.n+1)+' von '+hkNv(g)],['Möglich noch',cdT(hkLast(g),'')],['Belohnung','Immunität + Gegenüberwachung']])+btn('Hacken starten','hkJoin()')]);
   return ''}
 function hkHunterCard(g,t,m){const H=hkSt(g,t);if(!H)return'';const k=H.k,Z=hkZv(g);let h='';

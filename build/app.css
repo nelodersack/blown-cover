@@ -941,6 +941,12 @@ body.rv #cb,body.rv #lgk,body.rv #hud,body.rv #rail>.rvb.no{display:none!importa
 .blatt .rvel,.blatt.lob .rvel{background:none;border-radius:0;margin:0;padding:6px 0;box-shadow:none}
 .rvel.fut{opacity:.45}.rvel .t{width:42px;color:var(--mut);font:var(--t-sm);flex:none}.rvel .q{width:28px;height:28px;border-radius:var(--r-m);display:grid;place-items:center;color:#fff;flex:none}.rvel .q .ic{width:15px;height:15px}.rvel .x{flex:1;min-width:0;font:var(--t-sm)}
 :where(#dock,#top,.blatt:not(.lob),#full,#rail,#res,#rvside) button{margin:0;min-height:0;font:inherit;border:0;padding:0;background:none;color:inherit;border-radius:0}   /* Grundzustand im Gerüst; Klassen (.btn, .bn, .ib …) setzen das Aussehen */
+/* Entrümpeln (23.12., entOn): Briefing-Ziele als Symbolzeile; Bonus-Wahl immer linksbündig (kurze Texte rutschten sonst in die Mitte) */
+.bf .bfzr{display:flex;align-items:center;gap:6px;margin-top:4px}
+.bf .bfzr .q{width:28px;height:28px;flex:none;border-radius:7px;background:var(--task);display:grid;place-items:center;color:#fff}
+.bf .bfzr .q .ic{width:16px;height:16px}.bf .bfzr .q.w{background:none;border:1.5px solid var(--task);color:var(--task)}
+.bf .bfzr .mzc{margin-left:auto;display:inline-flex;align-items:center;gap:2px}.bf .bfzr .mzc .ic{width:14px;height:14px}
+.gopt{justify-content:flex-start}.gopt>span:last-child{flex:1;min-width:0}
 /* ===== css/09-belohnung.css ===== */
 /* §CSS-BELOHNUNG Belohnende Momente (js/26-belohnung.js, nur mit LS.fxn): Stempel, Bonus-Karte, Ergebnis-Stempel.
    Stempel wie „Streng geheim“ im Briefing: Versalien mit Sperrung, Rand, leicht schräg; knallt aus der Größe auf (Überschwingen). */

@@ -11,7 +11,7 @@ const bfEvery=s=>s%60===0?(s===60?'jede Minute':'alle '+s/60+' Minuten'):s<120?'
 function bfData(g,cd){const s=g.s,rn=g.rn||0,S='Sektor '+cd,R0=rs(g),pl=Object.values(g.players||{}).filter(p=>isPl(p)&&!p.w),
     H=pl.filter(p=>p.role==='hunter').length,X=pl.filter(p=>p.role==='hider').length,T=g.tasks||{},ms=md(g)==='mission',D=s.dur,P=bfEvery(s.ping||120),nm=bfName(cd,rn),SB=`<b>${S}</b>`;
   // Feste Texte (Manuel, 31.10.): nur der Operationsname wechselt
-  const lageH=`Unsere Tarnung in ${SB} ist aufgeflogen. Die Spionageabwehr hat <b>${H===1?'einen Jäger':H+' Jäger'}</b> auf euch angesetzt.`;
+  const lageH=`Unsere Tarnung in ${SB} ist aufgeflogen. Die Spionageabwehr hat <b>${entOn()?(H===1?'einen Hunter':H+' Hunter'):(H===1?'einen Jäger':H+' Jäger')}</b> auf euch angesetzt.`;
   const lageU=X===1?`<b>Ein feindlicher Agent</b> wurde in ${SB} gesichtet. Seine Position wird <b>${P}</b> übermittelt.`:`<b>${X} feindliche Agenten</b> wurden in ${SB} gesichtet. Ihre Positionen werden <b>${P}</b> übermittelt.`;
   const evM=T.ev?Math.max(0,Math.round((T.ev.t0-R0)/6e4)):null;
   const aufH=ms?(evM?`Erreicht den Extraktionspunkt, sobald er in <b>${evM} ${evM===1?'Minute':'Minuten'}</b> freigegeben wird.`:'Erreicht den Extraktionspunkt, sobald er freigegeben wird.')
@@ -45,8 +45,8 @@ function bfHTML(d,role,spec){const v=d[role],hi=role==='hider';
     ${spec?`<div class=tabs2 style="margin:0 0 10px"><button class="${hi?'on':''}" onclick="ui.bfR='hider';bfShow(1)">Hider</button><button class="${hi?'':'on'}" onclick="ui.bfR='hunter';bfShow(1)">Hunter</button></div>`:''}
     <h2 class=op>${v.op.replace(' ','<br>')}</h2><span class="rl ${hi?'hi':'hu'}">${ic(hi?'hider':'hunter')}${v.role}</span></div>
     <div class=bb><div><p class=lb>Lage</p><p class=tx>${v.lage}</p></div><div><p class=lb>Auftrag</p><p class=tx>${v.auf}</p></div>
-    ${v.z.length?`<div><p class=lb>${v.zl}</p><ul>${v.z.map(([i,t,w])=>`<li><span class="q${w?' w':''}">${ic(i)}</span><span>${t}</span></li>`).join('')}</ul></div>`:''}
-    <p class=ft>${v.ft}</p></div><div class=bt><button onclick="bfClose()">Verstanden</button></div></div>`}
+    ${v.z.length?(entOn()&&!ui.bfz?`<div><p class=lb>${v.zl}</p><div class=bfzr>${v.z.map(([i,t,w])=>`<span class="q${w?' w':''}">${ic(i)}</span>`).join('')}<button class=mzc onclick="ui.bfz=1;bfShow(true)">${v.z.length} anzeigen ${ic('chev')}</button></div></div>`:`<div><p class=lb>${v.zl}</p><ul>${v.z.map(([i,t,w])=>`<li><span class="q${w?' w':''}">${ic(i)}</span><span>${t}</span></li>`).join('')}</ul></div>`):''}
+    ${entOn()?'':`<p class=ft>${v.ft}</p>`}</div><div class=bt><button onclick="bfClose()">Verstanden</button></div></div>`}
 function bfShow(force){if(!G||!code||G.status!=='running')return;const m=P()[uid]||{};if(!m.role)return;
   const spec=isSpec(m),role=spec?(ui.bfR||'hider'):m.role;let el=$('bfd');
   if(!el){if(!force)return;el=document.createElement('div');el.id='bfd';el.onclick=e=>{if(e.target===el)bfClose()};document.body.appendChild(el)}

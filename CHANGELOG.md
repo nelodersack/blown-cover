@@ -477,3 +477,13 @@ Test `probe_seite` prüft zusätzlich: kein Radar beim Hider, „Halbzeit“ vor
 
 ## 23.12. – Operation „Entrümpeln“: Mockups
 Neun Vorschläge als Vorher/Nachher aus der echten App (`dev/design/mockups_entruempeln.py` → `dev/out/entr_*.png`, nichts umgesetzt): 1 Kopfleiste mit Symbolen statt Wörtern, 2 Karte ruhiger (Kompass nur bei gedrehter Karte, ohne Straßennummern/Nebenstraßennamen/Stadtnamen), 3 Aufgabenliste einzeilig, 4 Terminal-Blatt ohne Erklärung/Dauer/Zone, 5 Bonus-Wahl kurz, 6 Festsetzen ohne Regelsatz, 7 Lagebericht ohne Filterleiste, 8 Lobby-Aufgaben kürzer, 9 Briefing mit eingeklappten Zielen.
+
+## 23.12. – Entrümpeln auf /probe/ (nur mit LS.ent, live unverändert)
+Manuels Auswahl: 2 (Nebenstraßennamen bleiben), 3–9. Alles hinter `entOn()` (§STATE, `LS.ent==='1'`):
+- Karte: Straßennummern, Stadtname, Flughafen aus (Stil-Ebenen `shield|label_city|airport` vor dem Laden); Kompass nur bei gedrehter Karte oder Mitlauf-Modus (`nbPaint`, `rotSet` zeichnet bei Wechsel gedreht/nicht gedreht neu).
+- Aufgabenliste ohne Belohnungszeilen; Terminal-Blatt nur Versuch / Möglich noch / Belohnung (`hkHCard`, `C` ohne leere Zeile).
+- Bonus-Wahl: kurze Zeilen (`HBS`), ohne „Wähle einen Bonus“; `.gopt` jetzt immer linksbündig (kurze Texte rutschten in die Mitte).
+- Festsetzen: „Ein Hider muss 40 Sekunden stehen bleiben, wenn er höchstens 40 m entfernt ist.“ (Manuels Satz mit „höchstens“ statt „mind.“, weil der Hider innerhalb der Reichweite sein muss).
+- Lagebericht ohne Filterleiste; Lobby-Aufgaben ohne Einleitungssatz, Terminal-Werte eingeklappt („Werte ›“ → `ui.hkv`).
+- Briefing: Ziele als Symbolzeile („4 anzeigen ›“ → `ui.bfz`), ohne Schlusssatz, „2 Hunter“ statt „2 Jäger“.
+`/probe/` neu aufgebaut: Umschalter „Heute / Neu“ + Ansichten des laufenden Tests (`SCHALTER`, `ANS` in `dev/probe/probe.js`), die Momente/Vibrationen sind raus (live). Test `probe_seite` prüft alle 9 Ansichten in beiden Ständen.

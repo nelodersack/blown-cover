@@ -179,6 +179,8 @@ function evW(key,x,u){if(!code||evSeen.has(key))return;evSeen.add(key);db.ref(`g
 // Meldung mit kurzer Vibration (Hinweis/Alarm); Meldungen an alle (G.ev) bekommen Art und Stufe aus dem Schlüssel, den die Quelle vergibt (evW):
 // Terminal (hk_) und Letzter Überlebender (ls_) betreffen alle → Hinweis; alles andere über andere Spieler → Protokoll
 // Vibration: vib(muster) statt navigator.vibrate. Gesperrt, solange ein Moment aus §BELOHNUNG gerade selbst vibriert (vibLock), damit nichts doppelt brummt; vib(0) stoppt immer.
+// Entrümpeln (23.12., im Test auf /probe/ mit „Neu“): entOn() schaltet die gestrafften Blätter/Karte ein; live aus, bis Manuel abnimmt
+const entOn=()=>LS.ent==='1';
 let vibLock=0;function vib(p){if(p!==0&&Date.now()<vibLock)return true;try{return !!(navigator.vibrate&&navigator.vibrate(p))}catch(e){return false}}
 function note(a,m,s='h'){msg(a,m,s);if(s!=='p')vib(120)}
 const evArt=k=>/^hk_/.test(k)?['aufgabe','h']:/^ls_/.test(k)?['zombie','h']:/_c$/.test(k)?['zombie','p']:/_f$/.test(k)?['fang','p']:['info','p'];   // _f = Fang (Schlüssel für Fangmeldungen an alle)
@@ -649,7 +651,7 @@ if(L.MaplibreGL){const P_=L.MaplibreGL.prototype,rc=P_._resizeContainer,ig=P_._i
 map.on('resize moveend',()=>requestAnimationFrame(vtFix));
 const vtOpt=st=>({fadeDuration:0,pixelRatio:Math.min(window.devicePixelRatio||1,2),maxTileCacheSize:48,style:st,attribution:'© OpenFreeMap, © OpenMapTiles, Daten von OpenStreetMap'});
 if(L.maplibreGL&&!/[?&]karte=raster/.test(location.search)){const PZ='https://tiles.openfreemap.org/styles/positron';
-  {const T=KSD[KST||1];map.getContainer().style.background=T.bg;fetch(PZ).then(r=>r.json()).then(st=>{(vt=L.maplibreGL(vtOpt(ksApply(st,T)))).addTo(map)}).catch(()=>{(vt=L.maplibreGL(vtOpt(PZ))).addTo(map)})}}
+  {const T=KSD[KST||1];map.getContainer().style.background=T.bg;fetch(PZ).then(r=>r.json()).then(st=>{if(entOn())(st.layers||[]).forEach(l=>{if(l.type==='symbol'&&/shield|label_city|airport/.test(l.id))l.layout=Object.assign({},l.layout,{visibility:'none'})});(vt=L.maplibreGL(vtOpt(ksApply(st,T)))).addTo(map)}).catch(()=>{(vt=L.maplibreGL(vtOpt(PZ))).addTo(map)})}}
 if(!L.maplibreGL||/[?&]karte=raster/.test(location.search)){const E='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
   L.tileLayer(E+'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:'Tiles © Esri'}).addTo(map);
   L.tileLayer(E+'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19}).addTo(map)}
@@ -683,7 +685,7 @@ function rotSize(on){if(rotSq===on&&!on)return;rotSq=on;const s=mapEl.style;
   map.invalidateSize({pan:true,animate:false})}
 // Zone einpassen: bei gedrehter Karte nur in den sichtbaren Bildschirmausschnitt (nicht in das größere Quadrat)
 function fitZ(b){if(fmOn())return;const tp=($('top')&&$('top').offsetHeight||0)+20,bt=pVis()+16;if(!rotSq)return map.fitBounds(b,{paddingTopLeft:[16,tp],paddingBottomRight:[16,bt]});const S=map.getSize(),px=Math.max(0,(S.x-innerWidth)/2)+16,py=Math.max(0,(S.y-innerHeight)/2);map.fitBounds(b,{paddingTopLeft:[px,py+tp],paddingBottomRight:[px,py+bt]})}
-function rotSet(a){a=((a%360)+540)%360-180;if(Math.abs(a)<0.3)a=0;ROT=a;if(a&&!rotSq)rotSize(true);
+function rotSet(a){a=((a%360)+540)%360-180;if(Math.abs(a)<0.3)a=0;const w=!!ROT;ROT=a;if(entOn()&&w!==!!a)try{nbPaint()}catch(e){}if(a&&!rotSq)rotSize(true);
   mapEl.style.transform=a?`rotate(${a}deg)`:'';mapEl.style.setProperty('--cr',(-a)+'deg');
   nbPaint();hdPaint()}
 
@@ -695,7 +697,7 @@ const NBI=['<svg viewBox="0 0 26 26"><path d="M13 2L17.5 13H8.5Z" fill="#e5484d"
  '<svg class=l viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>',
  '<svg class=l viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l6.5 16L12 15.8l-6.5 3.7z"/></svg>'];
 function nbFit(){}   // Kompass sitzt in der Kartenleiste #rail, nichts verdeckt ihn mehr
-function nbPaint(){const n=$('nb');n.style.display=rotOn?'grid':'none';nbFit();n.style.color='var(--fg)';
+function nbPaint(){const n=$('nb');n.style.display=rotOn&&(!entOn()||Math.abs(ROT)>.5||FM!==0)?'grid':'none';   /* Entrümpeln: Kompass nur, wenn gedreht oder Mitlauf-Modus */nbFit();n.style.color='var(--fg)';
   if(nbFM!==FM){nbFM=FM;n.innerHTML=NBI[FM];n.setAttribute('aria-label',['Norden oben','Mitlaufen','Blickrichtung'][FM])}
   if(FM===0)n.firstChild.style.transform=`rotate(${ROT}deg)`}
 function nbTip(t){const e=$('nbt');e.textContent=t;e.style.display='block';clearTimeout(nbtT);nbtT=setTimeout(()=>e.style.display='none',1600)}
@@ -2039,7 +2041,7 @@ function blLoc(e){const T=G.tasks||{},m=P()[uid]||{},hi=m.role==='hider'||m.role
 function blRender(){if(!blOpen||!G)return;const b=blLoad()||{a:[]},m=P()[uid]||{},run=G.status==='running';
   let h=`<div class=tabs role=tablist>${[['v','Verlauf'],['l','Lage'],['g','Legende']].map(([k,l])=>`<button role=tab class="${blTab===k?'on':''}" onclick="blTab='${k}';blRender()">${l}</button>`).join('')}</div>`;
   if(blTab==='v'){const F=[['all','Alle',''],['catch','Fang','catch'],['ping','Ping','ping'],['extra','Boni','extra'],['box','Aufgaben','box']];
-    h+=`<div class=blf>${F.map(([k,l,i])=>`<button class="${blF===k?'on':''}" onclick="blF='${k}';blRender()">${i?ic(i):''}${l}</button>`).join('')}</div><div class=bll>`;
+    if(entOn())blF='all';h+=(entOn()?'':`<div class=blf>${F.map(([k,l,i])=>`<button class="${blF===k?'on':''}" onclick="blF='${k}';blRender()">${i?ic(i):''}${l}</button>`).join('')}</div>`)+`<div class=bll>`;
     const a=b.a.filter(e=>blF==='all'||blCat(e).i===blF);
     h+=a.length?a.map(e=>{const c=blCat(e),ac=blAct(e),i=b.a.indexOf(e);
       return`<div class="blr${ac?' tap':''}" style="--c:${c.c}"${ac?` role=button onclick="blGo(${i})"`:''}><span class=t>${blTm(e.t)}</span>${ic(c.i)}<span class=x>${esc(zx(e.x))}${e.n>1?` <small>×${e.n}</small>`:''}</span>${ac?`<span class=go>${ac}</span>`:''}</div>`}).join('')
@@ -2514,11 +2516,11 @@ function pgTasks(g){const s=g.s,sv=md(g)!=='mission',bo=bonOn(g),T=s.dur||60,it=
   if(sv){if(s.shOn)add(s.shT||0,'shT',(s.shT||0)+'′','home','Safehouse',swb('Safehouse',1,"setB('shOn','0')"),rw('Immunität für Platz 1 und 2'),pop('shT','Safehouse ab'));else off.push(['Safehouse','home',"setB('shOn','1')"])}
   else add(T-(s.evT||0),null,(T-(s.evT||0))+'′','exit','Evakuierung','',`<small>in den letzten ${chp('evT')}</small>`,pop('evT','Evakuierung in den letzten'));
   if(s.hk)add(sv_('hkS'),'hkS',sv_('hkS')+'′','hack','Terminal',swb('Terminal',1,'setHk(0)'),`<small class=rw>Gelingt der Hack, sehen die Hider die Hunter live. Scheitert er, bekommen die Hunter ein Sperrgebiet.</small>`,
-    KR([['Zone (Radius)','hkZ'],['Hackdauer allein','hkT'],['Versuche','hkN'],['Gegenüberwachung','hkR'],['Sperrgebiet (Radius)','ozR']])+pop('hkS','Terminal ab')+['hkZ','hkT','hkN','hkR','ozR'].map(q=>pop(q)).join(''));
+    (entOn()&&!ui.hkv?`<div class=mzkv><div><span>Zone ${s.hkZ} m · ${fmt((s.hkT||0)*1000)} · ${s.hkN} Versuche</span><button class=mzc onclick="ui.hkv=1;panel(1)">Werte ${ic('chev')}</button></div></div>`:KR([['Zone (Radius)','hkZ'],['Hackdauer allein','hkT'],['Versuche','hkN'],['Gegenüberwachung','hkR'],['Sperrgebiet (Radius)','ozR']]))+pop('hkS','Terminal ab')+['hkZ','hkT','hkN','hkR','ozR'].map(q=>pop(q)).join(''));
   else off.push(['Terminal','hack','setHk(1)']);
   it.sort((a,b)=>a.t-b.t);
   const nh=plGet()?balRoster().X:Object.values(P()).filter(p=>p.role==='hider'&&!p.w).length,pr=(s.ddN||0)+(s.mtN||0),nT=(sv?(s.shOn?1:0):1)+pr+(s.hk?1:0);
-  return `<p class=mzlead>Wann welche Aufgabe dazukommt. Die Minute antippen, um sie zu verschieben.</p><div class=mztl>${it.map(x=>x.h).join('')}${off.map(([n,q,fn])=>`<div class=mzl><span class=mzl0>—</span></div><div class=mztc><div class="mzt off"><span class=q>${ic(q)}</span><b>${n}</b><button class=mza onclick="${fn}">Hinzufügen</button></div></div>`).join('')}</div>`
+  return `${entOn()?'':'<p class=mzlead>Wann welche Aufgabe dazukommt. Die Minute antippen, um sie zu verschieben.</p>'}<div class=mztl>${it.map(x=>x.h).join('')}${off.map(([n,q,fn])=>`<div class=mzl><span class=mzl0>—</span></div><div class=mztc><div class="mzt off"><span class=q>${ic(q)}</span><b>${n}</b><button class=mza onclick="${fn}">Hinzufügen</button></div></div>`).join('')}</div>`
     +(pr>0&&2*pr>=nh?`<small class=mut>Alle ${nh} Hider haben eine Aufgabe. Fällt ein Partner aus, ${s.tsol||!sv?'macht der andere allein weiter':'verfällt die Aufgabe'}.</small>`:'')
     +(pr>0?swt('tsol',!!s.tsol,'Kompromittierung','Gefangene verraten den Ort ihrer Aufgabe, wenn kein Ersatz frei ist. Der Partner kann sie allein erledigen.'):'')
     +(nT>0?`<p class="mzs s">Aufgabenorte liegen ${(s.taskR||0)>0?`höchstens ${chp('taskR')}`:chp('taskR','automatisch')} um die Zonenmitte.</p>`+pop('taskR','Aufgabenradius · 0 = automatisch'):'')
@@ -2616,6 +2618,8 @@ function gTaskH(g,t,me_){const o=gTasks(g,t),H=hkSt(g,t);let x='';
   o.sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.d??1e7)-(b.d??1e7));
   return x+`<div class=gsec><h3>Aufträge</h3><small class=mut>Antippen für Details</small></div>`+o.map(r=>gRow(Object.assign({dk:'t:'+r.id},r))).join('')}
 // --- Hunter: Boni
+// Entrümpeln: kurze Zeile je Bonus in der Bonus-Wahl
+const HBS={live:g=>`Einen Hider ${g.s.hbL||60} s live sehen`,ping:()=>'Alle Hider sofort einmal orten',bm:g=>`Hider im Umkreis von ${bmRv(g.s)} m zählen`};
 const HBX={live:['live','Live-Standort',g=>`Du wählst einen Hider und siehst seinen Standort ${g.s.hbL||60} s lang live. Er bekommt eine Meldung.`],
   ping:['extra','Extra-Ping',()=>'Sofort einmal alle Hider orten (Doppelring auf der Karte). Die Hider erfahren davon.'],
   bm:['radar','Hider-Radar',g=>`Zählt ${fmt(bmTv(g.s)*1000)} lang, wie viele Hider im Umkreis von ${bmRv(g.s)} m um dich sind. Immune und hackende Hider zählen nicht. Die Hider merken nichts.`]};
@@ -2643,7 +2647,7 @@ function gdBody(k,g,t,me_){const [kind,id]=k.split(/:(.*)/);
     return '<div>'+c+`<button class=g onclick="gdClose()" style="margin-top:4px">Schließen</button>`}
   if(kind==='hk'||kind==='hi'||kind==='hr')return gdHb(g,t,kind,id);
   if(kind==='if'||kind==='ib'||kind==='ia')return infGd(g,t,kind,id);
-  if(kind==='tl'){const x=gTaskH(g,t,me_);return x?gdHead('box','Aufgaben')+x.replace(/<div class=gsec>.*?<\/div>/,''):null}
+  if(kind==='tl'){let x=gTaskH(g,t,me_);if(x&&entOn())x=x.replace(/<small>Belohnung[^<]*<\/small>/g,'');return x?gdHead('box','Aufgaben')+x.replace(/<div class=gsec>.*?<\/div>/,''):null}
   if(kind==='hh'){const x=hkHunterCard(g,t,me_);return x?gdHead('hack','Terminal')+x:null}
   return null}
 function gdMeet(g,t,id){const k=(g.tasks||{})[id];if(!k)return null;const ot=k.a===uid?k.b:k.a,on=esc((P()[ot]||{}).name||'Partner'),my=(k.p||{})[uid]||{},op=(k.p||{})[ot]||{},CH=MTC(g),bon=bonOn(g)&&!k.sol;
@@ -2665,8 +2669,8 @@ function gdHb(g,t,kind,id){const it=hbItems(g),N=g.s.hbN||2,full=it.length>=N;
   if(kind==='hk'){const x=hbTokens(g,t).find(q=>q.id===id);if(!x)return null;
     const fl=full?`<p><small class=mut>Dein Vorrat ist voll (${it.length}/${N}): Beim Übernehmen gibst du einen anderen Bonus ab.</small></p>`:'',vf=full?`<button class=g onclick="hbForfeit('${id}');gdClose()">Verfallen lassen</button>`:'';
     if(id==='time')return gdHead('radar','Neuer Bonus: Hider-Radar','Zeitbonus',1)+`<p>${HBX.bm[2](g)}</p>`+fl+`<div class=row><button class=g onclick="gdClose()">Später</button><button class=guse onclick="hbChoose('time','bm',${x.base});if(!hbPick)gdClose();else gdSync()">${full?'Tauschen':'Übernehmen'}</button></div>`+vf;
-    const opt=(kk)=>`<button class=gopt onclick="hbChoose('${id}','${kk}',${x.base});if(!hbPick)gdClose();else gdSync()"><span class="gci tri">${GTRI}${ic(HBX[kk][0])}</span><span><b>${HBX[kk][1]}</b><small>${HBX[kk][2](g)}</small></span></button>`;
-    return gdHead('gift','Neuer Bonus',x.lbl,1)+`<p>Wähle einen Bonus.</p>`+opt('live')+opt('ping')+fl+vf+`<button class=g onclick="gdClose()">Später</button>`}
+    const opt=(kk)=>`<button class=gopt onclick="hbChoose('${id}','${kk}',${x.base});if(!hbPick)gdClose();else gdSync()"><span class="gci tri">${GTRI}${ic(HBX[kk][0])}</span><span><b>${HBX[kk][1]}</b><small>${entOn()&&HBS[kk]?HBS[kk](g):HBX[kk][2](g)}</small></span></button>`;
+    return gdHead('gift','Neuer Bonus',x.lbl,1)+(entOn()?'':`<p>Wähle einen Bonus.</p>`)+opt('live')+opt('ping')+fl+vf+`<button class=g onclick="gdClose()">Später</button>`}
   const i=hbMine(g)[id];if(!i||i.u||i.d)return null;const X=HBX[i.k]||['gift',HBK[i.k],()=>''],rd=t>=i.av;
   return gdHead(X[0],X[1],rd?'bereit':cdT(i.av,'bereit in '),1)+`<p>${X[2](g)}</p>`+(rd?`<div class=row><button class=g onclick="gdClose()">Später</button><button class=guse onclick="hbUse('${id}');if(!hbLive)gdClose();else gdSync()">Jetzt einsetzen</button></div>`:`<button class=g onclick="gdClose()">Schließen</button>`)}
 // onboard (Impeccable 20.12., Manuel): Erklärungen nur auf Abruf – kleines „?“ im Blattkopf, Text erst nach Antippen, für alle anderen unsichtbar
@@ -2761,7 +2765,7 @@ function dkSheets(g){
   if(cand&&cand.length)shOpen({id:'fang',t:'Wen hast du gefangen?',ic:'catch',h:`<div class=cgr>`+cand.map(([k,p])=>{const pc=((g.catches||{})[k]||{}).status==='pending';
       return `<button class="cgt${pc?' off':''}" onclick="rq('${k}')"${pc?' aria-disabled=true':''}><span class=av style="background:${colOf(k)};color:${inkOf(k)}">${letOf(k)}</span><b>${esc(p.name)}</b>${pc?'<small>läuft</small>':''}</button>`}).join('')+`</div>`,
     close:()=>{if(cand.length){cand=[];panel(1)}}});else if($('fang'))shClose('fang');
-  if(fsCand&&fsCand.length)shOpen({id:'fsc',t:'Wen hast du im Visier?',ic:'block',h:`<p class=sub>${esc(P()[uid]?'Der Hider muss in '+fsRv(g)+' m sein. Bleibt er '+fmt(fsTv(g))+' stehen, ist er gefangen.':'')}</p><div class=cgr>`+fsCand.filter(k=>P()[k]).map(k=>`<button class=cgt onclick="fsGo('${k}')"><span class=av style="background:${colOf(k)};color:${inkOf(k)}">${letOf(k)}</span><b>${esc(P()[k].name)}</b></button>`).join('')+`</div>`,
+  if(fsCand&&fsCand.length)shOpen({id:'fsc',t:'Wen hast du im Visier?',ic:'block',h:`<p class=sub>${esc(P()[uid]?(entOn()?'Ein Hider muss '+Math.round(fsTv(g)/1000)+' Sekunden stehen bleiben, wenn er höchstens '+fsRv(g)+' m entfernt ist.':'Der Hider muss in '+fsRv(g)+' m sein. Bleibt er '+fmt(fsTv(g))+' stehen, ist er gefangen.'):'')}</p><div class=cgr>`+fsCand.filter(k=>P()[k]).map(k=>`<button class=cgt onclick="fsGo('${k}')"><span class=av style="background:${colOf(k)};color:${inkOf(k)}">${letOf(k)}</span><b>${esc(P()[k].name)}</b></button>`).join('')+`</div>`,
     close:()=>{if(fsCand){fsCand=null;panel(1)}}});else if($('fsc'))shClose('fsc')}
 // Zuschauer/Ausgeschiedene: Spieler-Blatt mit Status je Spieler (wie bisher die Zuschauer-Zeilen), unten „Verlassen“
 let spOn=false;
@@ -2829,7 +2833,7 @@ const bfEvery=s=>s%60===0?(s===60?'jede Minute':'alle '+s/60+' Minuten'):s<120?'
 function bfData(g,cd){const s=g.s,rn=g.rn||0,S='Sektor '+cd,R0=rs(g),pl=Object.values(g.players||{}).filter(p=>isPl(p)&&!p.w),
     H=pl.filter(p=>p.role==='hunter').length,X=pl.filter(p=>p.role==='hider').length,T=g.tasks||{},ms=md(g)==='mission',D=s.dur,P=bfEvery(s.ping||120),nm=bfName(cd,rn),SB=`<b>${S}</b>`;
   // Feste Texte (Manuel, 31.10.): nur der Operationsname wechselt
-  const lageH=`Unsere Tarnung in ${SB} ist aufgeflogen. Die Spionageabwehr hat <b>${H===1?'einen Jäger':H+' Jäger'}</b> auf euch angesetzt.`;
+  const lageH=`Unsere Tarnung in ${SB} ist aufgeflogen. Die Spionageabwehr hat <b>${entOn()?(H===1?'einen Hunter':H+' Hunter'):(H===1?'einen Jäger':H+' Jäger')}</b> auf euch angesetzt.`;
   const lageU=X===1?`<b>Ein feindlicher Agent</b> wurde in ${SB} gesichtet. Seine Position wird <b>${P}</b> übermittelt.`:`<b>${X} feindliche Agenten</b> wurden in ${SB} gesichtet. Ihre Positionen werden <b>${P}</b> übermittelt.`;
   const evM=T.ev?Math.max(0,Math.round((T.ev.t0-R0)/6e4)):null;
   const aufH=ms?(evM?`Erreicht den Extraktionspunkt, sobald er in <b>${evM} ${evM===1?'Minute':'Minuten'}</b> freigegeben wird.`:'Erreicht den Extraktionspunkt, sobald er freigegeben wird.')
@@ -2863,8 +2867,8 @@ function bfHTML(d,role,spec){const v=d[role],hi=role==='hider';
     ${spec?`<div class=tabs2 style="margin:0 0 10px"><button class="${hi?'on':''}" onclick="ui.bfR='hider';bfShow(1)">Hider</button><button class="${hi?'':'on'}" onclick="ui.bfR='hunter';bfShow(1)">Hunter</button></div>`:''}
     <h2 class=op>${v.op.replace(' ','<br>')}</h2><span class="rl ${hi?'hi':'hu'}">${ic(hi?'hider':'hunter')}${v.role}</span></div>
     <div class=bb><div><p class=lb>Lage</p><p class=tx>${v.lage}</p></div><div><p class=lb>Auftrag</p><p class=tx>${v.auf}</p></div>
-    ${v.z.length?`<div><p class=lb>${v.zl}</p><ul>${v.z.map(([i,t,w])=>`<li><span class="q${w?' w':''}">${ic(i)}</span><span>${t}</span></li>`).join('')}</ul></div>`:''}
-    <p class=ft>${v.ft}</p></div><div class=bt><button onclick="bfClose()">Verstanden</button></div></div>`}
+    ${v.z.length?(entOn()&&!ui.bfz?`<div><p class=lb>${v.zl}</p><div class=bfzr>${v.z.map(([i,t,w])=>`<span class="q${w?' w':''}">${ic(i)}</span>`).join('')}<button class=mzc onclick="ui.bfz=1;bfShow(true)">${v.z.length} anzeigen ${ic('chev')}</button></div></div>`:`<div><p class=lb>${v.zl}</p><ul>${v.z.map(([i,t,w])=>`<li><span class="q${w?' w':''}">${ic(i)}</span><span>${t}</span></li>`).join('')}</ul></div>`):''}
+    ${entOn()?'':`<p class=ft>${v.ft}</p>`}</div><div class=bt><button onclick="bfClose()">Verstanden</button></div></div>`}
 function bfShow(force){if(!G||!code||G.status!=='running')return;const m=P()[uid]||{};if(!m.role)return;
   const spec=isSpec(m),role=spec?(ui.bfR||'hider'):m.role;let el=$('bfd');
   if(!el){if(!force)return;el=document.createElement('div');el.id='bfd';el.onclick=e=>{if(e.target===el)bfClose()};document.body.appendChild(el)}
@@ -2999,7 +3003,7 @@ const hkBar=p=>`<div class=hkb><i style="width:${Math.round(p*100)}%"></i></div>
 const hkNames=a=>hkPs(a).filter(([u])=>!hkGone(a,u)).map(([u])=>esc((P()[u]||{}).name||'?')).join(', ');
 function hkHCard(g,t,m){const H=hkSt(g,t);if(!H||!H.seen)return'';const k=H.k,Z=hkZv(g),d=pos?Math.round(D(pos,k.loc)):null,inz=d!==null&&d<=Z,
   btn=(txt,fn)=>`<button ${inz?'':'class=g disabled'} onclick="${fn}">${txt}${inz?'':(d===null?' (warte auf GPS)':' (noch '+Math.max(0,d-Z)+' m)')}</button>`,
-  C=x=>`<div class=tk>${TH('hack','Terminal')}<small>${x[0]}</small>${x[1]?'<br>'+x[1]:''}</div>`;let h='';
+  C=x=>`<div class=tk>${TH('hack','Terminal')}${x[0]?`<small>${x[0]}</small>`:''}${x[1]?(x[0]?'<br>':'')+x[1]:''}</div>`;let h='';
   if(H.res){
     if(H.res.k==='ok'){const ho=hkHolder(g),cm=k.cm;
       if(ho===uid&&0)h+=`<div class=tk>${TH('live','Gegenüberwachung')}<small>Du hältst die Gegenüberwachung. Beim Einsetzen sehen alle Hider ${hkRv(g)} s lang die Standorte aller Hunter. Die Hunter bekommen sofort eine Meldung.</small><br><button class="s" onclick="hkCmUse()">Einsetzen</button></div>`;
@@ -3010,6 +3014,7 @@ function hkHCard(g,t,m){const H=hkSt(g,t);if(!H||!H.seen)return'';const k=H.k,Z=
     if(me&&!gone)return C([`Du hackst das Terminal. Bleib in der Terminal-Zone! Mit einem Helfer geht es schneller.`,KV([['Zone','Radius '+Z+' m'],['Länger als 10 s draußen',`scheidet aus, ${g.s.hbL||60} s sichtbar`]])+hkBar(pr)+`<small>${Math.round(pr*100)} % · Hacker: ${hs||'–'}</small>`]);
     if(me&&gone)return C([`Du bist aus diesem Versuch ausgeschieden.`,hkBar(pr)+`<small>${Math.round(pr*100)} % · Hacker: ${hs||'–'}</small>`]);
     return C([`${hs||'Ein Hider'} hackt gerade. Hilf mit, dann geht es 50 % schneller. Für dich gilt dasselbe: Immunität endet, keine Pings, Zone nicht verlassen.`,hkBar(pr)+`<small>${Math.round(pr*100)} %</small><br>`+btn('Mithelfen','hkJoin()')])}
+  if(H.open&&entOn())return C(['',KV([['Versuch',(H.n+1)+' von '+hkNv(g)],['Möglich noch',cdT(hkLast(g),'')],['Belohnung','Immunität + Gegenüberwachung']])+btn('Hacken starten','hkJoin()')]);   // Entrümpeln: Erklärung, Dauer, Zone im „?“
   if(H.open)return C([`Betrete die Terminal-Zone und starte den Hack. Die Hunter kennen die Zone und sehen den Fortschritt.`,KV([['Dauer',fmt(hkTv(g)*1000)],['Zone','Radius '+Z+' m'],['Versuch',(H.n+1)+' von '+hkNv(g)],['Möglich noch',cdT(hkLast(g),'')],['Belohnung','Immunität + Gegenüberwachung']])+btn('Hacken starten','hkJoin()')]);
   return ''}
 function hkHunterCard(g,t,m){const H=hkSt(g,t);if(!H)return'';const k=H.k,Z=hkZv(g);let h='';

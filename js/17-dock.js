@@ -62,6 +62,8 @@ function gTaskH(g,t,me_){const o=gTasks(g,t),H=hkSt(g,t);let x='';
   o.sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.d??1e7)-(b.d??1e7));
   return x+`<div class=gsec><h3>Aufträge</h3><small class=mut>Antippen für Details</small></div>`+o.map(r=>gRow(Object.assign({dk:'t:'+r.id},r))).join('')}
 // --- Hunter: Boni
+// Entrümpeln: kurze Zeile je Bonus in der Bonus-Wahl
+const HBS={live:g=>`Einen Hider ${g.s.hbL||60} s live sehen`,ping:()=>'Alle Hider sofort einmal orten',bm:g=>`Hider im Umkreis von ${bmRv(g.s)} m zählen`};
 const HBX={live:['live','Live-Standort',g=>`Du wählst einen Hider und siehst seinen Standort ${g.s.hbL||60} s lang live. Er bekommt eine Meldung.`],
   ping:['extra','Extra-Ping',()=>'Sofort einmal alle Hider orten (Doppelring auf der Karte). Die Hider erfahren davon.'],
   bm:['radar','Hider-Radar',g=>`Zählt ${fmt(bmTv(g.s)*1000)} lang, wie viele Hider im Umkreis von ${bmRv(g.s)} m um dich sind. Immune und hackende Hider zählen nicht. Die Hider merken nichts.`]};
@@ -89,7 +91,7 @@ function gdBody(k,g,t,me_){const [kind,id]=k.split(/:(.*)/);
     return '<div>'+c+`<button class=g onclick="gdClose()" style="margin-top:4px">Schließen</button>`}
   if(kind==='hk'||kind==='hi'||kind==='hr')return gdHb(g,t,kind,id);
   if(kind==='if'||kind==='ib'||kind==='ia')return infGd(g,t,kind,id);
-  if(kind==='tl'){const x=gTaskH(g,t,me_);return x?gdHead('box','Aufgaben')+x.replace(/<div class=gsec>.*?<\/div>/,''):null}
+  if(kind==='tl'){let x=gTaskH(g,t,me_);if(x&&entOn())x=x.replace(/<small>Belohnung[^<]*<\/small>/g,'');return x?gdHead('box','Aufgaben')+x.replace(/<div class=gsec>.*?<\/div>/,''):null}
   if(kind==='hh'){const x=hkHunterCard(g,t,me_);return x?gdHead('hack','Terminal')+x:null}
   return null}
 function gdMeet(g,t,id){const k=(g.tasks||{})[id];if(!k)return null;const ot=k.a===uid?k.b:k.a,on=esc((P()[ot]||{}).name||'Partner'),my=(k.p||{})[uid]||{},op=(k.p||{})[ot]||{},CH=MTC(g),bon=bonOn(g)&&!k.sol;
@@ -111,8 +113,8 @@ function gdHb(g,t,kind,id){const it=hbItems(g),N=g.s.hbN||2,full=it.length>=N;
   if(kind==='hk'){const x=hbTokens(g,t).find(q=>q.id===id);if(!x)return null;
     const fl=full?`<p><small class=mut>Dein Vorrat ist voll (${it.length}/${N}): Beim Übernehmen gibst du einen anderen Bonus ab.</small></p>`:'',vf=full?`<button class=g onclick="hbForfeit('${id}');gdClose()">Verfallen lassen</button>`:'';
     if(id==='time')return gdHead('radar','Neuer Bonus: Hider-Radar','Zeitbonus',1)+`<p>${HBX.bm[2](g)}</p>`+fl+`<div class=row><button class=g onclick="gdClose()">Später</button><button class=guse onclick="hbChoose('time','bm',${x.base});if(!hbPick)gdClose();else gdSync()">${full?'Tauschen':'Übernehmen'}</button></div>`+vf;
-    const opt=(kk)=>`<button class=gopt onclick="hbChoose('${id}','${kk}',${x.base});if(!hbPick)gdClose();else gdSync()"><span class="gci tri">${GTRI}${ic(HBX[kk][0])}</span><span><b>${HBX[kk][1]}</b><small>${HBX[kk][2](g)}</small></span></button>`;
-    return gdHead('gift','Neuer Bonus',x.lbl,1)+`<p>Wähle einen Bonus.</p>`+opt('live')+opt('ping')+fl+vf+`<button class=g onclick="gdClose()">Später</button>`}
+    const opt=(kk)=>`<button class=gopt onclick="hbChoose('${id}','${kk}',${x.base});if(!hbPick)gdClose();else gdSync()"><span class="gci tri">${GTRI}${ic(HBX[kk][0])}</span><span><b>${HBX[kk][1]}</b><small>${entOn()&&HBS[kk]?HBS[kk](g):HBX[kk][2](g)}</small></span></button>`;
+    return gdHead('gift','Neuer Bonus',x.lbl,1)+(entOn()?'':`<p>Wähle einen Bonus.</p>`)+opt('live')+opt('ping')+fl+vf+`<button class=g onclick="gdClose()">Später</button>`}
   const i=hbMine(g)[id];if(!i||i.u||i.d)return null;const X=HBX[i.k]||['gift',HBK[i.k],()=>''],rd=t>=i.av;
   return gdHead(X[0],X[1],rd?'bereit':cdT(i.av,'bereit in '),1)+`<p>${X[2](g)}</p>`+(rd?`<div class=row><button class=g onclick="gdClose()">Später</button><button class=guse onclick="hbUse('${id}');if(!hbLive)gdClose();else gdSync()">Jetzt einsetzen</button></div>`:`<button class=g onclick="gdClose()">Schließen</button>`)}
 // onboard (Impeccable 20.12., Manuel): Erklärungen nur auf Abruf – kleines „?“ im Blattkopf, Text erst nach Antippen, für alle anderen unsichtbar
@@ -207,7 +209,7 @@ function dkSheets(g){
   if(cand&&cand.length)shOpen({id:'fang',t:'Wen hast du gefangen?',ic:'catch',h:`<div class=cgr>`+cand.map(([k,p])=>{const pc=((g.catches||{})[k]||{}).status==='pending';
       return `<button class="cgt${pc?' off':''}" onclick="rq('${k}')"${pc?' aria-disabled=true':''}><span class=av style="background:${colOf(k)};color:${inkOf(k)}">${letOf(k)}</span><b>${esc(p.name)}</b>${pc?'<small>läuft</small>':''}</button>`}).join('')+`</div>`,
     close:()=>{if(cand.length){cand=[];panel(1)}}});else if($('fang'))shClose('fang');
-  if(fsCand&&fsCand.length)shOpen({id:'fsc',t:'Wen hast du im Visier?',ic:'block',h:`<p class=sub>${esc(P()[uid]?'Der Hider muss in '+fsRv(g)+' m sein. Bleibt er '+fmt(fsTv(g))+' stehen, ist er gefangen.':'')}</p><div class=cgr>`+fsCand.filter(k=>P()[k]).map(k=>`<button class=cgt onclick="fsGo('${k}')"><span class=av style="background:${colOf(k)};color:${inkOf(k)}">${letOf(k)}</span><b>${esc(P()[k].name)}</b></button>`).join('')+`</div>`,
+  if(fsCand&&fsCand.length)shOpen({id:'fsc',t:'Wen hast du im Visier?',ic:'block',h:`<p class=sub>${esc(P()[uid]?(entOn()?'Ein Hider muss '+Math.round(fsTv(g)/1000)+' Sekunden stehen bleiben, wenn er höchstens '+fsRv(g)+' m entfernt ist.':'Der Hider muss in '+fsRv(g)+' m sein. Bleibt er '+fmt(fsTv(g))+' stehen, ist er gefangen.'):'')}</p><div class=cgr>`+fsCand.filter(k=>P()[k]).map(k=>`<button class=cgt onclick="fsGo('${k}')"><span class=av style="background:${colOf(k)};color:${inkOf(k)}">${letOf(k)}</span><b>${esc(P()[k].name)}</b></button>`).join('')+`</div>`,
     close:()=>{if(fsCand){fsCand=null;panel(1)}}});else if($('fsc'))shClose('fsc')}
 // Zuschauer/Ausgeschiedene: Spieler-Blatt mit Status je Spieler (wie bisher die Zuschauer-Zeilen), unten „Verlassen“
 let spOn=false;

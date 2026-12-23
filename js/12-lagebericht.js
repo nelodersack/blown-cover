@@ -37,7 +37,7 @@ function blLoc(e){const T=G.tasks||{},m=P()[uid]||{},hi=m.role==='hider'||m.role
 function blRender(){if(!blOpen||!G)return;const b=blLoad()||{a:[]},m=P()[uid]||{},run=G.status==='running';
   let h=`<div class=tabs role=tablist>${[['v','Verlauf'],['l','Lage'],['g','Legende']].map(([k,l])=>`<button role=tab class="${blTab===k?'on':''}" onclick="blTab='${k}';blRender()">${l}</button>`).join('')}</div>`;
   if(blTab==='v'){const F=[['all','Alle',''],['catch','Fang','catch'],['ping','Ping','ping'],['extra','Boni','extra'],['box','Aufgaben','box']];
-    h+=`<div class=blf>${F.map(([k,l,i])=>`<button class="${blF===k?'on':''}" onclick="blF='${k}';blRender()">${i?ic(i):''}${l}</button>`).join('')}</div><div class=bll>`;
+    if(entOn())blF='all';h+=(entOn()?'':`<div class=blf>${F.map(([k,l,i])=>`<button class="${blF===k?'on':''}" onclick="blF='${k}';blRender()">${i?ic(i):''}${l}</button>`).join('')}</div>`)+`<div class=bll>`;
     const a=b.a.filter(e=>blF==='all'||blCat(e).i===blF);
     h+=a.length?a.map(e=>{const c=blCat(e),ac=blAct(e),i=b.a.indexOf(e);
       return`<div class="blr${ac?' tap':''}" style="--c:${c.c}"${ac?` role=button onclick="blGo(${i})"`:''}><span class=t>${blTm(e.t)}</span>${ic(c.i)}<span class=x>${esc(zx(e.x))}${e.n>1?` <small>×${e.n}</small>`:''}</span>${ac?`<span class=go>${ac}</span>`:''}</div>`}).join('')

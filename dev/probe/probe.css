@@ -12,3 +12,4 @@
 .pbr{display:block;width:100%;text-align:left;padding:13px 14px;margin:6px 0;border-radius:10px;border:0;background:#2a2e33;color:var(--fg,#e4e2dd);font:500 15px var(--f-b,system-ui)}
 .pbr:active{transform:scale(.98)}.pbn{text-align:center;background:transparent;border:1px solid var(--line,#2a2e33)}
 .pbf{color:var(--mut,#9ca1a8);font-size:13px;line-height:1.4;margin:10px 2px 2px}
+.pbr.pbon{outline:2px solid #e5484d}
