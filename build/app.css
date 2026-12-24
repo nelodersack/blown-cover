@@ -1093,3 +1093,58 @@ body.rv #cb,body.rv #lgk,body.rv #hud,body.rv #rail>.rvb.no{display:none!importa
 .rwpl{position:fixed;z-index:60;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #e5484d;pointer-events:none;animation:rwPl .85s ease-out forwards}
 @keyframes rwPl{0%{transform:scale(.6);opacity:1}100%{transform:scale(3.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.rwuc,.rwcc{opacity:1;transform:none}.rwcc .rwcr{transform:none}.rwcc .rwcr circle{stroke-dasharray:100 100}}
+/* ===== css/10-startintro.css ===== */
+/* §CSS-STARTINTRO Start-Intro „Scheinwerfer“ (24.12., js/27-startintro.js): Overlay #si über allem, Bühne .sist in Mockup-Koordinaten (390×844, skaliert) */
+#si{position:fixed;inset:0;z-index:1400;overflow:hidden;background:#090a0c;transition:background .45s ease}
+#si.clr{background:transparent}#si.fade{opacity:0;transition:opacity .45s ease}
+#si .sist{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0}
+#si .silg{position:absolute;left:35px;top:242px;width:320px}#si .silg svg,#si .sihd svg{width:100%;display:block;overflow:visible}
+#si .p,#si .h{transform-box:fill-box}#si .sihd .h.bg{display:none}
+#si .sihd{position:fixed;opacity:0;pointer-events:none}
+@property --six{syntax:'<length>';inherits:false;initial-value:195px}
+@property --siy{syntax:'<length>';inherits:false;initial-value:420px}
+@property --sir{syntax:'<length>';inherits:false;initial-value:1300px}
+#si .sisp{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle var(--sir) at var(--six) var(--siy),rgba(255,236,200,.07) 0 50%,transparent 70%,#090a0c 100%);box-shadow:0 0 0 300vmax #090a0c}
+#si.clr .sisp{display:none}
+#si .sifl{position:absolute;inset:0;pointer-events:none;background:#e5484d;opacity:0;mix-blend-mode:screen}#si.go .sifl{--fo:.38}
+#si.go .sisp{animation:siHunt 5.1s both,siOpen .5s 5.25s forwards ease-in}
+@keyframes siHunt{
+ 0.0%{--six:330px;--siy:175px;--sir:0px;animation-timing-function:ease-out}
+ 4.7%{--six:328px;--siy:176px;--sir:62px;animation-timing-function:ease-in-out}
+ 10.0%{--six:292px;--siy:152px;--sir:60px;animation-timing-function:ease-in-out}
+ 14.7%{--six:258px;--siy:184px;--sir:63px;animation-timing-function:ease-in-out}
+ 19.5%{--six:302px;--siy:204px;--sir:61px;animation-timing-function:ease-in-out}
+ 25.0%{--six:336px;--siy:178px;--sir:62px;animation-timing-function:cubic-bezier(.55,0,.25,1)}
+ 39.5%{--six:-2px;--siy:358px;--sir:60px;animation-timing-function:ease-in-out}
+ 43.2%{--six:16px;--siy:344px;--sir:62px;animation-timing-function:ease-in-out}
+ 46.8%{--six:32px;--siy:318px;--sir:61px;animation-timing-function:ease-in-out}
+ 50.5%{--six:6px;--siy:298px;--sir:63px;animation-timing-function:ease-in-out}
+ 54.2%{--six:-12px;--siy:330px;--sir:61px;animation-timing-function:ease-in-out}
+ 57.9%{--six:14px;--siy:348px;--sir:62px;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+ 64.5%{--six:67px;--siy:389px;--sir:48px;animation-timing-function:ease-out}
+ 65.8%{--six:63px;--siy:384px;--sir:40px;animation-timing-function:ease-out}
+ 68.4%{--six:65px;--siy:384px;--sir:46px;animation-timing-function:cubic-bezier(.4,0,.6,1)}
+ 92.1%{--six:264px;--siy:383px;--sir:46px;animation-timing-function:cubic-bezier(.3,0,.4,1)}
+ 100.0%{--six:305px;--siy:316px;--sir:70px;}}
+@keyframes siOpen{from{--six:305px;--siy:316px;--sir:70px}to{--six:305px;--siy:316px;--sir:1300px}}
+#si.go .sifl{animation:siFl .55s 5.1s both}@keyframes siFl{0%{opacity:0}18%{opacity:.38}100%{opacity:0}}
+#si.go .ag{animation:siJolt .34s 5.1s both}@keyframes siJolt{0%,100%{transform:none}30%{transform:translate(-8px,-12px) rotate(-4deg)}60%{transform:translate(4px,0)}}
+#si.go .bar,#si.go .c0,#si.go .c1,#si.go .c2,#si.go .c3,#si.go .c4{transform-box:view-box;transform-origin:242px 216px;animation:siSlam .34s 5.45s both cubic-bezier(.3,0,.5,1.4)}
+@keyframes siSlam{from{opacity:0;transform:scale(2.3) rotate(-7deg)}to{opacity:1;transform:none}}
+#si.go .silg svg{animation:siShake .28s 5.76s both}@keyframes siShake{0%,100%{transform:none}25%{transform:translate(3px,2px)}50%{transform:translate(-3px,-2px)}75%{transform:translate(2px,1px)}}
+#si.go.b .ag{animation:siJolt .34s 5.1s both,siAgOut .45s 5.9s forwards cubic-bezier(.4,0,.8,.6)}
+@keyframes siAgOut{90%{opacity:1}to{transform:translateX(560px);opacity:0}}
+#si.go.b .s0,#si.go.b .s1,#si.go.b .s2,#si.go.b .s3,#si.go.b .s4,#si.go.b .s5,#si.go.b .s6{animation:siFade .35s 5.9s forwards}@keyframes siFade{to{opacity:0}}
+/* Willkommen: Logo bleibt, Text und Knöpfe steigen auf */
+#wel.si .wlg{animation:none;visibility:hidden}#wel.si p,#wel.si .wbt{animation:none;opacity:0}
+#wel.si.sig .wlg{visibility:visible}#wel.si.sig p{animation:welIn .6s ease both}#wel.si.sig .wbt{animation:welIn .6s .12s ease both}
+.wlg .lgs{aspect-ratio:648/323}
+/* Startbildschirm baut sich auf (body.sib, ab Ende des Morphs) */
+body.sib #map{animation:siMap .7s .1s both cubic-bezier(.2,.7,.3,1)}@keyframes siMap{from{opacity:0;transform:scale(1.07)}to{opacity:1;transform:none}}
+body.sib #top .bar.logo{animation:siTop .45s both cubic-bezier(.5,0,.2,1)}@keyframes siTop{from{clip-path:inset(0 calc(100% - 205px) 0 0 round 14px)}to{clip-path:inset(0 0 0 0 round 14px)}}
+body.sib #top .chip{animation:siChip .34s .35s both cubic-bezier(.2,.9,.3,1.5)}body.sib #top .chip~.chip,body.sib #top .chip+*+.chip{animation-delay:.43s}
+@keyframes siChip{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+body.sib #dock{animation:siDock .55s .2s both cubic-bezier(.2,.9,.3,1.08)}@keyframes siDock{from{transform:translateY(110%)}to{transform:none}}
+body.sib #dock .fld,body.sib #dock>.btn,body.sib #dock .code,body.sib #dock .btn.sec{animation:siRow .38s .47s both cubic-bezier(.2,.8,.3,1.15)}
+body.sib #dock>.btn{animation-delay:.55s}body.sib #dock .code{animation-delay:.63s}body.sib #dock .btn.sec{animation-delay:.69s}
+@keyframes siRow{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}

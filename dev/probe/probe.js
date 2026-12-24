@@ -36,31 +36,14 @@
   const at = l => { pos = {lat: l.lat, lng: l.lng}; lastFix = Date.now(); panel(1) };   // eigenen Standort setzen (wie ein GPS-Fix)
   function toast(t) { try { msg('info', t, 'f') } catch (e) {} }
 
-  // ===== Laufender Test: Durchsicht „klobig“ (24.12., Befunde 1–10 aus dev/design/sperrig.py) =====
-  const SCHALTER = 'kl';   // LS-Schlüssel: '1' = Neu, sonst Heute (klOn() in §STATE)
-  const ende = w => { const g = gm(); g.status = 'over'; g.winner = w; g.end = now(); notify() };
-  // Ansichten: [Name, Rolle (u2 Lena/Hider, u1 Anna/Hunter, u3 Max/Gast), Phase, was danach geöffnet wird]
+  // ===== Laufender Test: Start-Intro „Scheinwerfer“ (24.12., §STARTINTRO) =====
+  const SCHALTER = 'si';   // LS-Schlüssel: '1' = Neu (Intro), sonst Heute (ohne Intro)
+  const neu = w => { ['inS', 'n', 'c', 'welS', 'apS'].forEach(k => delete LS[k]); if (!w) LS.n = 'Probe'; window.__WEL = 1; window.__SI = 1;
+    if (siOn()) siStart(w); else if (w) welChk() };
+  // Ansichten: [Name, Rolle, Phase ('start' = keine Runde, Startbildschirm), was danach passiert]
   const ANS = [
-    ['1 Chat (leer)', 'u2', 'running', () => chToggle(true)],
-    ['1 Lagebericht', 'u2', 'running', () => { msg('ping', '📡 Ping!'); blToggle() }],
-    ['1 Lobby: Spieler', 'u1', 'lobby', () => lobOpen('pl', 1)],
-    ['2 Safehouse', 'u2', 'running', () => gdShow('t:sh')],
-    ['2 Dead Drop', 'u2', 'running', () => gdShow('t:d1')],
-    ['3 Meeting', 'u2', 'running', () => gdShow('t:m1')],
-    ['4 Lobby (Host)', 'u1', 'lobby', () => {}],
-    ['4 Lobby (Gast)', 'u3', 'lobby', () => {}],
-    ['5 Lobby: Dauer', 'u1', 'lobby', () => lobOpen('dur', 1)],
-    ['5 Lobby: Zeit & Pings', 'u1', 'lobby', () => lobOpen('ping', 1)],
-    ['6 Lobby: Boni', 'u1', 'lobby', () => lobOpen('bon', 1)],
-    ['7 Lobby: Mehr', 'u1', 'lobby', () => lobOpen('more', 1)],
-    ['7 Lobby: Aufgaben', 'u1', 'lobby', () => lobOpen('tasks', 1)],
-    ['8 Aufgabenliste', 'u2', 'running', () => gdShow('tl')],
-    ['9 Ergebnis (Hider)', 'u2', 'running', () => ende('hider')],
-    ['10 Hunter mit 2 Bonus-Wahlen', 'u1', 'running', () => { const g = gm(), T = now(); g.players.u4.state = 'caught'; g.players.u4.sT = T - 20000; g.catches.u4 = {hunter: 'u1', t: T - 20000, status: 'done'}; notify() }],
-    ['Lagebericht: Lage', 'u2', 'running', () => { blToggle(); blTab = 'l'; blRender() }],
-    ['Bonus einsetzen (Hider)', 'u2', 'running', () => { const g = gm(); g.tasks.d1.dep = {u: 'u2', t: now() - 60000}; g.tasks.d1.pick = {u: 'u2', t: now() - 30000}; notify(); setTimeout(() => gdShow('bi:d1a'), 300) }],
-    ['Boni mit Laufzeit (Hunter)', 'u1', 'running', () => { const g = gm(), T = now(); g.hb = {u1: {x1: {k: 'ping', t: T - 20000, av: T + 95000}, x2: {k: 'bm', t: T - 5000, av: T, u: T - 5000}}}; notify() }],
-    ['Hunter fängt (Handschellen)', 'u1', 'running', () => { const g = gm(), T = now(), q = g.players.u4; q.state = 'caught'; q.sT = T; g.catches.u4 = {hunter: 'u1', t: T, status: 'done', lat: q.lat, lng: q.lng}; notify() }],
+    ['Kaltstart: allererster Start (→ Willkommen)', '', 'start', () => neu(1)],
+    ['Kaltstart: alle anderen (→ Startbildschirm)', '', 'start', () => neu(0)],
   ];
   const cur = () => Math.min(ANS.length - 1, +SS.pa || 0);
 
@@ -70,7 +53,7 @@
     const w = document.createElement('div'); w.id = 'pbw'; w.onclick = e => { if (e.target === w) closeP() }; document.body.appendChild(w);
   }
   function openP() {
-    const w = document.getElementById('pbw'), nw = LS[SCHALTER] !== '0', a = cur();
+    const w = document.getElementById('pbw'), nw = LS[SCHALTER] === '1', a = cur();
     let h = `<div class=pbs><div class=pbh><b>Probe</b><span>${nw ? 'Neu' : 'Heute'} · ${ANS[a][0]}</span><button class=pbx onclick="document.getElementById('pbw').classList.remove('on')">✕</button></div>
       <div class=pbg><button data-f=0 class="${nw ? '' : 'on'}">Heute</button><button data-f=1 class="${nw ? 'on' : ''}">Neu</button></div>`;
     h += ANS.map((x, i) => `<button class="pbr${i === a ? ' pbon' : ''}" data-i="${i}">${x[0]}</button>`).join('');
@@ -83,5 +66,5 @@
 
   window.__PROBE = {ANS, cur};
   // SS.pr (Tests): Runde ohne Ansicht als u1/u2
-  addEventListener('load', () => setTimeout(() => { ui_(); const a = SS.pr ? ['Test', SS.pr, 'running', () => {}] : ANS[cur()]; setup(a[1], a[2]); setTimeout(() => { try { a[3]() } catch (e) { toast('Fehler: ' + e.message) } }, 1600) }, 700));
+  addEventListener('load', () => setTimeout(() => { ui_(); const a = SS.pr ? ['Test', SS.pr, 'running', () => {}] : ANS[cur()]; if (a[2] !== 'start') setup(a[1], a[2]); setTimeout(() => { try { a[3]() } catch (e) { toast('Fehler: ' + e.message) } }, 1600) }, 700));
 })();

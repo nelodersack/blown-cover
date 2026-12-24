@@ -8,7 +8,8 @@
   "css/06-intro.css",
   "css/07-animation.css",
   "css/08-geruest.css",
-  "css/09-belohnung.css"
+  "css/09-belohnung.css",
+  "css/10-startintro.css"
  ],
  "js": [
   "js/01-grundlagen.js",
@@ -35,6 +36,8 @@
   "js/22-intro.js",
   "js/23-update.js",
   "js/24-statistik.js",
+  "js/27a-startintro-logo.js",
+  "js/27-startintro.js",
   "js/25-start.js",
   "js/26-belohnung.js"
  ]
