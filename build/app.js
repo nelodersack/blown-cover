@@ -3782,7 +3782,7 @@ function siMorph(e){const b=document.querySelector('#top .bar.logo'),H=e.querySe
       {duration:650,delay:n[0]==='b'&&n!=='bar'?(i-1)*14:70,easing:'cubic-bezier(.6,0,.25,1)',fill:'forwards'})})}
 // Ende (fertig oder übersprungen): Overlay weg, Willkommen ohne Sonderzustand
 function siEnd(done){if(!SI)return;const {e,t}=SI;SI=null;t.forEach(clearTimeout);
-  const w=$('wel');if(w){w.classList.add('sig');setTimeout(()=>w.classList.remove('si','sig'),700)}
+  const w=$('wel');if(w)w.classList.add('sig');   // Klassen bleiben: entfernen würde welIn neu starten (Logo erschiene ein zweites Mal)
   if(done){e.remove()}else{e.classList.add('fade');setTimeout(()=>e.remove(),460)}
   setTimeout(()=>document.body.classList.remove('sib'),1300);if(!w)setTimeout(()=>{try{apChk()}catch(x){}},500)}
 // ===== js/25-start.js =====
