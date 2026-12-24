@@ -543,3 +543,6 @@ Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
 ## 24.12. ~12:45 – Durchsicht „klobig“ + Punkte vom Vormittag LIVE (Manuels Wort)
 - `klOn()` immer an (`LS.kl!=='0'`); `LS.kl='0'` bzw. „Heute“ auf `/probe/` = alter Stand. Live damit die 10 Befunde der Durchsicht, Lagebericht-Fußzeile (Briefing + Aufgeben), Moment „Bonus eingesetzt“, Laufzeit im Bonus-Quadrat, Handschellen beim Fang, Satellitenbild-Text.
 - Tests angepasst: `briefing` (Briefing-Knopf in der Fußzeile), `lobby_einstellungen` („Warte, bis Anna …“), `radar` (Meeting: Antippen = gewählt). `dev/check.sh`: `probe_seite` darf 20 min laufen. Ganzer Testlauf sonst grün.
+
+## 24.12. abends – Start-Intro: vier Ideen (nur Prototyp)
+- `dev/design/startintro/ideen.html`: vier CSS-Animationen mit dem echten gestapelten Logo (`logo_teile.svg` = `logo/gestapelt-dunkel.svg` mit Klassen je Teil: `bar`, `b0–b4` BLOWN, `c0–c4` COVER, `s0–s6` Fußspuren, `ag` Agent): 1 Spur, 2 Scheinwerfer, 3 Ping, 4 Stempel. Nichts in der App, Manuels Wahl offen.
