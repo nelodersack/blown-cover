@@ -24,9 +24,10 @@ button.sec{background:var(--l);color:var(--fg)}button:focus-visible{outline:2px 
 .flash{position:absolute;inset:0;pointer-events:none;background:var(--red);opacity:0;mix-blend-mode:screen}
 .go .spot{animation:hunt 3.8s both,open .5s 3.95s forwards ease-in}
 @keyframes hunt{
- 0%{--x:115px;--y:288px;--r:0px;animation-timing-function:ease-out}6.6%{--x:117px;--y:287px;--r:62px;animation-timing-function:linear}
- 26.3%{--x:138px;--y:283px;--r:62px;animation-timing-function:cubic-bezier(.45,0,.55,1)}42.1%{--x:212px;--y:560px;--r:62px;animation-timing-function:linear}
- 52.6%{--x:200px;--y:548px;--r:62px;animation-timing-function:cubic-bezier(.45,0,.55,1)}63.2%{--x:66px;--y:386px;--r:48px;animation-timing-function:ease-out}
+ 0%{--x:305px;--y:135px;--r:0px;animation-timing-function:ease-out}6.6%{--x:303px;--y:137px;--r:62px;animation-timing-function:linear}
+ 21%{--x:292px;--y:150px;--r:62px;animation-timing-function:cubic-bezier(.4,0,.7,1)}33%{--x:200px;--y:292px;--r:62px;animation-timing-function:linear}
+ 38%{--x:150px;--y:298px;--r:62px;animation-timing-function:cubic-bezier(.3,0,.55,1)}46%{--x:70px;--y:175px;--r:62px;animation-timing-function:linear}
+ 55.3%{--x:64px;--y:186px;--r:62px;animation-timing-function:cubic-bezier(.45,0,.55,1)}63.2%{--x:66px;--y:386px;--r:48px;animation-timing-function:ease-out}
  64.5%{--x:63px;--y:384px;--r:40px;animation-timing-function:ease-out}68.4%{--x:65px;--y:384px;--r:46px;animation-timing-function:linear}
  92.1%{--x:262px;--y:382px;--r:46px;animation-timing-function:cubic-bezier(.3,0,.4,1)}100%{--x:305px;--y:316px;--r:70px}}
 @keyframes open{from{--x:305px;--y:316px;--r:70px}to{--x:305px;--y:316px;--r:1300px}}
@@ -68,9 +69,9 @@ button.sec{background:var(--l);color:var(--fg)}button:focus-visible{outline:2px 
   <p>Der Agent verschwindet nach rechts aus dem Bild, der Schriftzug wandert in die Kopfleiste, die Karte blendet auf.</p></div>
 </div>
 <div class="tl"><h3>Ablauf</h3><ol>
-<li><b>0–1 s</b> Dunkel. Das Licht geht über „BLO“ an und verweilt kurz: BLOWN ist zu erahnen.</li>
-<li><b>1–2 s</b> Es gleitet ruhig in eine leere Ecke unten und bleibt dort einen Moment.</li>
-<li><b>2–2,6 s</b> Es entdeckt den ersten Fußabdruck und zieht sich kurz zusammen, als würde es hinschauen.</li>
+<li><b>0–0,8 s</b> Dunkel. Das Licht geht oben rechts an einer leeren Stelle an und verweilt kurz.</li>
+<li><b>0,8–2,1 s</b> Es gleitet in einem Bogen nach links oben und streift dabei im Vorbeigehen BLOWN, dann verweilt es kurz an einer leeren Stelle.</li>
+<li><b>2,1–2,6 s</b> Es entdeckt den ersten Fußabdruck und zieht sich kurz zusammen, als würde es hinschauen.</li>
 <li><b>2,6–3,5 s</b> Es folgt der Spur Abdruck für Abdruck.</li>
 <li><b>3,5–3,8 s</b> Hoch auf den Agenten: roter Blitz, der Agent zuckt zusammen (in der App mit Vibration).</li>
 <li><b>4,0 s</b> Licht auf, <b>4,15 s</b> COVER samt Balken knallt drauf.</li>
