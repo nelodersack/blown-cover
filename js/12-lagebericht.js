@@ -43,9 +43,11 @@ function blRender(){if(!blOpen||!G)return;const b=blLoad()||{a:[]},m=P()[uid]||{
       return`<div class="blr${ac?' tap':''}" style="--c:${c.c}"${ac?` role=button onclick="blGo(${i})"`:''}><span class=t>${blTm(e.t)}</span>${ic(c.i)}<span class=x>${esc(zx(e.x))}${e.n>1?` <small>×${e.n}</small>`:''}</span>${ac?`<span class=go>${ac}</span>`:''}</div>`}).join('')
       :`<p class=sub>${b.a.length?'Keine Einträge in dieser Auswahl.':'Noch keine Meldungen in dieser Runde.'}</p>`;
     h+='</div>'}
-  else if(blTab==='l')h+=`<div class=bls id=blS></div>`+blLage()+(run&&m.role&&!isSpec(m)?`<button class=bfrow onclick="bfShow(1)">${ic('flag')}Briefing erneut lesen</button>`:'');
+  else if(blTab==='l')h+=`<div class=bls id=blS></div>`+blLage()+(run&&m.role&&!isSpec(m)&&!klOn()?`<button class=bfrow onclick="bfShow(1)">${ic('flag')}Briefing erneut lesen</button>`:'');
   else h+=lgHTML();
-  const f=run&&m.role&&!isSpec(m)?(m.role==='hider'&&m.state==='alive'?`<button class="btn txt bad" onclick="giveUp()">${ic('flag')}Aufgeben</button>`:'')+(G.host===uid?`<button class="btn txt bad" onclick="endNow()">${ic('x')}Runde beenden</button>`:''):'';   // Feinschliff 18: klar als Aktion
+  const bfk=run&&m.role&&!isSpec(m)&&klOn()?`<button class="btn sec" onclick="bfShow(1)">${ic('dos')}Briefing</button>`:'';   // Manuel 24.12.: eine Reihe unten, eigenes Symbol
+  const f0=run&&m.role&&!isSpec(m)?(m.role==='hider'&&m.state==='alive'?`<button class="btn txt bad" onclick="giveUp()">${ic('flag')}Aufgeben</button>`:'')+(G.host===uid?`<button class="btn txt bad" onclick="endNow()">${ic('x')}Runde beenden</button>`:''):'';
+  const f=bfk?`<div class="two blft">${bfk}${f0.replace(/btn txt bad/g,'btn sec bad')}</div>`:f0;   // Feinschliff 18: klar als Aktion
   shOpen({id:'blg',t:'Lagebericht',ic:'list',h,f,cls:'full',close:()=>{if(blOpen)blClose()}});if(blTab==='l')blStats()}
 function blStats(){const el=$('blS');if(!el||!G)return;const g=G,t=now(),R0=rs(g);let v;
   if(g.status==='over')v=[['Restzeit','vorbei'],['Zone',Math.round(Rad(g,g.end||t))+' m'],['Verkleinerung','–'],['Ping','–']];

@@ -16,7 +16,7 @@ const // Lange Bonusnamen passen nicht in die 76 px breiten Knöpfe: weiche Tren
 gShy=n=>String(n).replace('Gegenüberwachung','Gegen\u00adüberwachung').replace('Satellitenbild','Satelliten\u00adbild'),
 gBtn=o=>`<button class=gb onclick="gdShow('${o.dk}')" aria-label="${esc(o.n)}"><span class="gci${o.tri?' tri':''}${o.off?' off':''}">${o.tri?GTRI:''}${o.run?'<i class=gring></i>':''}${ic(o.i)}${o.nw?'<span class=gnew>neu</span>':''}</span><span>${gShy(o.n)}</span><small>${o.s}</small></button>`;
 // --- Hider: Boni
-const ITX=(g,i)=>i.type==='radar'?['sat','Satellitenbild',`Zeigt ${sbV(g.s)} s lang alle Hunter auf der Karte. Die Hunter merken nichts.`]
+const ITX=(g,i)=>i.type==='radar'?['sat','Satellitenbild',klOn()?`Zeigt, wo alle Hunter in diesem Moment stehen. Die Positionen bleiben ${sbV(g.s)} s auf der Karte. Die Hunter merken nichts.`:`Zeigt ${sbV(g.s)} s lang alle Hunter auf der Karte. Die Hunter merken nichts.`]
   :i.type==='bm'?['radar','Hunter-Radar',`Zählt ${fmt(bmTv(g.s)*1000)} lang, wie viele Hunter im Umkreis von ${bmRv(g.s)} m um dich sind. Jede Änderung meldet die App. Die Hunter merken nichts.`]
   :['shield','Immunität',`${fmt(i.sec*1000)} lang tauchst du bei keinem Ping auf und kannst nicht live geortet werden. Fangen kann man dich trotzdem.`];
 const ISRC=id=>id==='sh'?'aus dem Safehouse':/^d\d[ab]$/.test(id)?'aus dem Dead Drop':/^m\d+m$/.test(id)?'aus dem Meeting':'';
@@ -106,7 +106,7 @@ function gdMeet(g,t,id){const k=(g.tasks||{})[id];if(!k)return null;const ot=k.a
     const kopt=(c,i,n,tx)=>`<button class="gopt${my.c===c?' on':''}${op.c===c?' taken':''}" ${my.ok?'disabled':''} onclick="mtSel['${id}']='${c}';mtChoice('${id}','${c}')"><span class=gci>${ic(i)}</span><span><b>${n}</b><small>${tx}</small></span>${my.c===c?`<span class=gsel>${ic('check')}</span>`:''}</button>`;
     let b=gdHead('meet','Meeting mit '+on);
     GDH.ex=`<button class=hdb onclick="chOpenDm('${ot}');gdClose()" aria-label="Nachricht an ${on}">${ic('chat')}</button>`;
-    if(bon)b+=kopt('bm','radar','Hunter-Radar',`${fmt(bmTv(g.s)*1000)} lang Hunter in ${bmRv(g.s)} m zählen`)+kopt('rad','sat','Satellitenbild',`${sbV(g.s)} s lang alle Hunter sehen`)
+    if(bon)b+=kopt('bm','radar','Hunter-Radar',`${fmt(bmTv(g.s)*1000)} lang Hunter in ${bmRv(g.s)} m zählen`)+kopt('rad','sat','Satellitenbild',`Standorte aller Hunter als Momentaufnahme (${sbV(g.s)} s sichtbar)`)
       +`<small class=mut>${on}: ${op.c?CH[op.c]+(op.c===my.c?' – wählt anders!':''):'wählt noch'}${op.ok?' · hat bestätigt':''}</small>`;
     if(my.ok)return b+`<p><b>Du hast bestätigt.</b> Warte auf ${on}.</p><button class=lnk onclick="mtUndo('${id}')">Bestätigung zurücknehmen</button>`;
     return b+(can?`<button onclick="mtConfirm('${id}')">Treffen bestätigen</button>`:d!==null&&d<=40?`<p class=gfar>${ic('meet')}<span>${bon&&!my.c?'Erst einen Bonus wählen':'Ihr müsst verschieden wählen'}</span></p>`
@@ -199,7 +199,7 @@ function dockRun(g,m,t,host,run){
     return `<div class=st onclick="spOpen()" role=button><span class=me>${ic('users')}</span><div class=tx><b>${SPT[m.state]||'Zuschauer'}</b><span>${fr} von ${hs.length} Hidern frei, du siehst alle</span></div><button class=tb>Spieler ${ic('chev')}</button></div>`}
   const [ti,sub,c]=dkState(g,m,t,run),me=dkMe(m.role==='hunter',uid);let bn=[],a='';
   if(m.role==='hider'){
-    gItems(g,m,t).forEach(o=>bn.push(dkBn(o)));
+    gItems(g,m,t).forEach(o=>bn.push(dkBn(klOn()&&o.run&&bmMine(g,t)?Object.assign({},o,{cd:bmMine(g,t).end}):o)));
     const tk=gTasks(g,t).filter(r=>!r.done&&r.d!==1e7),H=hkSt(g,t);
     if(H&&H.seen&&(H.open||H.run))tk.push({id:'hk',i:'hack',n:H.run?'Terminal wird gehackt':'Terminal',d:pos?Math.max(0,Math.round(D(pos,H.k.loc))-hkZv(g)):null,r:(H.run&&H.run.p&&H.run.p[uid]&&!(H.run.x&&H.run.x[uid]))?{l:'Hack läuft',j:"gdShow('t:hk')"}:pos&&D(pos,H.k.loc)<=hkZv(g)?{l:H.run?'Mithelfen':'Hacken',j:'hkJoin()'}:null});
     const pn=tkPn();tk.sort((x,y)=>(pn?(x.id===pn?0:1)-(y.id===pn?0:1):0)||(x.r&&x.r.j?0:1)-(y.r&&y.r.j?0:1)||(x.d??1e7)-(y.d??1e7));
@@ -214,7 +214,7 @@ function dockRun(g,m,t,host,run){
         if(gs.length)bn.push(dkBn({dk:'hk:'+gs[0].id,i:'gift',n:gs.length>1?gs.length+' neue Boni':'Neuer Bonus',nw:1},'hu').replace('<i>neu</i>',gs.length>1?`<i class=cnt>${gs.length}</i>`:'<i>neu</i>'))}
       else tk.forEach(x=>bn.push(dkBn({dk:'hk:'+x.id,i:x.id==='time'?'radar':'gift',n:x.id==='time'?'Hider-Radar':'Neuer Bonus',nw:1},'hu')));
       it.forEach(([id,i])=>{const X=HBX[i.k]||['gift',HBK[i.k]];bn.push(dkBn({dk:'hi:'+id,i:X[0],n:X[1],off:t<i.av,cd:t<i.av?i.av:0},'hu'))});
-      const r=bmMine(g,t);if(r)bn.push(dkBn({dk:'hr',i:'radar',n:'Hider-Radar',run:1},'hu'))}
+      const r=bmMine(g,t);if(r)bn.push(dkBn({dk:'hr',i:'radar',n:'Hider-Radar',run:1,cd:klOn()?r.end:0},'hu'))}
     if(run&&infOn(g))infItems(g,t).forEach(x=>bn.push(dkBn(x,'hu')));
     if(run&&hkHunterCard(g,t,m))bn.push(`<button class="bn tk" onclick="gdShow('hh')" aria-label="Terminal">${ic('hack')}</button>`);
     const pend=run&&Object.values(g.catches||{}).some(c=>c.hunter===uid&&c.status==='pending');

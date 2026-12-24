@@ -19,7 +19,9 @@ const HAP={tap:[[['tick',0]],[12]],
   alarm:[[['90,255,60,0,90,255,60,0,90,255,350,0,90,255,60,0,90,255,60,0,90,255',0]],[90,60,90,60,90,350,90,60,90,60,90]],  // Fang-Alarm: zweimal Dreifachstoß
   fix:[[['60,255,40,0,50,180,40,0,70,255,40,0,40,160',0]],[60,40,50,40,70,40,40]],                                          // Festgesetzt: stotternd, jede Sekunde
   win:[[['heavy',0],['heavy',140],['260,150',300]],[45,95,45,140,260]],        // zwei Schläge, dann langes Ausklingen
-  lose:[[['420,90',0]],[420]]};                                                // ein langes, dumpfes Brummen
+  lose:[[['420,90',0]],[420]],
+  use:[[['tick',0],['tick',70],['160,255',150]],[12,55,12,80,160]],             // Bonus eingesetzt: kurz anlaufen, dann ein satter Stoß
+  cuff:[[['click',0],['heavy',260]],[25,235,55]]};                             // Handschellen: klick – KLACK                                                // ein langes, dumpfes Brummen
 function hap(k){const h=HAP[k];if(!h)return false;let nb=null;try{nb=NB&&NB.haptic?NB:null}catch(e){}
   vibLock=Date.now()+h[1].reduce((a,b)=>a+b,0)+300;
   if(nb){h[0].forEach(([x,d])=>setTimeout(()=>{try{nb.haptic(x)}catch(e){}},d));return true}
@@ -87,7 +89,7 @@ const rwCaught=new Set();let rwW0=false;
 function rwWatch(){if(typeof G==='undefined'||!G||G.status!=='running'){rwW0=false;return}
   const cs=Object.entries(G.catches||{}).filter(([h,c])=>c&&c.status==='done'&&c.hunter===uid).map(([h,c])=>h+'_'+c.t);
   if(!rwW0||!fxOn()){cs.forEach(k=>rwCaught.add(k));rwW0=true;return}
-  cs.forEach(k=>{if(rwCaught.has(k))return;rwCaught.add(k);const q=P()[k.split('_')[0]]||{};rwStamp(zmb(G)?'Infiziert':'Gefangen',q.name||'','rwred','ok')})}
+  cs.forEach(k=>{if(rwCaught.has(k))return;rwCaught.add(k);const h=k.split('_')[0],q=P()[h]||{};if(klOn()&&!zmb(G))return rwCuff(h,q.name||'');rwStamp(zmb(G)?'Infiziert':'Gefangen',q.name||'','rwred','ok')})}
 setInterval(()=>{try{rwWatch()}catch(e){}},500);
 
 // Rundenende: Stempel zwischen Titel und eigener Zeile (nur beim ersten Erscheinen), je Modus eigener Text
@@ -99,3 +101,36 @@ function rwEnd(b,r){if(!fxOn()||!b||!r||!r.w)return;const m=P()[uid]||{};if(!(m.
   const h=b.querySelector('h2')||b.firstElementChild;(h&&h.parentElement||b).insertBefore(s,h&&h.nextSibling);
   if(!rwMot()){hap(win?'win':'lose');return}
   setTimeout(()=>{s.classList.add('in');setTimeout(()=>hap(win?'win':'lose'),160)},450)}
+
+// Bonus eingesetzt (Manuel 24.12., nur klOn): das Symbol wächst aus dem Blatt, eine Druckwelle in Bonus-Blau, „Eingesetzt“; Vibration „use“.
+// Einstieg: die Einsetz-Funktionen werden umhüllt; der Moment läuft erst, wenn der Einsatz wirklich gespeichert ist (Prüfung bis 3 s).
+function rwUse(name,icon){(window.__RW=window.__RW||[]).push('Eingesetzt');
+  rwAdd(done=>{const e=rwEl('rwus',`<div class=rwuc><span class=rwui>${icon}</span><small>Eingesetzt</small><b>${esc(name)}</b></div><i class=rwuw></i><i class=rwuw></i>`);
+    if(!rwMot()){hap('use');setTimeout(()=>{e.remove();done()},900);return}
+    requestAnimationFrame(()=>e.classList.add('in'));setTimeout(()=>hap('use'),120);
+    setTimeout(()=>e.classList.add('out'),1150);setTimeout(()=>{e.remove();done()},1450)})}
+(function(){const sheet=()=>{const h=document.querySelector('#gd.on .hd2');if(!h)return null;const s=h.querySelector('svg'),t=h.querySelector('h2,b,.t')||h;return[(t.textContent||'').trim(),s?s.outerHTML:'']};
+  const W={useImm:a=>()=>!!((P()[uid]||{}).used||{})[a[0]],useRadar:a=>()=>!!((P()[uid]||{}).used||{})[a[0]],useBm:a=>()=>!!((P()[uid]||{}).used||{})[a[0]],
+    hbUse:a=>{const i=hbMine(G)[a[0]];return i&&i.k!=='live'?()=>!!(hbMine(G)[a[0]]||{}).u:null},
+    hbLiveGo:()=>{const id=hbLive;return id?()=>!!(hbMine(G)[id]||{}).u:null},hkCmUse:()=>{const g=G;return()=>hkHolder(g)!==uid||!!(G.tasks&&G.tasks.hk&&G.tasks.hk.cm)}};
+  Object.keys(W).forEach(n=>{const f=window[n];if(typeof f!=='function')return;
+    window[n]=function(...a){let ok=null,nm=null;try{if(klOn()&&fxOn()){ok=W[n](a);nm=sheet()}}catch(e){}
+      const r=f.apply(this,a);
+      if(ok&&nm){let k=0;const iv=setInterval(()=>{let y=false;try{y=ok()}catch(e){}if(y){clearInterval(iv);rwUse(nm[0],nm[1])}else if(++k>15)clearInterval(iv)},200)}
+      return r}})})();
+
+// Hunter fängt (Manuel 24.12., nur klOn, nicht Zombie): Handschellen schnappen zu (klick – KLACK) und fliegen an den Fangort auf der Karte,
+// wo der Handschellen-Marker kurz aufpulst. Ohne Fangort: sie verblassen in der Mitte.
+function rwCuff(h,name){(window.__RW=window.__RW||[]).push('Handschellen');
+  rwAdd(done=>{const ring=(cx,cl)=>`<g class="rwcr ${cl}"><circle cx="${cx}" cy="15" r="4.5" pathLength="100"/></g>`;   // gleiche Form wie SV.catch / Fang-Marker
+    const e=rwEl('rwcu',`<div class=rwcc><svg viewBox="0 0 24 24" aria-hidden=true><path d="M6 10.5V8h3.5M18 10.5V8h-3.5"/><circle class=rwck cx="12" cy="8" r="1.6"/>${ring(6,'l')}${ring(18,'r')}</svg><b>${esc(name||'Gefangen')}</b><small>Gefangen</small></div>`);
+    if(!rwMot()){hap('cuff');setTimeout(()=>{e.remove();done()},1000);return}
+    requestAnimationFrame(()=>e.classList.add('in'));setTimeout(()=>hap('cuff'),330);
+    setTimeout(()=>{const c=e.firstElementChild,cs=(G.catches||{})[h]||{};let tx=null;
+      try{if(cs.lat&&map){const p=map.latLngToContainerPoint([cs.lat,cs.lng]),r=$('map').getBoundingClientRect();tx=[r.left+p.x,r.top+p.y]}}catch(x){}
+      if(!tx||tx[1]<0||tx[1]>innerHeight){e.classList.add('out');setTimeout(()=>{e.remove();done()},320);return}
+      const a=c.getBoundingClientRect();c.style.transition='transform .5s cubic-bezier(.55,0,.75,.35),opacity .5s ease-in';
+      c.style.transform=`translate(${tx[0]-(a.left+a.width/2)}px,${tx[1]-(a.top+a.height/2)}px) scale(.16)`;c.style.opacity='.3';e.classList.add('fly');
+      setTimeout(()=>{e.remove();const m=document.querySelector('.mkw[data-k="ct'+h+'"], .leaflet-marker-icon.ct'+h);
+        rwPulse(tx);done()},520)},1100)})}
+function rwPulse(p){const e=rwEl('rwpl','');e.style.left=p[0]+'px';e.style.top=p[1]+'px';setTimeout(()=>e.remove(),900)}

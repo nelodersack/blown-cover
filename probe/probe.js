@@ -57,6 +57,10 @@
     ['8 Aufgabenliste', 'u2', 'running', () => gdShow('tl')],
     ['9 Ergebnis (Hider)', 'u2', 'running', () => ende('hider')],
     ['10 Hunter mit 2 Bonus-Wahlen', 'u1', 'running', () => { const g = gm(), T = now(); g.players.u4.state = 'caught'; g.players.u4.sT = T - 20000; g.catches.u4 = {hunter: 'u1', t: T - 20000, status: 'done'}; notify() }],
+    ['Lagebericht: Lage', 'u2', 'running', () => { blToggle(); blTab = 'l'; blRender() }],
+    ['Bonus einsetzen (Hider)', 'u2', 'running', () => { const g = gm(); g.tasks.d1.dep = {u: 'u2', t: now() - 60000}; g.tasks.d1.pick = {u: 'u2', t: now() - 30000}; notify(); setTimeout(() => gdShow('bi:d1a'), 300) }],
+    ['Boni mit Laufzeit (Hunter)', 'u1', 'running', () => { const g = gm(), T = now(); g.hb = {u1: {x1: {k: 'ping', t: T - 20000, av: T + 95000}, x2: {k: 'bm', t: T - 5000, av: T, u: T - 5000}}}; notify() }],
+    ['Hunter fängt (Handschellen)', 'u1', 'running', () => { const g = gm(), T = now(), q = g.players.u4; q.state = 'caught'; q.sT = T; g.catches.u4 = {hunter: 'u1', t: T, status: 'done', lat: q.lat, lng: q.lng}; notify() }],
   ];
   const cur = () => Math.min(ANS.length - 1, +SS.pa || 0);
 

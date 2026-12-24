@@ -530,3 +530,11 @@ Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
 9. Ergebnis: Replay groß, darunter Neue Runde/Zur Lobby · Alle Spieler · ⋯ (`resMore`: Als Datei, Analyse, Verlassen).
 10. Hunter-Dock: mehrere offene Bonus-Wahlen als ein Geschenk mit Zahl.
 - Probe: Testhaken `sessionStorage.pr` (Runde ohne Ansicht), `finger_menue`/`aufgaben_wahl` nutzen ihn; `probe_seite` prüft die 16 neuen Ansichten.
+
+## 24.12. ~12:30 – Manuels Punkte zur Probe (nur „Neu“, `klOn()`)
+1. Lagebericht: „Briefing“ (eigenes Symbol `dos`, Dossier) und „Aufgeben“ in einer Reihe in der Fußzeile, auf allen Reitern; nicht mehr im Reiter „Lage“.
+2. Bonus einsetzen: Moment `rwUse` in §BELOHNUNG (Symbol wächst, zwei Druckwellen in Bonus-Blau, „Eingesetzt“), Vibration `use`. Einstieg über Hüllen um `useImm`, `useRadar`, `useBm`, `hbUse`, `hbLiveGo`, `hkCmUse`; läuft erst, wenn der Einsatz in der DB steht (Prüfung bis 3 s).
+3. Dock: Laufzeit/Cooldown unter dem Symbol im Quadrat statt als Abzeichen; laufende Radare (Hider und Hunter) zeigen ihre Restzeit.
+4. Hunter fängt: statt rotem Stempel schnappen Handschellen zu (gleiche Form wie der Fang-Marker, klick – KLACK, Vibration `cuff`) und fliegen an den Fangort, dort pulst ein Ring (`rwCuff`, `rwPulse`). Zombie behält „Infiziert“.
+5. Satellitenbild-Text: „Zeigt, wo alle Hunter in diesem Moment stehen. Die Positionen bleiben 60 s auf der Karte.“ bzw. im Meeting „Standorte aller Hunter als Momentaufnahme (60 s sichtbar)“.
+- /probe/: Ansichten 16–19 (Lagebericht: Lage, Bonus einsetzen, Boni mit Laufzeit, Hunter fängt).

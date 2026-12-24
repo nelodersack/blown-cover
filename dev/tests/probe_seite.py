@@ -10,9 +10,10 @@ errors=['probe/ war nicht aktuell (python3 dev/probe/bauen.py): '+', '.join(diff
 NEU={0:"$('chat').offsetHeight<innerHeight*.75",3:"!!document.querySelector('#gd .gfar')&&!document.querySelector('#gd button[disabled]')&&!!document.querySelector('#gd .rrl')",
      5:"!!document.querySelector('#gd .hdb')&&!/einloggen/i.test($('gd').textContent)",6:"$('dock').offsetHeight<innerHeight*.33",7:"!!document.querySelector('#dock .lwait')",
      8:"document.querySelectorAll('#lob .pre button').length===5",9:"!!document.querySelector('#lob .mz3')",11:"!!document.querySelector('#lob.kurz')",
-     14:"!!document.querySelector('#resb .kl3')",15:"/2/.test((document.querySelector('#dock .bn i.cnt')||{}).textContent||'')"}
-HEUTE={0:"$('chat').offsetHeight>innerHeight*.8",3:"!!document.querySelector('#gd button[disabled]')",7:"!document.querySelector('#dock .lwait')",8:"document.querySelectorAll('#lob .pre button').length===4"}
-n=16
+     14:"!!document.querySelector('#resb .kl3')",15:"/2/.test((document.querySelector('#dock .bn i.cnt')||{}).textContent||'')",
+     16:"!!document.querySelector('#blg .ft .blft')&&!document.querySelector('#blg .bfrow')",19:"(window.__RW||[]).includes('Handschellen')"}
+HEUTE={16:"!!document.querySelector('#blg .bfrow')",0:"$('chat').offsetHeight>innerHeight*.8",3:"!!document.querySelector('#gd button[disabled]')",7:"!document.querySelector('#dock .lwait')",8:"document.querySelectorAll('#lob .pre button').length===4"}
+n=20
 for f,chk in (('0',HEUTE),('1',NEU)):
     for i in range(n):
         with app(390,844,page='probe/index.html',init="sessionStorage.pa='%d';sessionStorage.kl='%s'"%(i,f)) as (pg,ev,errs):

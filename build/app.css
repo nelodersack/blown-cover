@@ -998,6 +998,10 @@ body.rv #cb,body.rv #lgk,body.rv #hud,body.rv #rail>.rvb.no{display:none!importa
 .kl #gd .grow{min-height:56px}
 .kl #resb .two.kl3>.sm{flex:none;width:52px;padding:0;font-size:20px}   /* 9 */
 #dock .bn>i.cnt{min-width:17px!important;width:auto!important;height:17px!important;padding:0 4px!important;font:700 11px/17px var(--f-b)!important;color:#fff;display:grid;place-items:center;border-radius:9px}   /* 10 */
+.kl #dock .bn:has(>i.cd){grid-template-rows:auto auto;align-content:center;row-gap:2px}.kl #dock .bn:has(>i.cd) .ic{width:18px;height:18px}   /* Laufzeit im Quadrat (Manuel 24.12.) */
+.kl #dock .bn>i.cd{position:static;border:0;padding:0;height:auto;min-width:0;background:none;color:inherit;font:600 10.5px/1 var(--f-b);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kl #dock .bn.on>i.cd{color:var(--bon,#4fb3f0)}
+.blatt .ft .blft{display:flex;gap:8px}.blatt .ft .blft .btn{flex:1;min-width:0}.blatt .ft .blft .btn.bad{color:var(--danger)}
 /* ===== css/09-belohnung.css ===== */
 /* §CSS-BELOHNUNG Belohnende Momente (js/26-belohnung.js, nur mit LS.fxn): Stempel, Bonus-Karte, Ergebnis-Stempel.
    Stempel wie „Streng geheim“ im Briefing: Versalien mit Sperrung, Rand, leicht schräg; knallt aus der Größe auf (Überschwingen). */
@@ -1060,3 +1064,32 @@ body.rv #cb,body.rv #lgk,body.rv #hud,body.rv #rail>.rvb.no{display:none!importa
 .rwst.rwblue{border-color:#4fb3f0;color:#4fb3f0}.rwst.rwblue small{color:#bfe6fb}
 .rwst.rwblue.in{animation:rwSlam .32s cubic-bezier(.2,.9,.3,1.25) forwards,rwInkB .7s .15s ease-out}
 @keyframes rwInkB{0%{box-shadow:0 0 0 0 rgba(79,179,240,.5)}100%{box-shadow:0 0 0 26px rgba(79,179,240,0)}}
+/* Bonus eingesetzt (klOn) */
+.rwus{position:fixed;inset:0;z-index:61;pointer-events:none;display:grid;place-items:center;background:rgba(10,12,14,0);transition:background .25s}
+.rwus.in{background:rgba(10,12,14,.3)}.rwus.out{background:rgba(10,12,14,0)}
+.rwuc{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:scale(.4)}
+.rwus.in .rwuc{animation:rwUIn .45s cubic-bezier(.2,.9,.3,1.35) forwards}.rwus.out .rwuc{animation:rwUOut .3s ease-in forwards}
+.rwui{width:84px;height:84px;border-radius:22px;display:grid;place-items:center;background:#4fb3f0;color:#04121c;box-shadow:0 0 0 0 #4fb3f088}
+.rwus.in .rwui{animation:rwUGlow .7s .1s ease-out}.rwui svg{width:44px;height:44px}
+.rwuc small{font:600 12px/1 var(--f-b);letter-spacing:.08em;text-transform:uppercase;color:#4fb3f0;margin-top:6px}.rwuc b{font:700 22px/1.1 var(--f-d);color:#fff;text-shadow:0 2px 10px #000a}
+.rwuw{grid-area:1/1;width:84px;height:84px;border-radius:50%;border:3px solid #4fb3f0;opacity:0}
+.rwus.in .rwuw{animation:rwUWave .75s .12s cubic-bezier(.2,.7,.3,1) forwards}.rwus.in .rwuw+.rwuw{animation-delay:.3s}
+@keyframes rwUIn{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
+@keyframes rwUOut{to{opacity:0;transform:scale(1.15)}}
+@keyframes rwUWave{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(4.2)}}
+@keyframes rwUGlow{0%{box-shadow:0 0 0 0 #4fb3f0aa}100%{box-shadow:0 0 0 26px #4fb3f000}}
+/* Handschellen (Hunter fängt, klOn) */
+.rwcu{position:fixed;inset:0;z-index:61;pointer-events:none;display:grid;place-items:center;background:rgba(10,12,14,0);transition:background .25s}
+.rwcu.in{background:rgba(10,12,14,.35)}.rwcu.fly,.rwcu.out{background:rgba(10,12,14,0)}
+.rwcc{display:flex;flex-direction:column;align-items:center;gap:2px;opacity:0;transform:scale(.6)}
+.rwcu.in .rwcc{animation:rwUIn .35s cubic-bezier(.2,.9,.3,1.3) forwards}.rwcu.out .rwcc{animation:rwUOut .3s ease-in forwards}
+.rwcc svg{width:150px;height:150px;overflow:visible;fill:none;stroke:#e5484d;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 4px 14px #000a)}
+.rwcc b{font:700 22px/1.1 var(--f-d);color:#fff;text-shadow:0 2px 10px #000a;margin-top:-14px}.rwcc small{font:600 12px/1 var(--f-b);letter-spacing:.08em;text-transform:uppercase;color:#ff8a8d}
+.rwcc .rwcr{transform-box:view-box}.rwcc .rwcr.l{transform-origin:6px 10.5px;transform:rotate(38deg)}.rwcc .rwcr.r{transform-origin:18px 10.5px;transform:rotate(-38deg)}
+.rwcc .rwcr circle{stroke-dasharray:74 100;stroke-dashoffset:-38}
+.rwcu.in .rwcr.l{animation:rwCl .18s .16s cubic-bezier(.5,0,.6,1.7) forwards}.rwcu.in .rwcr.r{animation:rwCr .18s .42s cubic-bezier(.5,0,.6,1.7) forwards}
+.rwcu.in .rwcr.l circle{animation:rwCz .14s .22s ease-in forwards}.rwcu.in .rwcr.r circle{animation:rwCz .14s .48s ease-in forwards}
+@keyframes rwCl{to{transform:none}}@keyframes rwCr{to{transform:none}}@keyframes rwCz{to{stroke-dasharray:100 100;stroke-dashoffset:0}}
+.rwpl{position:fixed;z-index:60;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #e5484d;pointer-events:none;animation:rwPl .85s ease-out forwards}
+@keyframes rwPl{0%{transform:scale(.6);opacity:1}100%{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.rwuc,.rwcc{opacity:1;transform:none}.rwcc .rwcr{transform:none}.rwcc .rwcr circle{stroke-dasharray:100 100}}
