@@ -538,3 +538,4 @@ Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
 4. Hunter fängt: statt rotem Stempel schnappen Handschellen zu (gleiche Form wie der Fang-Marker, klick – KLACK, Vibration `cuff`) und fliegen an den Fangort, dort pulst ein Ring (`rwCuff`, `rwPulse`). Zombie behält „Infiziert“.
 5. Satellitenbild-Text: „Zeigt, wo alle Hunter in diesem Moment stehen. Die Positionen bleiben 60 s auf der Karte.“ bzw. im Meeting „Standorte aller Hunter als Momentaufnahme (60 s sichtbar)“.
 - /probe/: Ansichten 16–19 (Lagebericht: Lage, Bonus einsetzen, Boni mit Laufzeit, Hunter fängt).
+- Nachtrag: Radar-Restzeit nicht mehr zusätzlich in der Statuszeile („Radar · 0 Gegner“), nur im Quadrat. Moment „Eingesetzt“: Symbol weiß statt schwarz, „Eingesetzt“ und Name auf dunklen Schildern, Hintergrund etwas dunkler (Lesbarkeit über hellen Karten).

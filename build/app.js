@@ -2031,7 +2031,7 @@ function bmTick(g,t){const a=g.status==='running'?bmMine(g,t):null;
     msg('bonus',n?`${nm}: ${n} ${gg} in der Nähe`:first?`${nm} aktiv: niemand in der Nähe`:`${nm}: niemand mehr in der Nähe`);
     if(n>Math.max(0,was))vib([150,80,150])}
   bmOv(pos,bmRv(g.s),n>0);
-  TS.st.push({k:'bm',l:`Radar · ${n} Gegner`,e:a.end,c:'var(--ok)',two:1});return''}
+  TS.st.push({k:'bm',l:`Radar · ${n} Gegner`,e:klOn()?0:a.end,c:'var(--ok)',two:1});return''}
 // Sonar-Kreis als SVG-Overlay (skaliert mit der Karte); Drehung und Puls nur per CSS, kein Neuzeichnen pro Bild
 const BMSVG=(()=>{let w='';const R=49,P=a=>(R*Math.sin(a*Math.PI/180)).toFixed(2)+' '+(-R*Math.cos(a*Math.PI/180)).toFixed(2);
   for(let i=0;i<6;i++)w+=`<path d="M0 0L${P(-6*i)}A${R} ${R} 0 0 0 ${P(-6*(i+1))}Z" fill-opacity="${(.25*(1-i/6)).toFixed(3)}"/>`;
