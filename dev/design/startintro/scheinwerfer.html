@@ -22,7 +22,7 @@ button.sec{background:var(--l);color:var(--fg)}button:focus-visible{outline:2px 
 @property --r{syntax:'<length>';inherits:false;initial-value:1200px}
 .spot{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle var(--r) at var(--x) var(--y),rgba(255,236,200,.07) 0 50%,transparent 70%,#090a0c 100%)}
 .flash{position:absolute;inset:0;pointer-events:none;background:var(--red);opacity:0;mix-blend-mode:screen}
-.go .spot{animation:hunt 3.8s both,open .5s 3.95s forwards ease-in}
+.go .spot{animation:hunt 5.1s both,open .5s 5.25s forwards ease-in}
 @keyframes hunt{
  0.0%{--x:330px;--y:180px;--r:0px;animation-timing-function:ease-out}
  5.3%{--x:328px;--y:181px;--r:62px;animation-timing-function:ease-in-out}
@@ -45,32 +45,32 @@ button.sec{background:var(--l);color:var(--fg)}button:focus-visible{outline:2px 
  92.1%{--x:264px;--y:384px;--r:46px;animation-timing-function:cubic-bezier(.3,0,.4,1)}
  100.0%{--x:305px;--y:316px;--r:70px;}}
 @keyframes open{from{--x:305px;--y:316px;--r:70px}to{--x:305px;--y:316px;--r:1300px}}
-.go .flash{animation:flash .55s 3.8s both}
+.go .flash{animation:flash .55s 5.1s both}
 @keyframes flash{0%{opacity:0}18%{opacity:.55}100%{opacity:0}}
-.go .ag{animation:jolt .34s 3.8s both}
+.go .ag{animation:jolt .34s 5.1s both}
 @keyframes jolt{0%,100%{transform:none}30%{transform:translate(-8px,-12px) rotate(-4deg)}60%{transform:translate(4px,0)}}
-.go .bar,.go .c0,.go .c1,.go .c2,.go .c3,.go .c4{transform-box:view-box;transform-origin:242px 216px;animation:slam .34s 4.15s both cubic-bezier(.3,0,.5,1.4)}
+.go .bar,.go .c0,.go .c1,.go .c2,.go .c3,.go .c4{transform-box:view-box;transform-origin:242px 216px;animation:slam .34s 5.45s both cubic-bezier(.3,0,.5,1.4)}
 @keyframes slam{from{opacity:0;transform:scale(2.3) rotate(-7deg)}to{opacity:1;transform:none}}
-.go .lg svg{animation:shake .28s 4.46s both}
+.go .lg svg{animation:shake .28s 5.76s both}
 @keyframes shake{0%,100%{transform:none}25%{transform:translate(3px,2px)}50%{transform:translate(-3px,-2px)}75%{transform:translate(2px,1px)}}
 /* Schluss A: Willkommen – Logo bleibt, Rest blendet ein */
-.go.a .end{animation:fin .5s 4.9s forwards ease-out}
-.go.a .wtx{animation:rise .5s 4.9s both cubic-bezier(.2,.8,.3,1)}
+.go.a .end{animation:fin .5s 6.2s forwards ease-out}
+.go.a .wtx{animation:rise .5s 6.2s both cubic-bezier(.2,.8,.3,1)}
 .wtx{position:absolute;left:0;right:0;top:405px;height:200px;opacity:0;pointer-events:none}
 @keyframes fin{to{opacity:1}}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 /* Schluss B: Startbildschirm – Logo fliegt in die Kopfleiste */
-.go.b .lg{transform-origin:119px 80px;animation:toTop .6s 5.05s forwards cubic-bezier(.55,0,.25,1)}
+.go.b .lg{transform-origin:119px 80px;animation:toTop .6s 6.35s forwards cubic-bezier(.55,0,.25,1)}
 @keyframes toTop{60%{opacity:1}to{transform:translate(-43px,-287px) scale(.5);opacity:0}}
-.go.b .ag{animation:jolt .34s 3.8s both,agOut .45s 4.6s forwards cubic-bezier(.4,0,.8,.6)}
+.go.b .ag{animation:jolt .34s 5.1s both,agOut .45s 5.9s forwards cubic-bezier(.4,0,.8,.6)}
 @keyframes agOut{90%{opacity:1}to{transform:translateX(560px);opacity:0}}
-.go.b .end{animation:fin .45s 5.3s forwards ease-out}
+.go.b .end{animation:fin .45s 6.6s forwards ease-out}
 .lab{position:absolute;left:12px;bottom:12px;font:600 11px/1 system-ui;color:#fff8;background:#0008;padding:4px 7px;border-radius:6px;z-index:5}
 .tl{max-width:760px;margin:26px auto 0;background:var(--p);border:1px solid var(--l);border-radius:12px;padding:14px 16px}
 .tl h3{margin:0 0 6px;font-size:16px}.tl ol{margin:0;padding-left:20px;color:#c9c7c2}.tl li{margin:2px 0}.tl b{color:var(--fg)}
 @media (prefers-reduced-motion:reduce){.go *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style></head><body><main>
 <h1>Start-Intro „Scheinwerfer“</h1>
-<p class="lead">Mockup in echter Handygröße (verkleinert), Logo an genau der Stelle des Willkommensbildschirms. Antippen spielt nochmal ab. Dauer bis zum fertigen Logo etwa 4,5 s, dann der Übergang.</p>
+<p class="lead">Mockup in echter Handygröße (verkleinert), Logo an genau der Stelle des Willkommensbildschirms. Antippen spielt nochmal ab. Dauer bis zum fertigen Logo etwa 5,8 s, dann der Übergang.</p>
 <div class="top"><button onclick="all_()">Beide abspielen</button><button class="sec" onclick="slow()">In halber Geschwindigkeit</button></div>
 <div class="grid">
  <div class="col"><h2>Erster Start → Willkommen</h2><div class="ph"><div class="st a" data-v>
@@ -83,14 +83,14 @@ button.sec{background:var(--l);color:var(--fg)}button:focus-visible{outline:2px 
   <p>Der Agent verschwindet nach rechts aus dem Bild, der Schriftzug wandert in die Kopfleiste, die Karte blendet auf.</p></div>
 </div>
 <div class="tl"><h3>Ablauf</h3><ol>
-<li><b>0–1 s</b> Dunkel. Oben rechts geht das Licht an und sucht dort: kleine Schwenks hin und her, wie von Hand geführt.</li>
-<li><b>1–1,6 s</b> Ein schneller Schwenk nach links, er streift oben über BLOWN und schießt am Ziel ein Stück über, bevor er stehen bleibt.</li>
-<li><b>1,6–2,2 s</b> Links sucht er wieder kurz hin und her …</li>
-<li><b>2,2–2,6 s</b> … senkt sich und bleibt am ersten Fußabdruck hängen: der Kegel zieht sich kurz zusammen.</li>
-<li><b>2,6–3,5 s</b> Er springt von Abdruck zu Abdruck.</li>
-<li><b>3,5–3,8 s</b> Hoch auf den Agenten: roter Blitz, der Agent zuckt zusammen (in der App mit Vibration).</li>
-<li><b>4,0 s</b> Licht auf, <b>4,15 s</b> COVER samt Balken knallt drauf.</li>
-<li><b>4,6 s</b> Übergang: Erster Start: Begrüßung blendet unter dem Logo ein. Sonst: Agent geht rechts ab, Schriftzug in die Kopfleiste, Karte auf (fertig nach ~5,7 s). Antippen überspringt jederzeit.</li>
+<li><b>0–1,3 s</b> Dunkel. Oben rechts geht das Licht an und sucht dort: kleine Schwenks hin und her, wie von Hand geführt.</li>
+<li><b>1,3–2,2 s</b> Ein Schwenk nach links unten, er streift dabei BLOWN und schießt am Ziel ein Stück über, bevor er stehen bleibt.</li>
+<li><b>2,2–3 s</b> Links sucht er wieder kurz hin und her …</li>
+<li><b>3–3,5 s</b> … senkt sich und bleibt am ersten Fußabdruck hängen: der Kegel zieht sich kurz zusammen.</li>
+<li><b>3,5–4,7 s</b> Er springt von Abdruck zu Abdruck.</li>
+<li><b>4,7–5,1 s</b> Hoch auf den Agenten: roter Blitz, der Agent zuckt zusammen (in der App mit Vibration).</li>
+<li><b>5,25 s</b> Licht auf, <b>5,45 s</b> COVER samt Balken knallt drauf.</li>
+<li><b>5,9 s</b> Übergang: Erster Start: Begrüßung blendet unter dem Logo ein. Sonst: Agent geht rechts ab, Schriftzug in die Kopfleiste, Karte auf (fertig nach ~7 s). Antippen überspringt jederzeit.</li>
 </ol></div>
 </main>
 <script>
