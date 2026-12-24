@@ -95,7 +95,7 @@ button.sec{background:var(--l);color:var(--fg)}button:focus-visible{outline:2px 
 </main>
 <script>
 const MT=6.35;   // Beginn des Morphs (s)
-function play(e){e.classList.remove('go');(e._an||[]).forEach(a=>a.cancel());e._an=[];clearTimeout(e._t);void e.offsetWidth;e.classList.add('go');
+function play(e){e.classList.remove('go');(e._an||[]).forEach(a=>a.cancel());e._an=[];clearTimeout(e._t);clearTimeout(e._t2);e.querySelectorAll('.p').forEach(p=>p.getAnimations().forEach(a=>a.cancel()));void e.offsetWidth;e.classList.add('go');
   if(e.classList.contains('b'))e._t=setTimeout(()=>morph(e),MT*1000/(e._rate||1))}
 // Schriftzug wird zur Kopfleiste: jedes Teil (B L O W N, Balken, C O V E R) gleitet und schrumpft an seinen Platz im Kopfleisten-Logo
 function morph(e){const S=e.querySelector('.lg svg'),k=S.getBoundingClientRect().width/648,an=[];
@@ -105,7 +105,7 @@ function morph(e){const S=e.querySelector('.lg svg'),k=S.getBoundingClientRect()
     const d=n[0]==='b'&&n!=='bar'?(i-1)*14:70;   // BLOWN als Welle, Balken + COVER als ein Block
     an.push(a.animate([{transform:'none'},{transform:`translate(${(rh.left-ra.left)/k}px,${(rh.top-ra.top)/k}px) scale(${sc[0]},${sc[1]})`}],{duration:650,delay:d,easing:'cubic-bezier(.6,0,.25,1)',fill:'forwards'}))});
   an.forEach(a=>a.playbackRate=e._rate||1);e._an=an;
-  setTimeout(()=>e.querySelector('.end').animate([{opacity:0},{opacity:1}],{duration:380,fill:'forwards'}),760/(e._rate||1))}
+  e._t2=setTimeout(()=>{const x=e.querySelector('.end').animate([{opacity:0},{opacity:1}],{duration:380/(e._rate||1),fill:'forwards'});e._an.push(x)},760/(e._rate||1))}
 function all_(){document.querySelectorAll('[data-v]').forEach(e=>{e._rate=1;play(e)})}
 function slow(){document.querySelectorAll('[data-v]').forEach(e=>{e._rate=.5;play(e);setTimeout(()=>e.getAnimations({subtree:true}).forEach(a=>a.playbackRate=.5),20);setTimeout(()=>e._rate=1,20000)})}
 document.querySelectorAll('[data-v]').forEach(e=>{e.addEventListener('click',()=>play(e));e.setAttribute('role','button');e.setAttribute('aria-label','Nochmal abspielen')});
