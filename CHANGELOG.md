@@ -546,3 +546,4 @@ Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
 
 ## 24.12. abends – Start-Intro: vier Ideen (nur Prototyp)
 - `dev/design/startintro/ideen.html`: vier CSS-Animationen mit dem echten gestapelten Logo (`logo_teile.svg` = `logo/gestapelt-dunkel.svg` mit Klassen je Teil: `bar`, `b0–b4` BLOWN, `c0–c4` COVER, `s0–s6` Fußspuren, `ag` Agent): 1 Spur, 2 Scheinwerfer, 3 Ping, 4 Stempel. Nichts in der App, Manuels Wahl offen.
+- `dev/design/startintro/scheinwerfer.html` (Manuels Wahl: Variante 2, umgebaut): Scheinwerfer irrt herum (BLOWN erahnbar, Agent nie), stockt am ersten Fußabdruck, folgt der Spur zum Agenten, Blitz, Licht auf, COVER knallt drauf (~4 s); Schluss A Willkommen (Logo bleibt an der Stelle von `#wel`), Schluss B Startbildschirm (Agent geht rechts ab, Schriftzug wandert in die Kopfleiste). Nur Mockup.
