@@ -15,7 +15,7 @@ with app() as (pg,ev,errs):
         t=ev("__ui().innerText.replace(/\\n/g,' | ')");print(k,':',t[:300]);assert len(t)>40
         pg.screenshot(path=__import__('harness').OUT+'/lobby_einstellungen_%s.png'%k)
     # Mitspieler: nur lesen
-    ev("uid='u2';subGo(null);panel(1)");pg.wait_for_timeout(300);assert 'Warte auf Anna' in ev("__ui().innerText")
+    ev("uid='u2';subGo(null);panel(1)");pg.wait_for_timeout(300);assert 'Warte, bis Anna' in ev("__ui().innerText")
     ev("lobOpen('rules',1)");pg.wait_for_timeout(300);assert 'Ping alle' in ev("__ui().innerText")
     ev("lobOpen('zone',1)");pg.wait_for_timeout(200);assert not ev("!!$('lob')")
     print('errors:',errs[:5]);assert not [e for e in errs if 'PE:' in e]

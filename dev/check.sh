@@ -19,7 +19,8 @@ P
 fail=0
 for t in dev/tests/*${1}*.py; do
   echo "== $(basename "$t" .py)"
-  out=$(timeout 180 python3 "$t" 2>&1); rc=$?; echo "$out" | tail -n 12
+  to=180; case "$t" in *probe_seite*) to=1200;; esac   # Probe: 20 Ansichten × Heute/Neu
+  out=$(timeout $to python3 "$t" 2>&1); rc=$?; echo "$out" | tail -n 12
   # Fehler, wenn der Test abbricht (Assertion, Timeout) oder die Schlusszeile "errors: []" fehlt
   { [ $rc -eq 0 ] && echo "$out" | grep -q "^errors: \[\]"; } || { echo "!! FEHLER in $t (Exit $rc)"; fail=1; }
 done

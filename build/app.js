@@ -183,7 +183,8 @@ function evW(key,x,u){if(!code||evSeen.has(key))return;evSeen.add(key);db.ref(`g
 const entOn=()=>LS.ent!=='0';   // Entrümpeln live seit 24.12. (Manuels Wort); LS.ent='0' = alter Stand (/probe/ „Heute“)
 if(entOn())document.documentElement.classList.add('ent');
 // Durchsicht „klobig“ (24.12., 10 Befunde aus dev/design/sperrig.py): nur auf /probe/ „Neu“ (LS.kl='1'), live unverändert
-const klOn=()=>LS.kl==='1';if(klOn())document.documentElement.classList.add('kl');
+const klOn=()=>LS.kl!=='0';   // live seit 24.12. (Manuels Wort); LS.kl='0' = alter Stand (/probe/ „Heute“)
+if(klOn())document.documentElement.classList.add('kl');
 let vibLock=0;function vib(p){if(p!==0&&Date.now()<vibLock)return true;try{return !!(navigator.vibrate&&navigator.vibrate(p))}catch(e){return false}}
 function note(a,m,s='h'){msg(a,m,s);if(s!=='p')vib(120)}
 const evArt=k=>/^hk_/.test(k)?['aufgabe','h']:/^ls_/.test(k)?['zombie','h']:/_c$/.test(k)?['zombie','p']:/_f$/.test(k)?['fang','p']:['info','p'];   // _f = Fang (Schlüssel für Fangmeldungen an alle)

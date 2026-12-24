@@ -71,8 +71,8 @@ with app() as (pg,ev,errs):
     btn=ev("[...$('gd').querySelectorAll('button')].map(b=>b.innerText.replace(/\\n/g,' ')).join('|')");print('Meeting',btn)
     assert 'Hunter-Radar' in btn and 'Satellitenbild' in btn and 'Immunität' not in btn
     ev("[...$('gd').querySelectorAll('button.gopt')][1].click()");pg.wait_for_timeout(200)
-    ev("[...$('gd').querySelectorAll('button')].find(b=>/Wahl einloggen/.test(b.innerText)).click()");pg.wait_for_timeout(600)
-    assert ev("__T.games.K7QF.tasks.m1.p.u2.c")=='rad' and 'Eingeloggt' in ev("$('gd').innerText")
+    pg.wait_for_timeout(600)   # seit 24.12.: Antippen = gewählt (kein „Wahl einloggen“ mehr)
+    assert ev("__T.games.K7QF.tasks.m1.p.u2.c")=='rad' and ev("$('gd').querySelector('.gopt.on')")
     shot(pg,'meeting_wahl.png')
     print('errors:',errs[:5]);assert not [e for e in errs if 'PE:' in e]
 # ---------- Hunter

@@ -23,7 +23,7 @@ for uid in ('u2','u3','u1','u5'):
             ev("document.querySelector('#bfd .bt button').click()");pg.wait_for_timeout(200)
             print('geschlossen:',ev("!$('bfd')"),'Merker:',ev("LS[bfKey()]"))
             ev("onData()");pg.wait_for_timeout(200);print('nach onData (wie Neuladen) wieder da?',ev("!!$('bfd')"))
-            ev("blTab='l';blOpenF()");pg.locator('.bfrow').first.click();pg.wait_for_timeout(200);print('Knopf öffnet:',ev("!!$('bfd')"))
+            ev("blTab='l';blOpenF()");pg.locator('#blg .blft button').first.click();pg.wait_for_timeout(200);print('Knopf öffnet:',ev("!!$('bfd')"))
         if uid=='u1':shot(pg,'briefing_hunter.png')
         if errs:print(uid,'ERR',errs[:5])
 print('Hider gleich:',res['u2']==res['u3'],'· Hunter gleich:',res['u1']==res['u5'],'· Hider≠Hunter:',res['u2']!=res['u1'])

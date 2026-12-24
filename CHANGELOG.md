@@ -539,3 +539,7 @@ Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
 5. Satellitenbild-Text: „Zeigt, wo alle Hunter in diesem Moment stehen. Die Positionen bleiben 60 s auf der Karte.“ bzw. im Meeting „Standorte aller Hunter als Momentaufnahme (60 s sichtbar)“.
 - /probe/: Ansichten 16–19 (Lagebericht: Lage, Bonus einsetzen, Boni mit Laufzeit, Hunter fängt).
 - Nachtrag: Radar-Restzeit nicht mehr zusätzlich in der Statuszeile („Radar · 0 Gegner“), nur im Quadrat. Moment „Eingesetzt“: Symbol weiß statt schwarz, „Eingesetzt“ und Name auf dunklen Schildern, Hintergrund etwas dunkler (Lesbarkeit über hellen Karten).
+
+## 24.12. ~12:45 – Durchsicht „klobig“ + Punkte vom Vormittag LIVE (Manuels Wort)
+- `klOn()` immer an (`LS.kl!=='0'`); `LS.kl='0'` bzw. „Heute“ auf `/probe/` = alter Stand. Live damit die 10 Befunde der Durchsicht, Lagebericht-Fußzeile (Briefing + Aufgeben), Moment „Bonus eingesetzt“, Laufzeit im Bonus-Quadrat, Handschellen beim Fang, Satellitenbild-Text.
+- Tests angepasst: `briefing` (Briefing-Knopf in der Fußzeile), `lobby_einstellungen` („Warte, bis Anna …“), `radar` (Meeting: Antippen = gewählt). `dev/check.sh`: `probe_seite` darf 20 min laufen. Ganzer Testlauf sonst grün.
