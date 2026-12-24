@@ -37,15 +37,15 @@ function lobRow(g){const all=Object.entries(P()).filter(([k,p])=>!p.lf).sort(byJ
   return `<div class="pr${all.length>8?' cmp':''}" onclick="lobOpen('pl')" role=button aria-label="Spieler">${h}<span class=more>${all.length}${ic('chev')}</span></div>`}
 function lobChips(g,host){const s=g.s,sv=md(g)!=='mission',nT=(sv?(s.shOn?1:0):1)+(s.ddN||0)+(s.mtN||0)+(s.hk?1:0)+(bty(g)&&s.inf!==false?1:0),D_=bnDefs(g),nb=['imm','sat','live','ping','bmh','bmx'].concat(bty(g)?['ab','st']:[]).filter(k=>D_[k].on).length,
     // Rundenkarte (Vorschlag 1, 19.12.): sechs Kacheln auf einen Blick, Punkt = von Hand geändert; Mitspieler lesen nur (öffnet „Diese Runde“)
-    c=(k,i,l,v,a)=>`<button class="chip${a?' adj':''}" data-k="${k}" onclick="lobOpen('${host?k:'rules'}')"><small>${ic(i)}${l}</small><b>${v}</b></button>`;
+    c=(k,i,l,v,a)=>`<button class="chip${a?' adj':''}" data-k="${k}" onclick="lobOpen('${host?k:'rules'}')"><small>${ic(i)}<span>${l}</span></small><b>${v}</b></button>`;
   const {H,X}=balRoster(),ba=host?balMan(g).length:0,A=k=>host&&adjOf(g,k);
   const t=`<div class=rk>${[c('mode',zmb(g)?'skull':'users','Modus',MDN[md(g)]),c('dur','clock','Dauer',s.dur+' Min'),c('zone','zone','Zone',`${s.r0} → ${s.rMin} m`,A(['r0','rMin','shrink','step'])),
-    c('ping','ping','Ping','alle '+mmss(s.ping),A(['ping','head'])),c('tasks','box','Aufgaben',nT?nT+' aktiv':'keine',A(['ddN','mtN','shOn','infN'])),c('bon','gift','Boni',nb?nb+' aktiv':'keine',A(['imm','hbN','hbC','hbL']))].join('')}</div>`;
+    c('ping','ping','Ping','alle '+mmss(s.ping),A(['ping','head'])),c('tasks','box','Aufgaben',klOn()?(nT?nT+' Aufgaben':'Keine Aufgaben'):nT?nT+' aktiv':'keine',A(['ddN','mtN','shOn','infN'])),c('bon','gift','Boni',klOn()?(nb?nb+' Boni':'Keine Boni'):nb?nb+' aktiv':'keine',A(['imm','hbN','hbC','hbL']))].join('')}</div>`;
   const f=host?`<div class=rkf><button class="bal${ba?' adj':''}" onclick="lobOpen('bal')">${ic('bal')}${!H||!X?'Balancing':ba?`Angepasst: ${ba} von Hand`:`Ausgeglichen für ${H} gegen ${X}`}</button><button onclick="lobOpen('more')">Mehr${ic('chev')}</button></div>`
     :`<div class=rkf><span></span><button onclick="lobOpen('rules')">Alle Regeln${ic('chev')}</button></div>`;
   return t+f}
 function lobDock(g,host,me_){const n=Object.values(P()).filter(p=>!p.lf&&!p.w).length,hn=(P()[g.host]||{}).name||'Host';
-  const a=host?`<button id=stb class=btn onclick="st()"${stBusy?' disabled':''}>${ic('play')}Spiel starten</button>`:`<button class="btn off" disabled>Warte auf ${esc(hn)}</button>`;
+  const a=host?`<button id=stb class=btn onclick="st()"${stBusy?' disabled':''}>${ic('play')}Spiel starten</button>`:klOn()?`<p class=lwait><i></i>Warte, bis ${esc(hn)} das Spiel startet</p>`:`<button class="btn off" disabled>Warte auf ${esc(hn)}</button>`;
   return `${lobRow(g)}<div class=rkw>${lobChips(g,host)}</div>${a}`}
 // Langes Drücken auf eine Form in der Spielerreihe (ui.lpT unterdrückt das folgende Antippen)
 {let lpT=0,lpX=0,lpY=0;const clr=()=>{clearTimeout(lpT);lpT=0};
@@ -60,11 +60,15 @@ function lobSheet(){const g=G;let k=ui.sub;if(k==='game')k=ui.sub='ping';if(k===
   const host=g.host===uid;if(!host&&k!=='pl'&&k!=='rules'){ui.sub=null;if($('lob'))shClose('lob');return}
   const e=$('lob');if(e&&e.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const [h,f]=lobBody(g,k,host);
-  shOpen({id:'lob',t:LST[k][0],ic:LST[k][1],h,f,cls:'lob'+(k==='pl'||k==='rules'||k==='bal'?' full':''),close:()=>{if(ui.sub){ui.sub=null;ui.ed=null;ui.zt=null;ui.zmap=false;ui.pal=false;if(G)draw()}}})}
+  const kh=klOn()&&['more','tasks','zone','bon','ping','inf','bal'].includes(k);   // Befund 7: Erklärzeilen einzeilig, „?“ zeigt alles
+  shOpen({id:'lob',t:LST[k][0],ic:LST[k][1],h,f,hx:kh?`<button class="hlpb${ui.lhlp?' on':''}" onclick="ui.lhlp=!ui.lhlp;panel(1)" aria-label="Erklärungen zeigen" aria-expanded="${!!ui.lhlp}">?</button>`:'',
+    cls:'lob'+(k==='pl'||k==='rules'||k==='bal'?' full':'')+(kh&&!ui.lhlp?' kurz':''),close:()=>{if(ui.sub){ui.sub=null;ui.ed=null;ui.zt=null;ui.zmap=false;ui.pal=false;if(G)draw()}}})}
 const infCard=g=>{const s=g.s;return card('',swt('inf',s.inf!==false,'Informanten','Tauchen im Spiel auf der Karte der Hunter auf. Wer zuerst dort ist, bekommt Abhören oder Störsender (unter Boni → Hunter).')+(s.inf!==false?KR([['Pro Runde','infN']])+`<p class="mzs s">Erscheinen zwischen 20 und 80 % der Spielzeit an zufälligen Orten in der Zone.</p>`+pop('infN','Anzahl'):''))+balLine(g,['infN'])};
 function lobBody(g,k,host){const s=g.s,mo=md(g);
   if(k==='mode')return[`<div class="tiles t4"><button class="tile ${mo==='survive'?'on':''}" onclick="setMode('survive')"><b>Untertauchen</b><span>Durchhalten</span></button><button class="tile ${mo==='mission'?'on':''}" onclick="setMode('mission')"><b>Mission</b><span>Aufgaben erfüllen</span></button><button class="tile zt ${mo==='zombie'?'on':''}" onclick="setMode('zombie')"><b>Zombie</b><span>Gefangene jagen mit</span></button><button class="tile ${mo==='bounty'?'on':''}" onclick="setMode('bounty')"><b>Kopfgeld</b><span>Hunter-Teams gegeneinander</span></button></div>`
     +(mo==='zombie'?`<h3>Zombie-Regeln</h3>`+pgZmb(g):''),''];
+  if(k==='dur'&&klOn()){const pr=[30,60,90,120].includes(s.dur),x=ui.durx||!pr;   // Befund 5: nur Vorwahlen, „Andere“ öffnet das Feld
+    return[`<div class=pre>${[30,60,90,120].map(d=>`<button class="${s.dur===d&&!ui.durx?'on':''}" onclick="ui.durx=0;setPre(${d})" aria-label="${PRN[d]}, ${d} Minuten"><b>${d}</b>Min</button>`).join('')}<button class="${x?'on':''}" onclick="ui.durx=!ui.durx||!${pr};panel(1)" aria-label="Andere Dauer"><b>…</b>Andere</button></div>`+(x?big('dur','Dauer'):''),'']}
   if(k==='dur')return[`<div class=pre>${[30,60,90,120].map(d=>`<button class="${s.dur===d?'on':''}" onclick="setPre(${d})" aria-label="${PRN[d]}, ${d} Minuten"><b>${d}</b>Min</button>`).join('')}</div>`+big('dur','Dauer'),''];
   if(k==='zone')return[pgZone(g),''];
   if(k==='ping')return[pgZeit(g),''];
@@ -194,8 +198,10 @@ function pgZeit(g){const s=g.s,T=s.dur||60,h=s.head||0,p=(s.ping||60)/60,X=m=>10
     <rect x="${X(0).toFixed(1)}" y="30" width="${(350-X(0)).toFixed(1)}" height="8" rx="4" fill="#272b30"/>${h?`<rect x="10" y="30" width="${(X(0)-10).toFixed(1)}" height="8" rx="4" fill="url(#mzh)"/><text x="10" y="18" class=t2>Headstart</text>`:''}
     ${pg.map(t=>`<circle cx="${X(t).toFixed(1)}" cy="34" r="${pg.length>30?2.5:4.5}" fill="#ff8a1f"/>`).join('')}${tk}</svg>`;
   return card('',svg+`<div class=mzleg><span><i style="background:#ff8a1f"></i>${pg.length} Pings</span><span><i style="background:#9ca1a8"></i>${h} Min Headstart</span></div>`,'tl')
-    +`<div class=mz2>${big('dur','Dauer')}${big('head','Headstart')}</div>`
-    +card('Pings',pop('ping','Abstand zwischen zwei Pings',1))+balLine(g,['ping','head'])}
+    +(klOn()?`<div class="mz2 mz3">${big('dur','Dauer')}${big('head','Headstart')}${bigP(s)}</div>`
+      :`<div class=mz2>${big('dur','Dauer')}${big('head','Headstart')}</div>`+card('Pings',pop('ping','Abstand zwischen zwei Pings',1)))+balLine(g,['ping','head'])}
+// Befund 5: Ping im gleichen kleinen Feld wie Dauer und Headstart (Wert als m:ss)
+const bigP=s=>`<div class=mzb><small>Ping alle</small><div class=r><b>${mmss(s.ping)}<span>Min</span></b><span class=pm><button class=n onclick="stp('ping',-1)" aria-label="Ping seltener">−</button><button class=n onclick="stp('ping',1)" aria-label="Ping öfter">+</button></span></div></div>`;
 
 const KR=rows=>`<div class=mzkv>${rows.filter(Boolean).map(([l,k,z])=>`<div><span>${l}</span>${chp(k,z)}</div>`).join('')}</div>`;   // layout (Impeccable 20.12.): Werte als Zeilen
 function pgTasks(g){const s=g.s,sv=md(g)!=='mission',bo=bonOn(g),T=s.dur||60,it=[],off=[];

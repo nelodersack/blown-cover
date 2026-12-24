@@ -3,7 +3,7 @@ Symbol im Blattkopf mittig, Hunter-Terminal ohne doppelte Überschrift, Kompass-
 import sys,os;sys.path.insert(0,os.path.join(os.path.dirname(__file__),'..'))
 from harness import app
 errors=[]
-with app(390,844,page='probe/index.html',init="sessionStorage.pa='0';sessionStorage.ent='1'") as (pg,ev,errs):
+with app(390,844,page='probe/index.html',init="sessionStorage.pr='u2'") as (pg,ev,errs):
     pg.wait_for_timeout(2500)
     if not ev("/Meeting/.test($('dock').querySelector('.btn').textContent)"):errors.append('Vorgabe: Meeting nicht oben')
     ev("tkPin('sh')");pg.wait_for_timeout(300)
@@ -23,7 +23,7 @@ with app(390,844,page='probe/index.html',init="sessionStorage.pa='0';sessionStor
     ev("gdClose();FM=1;FA=false;nbN=0;nbTap()")
     if ev("[FM,FA]")!=[1,True]:errors.append('Kompass-Tipp holt Mitlaufen nicht zurück')
     errors+=[e for e in errs if 'vibrate' not in e]
-with app(390,844,page='probe/index.html',init="sessionStorage.pa='5';sessionStorage.ent='1'") as (pg,ev,errs):
+with app(390,844,page='probe/index.html',init="sessionStorage.pr='u1'") as (pg,ev,errs):
     pg.wait_for_timeout(2500);ev("gdShow('hh')");pg.wait_for_timeout(600)
     if ev("/Terminal-Zone/.test($('gd').textContent)"):errors.append('Hunter-Terminal: Überschrift doppelt')
 print('errors:',errors);sys.exit(1 if errors else 0)

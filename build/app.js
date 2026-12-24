@@ -182,6 +182,8 @@ function evW(key,x,u){if(!code||evSeen.has(key))return;evSeen.add(key);db.ref(`g
 // Entrümpeln (23.12., im Test auf /probe/ mit „Neu“): entOn() schaltet die gestrafften Blätter/Karte ein; live aus, bis Manuel abnimmt
 const entOn=()=>LS.ent!=='0';   // Entrümpeln live seit 24.12. (Manuels Wort); LS.ent='0' = alter Stand (/probe/ „Heute“)
 if(entOn())document.documentElement.classList.add('ent');
+// Durchsicht „klobig“ (24.12., 10 Befunde aus dev/design/sperrig.py): nur auf /probe/ „Neu“ (LS.kl='1'), live unverändert
+const klOn=()=>LS.kl==='1';if(klOn())document.documentElement.classList.add('kl');
 let vibLock=0;function vib(p){if(p!==0&&Date.now()<vibLock)return true;try{return !!(navigator.vibrate&&navigator.vibrate(p))}catch(e){return false}}
 function note(a,m,s='h'){msg(a,m,s);if(s!=='p')vib(120)}
 const evArt=k=>/^hk_/.test(k)?['aufgabe','h']:/^ls_/.test(k)?['zombie','h']:/_c$/.test(k)?['zombie','p']:/_f$/.test(k)?['fang','p']:['info','p'];   // _f = Fang (Schlüssel für Fangmeldungen an alle)
@@ -284,8 +286,13 @@ function resTail(r,mode){const rpOk=mode!=='prev'&&RP&&RP.snap,need=rpOk?rpNeed(
   return (mode==='live'?ehHTML(rpOk,need,nrp):'')
     // Knöpfe gestaffelt (Vorschlag 3): eine Hauptaktion, zwei Nebenaktionen, Rest als Links; alle dürfen sofort zur Lobby (Manuel 19.12.)
     +(()=>{const lob=host&&!w?`<button class="btn${rpOk?' sec':''}" onclick="newRound()">${rpOk?'':ic('play')}Neue Runde</button>`:`<button class="btn${rpOk?' sec':''}" onclick="newRound()">Zur Lobby</button>`,al=`<button class="btn sec" onclick="resAll()">${ic('users')}Alle Spieler</button>`;
+      if(klOn())return (rpOk?`<button class="btn rpb" onclick="rpView()">${ic('play')}Replay ansehen</button>`:'')+`<div class="two kl3">${lob}${al.replace(ic('users'),'')}<button class="btn sec sm" onclick="resMore(this)" aria-label="Weitere Aktionen">⋯</button></div>`;   // Befund 9
       return rpOk?`<button class="btn rpb" onclick="rpView()">${ic('play')}Replay ansehen</button><div class=two>${lob}${al}</div>`:lob+al})()
-    +`<div class=lks>${rpOk?`<button class="lnk rps" onclick="rpSave(rpBuild(),1)">Als Datei speichern</button>`:''}<button class=lnk onclick="leaveGame()">Verlassen</button>${mode==='live'&&host&&G.s&&G.s.an?`<button class=lnk onclick="anDl()">Analysedaten</button>`:''}</div>`}
+    +(klOn()?'':`<div class=lks>${rpOk?`<button class="lnk rps" onclick="rpSave(rpBuild(),1)">Als Datei speichern</button>`:''}<button class=lnk onclick="leaveGame()">Verlassen</button>${mode==='live'&&host&&G.s&&G.s.an?`<button class=lnk onclick="anDl()">Analysedaten</button>`:''}</div>`)}
+// Befund 9: seltene Aktionen im ⋯-Menü (Finger-Menü über dem Knopf)
+function resMore(b){const r=b.getBoundingClientRect(),rpOk=RP&&RP.snap,host=!!(G&&G.host===uid),it=[];
+  if(rpOk)it.push([ic('dl'),'Als Datei',()=>rpSave(rpBuild(),1)]);if(host&&G.s&&G.s.an)it.push([ic('list'),'Analyse',()=>anDl()]);it.push([ic('out'),'Verlassen',()=>leaveGame()]);
+  fgMenu(it,r.left+r.width/2,r.top,-1,'up')}
 // Blatt „Alle Spieler“ (Manuel 19.12.: sauber als Liste): je Gruppe Überschrift, Zeile = Form · Name (+ „von …“) · Ergebnis rechts
 function resAll(){const c=document.querySelector('#resb .rcols');if(!c)return;const d=document.createElement('div');d.innerHTML=c.innerHTML;
   d.querySelectorAll('.rp').forEach(r=>{const b=r.querySelector('b'),x=(r.title||'').split(' · ').slice(1).join(' · ');if(b){const w=document.createElement('span');w.className='rpn';b.replaceWith(w);w.appendChild(b);if(x){const s=document.createElement('i');s.textContent=x;w.appendChild(s)}}});
@@ -2379,15 +2386,15 @@ function lobRow(g){const all=Object.entries(P()).filter(([k,p])=>!p.lf).sort(byJ
   return `<div class="pr${all.length>8?' cmp':''}" onclick="lobOpen('pl')" role=button aria-label="Spieler">${h}<span class=more>${all.length}${ic('chev')}</span></div>`}
 function lobChips(g,host){const s=g.s,sv=md(g)!=='mission',nT=(sv?(s.shOn?1:0):1)+(s.ddN||0)+(s.mtN||0)+(s.hk?1:0)+(bty(g)&&s.inf!==false?1:0),D_=bnDefs(g),nb=['imm','sat','live','ping','bmh','bmx'].concat(bty(g)?['ab','st']:[]).filter(k=>D_[k].on).length,
     // Rundenkarte (Vorschlag 1, 19.12.): sechs Kacheln auf einen Blick, Punkt = von Hand geändert; Mitspieler lesen nur (öffnet „Diese Runde“)
-    c=(k,i,l,v,a)=>`<button class="chip${a?' adj':''}" data-k="${k}" onclick="lobOpen('${host?k:'rules'}')"><small>${ic(i)}${l}</small><b>${v}</b></button>`;
+    c=(k,i,l,v,a)=>`<button class="chip${a?' adj':''}" data-k="${k}" onclick="lobOpen('${host?k:'rules'}')"><small>${ic(i)}<span>${l}</span></small><b>${v}</b></button>`;
   const {H,X}=balRoster(),ba=host?balMan(g).length:0,A=k=>host&&adjOf(g,k);
   const t=`<div class=rk>${[c('mode',zmb(g)?'skull':'users','Modus',MDN[md(g)]),c('dur','clock','Dauer',s.dur+' Min'),c('zone','zone','Zone',`${s.r0} → ${s.rMin} m`,A(['r0','rMin','shrink','step'])),
-    c('ping','ping','Ping','alle '+mmss(s.ping),A(['ping','head'])),c('tasks','box','Aufgaben',nT?nT+' aktiv':'keine',A(['ddN','mtN','shOn','infN'])),c('bon','gift','Boni',nb?nb+' aktiv':'keine',A(['imm','hbN','hbC','hbL']))].join('')}</div>`;
+    c('ping','ping','Ping','alle '+mmss(s.ping),A(['ping','head'])),c('tasks','box','Aufgaben',klOn()?(nT?nT+' Aufgaben':'Keine Aufgaben'):nT?nT+' aktiv':'keine',A(['ddN','mtN','shOn','infN'])),c('bon','gift','Boni',klOn()?(nb?nb+' Boni':'Keine Boni'):nb?nb+' aktiv':'keine',A(['imm','hbN','hbC','hbL']))].join('')}</div>`;
   const f=host?`<div class=rkf><button class="bal${ba?' adj':''}" onclick="lobOpen('bal')">${ic('bal')}${!H||!X?'Balancing':ba?`Angepasst: ${ba} von Hand`:`Ausgeglichen für ${H} gegen ${X}`}</button><button onclick="lobOpen('more')">Mehr${ic('chev')}</button></div>`
     :`<div class=rkf><span></span><button onclick="lobOpen('rules')">Alle Regeln${ic('chev')}</button></div>`;
   return t+f}
 function lobDock(g,host,me_){const n=Object.values(P()).filter(p=>!p.lf&&!p.w).length,hn=(P()[g.host]||{}).name||'Host';
-  const a=host?`<button id=stb class=btn onclick="st()"${stBusy?' disabled':''}>${ic('play')}Spiel starten</button>`:`<button class="btn off" disabled>Warte auf ${esc(hn)}</button>`;
+  const a=host?`<button id=stb class=btn onclick="st()"${stBusy?' disabled':''}>${ic('play')}Spiel starten</button>`:klOn()?`<p class=lwait><i></i>Warte, bis ${esc(hn)} das Spiel startet</p>`:`<button class="btn off" disabled>Warte auf ${esc(hn)}</button>`;
   return `${lobRow(g)}<div class=rkw>${lobChips(g,host)}</div>${a}`}
 // Langes Drücken auf eine Form in der Spielerreihe (ui.lpT unterdrückt das folgende Antippen)
 {let lpT=0,lpX=0,lpY=0;const clr=()=>{clearTimeout(lpT);lpT=0};
@@ -2402,11 +2409,15 @@ function lobSheet(){const g=G;let k=ui.sub;if(k==='game')k=ui.sub='ping';if(k===
   const host=g.host===uid;if(!host&&k!=='pl'&&k!=='rules'){ui.sub=null;if($('lob'))shClose('lob');return}
   const e=$('lob');if(e&&e.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const [h,f]=lobBody(g,k,host);
-  shOpen({id:'lob',t:LST[k][0],ic:LST[k][1],h,f,cls:'lob'+(k==='pl'||k==='rules'||k==='bal'?' full':''),close:()=>{if(ui.sub){ui.sub=null;ui.ed=null;ui.zt=null;ui.zmap=false;ui.pal=false;if(G)draw()}}})}
+  const kh=klOn()&&['more','tasks','zone','bon','ping','inf','bal'].includes(k);   // Befund 7: Erklärzeilen einzeilig, „?“ zeigt alles
+  shOpen({id:'lob',t:LST[k][0],ic:LST[k][1],h,f,hx:kh?`<button class="hlpb${ui.lhlp?' on':''}" onclick="ui.lhlp=!ui.lhlp;panel(1)" aria-label="Erklärungen zeigen" aria-expanded="${!!ui.lhlp}">?</button>`:'',
+    cls:'lob'+(k==='pl'||k==='rules'||k==='bal'?' full':'')+(kh&&!ui.lhlp?' kurz':''),close:()=>{if(ui.sub){ui.sub=null;ui.ed=null;ui.zt=null;ui.zmap=false;ui.pal=false;if(G)draw()}}})}
 const infCard=g=>{const s=g.s;return card('',swt('inf',s.inf!==false,'Informanten','Tauchen im Spiel auf der Karte der Hunter auf. Wer zuerst dort ist, bekommt Abhören oder Störsender (unter Boni → Hunter).')+(s.inf!==false?KR([['Pro Runde','infN']])+`<p class="mzs s">Erscheinen zwischen 20 und 80 % der Spielzeit an zufälligen Orten in der Zone.</p>`+pop('infN','Anzahl'):''))+balLine(g,['infN'])};
 function lobBody(g,k,host){const s=g.s,mo=md(g);
   if(k==='mode')return[`<div class="tiles t4"><button class="tile ${mo==='survive'?'on':''}" onclick="setMode('survive')"><b>Untertauchen</b><span>Durchhalten</span></button><button class="tile ${mo==='mission'?'on':''}" onclick="setMode('mission')"><b>Mission</b><span>Aufgaben erfüllen</span></button><button class="tile zt ${mo==='zombie'?'on':''}" onclick="setMode('zombie')"><b>Zombie</b><span>Gefangene jagen mit</span></button><button class="tile ${mo==='bounty'?'on':''}" onclick="setMode('bounty')"><b>Kopfgeld</b><span>Hunter-Teams gegeneinander</span></button></div>`
     +(mo==='zombie'?`<h3>Zombie-Regeln</h3>`+pgZmb(g):''),''];
+  if(k==='dur'&&klOn()){const pr=[30,60,90,120].includes(s.dur),x=ui.durx||!pr;   // Befund 5: nur Vorwahlen, „Andere“ öffnet das Feld
+    return[`<div class=pre>${[30,60,90,120].map(d=>`<button class="${s.dur===d&&!ui.durx?'on':''}" onclick="ui.durx=0;setPre(${d})" aria-label="${PRN[d]}, ${d} Minuten"><b>${d}</b>Min</button>`).join('')}<button class="${x?'on':''}" onclick="ui.durx=!ui.durx||!${pr};panel(1)" aria-label="Andere Dauer"><b>…</b>Andere</button></div>`+(x?big('dur','Dauer'):''),'']}
   if(k==='dur')return[`<div class=pre>${[30,60,90,120].map(d=>`<button class="${s.dur===d?'on':''}" onclick="setPre(${d})" aria-label="${PRN[d]}, ${d} Minuten"><b>${d}</b>Min</button>`).join('')}</div>`+big('dur','Dauer'),''];
   if(k==='zone')return[pgZone(g),''];
   if(k==='ping')return[pgZeit(g),''];
@@ -2536,8 +2547,10 @@ function pgZeit(g){const s=g.s,T=s.dur||60,h=s.head||0,p=(s.ping||60)/60,X=m=>10
     <rect x="${X(0).toFixed(1)}" y="30" width="${(350-X(0)).toFixed(1)}" height="8" rx="4" fill="#272b30"/>${h?`<rect x="10" y="30" width="${(X(0)-10).toFixed(1)}" height="8" rx="4" fill="url(#mzh)"/><text x="10" y="18" class=t2>Headstart</text>`:''}
     ${pg.map(t=>`<circle cx="${X(t).toFixed(1)}" cy="34" r="${pg.length>30?2.5:4.5}" fill="#ff8a1f"/>`).join('')}${tk}</svg>`;
   return card('',svg+`<div class=mzleg><span><i style="background:#ff8a1f"></i>${pg.length} Pings</span><span><i style="background:#9ca1a8"></i>${h} Min Headstart</span></div>`,'tl')
-    +`<div class=mz2>${big('dur','Dauer')}${big('head','Headstart')}</div>`
-    +card('Pings',pop('ping','Abstand zwischen zwei Pings',1))+balLine(g,['ping','head'])}
+    +(klOn()?`<div class="mz2 mz3">${big('dur','Dauer')}${big('head','Headstart')}${bigP(s)}</div>`
+      :`<div class=mz2>${big('dur','Dauer')}${big('head','Headstart')}</div>`+card('Pings',pop('ping','Abstand zwischen zwei Pings',1)))+balLine(g,['ping','head'])}
+// Befund 5: Ping im gleichen kleinen Feld wie Dauer und Headstart (Wert als m:ss)
+const bigP=s=>`<div class=mzb><small>Ping alle</small><div class=r><b>${mmss(s.ping)}<span>Min</span></b><span class=pm><button class=n onclick="stp('ping',-1)" aria-label="Ping seltener">−</button><button class=n onclick="stp('ping',1)" aria-label="Ping öfter">+</button></span></div></div>`;
 
 const KR=rows=>`<div class=mzkv>${rows.filter(Boolean).map(([l,k,z])=>`<div><span>${l}</span>${chp(k,z)}</div>`).join('')}</div>`;   // layout (Impeccable 20.12.): Werte als Zeilen
 function pgTasks(g){const s=g.s,sv=md(g)!=='mission',bo=bonOn(g),T=s.dur||60,it=[],off=[];
@@ -2691,6 +2704,15 @@ function gdMeet(g,t,id){const k=(g.tasks||{})[id];if(!k)return null;const ot=k.a
   if(k.fin||k.ex||k.sol)return gdHead('meet','Meeting mit '+on)+`<p>${k.fin?'Treffen erfolgreich.'+(bon&&my.c?' Du hast '+CH[my.c]+' erhalten.':''):k.ex?'Verfallen: dein Partner ist ausgeschieden.':solTx(g,k)}</p><button class=g onclick="gdClose()">Schließen</button>`;
   const sel=mtSel[id]||my.c||'',d=mtD(k),near=d!==null&&d<=40,can=near&&(!bon||(my.c&&my.c!==op.c));
   const opt=(c,i,n,tx)=>`<button class="gopt${sel===c?' on':''}${op.c===c?' taken':''}" ${my.ok?'disabled':''} onclick="mtSel['${id}']='${c}';gdSync()"><span class=gci>${ic(i)}</span><span><b>${n}</b><small>${tx}</small>${op.c===c?`<small class=gtk>${on} hat das schon gewählt</small>`:''}</span></button>`;
+  if(klOn()){   // Befund 3: Antippen = gewählt, eine Statuszeile, Nachricht im Kopf, Entfernung als Zeile
+    const kopt=(c,i,n,tx)=>`<button class="gopt${my.c===c?' on':''}${op.c===c?' taken':''}" ${my.ok?'disabled':''} onclick="mtSel['${id}']='${c}';mtChoice('${id}','${c}')"><span class=gci>${ic(i)}</span><span><b>${n}</b><small>${tx}</small></span>${my.c===c?`<span class=gsel>${ic('check')}</span>`:''}</button>`;
+    let b=gdHead('meet','Meeting mit '+on);
+    GDH.ex=`<button class=hdb onclick="chOpenDm('${ot}');gdClose()" aria-label="Nachricht an ${on}">${ic('chat')}</button>`;
+    if(bon)b+=kopt('bm','radar','Hunter-Radar',`${fmt(bmTv(g.s)*1000)} lang Hunter in ${bmRv(g.s)} m zählen`)+kopt('rad','sat','Satellitenbild',`${sbV(g.s)} s lang alle Hunter sehen`)
+      +`<small class=mut>${on}: ${op.c?CH[op.c]+(op.c===my.c?' – wählt anders!':''):'wählt noch'}${op.ok?' · hat bestätigt':''}</small>`;
+    if(my.ok)return b+`<p><b>Du hast bestätigt.</b> Warte auf ${on}.</p><button class=lnk onclick="mtUndo('${id}')">Bestätigung zurücknehmen</button>`;
+    return b+(can?`<button onclick="mtConfirm('${id}')">Treffen bestätigen</button>`:d!==null&&d<=40?`<p class=gfar>${ic('meet')}<span>${bon&&!my.c?'Erst einen Bonus wählen':'Ihr müsst verschieden wählen'}</span></p>`
+      :`<p class=gfar>${ic('zone')}<span>${d===null?'Standort von '+on+' unbekannt':`Noch <b>${d} m</b> zu ${on}`}</span><small>dann bestätigen</small></p>`)}
   let b=gdHead('meet','Meeting mit '+on,'Einigt euch im privaten Chat auf einen Ort.');
   if(bon){b+=`<p>Jeder wählt einen Bonus, ihr müsst unterschiedlich wählen.</p>`+opt('bm','radar','Hunter-Radar',`Zählt ${fmt(bmTv(g.s)*1000)} lang die Hunter in ${bmRv(g.s)} m.`)+opt('rad','sat','Satellitenbild',`Zeigt ${sbV(g.s)} s lang alle Hunter.`);
     b+=`<small class=mut>${on} wählt: ${op.c?CH[op.c]:'noch nichts'} · ${op.ok?'hat bestätigt ✓':'noch nicht bestätigt'}</small>`;
@@ -2730,13 +2752,20 @@ function hlpT(){ui.hlp=!ui.hlp;if(!entOn()){gdSync();return}const e=$('gd'),w=e&
 function gdSync(){let e=$('gd');const g=G,me_=g&&P()[uid];
   if(!gdK||!g||g.status!=='running'||!me_||me_.state!=='alive'){gdK=null;if(e)shClose(e);return}
   if(e&&e.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
-  GDH={t:'',hp:''};let b=gdBody(gdK,g,now(),me_);if(!b){gdK=null;if(e)shClose(e);return}
+  GDH={t:'',hp:'',ex:''};let b=gdBody(gdK,g,now(),me_);if(!b){gdK=null;if(e)shClose(e);return}
   // Feinschliff 9: Aufgaben-Blätter ohne eigenen Kopf → Überschrift aus dem Inhalt (TH) in den Blattkopf holen, nicht doppelt
   if(!GDH.t){const m=b.match(/<div class=hd>(<svg[\s\S]*?<\/svg>)([^<]*)<\/div>/);if(m){GDH={t:m[2],hp:`<span class="gci tk">${m[1]}</span>`};b=b.replace(m[0],'')}}
+  if(klOn())b=klTask(b);
   const hl=gdHelp(gdK,g);if(!hl)ui.hlp=false;
-  shOpen({id:'gd',t:GDH.t,hp:GDH.hp,hx:hl?`<button class="hlpb${ui.hlp?' on':''}" onclick="hlpT()" aria-label="So funktioniert's" aria-expanded="${!!ui.hlp}">?</button>`:'',
+  shOpen({id:'gd',t:GDH.t,hp:GDH.hp,x:klOn(),hx:(GDH.ex||'')+(hl?`<button class="hlpb${ui.hlp?' on':''}" onclick="hlpT()" aria-label="So funktioniert's" aria-expanded="${!!ui.hlp}">?</button>`:''),
     nf:entOn(),h:!entOn()?(hl&&ui.hlp?`<div class=hlpx>${hl}</div>`:'')+`<div class=gdx>${b}</div>`:(hl?`<div class="hlpw${ui.hlp?' on':''}"><div class=hlpx>${hl}</div></div>`:'')+`<div class=gdx>${b}</div>`,close:()=>{ui.hlp=false;if(gdK){gdK=null;hbPick=null;hbLive=null;panel(1)}}})}
 let GDH={t:'',hp:''};
+// Befund 2/8 (klOn): ausgegraute Knöpfe „X (noch 202 m)“ → Zeile mit Entfernung, „Ort nicht erreichbar?“ als Textlink, „Schließen“ weg (✕ im Kopf)
+function klTask(b){return b.replace(/<button (?:class="?g"? )?disabled[^>]*>([^<]*?)\s*\((noch (\d+) m|warte auf GPS|Standort des Partners unbekannt)\)<\/button>/g,(m,l,w,d)=>
+    `<p class=gfar>${ic('zone')}<span>${d?`Noch <b>${d} m</b> bis zum Ort`:w==='warte auf GPS'?'Warte auf GPS':'Standort des Partners unbekannt'}</span><small>dann ${esc(l.trim())}</small></p>`)
+  .replace(/<button class="s g" onclick="rr\(/g,'<button class="lnk rrl" onclick="rr(')
+  .replace(/<button class=g onclick="gdClose\(\)"[^>]*>Schließen<\/button>/g,'')
+  .replace(/<div class=row><button class=g onclick="gdClose\(\)">Schließen<\/button><\/div>/g,'')}
 // §DOCK Dock unten im Spiel (KONZEPT_Design.md „Gerüst“, „Status“, Feature-Zuordnung „Spiel“): Statuszeile (wer bin ich, wie geht es mir;
 // Zustände aus TS.st des Sekundentakts, Countdowns m:ss über cdT) · bis zu 5 Symbole (Boni, Terminal, Informanten) · eine Hauptaktion.
 // Hider: Hauptaktion = dringendste Aufgabe (in Reichweite als lila Hauptknopf, sonst nächste + Zähler). Hunter: „Fang melden“, mit Festsetzen
@@ -2783,7 +2812,9 @@ function dockRun(g,m,t,host,run){
         :`<div class=two><button class="btn sec" onclick="gdShow('t:${x.id}')">${ic(x.i)}${x.n.replace(/ ·.*$/,'')}${dd}</button>${more?`<button class="btn sec sm" style="color:var(--task)" onclick="gdShow('tl')" aria-label="Alle Aufgaben">+${more}</button>`:''}</div>`}
     else if(gTasks(g,t).length)bn.push(`<button class="bn tk" onclick="gdShow('tl')" aria-label="Aufgaben">${ic('box')}</button>`)}
   else{const zl=zLock(g,uid);
-    if(run&&hbOn(g)){const tk=hbTokens(g,t),it=hbItems(g);tk.forEach(x=>bn.push(dkBn({dk:'hk:'+x.id,i:x.id==='time'?'radar':'gift',n:x.id==='time'?'Hider-Radar':'Neuer Bonus',nw:1},'hu')));
+    if(run&&hbOn(g)){const tk=hbTokens(g,t),it=hbItems(g);if(klOn()){const gs=tk.filter(x=>x.id!=='time');tk.filter(x=>x.id==='time').forEach(x=>bn.push(dkBn({dk:'hk:'+x.id,i:'radar',n:'Hider-Radar',nw:1},'hu')));   // Befund 10: gleiche Bonus-Wahlen als ein Symbol mit Zahl
+        if(gs.length)bn.push(dkBn({dk:'hk:'+gs[0].id,i:'gift',n:gs.length>1?gs.length+' neue Boni':'Neuer Bonus',nw:1},'hu').replace('<i>neu</i>',gs.length>1?`<i class=cnt>${gs.length}</i>`:'<i>neu</i>'))}
+      else tk.forEach(x=>bn.push(dkBn({dk:'hk:'+x.id,i:x.id==='time'?'radar':'gift',n:x.id==='time'?'Hider-Radar':'Neuer Bonus',nw:1},'hu')));
       it.forEach(([id,i])=>{const X=HBX[i.k]||['gift',HBK[i.k]];bn.push(dkBn({dk:'hi:'+id,i:X[0],n:X[1],off:t<i.av,cd:t<i.av?i.av:0},'hu'))});
       const r=bmMine(g,t);if(r)bn.push(dkBn({dk:'hr',i:'radar',n:'Hider-Radar',run:1},'hu'))}
     if(run&&infOn(g))infItems(g,t).forEach(x=>bn.push(dkBn(x,'hu')));

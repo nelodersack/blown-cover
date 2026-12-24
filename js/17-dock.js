@@ -102,6 +102,15 @@ function gdMeet(g,t,id){const k=(g.tasks||{})[id];if(!k)return null;const ot=k.a
   if(k.fin||k.ex||k.sol)return gdHead('meet','Meeting mit '+on)+`<p>${k.fin?'Treffen erfolgreich.'+(bon&&my.c?' Du hast '+CH[my.c]+' erhalten.':''):k.ex?'Verfallen: dein Partner ist ausgeschieden.':solTx(g,k)}</p><button class=g onclick="gdClose()">Schließen</button>`;
   const sel=mtSel[id]||my.c||'',d=mtD(k),near=d!==null&&d<=40,can=near&&(!bon||(my.c&&my.c!==op.c));
   const opt=(c,i,n,tx)=>`<button class="gopt${sel===c?' on':''}${op.c===c?' taken':''}" ${my.ok?'disabled':''} onclick="mtSel['${id}']='${c}';gdSync()"><span class=gci>${ic(i)}</span><span><b>${n}</b><small>${tx}</small>${op.c===c?`<small class=gtk>${on} hat das schon gewählt</small>`:''}</span></button>`;
+  if(klOn()){   // Befund 3: Antippen = gewählt, eine Statuszeile, Nachricht im Kopf, Entfernung als Zeile
+    const kopt=(c,i,n,tx)=>`<button class="gopt${my.c===c?' on':''}${op.c===c?' taken':''}" ${my.ok?'disabled':''} onclick="mtSel['${id}']='${c}';mtChoice('${id}','${c}')"><span class=gci>${ic(i)}</span><span><b>${n}</b><small>${tx}</small></span>${my.c===c?`<span class=gsel>${ic('check')}</span>`:''}</button>`;
+    let b=gdHead('meet','Meeting mit '+on);
+    GDH.ex=`<button class=hdb onclick="chOpenDm('${ot}');gdClose()" aria-label="Nachricht an ${on}">${ic('chat')}</button>`;
+    if(bon)b+=kopt('bm','radar','Hunter-Radar',`${fmt(bmTv(g.s)*1000)} lang Hunter in ${bmRv(g.s)} m zählen`)+kopt('rad','sat','Satellitenbild',`${sbV(g.s)} s lang alle Hunter sehen`)
+      +`<small class=mut>${on}: ${op.c?CH[op.c]+(op.c===my.c?' – wählt anders!':''):'wählt noch'}${op.ok?' · hat bestätigt':''}</small>`;
+    if(my.ok)return b+`<p><b>Du hast bestätigt.</b> Warte auf ${on}.</p><button class=lnk onclick="mtUndo('${id}')">Bestätigung zurücknehmen</button>`;
+    return b+(can?`<button onclick="mtConfirm('${id}')">Treffen bestätigen</button>`:d!==null&&d<=40?`<p class=gfar>${ic('meet')}<span>${bon&&!my.c?'Erst einen Bonus wählen':'Ihr müsst verschieden wählen'}</span></p>`
+      :`<p class=gfar>${ic('zone')}<span>${d===null?'Standort von '+on+' unbekannt':`Noch <b>${d} m</b> zu ${on}`}</span><small>dann bestätigen</small></p>`)}
   let b=gdHead('meet','Meeting mit '+on,'Einigt euch im privaten Chat auf einen Ort.');
   if(bon){b+=`<p>Jeder wählt einen Bonus, ihr müsst unterschiedlich wählen.</p>`+opt('bm','radar','Hunter-Radar',`Zählt ${fmt(bmTv(g.s)*1000)} lang die Hunter in ${bmRv(g.s)} m.`)+opt('rad','sat','Satellitenbild',`Zeigt ${sbV(g.s)} s lang alle Hunter.`);
     b+=`<small class=mut>${on} wählt: ${op.c?CH[op.c]:'noch nichts'} · ${op.ok?'hat bestätigt ✓':'noch nicht bestätigt'}</small>`;
@@ -141,13 +150,20 @@ function hlpT(){ui.hlp=!ui.hlp;if(!entOn()){gdSync();return}const e=$('gd'),w=e&
 function gdSync(){let e=$('gd');const g=G,me_=g&&P()[uid];
   if(!gdK||!g||g.status!=='running'||!me_||me_.state!=='alive'){gdK=null;if(e)shClose(e);return}
   if(e&&e.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
-  GDH={t:'',hp:''};let b=gdBody(gdK,g,now(),me_);if(!b){gdK=null;if(e)shClose(e);return}
+  GDH={t:'',hp:'',ex:''};let b=gdBody(gdK,g,now(),me_);if(!b){gdK=null;if(e)shClose(e);return}
   // Feinschliff 9: Aufgaben-Blätter ohne eigenen Kopf → Überschrift aus dem Inhalt (TH) in den Blattkopf holen, nicht doppelt
   if(!GDH.t){const m=b.match(/<div class=hd>(<svg[\s\S]*?<\/svg>)([^<]*)<\/div>/);if(m){GDH={t:m[2],hp:`<span class="gci tk">${m[1]}</span>`};b=b.replace(m[0],'')}}
+  if(klOn())b=klTask(b);
   const hl=gdHelp(gdK,g);if(!hl)ui.hlp=false;
-  shOpen({id:'gd',t:GDH.t,hp:GDH.hp,hx:hl?`<button class="hlpb${ui.hlp?' on':''}" onclick="hlpT()" aria-label="So funktioniert's" aria-expanded="${!!ui.hlp}">?</button>`:'',
+  shOpen({id:'gd',t:GDH.t,hp:GDH.hp,x:klOn(),hx:(GDH.ex||'')+(hl?`<button class="hlpb${ui.hlp?' on':''}" onclick="hlpT()" aria-label="So funktioniert's" aria-expanded="${!!ui.hlp}">?</button>`:''),
     nf:entOn(),h:!entOn()?(hl&&ui.hlp?`<div class=hlpx>${hl}</div>`:'')+`<div class=gdx>${b}</div>`:(hl?`<div class="hlpw${ui.hlp?' on':''}"><div class=hlpx>${hl}</div></div>`:'')+`<div class=gdx>${b}</div>`,close:()=>{ui.hlp=false;if(gdK){gdK=null;hbPick=null;hbLive=null;panel(1)}}})}
 let GDH={t:'',hp:''};
+// Befund 2/8 (klOn): ausgegraute Knöpfe „X (noch 202 m)“ → Zeile mit Entfernung, „Ort nicht erreichbar?“ als Textlink, „Schließen“ weg (✕ im Kopf)
+function klTask(b){return b.replace(/<button (?:class="?g"? )?disabled[^>]*>([^<]*?)\s*\((noch (\d+) m|warte auf GPS|Standort des Partners unbekannt)\)<\/button>/g,(m,l,w,d)=>
+    `<p class=gfar>${ic('zone')}<span>${d?`Noch <b>${d} m</b> bis zum Ort`:w==='warte auf GPS'?'Warte auf GPS':'Standort des Partners unbekannt'}</span><small>dann ${esc(l.trim())}</small></p>`)
+  .replace(/<button class="s g" onclick="rr\(/g,'<button class="lnk rrl" onclick="rr(')
+  .replace(/<button class=g onclick="gdClose\(\)"[^>]*>Schließen<\/button>/g,'')
+  .replace(/<div class=row><button class=g onclick="gdClose\(\)">Schließen<\/button><\/div>/g,'')}
 // §DOCK Dock unten im Spiel (KONZEPT_Design.md „Gerüst“, „Status“, Feature-Zuordnung „Spiel“): Statuszeile (wer bin ich, wie geht es mir;
 // Zustände aus TS.st des Sekundentakts, Countdowns m:ss über cdT) · bis zu 5 Symbole (Boni, Terminal, Informanten) · eine Hauptaktion.
 // Hider: Hauptaktion = dringendste Aufgabe (in Reichweite als lila Hauptknopf, sonst nächste + Zähler). Hunter: „Fang melden“, mit Festsetzen
@@ -194,7 +210,9 @@ function dockRun(g,m,t,host,run){
         :`<div class=two><button class="btn sec" onclick="gdShow('t:${x.id}')">${ic(x.i)}${x.n.replace(/ ·.*$/,'')}${dd}</button>${more?`<button class="btn sec sm" style="color:var(--task)" onclick="gdShow('tl')" aria-label="Alle Aufgaben">+${more}</button>`:''}</div>`}
     else if(gTasks(g,t).length)bn.push(`<button class="bn tk" onclick="gdShow('tl')" aria-label="Aufgaben">${ic('box')}</button>`)}
   else{const zl=zLock(g,uid);
-    if(run&&hbOn(g)){const tk=hbTokens(g,t),it=hbItems(g);tk.forEach(x=>bn.push(dkBn({dk:'hk:'+x.id,i:x.id==='time'?'radar':'gift',n:x.id==='time'?'Hider-Radar':'Neuer Bonus',nw:1},'hu')));
+    if(run&&hbOn(g)){const tk=hbTokens(g,t),it=hbItems(g);if(klOn()){const gs=tk.filter(x=>x.id!=='time');tk.filter(x=>x.id==='time').forEach(x=>bn.push(dkBn({dk:'hk:'+x.id,i:'radar',n:'Hider-Radar',nw:1},'hu')));   // Befund 10: gleiche Bonus-Wahlen als ein Symbol mit Zahl
+        if(gs.length)bn.push(dkBn({dk:'hk:'+gs[0].id,i:'gift',n:gs.length>1?gs.length+' neue Boni':'Neuer Bonus',nw:1},'hu').replace('<i>neu</i>',gs.length>1?`<i class=cnt>${gs.length}</i>`:'<i>neu</i>'))}
+      else tk.forEach(x=>bn.push(dkBn({dk:'hk:'+x.id,i:x.id==='time'?'radar':'gift',n:x.id==='time'?'Hider-Radar':'Neuer Bonus',nw:1},'hu')));
       it.forEach(([id,i])=>{const X=HBX[i.k]||['gift',HBK[i.k]];bn.push(dkBn({dk:'hi:'+id,i:X[0],n:X[1],off:t<i.av,cd:t<i.av?i.av:0},'hu'))});
       const r=bmMine(g,t);if(r)bn.push(dkBn({dk:'hr',i:'radar',n:'Hider-Radar',run:1},'hu'))}
     if(run&&infOn(g))infItems(g,t).forEach(x=>bn.push(dkBn(x,'hu')));

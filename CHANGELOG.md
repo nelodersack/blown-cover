@@ -516,3 +516,17 @@ Manuels Auswahl: 2 (Nebenstraßennamen bleiben), 3–9. Alles hinter `entOn()` (
 ## 24.12. – Durchsicht „klobig/umständlich“ (nur Werkzeug)
 - `dev/design/sperrig.py`: rendert alle Ansichten aus `ansicht.py` plus Extras (Einladen, Intro, Meeting, Dead Drop, Marker-/Kompass-Menü, Wert bearbeiten …) und misst Abdeckung durch Blätter/Dock, Knöpfe ≥ 52 px, breite Knöpfe mit kurzem Text → `dev/out/sperrig/`.
 - `dev/design/sperrig_bilder.py [nr …]`: markiert die 10 Befunde rot (`befund_<nr>.png`). Befunde: Blätter immer 86 % hoch, ausgegraute Riesenknöpfe in Aufgaben-Blättern, Meeting-Blatt, Lobby-Dock 35 %, doppelte Eingaben Dauer/Ping, Boni-Kacheln, Erklärtexte unter Schaltern, Aufgabenliste mit drei Elementen pro Zeile, fünf Aktionen im Ergebnis, doppelte Geschenk-Symbole. Nichts umgesetzt, Manuels Auswahl offen.
+
+## 24.12. – Durchsicht „klobig“ auf /probe/ (nur „Neu“, `klOn()` = `LS.kl==='1'`, live unverändert)
+Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
+1. Blätter mit `full` (Chat, Lagebericht, Spieler, Replay-Liste, Zuschauer, Regeln, Alle Spieler) nach Inhalt hoch, höchstens 86 %; Chat und Lagebericht mindestens 50 %.
+2. Aufgaben-Blätter (`klTask` in §DOCK): ausgegraute „X (noch n m)“-Knöpfe → Zeile `.gfar` „Noch n m bis zum Ort · dann X“; „Ort nicht erreichbar?“ als Textlink; „Schließen“-Knöpfe weg, ✕ im Kopf.
+3. Meeting (`gdMeet`): Bonus antippen = gewählt (kein Einloggen), eine Statuszeile zum Partner, Nachricht als Symbol im Kopf (`GDH.ex`), Entfernung als Zeile.
+4. Lobby-Dock: Kacheln einzeilig (Symbol + Wert, „4 Aufgaben“, „6 Boni“), Gast: Statuszeile „Warte, bis … startet“ statt Knopf.
+5. Dauer: Vorwahlen + „Andere“ (öffnet das Feld); Zeit & Pings: Dauer, Headstart, Ping als drei gleiche kleine Felder (`bigP`).
+6. Boni-Blatt als Listenzeilen.
+7. Lobby-Blätter: Erklärzeilen einzeilig (`#lob.kurz`), „?“ im Kopf zeigt alles (`ui.lhlp`).
+8. Aufgabenliste: „Wählen“ als Text statt lila Knopf.
+9. Ergebnis: Replay groß, darunter Neue Runde/Zur Lobby · Alle Spieler · ⋯ (`resMore`: Als Datei, Analyse, Verlassen).
+10. Hunter-Dock: mehrere offene Bonus-Wahlen als ein Geschenk mit Zahl.
+- Probe: Testhaken `sessionStorage.pr` (Runde ohne Ansicht), `finger_menue`/`aufgaben_wahl` nutzen ihn; `probe_seite` prüft die 16 neuen Ansichten.

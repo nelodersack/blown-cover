@@ -5,7 +5,7 @@ os.environ['TOUCH']='1'
 from harness import app,hold
 errors=[]
 c="(()=>{let r=document.querySelectorAll('#fgm button')[%d];if(!r)return null;r=r.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"
-with app(390,844,page='probe/index.html',init="sessionStorage.pa='0';sessionStorage.ent='1'") as (pg,ev,errs):
+with app(390,844,page='probe/index.html',init="sessionStorage.pr='u2'") as (pg,ev,errs):
     pg.wait_for_timeout(2500)
     b=ev("(()=>{const r=$('nb').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
     hold(pg,b[0]+b[2]/2,b[1]+b[3]/2,800);pg.wait_for_timeout(400)
@@ -18,7 +18,7 @@ with app(390,844,page='probe/index.html',init="sessionStorage.pa='0';sessionStor
         if ev("FM")!=1 or ev("!!$('fgm')"):errors.append('Kompass: Mitlaufen nicht gewählt')
     pg.touchscreen.tap(b[0]+b[2]/2,b[1]+b[3]/2);pg.wait_for_timeout(500)
     if ev("[FM,FA]")!=[1,True]:errors.append('Kompass: Tippen holt den Modus nicht zurück')
-with app(390,844,page='probe/index.html',init="sessionStorage.pa='5';sessionStorage.ent='1'") as (pg,ev,errs):
+with app(390,844,page='probe/index.html',init="sessionStorage.pr='u1'") as (pg,ev,errs):
     pg.wait_for_timeout(2500);p0=ev("JSON.stringify(pos)")
     hold(pg,200,500,800);pg.wait_for_timeout(500)
     if not ev("!!$('fgm')"):errors.append('Marker: Menü schließt nach dem Loslassen / fehlt')

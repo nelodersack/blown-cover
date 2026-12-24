@@ -96,8 +96,13 @@ function resTail(r,mode){const rpOk=mode!=='prev'&&RP&&RP.snap,need=rpOk?rpNeed(
   return (mode==='live'?ehHTML(rpOk,need,nrp):'')
     // Knöpfe gestaffelt (Vorschlag 3): eine Hauptaktion, zwei Nebenaktionen, Rest als Links; alle dürfen sofort zur Lobby (Manuel 19.12.)
     +(()=>{const lob=host&&!w?`<button class="btn${rpOk?' sec':''}" onclick="newRound()">${rpOk?'':ic('play')}Neue Runde</button>`:`<button class="btn${rpOk?' sec':''}" onclick="newRound()">Zur Lobby</button>`,al=`<button class="btn sec" onclick="resAll()">${ic('users')}Alle Spieler</button>`;
+      if(klOn())return (rpOk?`<button class="btn rpb" onclick="rpView()">${ic('play')}Replay ansehen</button>`:'')+`<div class="two kl3">${lob}${al.replace(ic('users'),'')}<button class="btn sec sm" onclick="resMore(this)" aria-label="Weitere Aktionen">⋯</button></div>`;   // Befund 9
       return rpOk?`<button class="btn rpb" onclick="rpView()">${ic('play')}Replay ansehen</button><div class=two>${lob}${al}</div>`:lob+al})()
-    +`<div class=lks>${rpOk?`<button class="lnk rps" onclick="rpSave(rpBuild(),1)">Als Datei speichern</button>`:''}<button class=lnk onclick="leaveGame()">Verlassen</button>${mode==='live'&&host&&G.s&&G.s.an?`<button class=lnk onclick="anDl()">Analysedaten</button>`:''}</div>`}
+    +(klOn()?'':`<div class=lks>${rpOk?`<button class="lnk rps" onclick="rpSave(rpBuild(),1)">Als Datei speichern</button>`:''}<button class=lnk onclick="leaveGame()">Verlassen</button>${mode==='live'&&host&&G.s&&G.s.an?`<button class=lnk onclick="anDl()">Analysedaten</button>`:''}</div>`)}
+// Befund 9: seltene Aktionen im ⋯-Menü (Finger-Menü über dem Knopf)
+function resMore(b){const r=b.getBoundingClientRect(),rpOk=RP&&RP.snap,host=!!(G&&G.host===uid),it=[];
+  if(rpOk)it.push([ic('dl'),'Als Datei',()=>rpSave(rpBuild(),1)]);if(host&&G.s&&G.s.an)it.push([ic('list'),'Analyse',()=>anDl()]);it.push([ic('out'),'Verlassen',()=>leaveGame()]);
+  fgMenu(it,r.left+r.width/2,r.top,-1,'up')}
 // Blatt „Alle Spieler“ (Manuel 19.12.: sauber als Liste): je Gruppe Überschrift, Zeile = Form · Name (+ „von …“) · Ergebnis rechts
 function resAll(){const c=document.querySelector('#resb .rcols');if(!c)return;const d=document.createElement('div');d.innerHTML=c.innerHTML;
   d.querySelectorAll('.rp').forEach(r=>{const b=r.querySelector('b'),x=(r.title||'').split(' · ').slice(1).join(' · ');if(b){const w=document.createElement('span');w.className='rpn';b.replaceWith(w);w.appendChild(b);if(x){const s=document.createElement('i');s.textContent=x;w.appendChild(s)}}});
