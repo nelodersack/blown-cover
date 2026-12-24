@@ -53,7 +53,7 @@
     const w = document.createElement('div'); w.id = 'pbw'; w.onclick = e => { if (e.target === w) closeP() }; document.body.appendChild(w);
   }
   function openP() {
-    const w = document.getElementById('pbw'), nw = LS[SCHALTER] === '1', a = cur();
+    const w = document.getElementById('pbw'), nw = LS[SCHALTER] !== '0', a = cur();
     let h = `<div class=pbs><div class=pbh><b>Probe</b><span>${nw ? 'Neu' : 'Heute'} · ${ANS[a][0]}</span><button class=pbx onclick="document.getElementById('pbw').classList.remove('on')">✕</button></div>
       <div class=pbg><button data-f=0 class="${nw ? '' : 'on'}">Heute</button><button data-f=1 class="${nw ? 'on' : ''}">Neu</button></div>`;
     h += ANS.map((x, i) => `<button class="pbr${i === a ? ' pbon' : ''}" data-i="${i}">${x[0]}</button>`).join('');

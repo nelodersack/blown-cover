@@ -3,7 +3,7 @@
 // Danach: erster Start → Willkommen (Logo bleibt an seiner Stelle), sonst → Schriftzug morpht ins Kopfleisten-Logo und der
 // Startbildschirm baut sich auf (body.sib). Antippen überspringt. Nur auf /probe/ „Neu“ (siOn = LS.si==='1').
 // Koordinaten wie im Mockup: Bühne 390×844 mit Logo bei (35,242), Breite 320; die Bühne wird auf das echte Logo skaliert.
-function siOn(){return LS.si==='1'}
+function siOn(){return LS.si!=='0'}   // live seit 24.12. (Manuels Wort); LS.si='0' = ohne Intro (/probe/ „Heute“)
 var SI=null;   // var/function: der Start (§BOOT, js/25) ruft siBoot schon vor dieser Datei auf
 const SIN=['bar','b0','b1','b2','b3','b4','c0','c1','c2','c3','c4'];
 function siSvg(t,names,cls){const d=new DOMParser().parseFromString(t,'image/svg+xml').documentElement;

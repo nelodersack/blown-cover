@@ -554,3 +554,6 @@ Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
 - Logos als Text im Bündel (`js/27a-startintro-logo.js`, erzeugt von `dev/logo/startintro_js.py`), damit kein Nachladen nötig ist und die Tests unter file:// laufen. `.wlg .lgs` hat jetzt ein festes Seitenverhältnis (kein Springen beim Laden).
 - /probe/: Ansichten „Kaltstart: allererster Start“ und „Kaltstart: alle anderen“ (`SCHALTER='si'`, Phase `start` = ohne Runde); Test `probe_seite` neu.
 - Fix: Nach dem Intro erschien das Logo im Willkommen ein zweites Mal (Entfernen der Klassen `si`/`sig` startete `welIn` neu); die Klassen bleiben jetzt.
+
+## 24.12. ~22:40 – Start-Intro LIVE (Manuels Wort)
+- `siOn()` immer an (`LS.si!=='0'`); `LS.si='0'` bzw. „Heute“ auf `/probe/` = ohne Intro. Tests ohne `window.__SI` laufen weiter ohne Intro.
