@@ -37,7 +37,8 @@
   function toast(t) { try { msg('info', t, 'f') } catch (e) {} }
 
   // ===== Laufender Test: Satellitenbild bekommen und einsetzen (25.12., für Benni; vorher Start-Intro, Git-Geschichte e5b2a9b) =====
-  const SCHALTER = null;   // nichts zu vergleichen: keine Leiste „Heute / Neu“
+  // „Neu“ (mbOn, LS.mb='1'): Meeting-Blatt schließt beim Bestätigen, Stempel „Meeting erfolgreich“, dann fliegt der Bonus ins Dock
+  const SCHALTER = 'mb';
   // Max (u3) und Lena (u2) haben das Meeting m1. Lena steht schon dort und hat das Hunter-Radar gewählt und bestätigt.
   const meet = done => { const g = gm(), k = g.tasks.m1, L = near(k.loc, 8);
     Object.assign(g.players.u2, {lat: L.lat, lng: L.lng});
@@ -57,7 +58,7 @@
     const w = document.createElement('div'); w.id = 'pbw'; w.onclick = e => { if (e.target === w) closeP() }; document.body.appendChild(w);
   }
   function openP() {
-    const w = document.getElementById('pbw'), nw = SCHALTER ? LS[SCHALTER] !== '0' : false, a = cur();
+    const w = document.getElementById('pbw'), nw = SCHALTER ? LS[SCHALTER] === '1' : false, a = cur();
     let h = `<div class=pbs><div class=pbh><b>Probe</b><span>${SCHALTER ? (nw ? 'Neu' : 'Heute') + ' · ' : ''}${ANS[a][0]}</span><button class=pbx onclick="document.getElementById('pbw').classList.remove('on')">✕</button></div>
       ${SCHALTER ? `<div class=pbg><button data-f=0 class="${nw ? '' : 'on'}">Heute</button><button data-f=1 class="${nw ? 'on' : ''}">Neu</button></div>` : ''}`;
     h += ANS.map((x, i) => `<button class="pbr${i === a ? ' pbon' : ''}" data-i="${i}">${x[0]}</button>`).join('');

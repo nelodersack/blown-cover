@@ -183,6 +183,7 @@ function evW(key,x,u){if(!code||evSeen.has(key))return;evSeen.add(key);db.ref(`g
 const entOn=()=>LS.ent!=='0';   // Entrümpeln live seit 24.12. (Manuels Wort); LS.ent='0' = alter Stand (/probe/ „Heute“)
 if(entOn())document.documentElement.classList.add('ent');
 // Durchsicht „klobig“ (24.12., 10 Befunde aus dev/design/sperrig.py): nur auf /probe/ „Neu“ (LS.kl='1'), live unverändert
+const mbOn=()=>LS.mb==='1';   // Meeting ohne Blatt am Ende (25.12., nur /probe/ „Neu“): Blatt schließt beim Bestätigen, Stempel „Meeting erfolgreich“
 const klOn=()=>LS.kl!=='0';   // live seit 24.12. (Manuels Wort); LS.kl='0' = alter Stand (/probe/ „Heute“)
 if(klOn())document.documentElement.classList.add('kl');
 let vibLock=0;function vib(p){if(p!==0&&Date.now()<vibLock)return true;try{return !!(navigator.vibrate&&navigator.vibrate(p))}catch(e){return false}}
@@ -1910,8 +1911,11 @@ function mtUndo(id){const k=G.tasks&&G.tasks[id];if(!k||k.fin)return;const my=(k
 function mtConfirm(id){const k=G.tasks&&G.tasks[id];if(!k||k.fin||k.ex||k.sol)return;const my=(k.p||{})[uid]||{},ot=(k.p||{})[k.a===uid?k.b:k.a]||{},d=mtD(k),bon=bonOn(G);
   if(d===null||d>40)return msg('aufgabe','Dein Partner ist nicht nah genug','f');
   if(bon&&(!my.c||my.c===ot.c))return msg('aufgabe','Belohnungen müssen sich unterscheiden','f');
-  const o={ok:true};if(my.c)o.c=my.c;mtRef(id).set(o).then(()=>msg('aufgabe','Bestätigt, warte auf deinen Partner','f'))}
-function mtTick(g){Object.entries(g.tasks||{}).forEach(([id,k])=>{if(!isMt(id)||k.fin||k.ex||k.sol||(k.a!==uid&&k.b!==uid))return;
+  const o={ok:true};if(my.c)o.c=my.c;mtRef(id).set(o).then(()=>{if(mbOn()&&gdK==='t:'+id)gdClose();if(!mbOn()||!ot.ok)msg('aufgabe','Bestätigt, warte auf deinen Partner','f')})}   // Manuel 25.12.: Blatt schließt beim Bestätigen; ist der Partner schon fertig, folgen Stempel und Bonus-Karte
+// Meeting erfüllt (beide bestätigt): einmal je Gerät die Meldung „Meeting erfolgreich“ → Stempel wie beim Dead Drop (§BELOHNUNG), danach fliegt der Bonus ins Dock
+function mtDone(g){if(!mbOn())return;Object.entries(g.tasks||{}).forEach(([id,k])=>{if(!isMt(id)||!k.fin||k.sol||(k.a!==uid&&k.b!==uid)||now()-k.fin>60000)return;const key='mtf_'+code+'_'+(g.rn||0)+'_'+id;
+  if(LS[key])return;LS[key]='1';const c=((k.p||{})[uid]||{}).c;msg('aufgabe','Meeting erfolgreich'+(bonOn(g)&&c?': '+({bm:'Hunter-Radar',rad:'Satellitenbild'}[c]||''):''))})}
+function mtTick(g){mtDone(g);Object.entries(g.tasks||{}).forEach(([id,k])=>{if(!isMt(id)||k.fin||k.ex||k.sol||(k.a!==uid&&k.b!==uid))return;
   const pa=(k.p||{})[k.a],pb=(k.p||{})[k.b];
   if(pa&&pb&&pa.ok&&pb.ok&&(!bonOn(g)||(pa.c&&pb.c&&pa.c!==pb.c)))db.ref(`games/${code}/tasks/${id}/fin`).set(now()).catch(()=>{})})}
 function chk(id){const k=G.tasks&&G.tasks[id],m=P()[uid]||{};if(!k||!pos||m.state!=='alive')return;
@@ -3843,7 +3847,7 @@ function rwMsg(a,m,s){if(!fxOn()||s==='f'||s==='p')return;
   if(/^Zone schrumpft/.test(m))return rwZone()}
 
 // Aufgabe erledigt: Stempel in Aufgaben-Lila knallt auf die Karte (Vibration im Moment des Aufschlags)
-const RWT=[[/^(Aufgabe erledigt|Dossier abgelegt|Dossier geöffnet|Datenträger)/,'Erledigt'],[/^Eingecheckt/,'Eingecheckt'],[/^Evakuiert/,'In Sicherheit']];
+const RWT=[[/^(Aufgabe erledigt|Dossier abgelegt|Dossier geöffnet|Datenträger|Meeting erfolgreich)/,'Erledigt'],[/^Eingecheckt/,'Eingecheckt'],[/^Evakuiert/,'In Sicherheit']];
 function rwTask(text){const w=RWT.find(x=>x[0].test(text));if(!w)return;rwStamp(w[1],text.split(':')[0],'','ok')}
 function rwStamp(t,sub,cls,hk){
   (window.__RW=window.__RW||[]).push(t);   // Tests: Mitschnitt der Stempel
@@ -3856,11 +3860,12 @@ function rwStamp(t,sub,cls,hk){
 const rwCnt={};let rwInit=false;
 function rwSync(){const d=$('dock');if(!d)return;const bs=[...d.querySelectorAll('.bn')],c={};
   bs.forEach(b=>{const k=(code||'')+'|'+((b.getAttribute('onclick')||'').match(/gdShow\('([^']*)'/)||[])[1];(c[k]=c[k]||[]).push(b)});
-  const on=rwInit&&fxOn();rwInit=true;if(on)try{rwWatch()}catch(e){}   // erst der Fang-Stempel, dann die Bonus-Karte
+  const on=rwInit&&fxOn();rwInit=true;if(on){try{rwWatch()}catch(e){}try{if(G)mtDone(G)}catch(e){}}   // erst der Fang- bzw. Meeting-Stempel, dann die Bonus-Karte
   Object.entries(c).forEach(([k,a])=>{const n=rwCnt[k]||0;if(a.length>n){rwCnt[k]=a.length;if(on){const b=a[a.length-1];if(k.endsWith('|hk:time'))rwHalf();rwBonus(b.getAttribute('aria-label'),b.innerHTML.split('<i')[0])}}})}
 // Zeitbonus der Hunter: erst der Grund („Halbzeit“ bzw. „Minute n“), dann die Karte (Manuel 23.12.)
 function rwHalf(){const g=G||{},s=g.s||{},h=s.hbT||0,half=Math.abs(h*2-(s.dur||0))<=2;rwStamp(half?'Halbzeit':'Minute '+h,'Zeitbonus für die '+HNP(g),'rwblue','ok')}
 function rwBonus(name,icon){const nm=name==='Neuer Bonus'?'Bonus wählen':name;   // Hunter-Bonus nach einem Fang: Wahl folgt im Blatt
+  {const b=[...document.querySelectorAll('#dock .bn')].find(b=>b.getAttribute('aria-label')===name);if(b)b.classList.add('rwh')}   // Platz schon frei halten, solange ein Stempel davor läuft
   rwAdd(done=>{const e=rwEl('rwcd',`<div class=rwcf><span class=rwi>${icon}</span><small>Neuer Bonus</small><b>${esc(nm)}</b></div>`);
     const tgt=()=>[...document.querySelectorAll('#dock .bn')].find(b=>b.getAttribute('aria-label')===name);
     const t0=tgt();if(t0)t0.classList.add('rwh');

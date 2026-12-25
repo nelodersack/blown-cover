@@ -8,14 +8,16 @@ diff=[f for f in os.listdir(alt) if not filecmp.cmp(os.path.join(alt,f),os.path.
 errors=['probe/ war nicht aktuell (python3 dev/probe/bauen.py): '+', '.join(diff)] if diff else []
 # 2) Laufender Test (Satellitenbild bekommen und einsetzen, 25.12.): echter Ablauf über die Knöpfe
 K=lambda s:'[onclick="%s"]'%s
-with app(390,844,page='probe/index.html',init="sessionStorage.pa='0'") as (pg,ev,errs):
+with app(390,844,page='probe/index.html',init="sessionStorage.pa='0';sessionStorage.mb='1'") as (pg,ev,errs):
     pg.wait_for_timeout(3500)
     try:
         pg.click('#dock '+K("gdShow('t:m1')"));pg.wait_for_timeout(600)
         pg.click("#gd [onclick*=\"mtChoice('m1','rad')\"]");pg.wait_for_timeout(600)
         pg.click('#gd '+K("mtConfirm('m1')"));pg.wait_for_timeout(2500)
         if not ev("!!(G.tasks.m1.fin)"):errors.append('Ansicht 1: Meeting nicht erledigt')
-        pg.click('#gd .x');pg.wait_for_timeout(600)
+        if ev("!!document.querySelector('#gd.on')"):errors.append('Ansicht 1: Meeting-Blatt bleibt nach „Treffen bestätigen“ offen')
+        if 'Erledigt' not in (ev("window.__RW||[]") or []):errors.append('Ansicht 1: kein Stempel „Meeting erfolgreich“')
+        pg.wait_for_timeout(2500)
         k=ev("(gItems(G,P()[uid],now()).find(x=>x.n==='Satellitenbild')||{}).dk")
         if not k:errors.append('Ansicht 1: kein Satellitenbild im Vorrat')
         else:

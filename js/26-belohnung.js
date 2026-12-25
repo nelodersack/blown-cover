@@ -38,7 +38,7 @@ function rwMsg(a,m,s){if(!fxOn()||s==='f'||s==='p')return;
   if(/^Zone schrumpft/.test(m))return rwZone()}
 
 // Aufgabe erledigt: Stempel in Aufgaben-Lila knallt auf die Karte (Vibration im Moment des Aufschlags)
-const RWT=[[/^(Aufgabe erledigt|Dossier abgelegt|Dossier geöffnet|Datenträger)/,'Erledigt'],[/^Eingecheckt/,'Eingecheckt'],[/^Evakuiert/,'In Sicherheit']];
+const RWT=[[/^(Aufgabe erledigt|Dossier abgelegt|Dossier geöffnet|Datenträger|Meeting erfolgreich)/,'Erledigt'],[/^Eingecheckt/,'Eingecheckt'],[/^Evakuiert/,'In Sicherheit']];
 function rwTask(text){const w=RWT.find(x=>x[0].test(text));if(!w)return;rwStamp(w[1],text.split(':')[0],'','ok')}
 function rwStamp(t,sub,cls,hk){
   (window.__RW=window.__RW||[]).push(t);   // Tests: Mitschnitt der Stempel
@@ -51,11 +51,12 @@ function rwStamp(t,sub,cls,hk){
 const rwCnt={};let rwInit=false;
 function rwSync(){const d=$('dock');if(!d)return;const bs=[...d.querySelectorAll('.bn')],c={};
   bs.forEach(b=>{const k=(code||'')+'|'+((b.getAttribute('onclick')||'').match(/gdShow\('([^']*)'/)||[])[1];(c[k]=c[k]||[]).push(b)});
-  const on=rwInit&&fxOn();rwInit=true;if(on)try{rwWatch()}catch(e){}   // erst der Fang-Stempel, dann die Bonus-Karte
+  const on=rwInit&&fxOn();rwInit=true;if(on){try{rwWatch()}catch(e){}try{if(G)mtDone(G)}catch(e){}}   // erst der Fang- bzw. Meeting-Stempel, dann die Bonus-Karte
   Object.entries(c).forEach(([k,a])=>{const n=rwCnt[k]||0;if(a.length>n){rwCnt[k]=a.length;if(on){const b=a[a.length-1];if(k.endsWith('|hk:time'))rwHalf();rwBonus(b.getAttribute('aria-label'),b.innerHTML.split('<i')[0])}}})}
 // Zeitbonus der Hunter: erst der Grund („Halbzeit“ bzw. „Minute n“), dann die Karte (Manuel 23.12.)
 function rwHalf(){const g=G||{},s=g.s||{},h=s.hbT||0,half=Math.abs(h*2-(s.dur||0))<=2;rwStamp(half?'Halbzeit':'Minute '+h,'Zeitbonus für die '+HNP(g),'rwblue','ok')}
 function rwBonus(name,icon){const nm=name==='Neuer Bonus'?'Bonus wählen':name;   // Hunter-Bonus nach einem Fang: Wahl folgt im Blatt
+  {const b=[...document.querySelectorAll('#dock .bn')].find(b=>b.getAttribute('aria-label')===name);if(b)b.classList.add('rwh')}   // Platz schon frei halten, solange ein Stempel davor läuft
   rwAdd(done=>{const e=rwEl('rwcd',`<div class=rwcf><span class=rwi>${icon}</span><small>Neuer Bonus</small><b>${esc(nm)}</b></div>`);
     const tgt=()=>[...document.querySelectorAll('#dock .bn')].find(b=>b.getAttribute('aria-label')===name);
     const t0=tgt();if(t0)t0.classList.add('rwh');
