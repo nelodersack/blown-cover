@@ -6,23 +6,25 @@ alt=tempfile.mkdtemp();shutil.copytree(os.path.join(ROOT,'probe'),alt,dirs_exist
 subprocess.run([sys.executable,os.path.join(ROOT,'dev','probe','bauen.py')],check=True,capture_output=True)
 diff=[f for f in os.listdir(alt) if not filecmp.cmp(os.path.join(alt,f),os.path.join(ROOT,'probe',f),shallow=False)]
 errors=['probe/ war nicht aktuell (python3 dev/probe/bauen.py): '+', '.join(diff)] if diff else []
-# 2) Laufender Test (Start-Intro „Scheinwerfer“, 24.12.): beide Ansichten in „Heute“ und „Neu“
-for f in ('0','1'):
-    for i in range(2):
-        with app(390,844,page='probe/index.html',init="sessionStorage.pa='%d';sessionStorage.si='%s'"%(i,f)) as (pg,ev,errs):
-            pg.wait_for_timeout(2500);name=ev("__PROBE.ANS[%d][0]"%i);lauf=ev("!!$('si')")
-            if f=='1' and not lauf:errors.append(name+': Intro läuft nicht')
-            if f=='0' and lauf:errors.append(name+': Intro läuft in „Heute“')
-            pg.wait_for_timeout(10500 if f=='1' else 300)
-            if ev("!!$('si')"):errors.append(name+': Intro endet nicht')
-            w=ev("!!$('wel')")
-            if (i==0)!=w:errors.append(name+': Willkommen %s'%('fehlt' if i==0 else 'erscheint'))
-            if i==0 and w and ev("getComputedStyle(document.querySelector('#wel p')).opacity")!='1':errors.append(name+': Willkommenstext unsichtbar')
-            if i==1 and f=='1' and ev("getComputedStyle($('dock')).transform")!='none':errors.append(name+': Dock nicht an seinem Platz')
-            print('Neu' if f=='1' else 'Heute',name,'ok')
-            errors+=[name+': '+e for e in errs if 'Blocked call to navigator.vibrate' not in e]
-# Überspringen per Antippen
-with app(390,844,page='probe/index.html',init="sessionStorage.pa='1';sessionStorage.si='1'") as (pg,ev,errs):
-    pg.wait_for_timeout(2500);pg.mouse.click(200,400);pg.wait_for_timeout(700)
-    if ev("!!$('si')"):errors.append('Antippen überspringt das Intro nicht')
+# 2) Laufender Test (Satellitenbild bekommen und einsetzen, 25.12.): echter Ablauf über die Knöpfe
+K=lambda s:'[onclick="%s"]'%s
+with app(390,844,page='probe/index.html',init="sessionStorage.pa='0'") as (pg,ev,errs):
+    pg.wait_for_timeout(3500)
+    try:
+        pg.click('#dock '+K("gdShow('t:m1')"));pg.wait_for_timeout(600)
+        pg.click("#gd [onclick*=\"mtChoice('m1','rad')\"]");pg.wait_for_timeout(600)
+        pg.click('#gd '+K("mtConfirm('m1')"));pg.wait_for_timeout(2500)
+        if not ev("!!(G.tasks.m1.fin)"):errors.append('Ansicht 1: Meeting nicht erledigt')
+        pg.click('#gd .x');pg.wait_for_timeout(600)
+        k=ev("(gItems(G,P()[uid],now()).find(x=>x.n==='Satellitenbild')||{}).dk")
+        if not k:errors.append('Ansicht 1: kein Satellitenbild im Vorrat')
+        else:
+            pg.click('#dock '+K("gdShow('%s')"%k));pg.wait_for_timeout(700);pg.click('#gd .guse');pg.wait_for_timeout(1500)
+            if not ev("!!radar&&radar.pts.length===2"):errors.append('Ansicht 1: Satellitenbild zeigt die Hunter nicht')
+    except Exception as e:errors.append('Ansicht 1: '+str(e)[:200])
+    errors+=['Ansicht 1: '+e for e in errs if 'Blocked call to navigator.vibrate' not in e]
+with app(390,844,page='probe/index.html',init="sessionStorage.pa='1'") as (pg,ev,errs):
+    pg.wait_for_timeout(3500)
+    if not ev("gItems(G,P()[uid],now()).some(x=>x.n==='Satellitenbild'&&x.can)"):errors.append('Ansicht 2: Satellitenbild nicht einsetzbar')
+    errors+=['Ansicht 2: '+e for e in errs if 'Blocked call to navigator.vibrate' not in e]
 print('errors:',errors);sys.exit(1 if errors else 0)

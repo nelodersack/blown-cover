@@ -569,3 +569,7 @@ Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
 
 ## 25.12. – Hunter-Vorrat: Lücke geschlossen (Manuel: Variante A)
 - Bei vollem Vorrat konnte ein neuer Bonus mit „Später“ liegen bleiben; nach dem Einsetzen des alten war Platz und man übernahm ihn ohne Tausch. Jetzt: **Vorrat voll + neuer Bonus wartet → vorhandene Boni gesperrt** (`hbBlk` in §ZONE-AUFGABEN-RECHNUNG), bis getauscht oder verfallen. `hbUse`/`hbLiveGo` lehnen ab („Erst den neuen Bonus tauschen oder verfallen lassen“), Dock-Symbol ausgegraut, Bonus-Blatt „gesperrt“ mit Knopf „Neuer Bonus“, Hinweis im Wahl-Blatt. Spielregeln-PDF ergänzt. Test `hunter_vorrat`.
+
+## 25.12. – /probe/: Satellitenbild bekommen und einsetzen (für Benni)
+- Probe-Leiste mit neuem laufendem Test (Start-Intro-Ansichten entfernt, Git-Geschichte): Ansicht 1 „Max am Meeting, Lena hat schon gewählt/bestätigt → Satellitenbild wählen, bestätigen, im Dock antippen, einsetzen“, Ansicht 2 „Satellitenbild schon im Vorrat“. Echte App-Funktionen, Ersatz-Datenbank. `SCHALTER = null` blendet „Heute/Neu“ aus. Test `probe_seite` spielt den Ablauf über die Knöpfe durch.
+- Beobachtet: Nach „Treffen bestätigen“ kommt kurz „Bestätigt, warte auf deinen Partner“, obwohl Lena schon bestätigt hat; das Meeting wird trotzdem sofort erledigt.

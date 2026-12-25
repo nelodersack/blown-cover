@@ -36,14 +36,18 @@
   const at = l => { pos = {lat: l.lat, lng: l.lng}; lastFix = Date.now(); panel(1) };   // eigenen Standort setzen (wie ein GPS-Fix)
   function toast(t) { try { msg('info', t, 'f') } catch (e) {} }
 
-  // ===== Laufender Test: Start-Intro „Scheinwerfer“ (24.12., §STARTINTRO) =====
-  const SCHALTER = 'si';   // LS-Schlüssel: '1' = Neu (Intro), sonst Heute (ohne Intro)
-  const neu = w => { ['inS', 'n', 'c', 'welS', 'apS'].forEach(k => delete LS[k]); if (!w) LS.n = 'Probe'; window.__WEL = 1; window.__SI = 1;
-    if (siOn()) siStart(w); else if (w) welChk() };
+  // ===== Laufender Test: Satellitenbild bekommen und einsetzen (25.12., für Benni; vorher Start-Intro, Git-Geschichte e5b2a9b) =====
+  const SCHALTER = null;   // nichts zu vergleichen: keine Leiste „Heute / Neu“
+  // Max (u3) und Lena (u2) haben das Meeting m1. Lena steht schon dort und hat das Hunter-Radar gewählt und bestätigt.
+  const meet = done => { const g = gm(), k = g.tasks.m1, L = near(k.loc, 8);
+    Object.assign(g.players.u2, {lat: L.lat, lng: L.lng});
+    k.p = done ? {u2: {c: 'bm', ok: true}, u3: {c: 'rad', ok: true}} : {u2: {c: 'bm', ok: true}};
+    if (done) k.fin = now() - 30000;
+    at(near(k.loc, done ? 160 : 5)); notify(); setTimeout(() => panel(1), 300) };
   // Ansichten: [Name, Rolle, Phase ('start' = keine Runde, Startbildschirm), was danach passiert]
   const ANS = [
-    ['Kaltstart: allererster Start (→ Willkommen)', '', 'start', () => neu(1)],
-    ['Kaltstart: alle anderen (→ Startbildschirm)', '', 'start', () => neu(0)],
+    ['Max: am Meeting, Belohnung wählen → Satellitenbild bekommen → einsetzen', 'u3', 'running', () => { meet(0); toast('Du bist Max und stehst am Meeting. Lena ist schon da.') }],
+    ['Max: Satellitenbild schon im Vorrat → einsetzen', 'u3', 'running', () => { meet(1); toast('Du bist Max. Das Satellitenbild aus dem Meeting liegt im Vorrat.') }],
   ];
   const cur = () => Math.min(ANS.length - 1, +SS.pa || 0);
 
@@ -53,11 +57,11 @@
     const w = document.createElement('div'); w.id = 'pbw'; w.onclick = e => { if (e.target === w) closeP() }; document.body.appendChild(w);
   }
   function openP() {
-    const w = document.getElementById('pbw'), nw = LS[SCHALTER] !== '0', a = cur();
-    let h = `<div class=pbs><div class=pbh><b>Probe</b><span>${nw ? 'Neu' : 'Heute'} · ${ANS[a][0]}</span><button class=pbx onclick="document.getElementById('pbw').classList.remove('on')">✕</button></div>
-      <div class=pbg><button data-f=0 class="${nw ? '' : 'on'}">Heute</button><button data-f=1 class="${nw ? 'on' : ''}">Neu</button></div>`;
+    const w = document.getElementById('pbw'), nw = SCHALTER ? LS[SCHALTER] !== '0' : false, a = cur();
+    let h = `<div class=pbs><div class=pbh><b>Probe</b><span>${SCHALTER ? (nw ? 'Neu' : 'Heute') + ' · ' : ''}${ANS[a][0]}</span><button class=pbx onclick="document.getElementById('pbw').classList.remove('on')">✕</button></div>
+      ${SCHALTER ? `<div class=pbg><button data-f=0 class="${nw ? '' : 'on'}">Heute</button><button data-f=1 class="${nw ? 'on' : ''}">Neu</button></div>` : ''}`;
     h += ANS.map((x, i) => `<button class="pbr${i === a ? ' pbon' : ''}" data-i="${i}">${x[0]}</button>`).join('');
-    h += `<p class=pbf>Keine echte Runde: Ersatz-Datenbank, nichts wird gespeichert. „Heute“ ist der Stand der Live-App, „Neu“ der Vorschlag.</p>`;
+    h += `<p class=pbf>Keine echte Runde: Ersatz-Datenbank, nichts wird gespeichert.${SCHALTER ? ' „Heute“ ist der Stand der Live-App, „Neu“ der Vorschlag.' : ' Alles andere ist die echte App.'}</p>`;
     w.innerHTML = h + '</div>'; w.classList.add('on');
     w.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { LS[SCHALTER] = x.dataset.f; location.reload() });
     w.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { SS.pa = x.dataset.i; location.reload() });
