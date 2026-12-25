@@ -566,3 +566,6 @@ Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
 - **Replay startet nach Norden:** Drehung und Mitlaufen aus dem Spiel werden beim Öffnen zurückgesetzt (`rvLoad`).
 - **Kompass wie zu Anfang** (Manuel): Tipp stellt einen unterbrochenen/verdrehten Modus wieder her, ist er aktiv, wechselt er zum nächsten (Norden → Mitlaufen → Blickrichtung); langes Drücken öffnet weiter das Menü. Test `finger_menue` angepasst.
 - **Moment „Eingesetzt“:** las bei Hunter-Boni das Dreieck (`svg.t`) als Symbol (schwarz) und keinen Namen (leere Pille); jetzt `svg.ic` + `h2`.
+
+## 25.12. – Hunter-Vorrat: Lücke geschlossen (Manuel: Variante A)
+- Bei vollem Vorrat konnte ein neuer Bonus mit „Später“ liegen bleiben; nach dem Einsetzen des alten war Platz und man übernahm ihn ohne Tausch. Jetzt: **Vorrat voll + neuer Bonus wartet → vorhandene Boni gesperrt** (`hbBlk` in §ZONE-AUFGABEN-RECHNUNG), bis getauscht oder verfallen. `hbUse`/`hbLiveGo` lehnen ab („Erst den neuen Bonus tauschen oder verfallen lassen“), Dock-Symbol ausgegraut, Bonus-Blatt „gesperrt“ mit Knopf „Neuer Bonus“, Hinweis im Wahl-Blatt. Spielregeln-PDF ergänzt. Test `hunter_vorrat`.

@@ -46,6 +46,8 @@ const locMsg=(p,t,u)=>{const n=(p&&p.name)||'Dieser Hider',w=locWhy(p,t,u);retur
 const locatable=(p,t,u)=>!!p&&p.state==='alive'&&!!p.lat&&t-p.ts<30000&&!((p.immUntil||0)>t)&&!(u&&hkAct(G,u));
 const hbMine=(g,u=uid)=>(g.hb&&g.hb[u])||{};
 const hbItems=(g,u=uid)=>Object.entries(hbMine(g,u)).filter(([id,i])=>i.k!=='x'&&!i.u&&!i.d);
+// Vorrat voll und ein neuer Bonus wartet: vorhandene Boni gesperrt, bis getauscht oder verfallen (Manuel 25.12., Lücke: „Später“ + alten einsetzen = kein Tausch nötig)
+function hbBlk(g,t){return hbItems(g).length>=((g.s&&g.s.hbN)||2)&&hbTokens(g,t).length>0}
 function hbTokens(g,t){const o=[],R0=rs(g),mine=hbMine(g);
   Object.entries(g.catches||{}).forEach(([h,c])=>{const q=P()[h];if(c.hunter===uid&&c.status==='done'&&q&&(q.state==='caught'||q.zt)&&!mine[h])o.push({id:h,base:c.t,lbl:'Fang: '+esc(q.name)})});
   if((g.s.hbT||0)>0&&t>=R0+g.s.hbT*6e4&&!mine.time&&!(zmb(g)&&zEarly(g)&&(P()[uid]||{}).zt>R0+g.s.hbT*6e4))o.push({id:'time',base:R0+g.s.hbT*6e4,lbl:'Zeitbonus'});

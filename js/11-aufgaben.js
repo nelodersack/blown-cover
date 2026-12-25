@@ -5,7 +5,7 @@ function hbCommit(id,k,base,drop){const g=G,av=base+(g.s.hbC||0)*1000,u={[id]:{k
   db.ref(`games/${code}/hb/${uid}`).update(u).then(()=>{hbPick=null;msg('bonus',HBK[k]+' erhalten');panel(1)}).catch(()=>msg('fehler','Fehler','f'))}
 function hbSwap(drop){if(hbPick)hbCommit(hbPick.id,hbPick.k,hbPick.base,drop)}
 function hbForfeit(id){const nm=id==='time'?HBK.bm:'Bonus';hbRef(id).set({k:'x'}).then(()=>{hbPick=null;msg('bonus',nm+' verfällt');panel(1)})}
-function hbUse(id){const i=hbMine(G)[id];if(!i||i.u||i.d||now()<i.av)return;
+function hbUse(id){const i=hbMine(G)[id];if(!i||i.u||i.d||now()<i.av)return;if(hbBlk(G,now()))return msg('bonus','Erst den neuen Bonus tauschen oder verfallen lassen','f');
   if(i.k==='live'){hbLive=id;return panel(1)}
   if(i.k==='bm'){if(bmMine(G,now()))return msg('bonus','Radar läuft noch','f');return hbRef(id+'/u').set(now()).then(()=>panel(1))}
   const t=now(),pts={},grey={},nm=[],ol=[];
@@ -13,7 +13,7 @@ function hbUse(id){const i=hbMine(G)[id];if(!i||i.u||i.d||now()<i.av)return;
     if(locatable(p,t,u)){pts[u]={lat:p.lat,lng:p.lng,name:p.name};lk[u]=pts[u]}else{(locWhy(p,t,u)==='old'?ol:nm).push(p.name);if(lk[u])grey[u]=lk[u]}});
   hbRef(id+'/u').set(t).then(()=>{xping={t,pts,grey};psave();db.ref(`games/${code}/xp`).push({t});
     blRef={p:Object.entries(pts).map(([k,v])=>[k,+(+v.lat).toFixed(5),+(+v.lng).toFixed(5)])};msg('ping','Extra-Ping!'+(nm.length?' Geschützt: '+nm.join(', '):'')+(ol.length?' Kein Signal: '+ol.join(', '):''));vib(300);draw();panel(1)})}
-function hbLiveGo(h){const g=G,t=now(),id=hbLive,i=id&&hbMine(g)[id];if(!i||i.u||i.d)return;
+function hbLiveGo(h){const g=G,t=now(),id=hbLive,i=id&&hbMine(g)[id];if(!i||i.u||i.d)return;if(hbBlk(g,t)){hbLive=null;return msg('bonus','Erst den neuen Bonus tauschen oder verfallen lassen','f')}
   if(t<hbLock)return msg('info','Noch '+Math.ceil((hbLock-t)/1000)+' s','f');
   if(!locatable(P()[h],t,h)){hbLock=t+10000;return msg('info',locMsg(P()[h],t,h),'f')}
   const until=t+(g.s.hbL||60)*1000;

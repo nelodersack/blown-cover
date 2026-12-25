@@ -349,6 +349,8 @@ const locMsg=(p,t,u)=>{const n=(p&&p.name)||'Dieser Hider',w=locWhy(p,t,u);retur
 const locatable=(p,t,u)=>!!p&&p.state==='alive'&&!!p.lat&&t-p.ts<30000&&!((p.immUntil||0)>t)&&!(u&&hkAct(G,u));
 const hbMine=(g,u=uid)=>(g.hb&&g.hb[u])||{};
 const hbItems=(g,u=uid)=>Object.entries(hbMine(g,u)).filter(([id,i])=>i.k!=='x'&&!i.u&&!i.d);
+// Vorrat voll und ein neuer Bonus wartet: vorhandene Boni gesperrt, bis getauscht oder verfallen (Manuel 25.12., Lücke: „Später“ + alten einsetzen = kein Tausch nötig)
+function hbBlk(g,t){return hbItems(g).length>=((g.s&&g.s.hbN)||2)&&hbTokens(g,t).length>0}
 function hbTokens(g,t){const o=[],R0=rs(g),mine=hbMine(g);
   Object.entries(g.catches||{}).forEach(([h,c])=>{const q=P()[h];if(c.hunter===uid&&c.status==='done'&&q&&(q.state==='caught'||q.zt)&&!mine[h])o.push({id:h,base:c.t,lbl:'Fang: '+esc(q.name)})});
   if((g.s.hbT||0)>0&&t>=R0+g.s.hbT*6e4&&!mine.time&&!(zmb(g)&&zEarly(g)&&(P()[uid]||{}).zt>R0+g.s.hbT*6e4))o.push({id:'time',base:R0+g.s.hbT*6e4,lbl:'Zeitbonus'});
@@ -1888,7 +1890,7 @@ function hbCommit(id,k,base,drop){const g=G,av=base+(g.s.hbC||0)*1000,u={[id]:{k
   db.ref(`games/${code}/hb/${uid}`).update(u).then(()=>{hbPick=null;msg('bonus',HBK[k]+' erhalten');panel(1)}).catch(()=>msg('fehler','Fehler','f'))}
 function hbSwap(drop){if(hbPick)hbCommit(hbPick.id,hbPick.k,hbPick.base,drop)}
 function hbForfeit(id){const nm=id==='time'?HBK.bm:'Bonus';hbRef(id).set({k:'x'}).then(()=>{hbPick=null;msg('bonus',nm+' verfällt');panel(1)})}
-function hbUse(id){const i=hbMine(G)[id];if(!i||i.u||i.d||now()<i.av)return;
+function hbUse(id){const i=hbMine(G)[id];if(!i||i.u||i.d||now()<i.av)return;if(hbBlk(G,now()))return msg('bonus','Erst den neuen Bonus tauschen oder verfallen lassen','f');
   if(i.k==='live'){hbLive=id;return panel(1)}
   if(i.k==='bm'){if(bmMine(G,now()))return msg('bonus','Radar läuft noch','f');return hbRef(id+'/u').set(now()).then(()=>panel(1))}
   const t=now(),pts={},grey={},nm=[],ol=[];
@@ -1896,7 +1898,7 @@ function hbUse(id){const i=hbMine(G)[id];if(!i||i.u||i.d||now()<i.av)return;
     if(locatable(p,t,u)){pts[u]={lat:p.lat,lng:p.lng,name:p.name};lk[u]=pts[u]}else{(locWhy(p,t,u)==='old'?ol:nm).push(p.name);if(lk[u])grey[u]=lk[u]}});
   hbRef(id+'/u').set(t).then(()=>{xping={t,pts,grey};psave();db.ref(`games/${code}/xp`).push({t});
     blRef={p:Object.entries(pts).map(([k,v])=>[k,+(+v.lat).toFixed(5),+(+v.lng).toFixed(5)])};msg('ping','Extra-Ping!'+(nm.length?' Geschützt: '+nm.join(', '):'')+(ol.length?' Kein Signal: '+ol.join(', '):''));vib(300);draw();panel(1)})}
-function hbLiveGo(h){const g=G,t=now(),id=hbLive,i=id&&hbMine(g)[id];if(!i||i.u||i.d)return;
+function hbLiveGo(h){const g=G,t=now(),id=hbLive,i=id&&hbMine(g)[id];if(!i||i.u||i.d)return;if(hbBlk(g,t)){hbLive=null;return msg('bonus','Erst den neuen Bonus tauschen oder verfallen lassen','f')}
   if(t<hbLock)return msg('info','Noch '+Math.ceil((hbLock-t)/1000)+' s','f');
   if(!locatable(P()[h],t,h)){hbLock=t+10000;return msg('info',locMsg(P()[h],t,h),'f')}
   const until=t+(g.s.hbL||60)*1000;
@@ -2685,7 +2687,7 @@ const HBX={live:['live','Live-Standort',g=>`Du wählst einen Hider und siehst se
   bm:['radar','Hider-Radar',g=>`Zählt ${fmt(bmTv(g.s)*1000)} lang, wie viele Hider im Umkreis von ${bmRv(g.s)} m um dich sind. Immune und hackende Hider zählen nicht. Die Hider merken nichts.`]};
 function gBonHu(g,t){const tk=hbTokens(g,t),it=hbItems(g),N=g.s.hbN||2,o=[];
   tk.forEach(x=>o.push({dk:'hk:'+x.id,i:x.id==='time'?'radar':'gift',n:x.id==='time'?'Hider-Radar':'Neuer Bonus',s:x.id==='time'?'Zeitbonus':'Fang: wählen',tri:1,nw:1}));
-  it.forEach(([id,i])=>{const X=HBX[i.k]||['gift',HBK[i.k],()=>''];o.push({dk:'hi:'+id,i:X[0],n:X[1],s:t>=i.av?'bereit':cdT(i.av,'in '),tri:1,off:t<i.av})});
+  const bl=hbBlk(g,t);it.forEach(([id,i])=>{const X=HBX[i.k]||['gift',HBK[i.k],()=>''];o.push({dk:'hi:'+id,i:X[0],n:X[1],s:bl?'gesperrt':t>=i.av?'bereit':cdT(i.av,'in '),tri:1,off:bl||t<i.av})});
   const a=bmMine(g,t);if(a)o.push({dk:'hr',i:'radar',n:'Hider-Radar',s:cdT(a.end,'läuft '),tri:1,run:1});
   if(infOn(g))infItems(g,t).forEach(x=>o.push(x));
   return `<div class=gsec><h3>Deine Boni · ${it.length}/${N}</h3><small class=mut>${o.length?'Antippen zum Einsetzen':''}</small></div>`+(o.length?`<div class=gbons>${o.map(gBtn).join('')}</div>`:`<small class=mut>Noch keine Boni. Nach einem Fang darfst du einen wählen${(g.s.hbT||0)>0?`, zur Minute ${g.s.hbT} gibt es das Hider-Radar`:''}.</small>`)}
@@ -2736,11 +2738,12 @@ function gdHb(g,t,kind,id){const it=hbItems(g),N=g.s.hbN||2,full=it.length>=N;
     return gdHead('live','Live-Standort','Wessen Standort willst du live sehen?',1)+hs.map(([q,p])=>`<button class=g onclick="hbLiveGo('${q}');gdClose()">${esc(p.name)}</button>`).join('')+`<button class=g onclick="hbLive=null;gdSync()">Zurück</button>`}
   if(kind==='hr'){const a=bmMine(g,t);if(!a)return null;return gdHead('radar','Hider-Radar',cdT(a.end,'läuft noch '),1)+`<p>${HBX.bm[2](g)}</p><button class=g onclick="gdClose()">Schließen</button>`}
   if(kind==='hk'){const x=hbTokens(g,t).find(q=>q.id===id);if(!x)return null;
-    const fl=full?`<p><small class=mut>Dein Vorrat ist voll (${it.length}/${N}): Beim Übernehmen gibst du einen anderen Bonus ab.</small></p>`:'',vf=full?`<button class=g onclick="hbForfeit('${id}');gdClose()">Verfallen lassen</button>`:'';
+    const fl=full?`<p><small class=mut>Dein Vorrat ist voll (${it.length}/${N}): Beim Übernehmen gibst du einen anderen Bonus ab. Bis du dich entscheidest, sind deine Boni gesperrt.</small></p>`:'',vf=full?`<button class=g onclick="hbForfeit('${id}');gdClose()">Verfallen lassen</button>`:'';
     if(id==='time')return gdHead('radar','Neuer Bonus: Hider-Radar','Zeitbonus',1)+`<p>${HBX.bm[2](g)}</p>`+fl+`<div class=row><button class=g onclick="gdClose()">Später</button><button class=guse onclick="hbChoose('time','bm',${x.base});if(!hbPick)gdClose();else gdSync()">${full?'Tauschen':'Übernehmen'}</button></div>`+vf;
     const opt=(kk)=>`<button class=gopt onclick="hbChoose('${id}','${kk}',${x.base});if(!hbPick)gdClose();else gdSync()"><span class="gci tri">${GTRI}${ic(HBX[kk][0])}</span><span><b>${HBX[kk][1]}</b><small>${entOn()&&HBS[kk]?HBS[kk](g):HBX[kk][2](g)}</small></span></button>`;
     return gdHead('gift','Neuer Bonus',x.lbl,1)+(entOn()?'':`<p>Wähle einen Bonus.</p>`)+opt('live')+opt('ping')+fl+vf+`<button class=g onclick="gdClose()">Später</button>`}
   const i=hbMine(g)[id];if(!i||i.u||i.d)return null;const X=HBX[i.k]||['gift',HBK[i.k],()=>''],rd=t>=i.av;
+  if(hbBlk(g,t)){const tk=hbTokens(g,t)[0];return gdHead(X[0],X[1],'gesperrt',1)+`<p>${X[2](g)}</p><p><small class=mut>Dein Vorrat ist voll und ein neuer Bonus wartet. Entscheide erst: tauschen oder verfallen lassen.</small></p><div class=row><button class=g onclick="gdClose()">Später</button><button class=guse onclick="gdShow('hk:${tk.id}')">Neuer Bonus</button></div>`}
   return gdHead(X[0],X[1],rd?'bereit':cdT(i.av,'bereit in '),1)+`<p>${X[2](g)}</p>`+(rd?`<div class=row><button class=g onclick="gdClose()">Später</button><button class=guse onclick="hbUse('${id}');if(!hbLive)gdClose();else gdSync()">Jetzt einsetzen</button></div>`:`<button class=g onclick="gdClose()">Schließen</button>`)}
 // onboard (Impeccable 20.12., Manuel): Erklärungen nur auf Abruf – kleines „?“ im Blattkopf, Text erst nach Antippen, für alle anderen unsichtbar
 const GL={sat:'<b>Satellitenbild:</b> Alle Hunter erscheinen kurz auf deiner Karte.',rad:'<b>Hunter-Radar:</b> Zählt eine Zeit lang die Hunter in deiner Nähe, ohne Richtung. Die Hunter merken nichts davon.',
@@ -2825,7 +2828,7 @@ function dockRun(g,m,t,host,run){
     if(run&&hbOn(g)){const tk=hbTokens(g,t),it=hbItems(g);if(klOn()){const gs=tk.filter(x=>x.id!=='time');tk.filter(x=>x.id==='time').forEach(x=>bn.push(dkBn({dk:'hk:'+x.id,i:'radar',n:'Hider-Radar',nw:1},'hu')));   // Befund 10: gleiche Bonus-Wahlen als ein Symbol mit Zahl
         if(gs.length)bn.push(dkBn({dk:'hk:'+gs[0].id,i:'gift',n:gs.length>1?gs.length+' neue Boni':'Neuer Bonus',nw:1},'hu').replace('<i>neu</i>',gs.length>1?`<i class=cnt>${gs.length}</i>`:'<i>neu</i>'))}
       else tk.forEach(x=>bn.push(dkBn({dk:'hk:'+x.id,i:x.id==='time'?'radar':'gift',n:x.id==='time'?'Hider-Radar':'Neuer Bonus',nw:1},'hu')));
-      it.forEach(([id,i])=>{const X=HBX[i.k]||['gift',HBK[i.k]];bn.push(dkBn({dk:'hi:'+id,i:X[0],n:X[1],off:t<i.av,cd:t<i.av?i.av:0},'hu'))});
+      const bl=hbBlk(g,t);it.forEach(([id,i])=>{const X=HBX[i.k]||['gift',HBK[i.k]];bn.push(dkBn({dk:'hi:'+id,i:X[0],n:X[1],off:bl||t<i.av,cd:!bl&&t<i.av?i.av:0},'hu'))});   // gesperrt: neuer Bonus wartet bei vollem Vorrat
       const r=bmMine(g,t);if(r)bn.push(dkBn({dk:'hr',i:'radar',n:'Hider-Radar',run:1,cd:klOn()?r.end:0},'hu'))}
     if(run&&infOn(g))infItems(g,t).forEach(x=>bn.push(dkBn(x,'hu')));
     if(run&&hkHunterCard(g,t,m))bn.push(`<button class="bn tk" onclick="gdShow('hh')" aria-label="Terminal">${ic('hack')}</button>`);

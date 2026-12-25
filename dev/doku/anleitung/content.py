@@ -298,7 +298,7 @@ V.append(page("c-bonus", A, "Boni für Hunter",
     item("Live-Standort", "Du verfolgst einen Hider 70&nbsp;s lang live. Er bekommt eine Meldung.", "live") +
     item("Extra-Ping", "Sofort alle Hider orten, sichtbar als Doppelring. Die Hider erfahren davon.", "xping") +
     fig("hunter_bonus", "Bonuswahl nach einem Fang", 44) +
-    "<p class='small'>Höchstens zwei Boni gleichzeitig. Ist der Vorrat voll, tauschst du einen oder lässt den neuen verfallen.</p>"
+    "<p class='small'>Höchstens zwei Boni gleichzeitig. Ist der Vorrat voll, tauschst du einen oder lässt den neuen verfallen; bis du dich entscheidest, sind deine Boni gesperrt.</p>"
 ))
 
 Z = "Zombie und Kopfgeld"
