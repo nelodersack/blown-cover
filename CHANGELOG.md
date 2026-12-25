@@ -560,3 +560,9 @@ Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
 
 ## 25.12. – Ergebnis: ⋯-Menü war unsichtbar
 - Das ⋯-Menü im Ergebnis (Als Datei · Analyse · Verlassen, seit der Durchsicht „klobig“ 24.12.) lag mit `#fgm` z-index 1300 hinter dem Ergebnis-Vollbild `#res` (2000) – Tippen tat scheinbar nichts, Analysedaten ließen sich nicht herunterladen (Manuel, Runde 25.12.). `#fgm` jetzt z-index 2600 (über Blättern 2500). Test `ergebnis_menue`.
+
+## 25.12. – Rückmeldungen zur Runde J4KHXF (Zweig `fixes-2512`)
+- **Replay, Festsetzen:** eigene Ereignisart `fs` (orange `#ffb03b`, Symbol `block` wie der Knopf im Spiel, Filter „Festgesetzt“) statt Fang-Symbol; vorher liefen Festsetzungen als `catch` und landeten auch in der Fangliste für die Statistik (ohne Hider). **Nur durchgegangene** werden gezeigt: maßgeblich ist das Ergebnis des Hiders (`RP.fz` [fz-Zeit, ok], hochgeladen in `rp/<code>/<uid>` als `fz`, im Replay `fzr`; aus Analysen aus den `fsh`-Einträgen), sonst nachgerechnet aus den Wegen (Abstand ≤ `fsR` + 10 m, Hider noch frei) – `rvFsOk`. Test `replay_festsetzen`.
+- **Replay startet nach Norden:** Drehung und Mitlaufen aus dem Spiel werden beim Öffnen zurückgesetzt (`rvLoad`).
+- **Kompass wie zu Anfang** (Manuel): Tipp stellt einen unterbrochenen/verdrehten Modus wieder her, ist er aktiv, wechselt er zum nächsten (Norden → Mitlaufen → Blickrichtung); langes Drücken öffnet weiter das Menü. Test `finger_menue` angepasst.
+- **Moment „Eingesetzt“:** las bei Hunter-Boni das Dreieck (`svg.t`) als Symbol (schwarz) und keinen Namen (leere Pille); jetzt `svg.ic` + `h2`.

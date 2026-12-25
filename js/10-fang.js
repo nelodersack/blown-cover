@@ -79,7 +79,7 @@ function fsTick(g,m,t){
   const f=(g.fz||{})[uid];
   if(f&&f.t>=(g.startAt||0)&&(!FSH||FSH.k!==f.h+'_'+f.t)&&t<f.t+fsTv(g)){const hq=P()[f.h]||{},fresh=!!pos&&(TEST||Date.now()-lastFix<30000),hf=!!hq.lat&&(TEST||t-(hq.ts||0)<30000);
     const d=fresh&&hf?Math.round(D(pos,hq)):null,why=m.state!=='alive'?'frei? nein':hq.role!=='hunter'||hq.state!=='alive'?'hunter':!fresh?'eigenes GPS':!hf?'GPS Hunter':d>fsRv(g)?'zu weit':hkAct(g,uid)?'hackt':null;
-    FSH={k:f.h+'_'+f.t,h:f.h,t0:f.t,ok:!why,a:0,done:0};fsSave();lg('fsh',{h:f.h,d,ok:!why,why});
+    FSH={k:f.h+'_'+f.t,h:f.h,t0:f.t,ok:!why,a:0,done:0};fsSave();try{rpInit();if(!RP.fz.some(e=>e[0]===f.t))RP.fz.push([f.t,why?0:1]);rpKeep()}catch(e){}lg('fsh',{h:f.h,d,ok:!why,why});
     db.ref(`fzp/${code}/${uid}`).set({t:f.t,ok:!why}).catch(()=>{});lastSig=''}
   const H=FSH,end=H?H.t0+fsTv(g):0,run=H&&H.ok&&!H.done&&t<end&&m.state==='alive';
   if(H&&!H.done&&t>=end){H.done=1;

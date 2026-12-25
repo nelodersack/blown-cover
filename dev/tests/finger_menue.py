@@ -16,8 +16,11 @@ with app(390,844,page='probe/index.html',init="sessionStorage.pr='u2'") as (pg,e
         if abs(m[0]-(b[0]-6))>2 or abs(m[1]-b[1])>2:errors.append('Kompass: Menü nicht seitlich oben angesetzt %s %s'%(m,b))
         pg.touchscreen.tap(*ev(c%1));pg.wait_for_timeout(400)
         if ev("FM")!=1 or ev("!!$('fgm')"):errors.append('Kompass: Mitlaufen nicht gewählt')
-    pg.touchscreen.tap(b[0]+b[2]/2,b[1]+b[3]/2);pg.wait_for_timeout(500)
+    # Manuel 25.12.: wie zu Anfang – Tipp stellt einen unterbrochenen Modus wieder her, ist er aktiv, wechselt er
+    ev("fmPause()");pg.touchscreen.tap(b[0]+b[2]/2,b[1]+b[3]/2);pg.wait_for_timeout(500)
     if ev("[FM,FA]")!=[1,True]:errors.append('Kompass: Tippen holt den Modus nicht zurück')
+    pg.touchscreen.tap(b[0]+b[2]/2,b[1]+b[3]/2);pg.wait_for_timeout(500)
+    if ev("FM")!=2:errors.append('Kompass: zweiter Tipp wechselt nicht')
 with app(390,844,page='probe/index.html',init="sessionStorage.pr='u1'") as (pg,ev,errs):
     pg.wait_for_timeout(2500);p0=ev("JSON.stringify(pos)")
     hold(pg,200,500,800);pg.wait_for_timeout(500)

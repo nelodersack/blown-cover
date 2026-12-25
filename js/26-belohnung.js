@@ -109,7 +109,8 @@ function rwUse(name,icon){(window.__RW=window.__RW||[]).push('Eingesetzt');
     if(!rwMot()){hap('use');setTimeout(()=>{e.remove();done()},900);return}
     requestAnimationFrame(()=>e.classList.add('in'));setTimeout(()=>hap('use'),120);
     setTimeout(()=>e.classList.add('out'),1150);setTimeout(()=>{e.remove();done()},1450)})}
-(function(){const sheet=()=>{const h=document.querySelector('#gd.on .hd2');if(!h)return null;const s=h.querySelector('svg'),t=h.querySelector('h2,b,.t')||h;return[(t.textContent||'').trim(),s?s.outerHTML:'']};
+// Symbol und Name aus dem Blattkopf: svg.ic (nicht das Hunter-Dreieck svg.t davor) und h2 (Manuel 25.12.: Live-Standort zeigte schwarzes Dreieck ohne Namen)
+(function(){const sheet=()=>{const h=document.querySelector('#gd.on .hd2');if(!h)return null;const s=h.querySelector('svg.ic')||h.querySelector('svg'),t=h.querySelector('h2')||h;return[(t.textContent||'').trim(),s?s.outerHTML:'']};
   const W={useImm:a=>()=>!!((P()[uid]||{}).used||{})[a[0]],useRadar:a=>()=>!!((P()[uid]||{}).used||{})[a[0]],useBm:a=>()=>!!((P()[uid]||{}).used||{})[a[0]],
     hbUse:a=>{const i=hbMine(G)[a[0]];return i&&i.k!=='live'?()=>!!(hbMine(G)[a[0]]||{}).u:null},
     hbLiveGo:()=>{const id=hbLive;return id?()=>!!(hbMine(G)[id]||{}).u:null},hkCmUse:()=>{const g=G;return()=>hkHolder(g)!==uid||!!(G.tasks&&G.tasks.hk&&G.tasks.hk.cm)}};

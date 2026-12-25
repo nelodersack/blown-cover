@@ -13,9 +13,9 @@ let RP=null,rpRef=null,rpT=0;
 function rpInit(){const k='rp_'+code+'_'+(G.rn||0);if(RP&&RP.k===k)return;
   let o=null;try{o=JSON.parse(LS[k]||'null')}catch(e){}
   if(rpRef){rpRef.off();rpRef=null}
-  RP=o&&o.k===k?o:{k,own:[],seen:{},log:[],snap:null,got:{}};RP.got=RP.got||{};RP.log=RP.log||[];RP.mk=RP.mk||[];RP.gf=RP.gf||{};RP.cs=RP.cs||{};RP.prev=null;RP.up=0;
+  RP=o&&o.k===k?o:{k,own:[],seen:{},log:[],snap:null,got:{}};RP.got=RP.got||{};RP.log=RP.log||[];RP.mk=RP.mk||[];RP.gf=RP.gf||{};RP.cs=RP.cs||{};RP.fz=RP.fz||[];RP.prev=null;RP.up=0;
   try{for(let i=LS.length-1;i>=0;i--){const q=LS.key(i);if(q&&q.indexOf('rp_')===0&&q!==k)LS.removeItem(q)}}catch(e){}}
-function rpKeep(){if(RP)try{LS[RP.k]=JSON.stringify({k:RP.k,own:RP.own,seen:RP.seen,log:RP.log,snap:RP.snap,got:RP.got,mk:RP.mk,gf:RP.gf,cs:RP.cs,of:RP.of||null})}catch(e){}}
+function rpKeep(){if(RP)try{LS[RP.k]=JSON.stringify({k:RP.k,own:RP.own,seen:RP.seen,log:RP.log,snap:RP.snap,got:RP.got,mk:RP.mk,gf:RP.gf,cs:RP.cs,fz:RP.fz||[],of:RP.of||null})}catch(e){}}
 function rpOwn(){if(!G||G.status!=='running'||!rpOn(G)||!pos||((G.players||{})[uid]||{}).role==='spec')return;rpInit();const t=now(),o=RP.own,l=o[o.length-1];if(l&&t-l[0]<4000)return;
   o.push([t,+pos.lat.toFixed(5),+pos.lng.toFixed(5),typeof gAcc==='number'?Math.round(gAcc):null])}
 // Spielzustand protokollieren: nur geänderte Werte der relevanten Pfade
@@ -46,10 +46,10 @@ async function rpFunk(){const m=P()[uid]||{};if(!m.role||m.role==='spec')return 
   const o={};Object.entries(cs).forEach(([ch,v])=>o[ch]=Object.values(v).sort((a,b)=>a[0]-b[0]));return{cs:o,mk:RP.mk||[]}}
 async function rpUp(){if(!RP||RP.up||!code)return;RP.up=1;const o=RP.own,t0=o.length?o[0][0]:0;
   if(!RP.of)RP.of=await rpFunk();const F=RP.of;if(!RP)return;
-  const s=JSON.stringify(Object.assign({v:1,t0,tr:o.map(x=>[Math.round((x[0]-t0)/1000),Math.round(x[1]*1e5),Math.round(x[2]*1e5),x[3]])},F?{cs:F.cs,mk:F.mk}:{}));
+  const s=JSON.stringify(Object.assign({v:1,t0,tr:o.map(x=>[Math.round((x[0]-t0)/1000),Math.round(x[1]*1e5),Math.round(x[2]*1e5),x[3]])},F?{cs:F.cs,mk:F.mk}:{},RP.fz&&RP.fz.length?{fz:RP.fz}:{}));
   db.ref('rp/'+code+'/'+uid).set(s).catch(()=>{RP.up=0;setTimeout(()=>{if(G&&G.status==='over')rpUp()},5000)})}
 function rpListen(){if(rpRef)return;rpRef=db.ref('rp/'+code);
-  rpRef.on('value',s=>{const v=s.val()||{};for(const k in v){try{const o=JSON.parse(v[k]);RP.got[k]=o.tr.map(x=>[o.t0+x[0]*1000,x[1]/1e5,x[2]/1e5,x[3]]);if(o.cs||o.mk)RP.gf[k]={cs:o.cs||{},mk:o.mk||[]}}catch(e){}}
+  rpRef.on('value',s=>{const v=s.val()||{};for(const k in v){try{const o=JSON.parse(v[k]);RP.got[k]=o.tr.map(x=>[o.t0+x[0]*1000,x[1]/1e5,x[2]/1e5,x[3]]);if(o.cs||o.mk||o.fz)RP.gf[k]={cs:o.cs||{},mk:o.mk||[],fz:o.fz||null}}catch(e){}}
     rpKeep();if(G&&G.status==='over')resSync(G)},()=>{})}
 function rpNeed(){const S=RP.snap;return Object.keys(S.players).filter(k=>!S.players[k].lf)}
 function rpBuild(){const S=RP.snap,ids=Object.keys(S.players).sort((a,b)=>(S.players[a].j||0)-(S.players[b].j||0)),id={};ids.forEach((k,i)=>id[k]='p'+(i+1));
@@ -65,8 +65,9 @@ function rpBuild(){const S=RP.snap,ids=Object.keys(S.players).sort((a,b)=>(S.pla
     (a||[]).forEach(x=>{const u=id[x[1]];if(!u)return;const q=cn+'|'+x[0]+'|'+x[1]+'|'+x[2];if(sc.has(q))return;sc.add(q);ch.push([x[0],u,cm,x[2]])})});
     (F.mk||[]).forEach(x=>{if(x[1]==='+'){if(!id[x[8]])return;mk.push(x.slice(0,8).concat([id[x[8]],x[9]?id[x[9]]||null:null]))}else mk.push(x.slice(0,3))})});
   ch.sort((a,b)=>a[0]-b[0]);mk=mkMerge(mk);
+  const fzr={};Object.entries(RP.gf).forEach(([k,F])=>{if(F&&F.fz&&id[k])fzr[id[k]]=F.fz});if(RP.fz&&RP.fz.length&&id[uid])fzr[id[uid]]=RP.fz;   // [Zeit von fz/t, ok 1/0] je Hider
   return{format:'blown-cover-replay',v:2,code:S.code,round:S.rn,generated:new Date().toISOString(),
-    game:{s:S.s,c:S.c,teams:S.teams||null,startAt:S.startAt,R0:S.startAt+S.s.head*6e4,end:S.end,winner:S.winner},players,tracks,log,funk:ch.length||mk.length?{ch,mk}:null}}
+    game:{s:S.s,c:S.c,teams:S.teams||null,startAt:S.startAt,R0:S.startAt+S.s.head*6e4,end:S.end,winner:S.winner},players,tracks,log,funk:ch.length||mk.length?{ch,mk}:null,fzr:Object.keys(fzr).length?fzr:null}}
 function rpDl(){if(!RP||!RP.snap)return;try{const f=rpBuild(),d=new Date(),z=n=>String(n).padStart(2,'0'),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(f)],{type:'application/json'}));a.download=`blowncover_replay_${f.code}_r${f.round}_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.json`;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}catch(e){msg('fehler','Fehler beim Erstellen','f')}}
@@ -159,7 +160,8 @@ function rvConv(o){
   const TM={};(o.game.teams||[]).forEach(x=>TM[x.n]={name:x.name,col:Math.max(0,PALN.indexOf(x.color))});
   const players=o.players.map(p=>({id:p.id,name:p.name,role:p.role,col:p.team&&TM[p.team]?TM[p.team].col:Math.max(0,PALN.indexOf(p.color)),tm:p.team||null,tmn:p.teamName||null,lf:p.left,zt:p.zt||null,zb:p.zb||null}));
   const tracks={};Object.entries(o.tracks||{}).forEach(([k,a])=>tracks[k]=a.filter(x=>x[1]!=null).map(x=>[x[0],x[1],x[2],x[3]]));
-  return{format:'blown-cover-replay',v:2,code:o.code,round:o.round,game:{s,c:o.game.center,teams:o.game.teams?TM:null,startAt,R0,end,winner:win},players,tracks,log,funk:rvAnFunk(o,players,startAt,end)}}
+  const fzr={};tl.forEach(x=>{if(x[3]==='fsh'&&x[4])(fzr[x[2]]=fzr[x[2]]||[]).push([x[0],x[4].ok?1:0])});
+  return{format:'blown-cover-replay',v:2,code:o.code,round:o.round,game:{s,c:o.game.center,teams:o.game.teams?TM:null,startAt,R0,end,winner:win},players,tracks,log,funk:rvAnFunk(o,players,startAt,end),fzr:Object.keys(fzr).length?fzr:null}}
 // Funk aus einer Analyse-Datei (chat = [kanal aus Sicht des Geräts, absender-name, rolle, text, t], von = Geräte, die es sahen; mk+/mk-):
 // Privat „dm:X“ → Paar aus Absender, X und den sehenden Geräten; Kanal „all“ (Lobby) bleibt weg
 function rvAnFunk(o,players,t0,t1){const byN={},side=p=>p.tm?'t'+p.tm:p.role,ch=[],mk=[];players.forEach(p=>{if(!byN[p.name])byN[p.name]=p});const ids=new Set(players.map(p=>p.id));
@@ -190,11 +192,15 @@ const rvTm=(t,R0)=>{const s=Math.round((t-R0)/1000),a=Math.abs(s);return(s<0?'-'
 const rvDur=ms=>ms>=60000?Math.round(ms/60000)+' Min':Math.round(ms/1000)+' s';
 const rvTN=id=>id==='hk'?'Terminal':id==='sh'?'Safehouse':id==='ev'?'Evakuierung':isDd(id)?'Dead Drop':isMt(id)?'Meeting':'Aufgabe';
 // Ereignisse und Endzustand aus dem Protokoll: nur echte Wechsel zählen (Wiederholungen nach Neuladen werden ignoriert)
+// Festsetzen durchgegangen? Ergebnis des Hiders (fzr, ±20 s um den Start), sonst nachgerechnet wie im Spiel: Abstand ≤ Radius (+10 m GPS-Spiel), Hider noch frei
+function rvFsOk(f,x,h,t){const r=((f.fzr||{})[x]||[]).filter(e=>Math.abs(e[0]-t)<20000).sort((a,b)=>Math.abs(a[0]-t)-Math.abs(b[0]-t))[0];if(r)return!!r[1];
+  const T=f.tracks||{},a=rvAt(T[x],t,30000),b=rvAt(T[h],t,30000);if(!a||!b||a[2]||b[2])return false;const p=(f.players||[]).find(q=>q.id===x)||{};
+  if(p.sT&&p.state&&p.state!=='alive'&&p.sT<=t)return false;return rvD(a,b)<=((f.game.s||{}).fsR||40)+10}
 function rvScan(f,P_){const cur={},ev=[],nm=k=>esc((P_[k]||{}).name||'?'),st={players:{}},g=f.game;
   f.log.forEach(([t,p,v])=>{if(cur[p]===v)return;const old=cur[p];cur[p]=v;rvSetP(st,p,v);let m;
     if((m=/^players\/([^/]+)\/state$/.exec(p))&&P_[m[1]]&&v&&v!=='alive'&&(old==null||old==='alive')){const q=P_[m[1]];if(!q.sT){q.state=v;q.sT=t}}
     else if((m=/^players\/([^/]+)\/sT$/.exec(p))&&P_[m[1]]&&v&&!P_[m[1]]._sT)P_[m[1]]._sT=v;
-    else if((m=/^fz\/([^/]+)\/t$/.exec(p))&&v)ev.push({t:v,k:'catch',hu:1,i:'catch',x:`${nm(cur['fz/'+m[1]+'/h'])} setzt ${nm(m[1])} fest`,ti:'Festgesetzt!'});
+    else if((m=/^fz\/([^/]+)\/t$/.exec(p))&&v){const x=m[1],h=cur['fz/'+x+'/h'];if(rvFsOk(f,x,h,v))ev.push({t:v,k:'fs',hu:1,i:'block',hider:x,hunter:h,x:`${nm(h)} setzt ${nm(x)} fest`,ti:'Festgesetzt!'})}
     else if((m=/^tasks\/(\w+)\/t0$/.exec(p))&&v)ev.push({t:v,k:'task',id:m[1],i:rvTI(m[1]),x:`${rvTN(m[1])} erscheint`,ti:isMt(m[1])?'Meeting erscheint':rvTN(m[1]),nopos:isMt(m[1])?1:0,start:1});
     else if((m=/^tasks\/(\w+)\/in\/([^/]+)\/t$/.exec(p))&&v)ev.push({t:v,k:'task',id:m[1],who:m[2],i:rvTI(m[1]),x:`${nm(m[2])} erreicht ${m[1]==='sh'?'das Safehouse':'die '+rvTN(m[1])}`,ti:m[1]==='sh'?'Eingecheckt':'Evakuiert'});
     else if((m=/^tasks\/(\w+)\/fin$/.exec(p))&&v){const k=st.tasks[m[1]];ev.push({t:v,k:'task',i:rvTI(m[1]),x:isMt(m[1])&&k?`Meeting erfüllt: ${nm(k.a)} und ${nm(k.b)}`:`${rvTN(m[1])} erledigt`,ti:rvTN(m[1])+' erledigt',nopos:isMt(m[1])?1:0})}
@@ -280,7 +286,7 @@ function rvTeams(f){const g=f.game;RV.bt=bty(g);RV.teams={};RV.view='all';
 function rvTcount(cs){RV.tc={};RV.tl={};if(!RV.bt)return;cs.forEach(c=>{const n=(RV.pl[c.hunter]||{}).tm;if(!n)return;RV.tc[n]=(RV.tc[n]||0)+1;RV.tl[n]=Math.max(RV.tl[n]||0,c.t)});
   const r=Object.keys(RV.tc).sort((a,b)=>RV.tc[b]-RV.tc[a]||RV.tl[a]-RV.tl[b]);RV.wt=r[0]||0}
 function rvWinT(g){if(RV.bt)return RV.wt?'Sieg: '+rvTN_(RV.wt):'Kein Team gewinnt';const z=zmb(g);return g.winner==='hunter'?(z?'Zombies gewinnen':'Hunter gewinnen'):g.winner==='hider'?(z?'Überlebende gewinnen':'Hider gewinnen'):''}
-function rvPrep(f,ev){const pl=RV.pl,PUB={catch:1,ping:1,zone:1,end:1,out:1};
+function rvPrep(f,ev){const pl=RV.pl,PUB={catch:1,fs:1,ping:1,zone:1,end:1,out:1};
   ev.forEach(e=>{if(e.sd||PUB[e.k])return;if(e.k==='task')e.sd=e.i==='hack'?null:['x'];else if(e.k==='bonus')e.sd=e.by&&pl[e.by]?[rvSide(pl[e.by])]:null});
   if(RV.bt)ev.forEach(e=>{if(e.k==='catch'&&e.hunter&&pl[e.hunter]&&pl[e.hunter].tm)e.c=rvLite(rvTeamCol(pl[e.hunter].tm))});
   RV.pt=ev.filter(e=>e.k==='ping').map(e=>e.t).sort((a,b)=>a-b);
@@ -377,6 +383,7 @@ function rvLoad(o){let f;try{f=rvConv(o)}catch(e){msg('fehler','Diese Datei ist 
   f.log.forEach(([t,p,v])=>{const m=/^players\/([^/]+)\/(zt|zb)$/.exec(p);if(m&&v){const q=f.players.find(x=>x.id===m[1]);if(q&&!q[m[2]])q[m[2]]=v}});
   f.players.forEach(p=>{if(p.zt&&p.role==='hider')p.role='hunter'});
   const pl={};f.players.forEach(p=>{pl[p.id]=Object.assign({},p,{state:'alive',sT:null})});
+  try{FM=0;FA=false;cancelAnimationFrame(fmRaf);fmRaf=0;if(ROT)rotSet(0);nbPaint()}catch(e){}   // Ausrichtung aus dem Spiel (gedreht, Mitlaufen) nicht ins Replay mitnehmen
   RV={f,pl,T0:f.game.startAt,T1:f.game.end,t:f.game.startAt,speed:5,play:false,tab:'map',tr:(()=>{try{return ['all','off'].includes(LS.rvTr)?LS.rvTr:'short'}catch(e){return'short'}})(),open:{},L:L.layerGroup().addTo(map),m:{},ln:{},tk:{},tkc:{},raf:0,last:0,zm:0,zt:{}};f.players.forEach(p=>{if(p.zt)RV.zt[p.id]=p.zt});
   rvTeams(f);const sc=rvScan(f,pl);RV.fin=sc.final;RV.bms=sc.ev.filter(e=>e.bm).map(e=>({p:e.bm,t0:e.t,t1:e.t+bmTv(f.game.s)*1000}));RV.bmo={};const catches=sc.ev.filter(e=>e.k==='catch').map(e=>({t:e.t,hider:e.hider,hunter:e.hunter}));
   RV.st=rvStats(f,pl,catches);rvTcount(catches);const nm=k=>esc((pl[k]||{}).name||'?');
@@ -514,7 +521,7 @@ function rvPlay(){if(!RV)return;if(RV.t>=RV.T1)RV.t=RV.T0;RV.play=!RV.play;RV.la
 function rvSpeed(v){RV.speed=v;panel(1)}
 function rvJump(t,k){RV.t=Math.max(RV.T0,Math.min(RV.T1,t-8000));RV.tab='map';RV.sh=null;RV.play=true;RV.last=0;cancelAnimationFrame(RV.raf);RV.raf=requestAnimationFrame(rvLoop);panel(1);
   const a=k&&rvAt(RV.sm[k],t);if(a)rvFocus(a[0],a[1],Math.max(map.getZoom(),17));rvDraw()}
-const RVF=[['catch','Fang'],['knapp','Knapp!'],['duel','Duell'],['task','Aufgabe'],['bonus','Bonus']];
+const RVF=[['catch','Fang'],['fs','Festgesetzt'],['knapp','Knapp!'],['duel','Duell'],['task','Aufgabe'],['bonus','Bonus']];
 const rvVis=e=>!(RV.hide&&RV.hide[e.k])&&(RV.view==='all'||!e.sd||e.sd.includes(RV.view));                                   // Filter-Chips
 const rvWin=()=>Math.min(RV.T1-RV.T0,((RV.T1-RV.T0)>3.6e6?20:10)*60000);    // Lupe: 10 Min, ab 60 Min Spieldauer 20 Min
 const rvWA=t=>t-rvWin()/2; // Beginn des Lupen-Ausschnitts: Abspielkopf immer in der Mitte, vor Start/nach Ende bleibt die Spur leer
@@ -538,7 +545,7 @@ function rvScrub(e){const b=$('rvT');if(!b)return;const r=b.getBoundingClientRec
   go(e.clientX);const mv=ev=>go(ev.clientX),up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)}
 // Form um das Symbol: Dreieck = Hunter-Ereignis (Fang, Knapp!, Hunter-Boni, Sperrgebiet), abgerundetes Quadrat = Aufgaben/Hack (wie auf der Karte), Kreis = Hider-Boni
 const RVTRI='<svg class=tri viewBox="0 0 28 25" aria-hidden=true><path d="M14 2L26.5 23H1.5Z" fill="#0b0e12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
-const RVC={catch:'#e5484d',knapp:'#ff8a1f',task:'#7c6cff',bonus:'#4fb3f0',duel:'#f0c24b'},RVI={catch:'catch',knapp:'knapp',task:'box',bonus:'gift',duel:'vs'};
+const RVC={catch:'#e5484d',fs:'#ffb03b',knapp:'#ff8a1f',task:'#7c6cff',bonus:'#4fb3f0',duel:'#f0c24b'},RVI={catch:'catch',fs:'block',knapp:'knapp',task:'box',bonus:'gift',duel:'vs'};
 // Symbol einer Aufgabe auf der Zeitleiste
 const rvTI=id=>id==='sh'?'home':id==='ev'?'exit':isDd(id)?'box':isMt(id)?'meet':id==='hk'?'hack':'box';
 // Replay im Gerüst (Etappe d, KONZEPT_Design.md „Replay“): Kopfleiste Titel · Ansicht · Speichern · Schließen, darunter die Blickwinkel;
