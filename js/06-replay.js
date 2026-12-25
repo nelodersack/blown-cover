@@ -68,8 +68,8 @@ function rpBuild(){const S=RP.snap,ids=Object.keys(S.players).sort((a,b)=>(S.pla
   const fzr={};Object.entries(RP.gf).forEach(([k,F])=>{if(F&&F.fz&&id[k])fzr[id[k]]=F.fz});if(RP.fz&&RP.fz.length&&id[uid])fzr[id[uid]]=RP.fz;   // [Zeit von fz/t, ok 1/0] je Hider
   return{format:'blown-cover-replay',v:2,code:S.code,round:S.rn,generated:new Date().toISOString(),
     game:{s:S.s,c:S.c,teams:S.teams||null,startAt:S.startAt,R0:S.startAt+S.s.head*6e4,end:S.end,winner:S.winner},players,tracks,log,funk:ch.length||mk.length?{ch,mk}:null,fzr:Object.keys(fzr).length?fzr:null}}
-function rpDl(){if(!RP||!RP.snap)return;try{const f=rpBuild(),d=new Date(),z=n=>String(n).padStart(2,'0'),a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(f)],{type:'application/json'}));a.download=`blowncover_replay_${f.code}_r${f.round}_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.json`;
+function rpDl(){if(!RP||!RP.snap)return;try{const f=rpBuild(),d=new Date((f.game&&f.game.startAt)||Date.now()),z=n=>String(n).padStart(2,'0'),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(f)],{type:'application/json'}));a.download=`blowncover_replay_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}_${f.code}_r${f.round}.json`;   // erst Datum (Rundenstart), dann Code
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}catch(e){msg('fehler','Fehler beim Erstellen','f')}}
 
 // §REPLAY Abspielen rv* (rvConv, rvScan, rvStats, rvDraw, rvPanel)
@@ -97,7 +97,7 @@ async function rlOpen(){
   if(rlCan()){let a=[];try{a=JSON.parse(NB.replays()||'[]')}catch(e){a=[]}
     // neueste zuerst; je Spiel (Code + Runde im Dateinamen) nur die neueste Datei
     const seen={};RL.items=(Array.isArray(a)?a:[]).filter(f=>f&&f.id!=null&&!/blowncover_analyse_/i.test(f.name||'')).sort((x,y)=>(y.t||0)-(x.t||0))
-      .filter(f=>{const m=/blowncover_replay_([A-Z0-9]+_r\d+)_/i.exec(f.name||'');if(!m)return true;if(seen[m[1]])return false;return seen[m[1]]=true});
+      .filter(f=>{const m=(/blowncover_replay_\d{8}-\d{4}_([A-Z0-9]+_r\d+)/i.exec(f.name||'')||/blowncover_replay_([A-Z0-9]+_r\d+)_/i.exec(f.name||''));if(!m)return true;if(seen[m[1]])return false;return seen[m[1]]=true});
     const c=rlCache(),n={};RL.items.forEach(f=>{const k=rlKey(f);if(c[k])n[k]=c[k]});try{LS.rlS=JSON.stringify(n)}catch(e){}
     RL.src='app';RL.on=true;panel(1);rlFill();return}
   if(!rlIdbOk())return rvPick();

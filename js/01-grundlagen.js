@@ -145,8 +145,8 @@ async function anDl(){if(anB||!G||G.host!==uid)return;anB=1;msg('info','Analysed
   try{const need=Object.entries(P()).filter(([k,p])=>!p.lf&&isPl(p)).map(e=>e[0]);let v={};
     for(let i=0;i<10;i++){const sn=await db.ref('analysis/'+code).once('value');v=sn.val()||{};if(need.every(k=>v[k]))break;await new Promise(r=>setTimeout(r,1000))}
     if(!Object.keys(v).length){msg('info','Noch keine Protokolle empfangen – warte kurz','f');return}
-    const txt=anBuild(v),d=new Date(),z=n=>String(n).padStart(2,'0'),a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=`blowncover_analyse_${code}_r${G.rn||0}_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.json`;
+    const txt=anBuild(v),d=new Date(G.startAt||Date.now()),z=n=>String(n).padStart(2,'0'),a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=`blowncover_analyse_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}_${code}_r${G.rn||0}.json`;   // Manuel 25.12.: erst Datum (Rundenstart), dann Code – sortiert im Explorer nach Zeit
     document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
     const miss=need.filter(k=>!v[k]).length;msg('ok',miss?`Heruntergeladen (${miss} Protokoll${miss>1?'e':''} fehlt)`:'Analysedaten heruntergeladen','f')}
   catch(e){msg('fehler','Analyse nicht möglich: '+String((e&&e.message)||e).slice(0,50),'f')}finally{anB=0}}

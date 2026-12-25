@@ -12,7 +12,7 @@ with app() as (pg,ev,errs):
     ev("join(%s)"%json.dumps(code));pg.wait_for_timeout(1500)
     txt=pg.evaluate("v=>anBuild(v)",an)
     st=datetime.datetime.fromtimestamp(g['startAt']/1000,datetime.timezone(datetime.timedelta(hours=1)))
-    name='blowncover_analyse_%s_r%d_%s.json'%(code,g.get('rn') or 0,st.strftime('%Y%m%d-%H%M'))
+    name='blowncover_analyse_%s_%s_r%d.json'%(st.strftime('%Y%m%d-%H%M'),code,g.get('rn') or 0)
     open(os.path.join(out,name),'w',encoding='utf-8').write(txt)
     o=json.loads(txt);print(name,'Protokolle',o['game']['receivedLogs'],'/',o['game']['expectedLogs'],'Spieler',len(o['players']),'Anomalien',len(o.get('anomalies') or []))
     print('errors:',errs)

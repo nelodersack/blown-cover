@@ -12,7 +12,7 @@ def rep(code,rnd,start,mins,winner,mode='survive'):
 T=1794830000000
 FILES={'a':rep('K7QF',2,T-86400000*3,42,'hider'),'b':rep('ZMB4',0,T-3600000,27,'hunter','zombie'),'c':'{kaputt','d':rep('Q2XY',1,T-86400000,60,'hunter'),'x':'{}'}
 LIST=[{'id':'a','name':'blowncover_replay_K7QF_r2_20261113-1712.json','size':len(FILES['a']),'t':T-86400000*3+3e6,'dir':'Replays'},
-      {'id':'b','name':'blowncover_replay_ZMB4_r0_20261116-0900.json','size':len(FILES['b']),'t':T-3600000+2e6,'dir':'Replays'},
+      {'id':'b','name':'blowncover_replay_20261116-0900_ZMB4_r0.json','size':len(FILES['b']),'t':T-3600000+2e6,'dir':'Replays'},
       {'id':'c','name':'blowncover_replay_XXXX_r0_20261115-1200.json','size':5,'t':T-7200000,'dir':'Downloads'},
       {'id':'d','name':'blowncover_replay_Q2XY_r1_20261115-1830.json','size':len(FILES['d']),'t':T-86400000+4e6,'dir':'Replays'},
       {'id':'x','name':'blowncover_analyse_Q2XY_20261115.json','size':2,'t':T,'dir':'Downloads'}]

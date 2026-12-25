@@ -584,3 +584,6 @@ Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
 ## 25.12. ~17:35 – Meeting: Blatt bleibt beim Warten offen (live, Manuels Wort)
 - Hat der Partner noch nicht bestätigt, bleibt das Meeting-Blatt nach „Treffen bestätigen“ offen, der Knopf steht ausgegraut auf „Warte auf Partner …“ (darunter weiter „Bestätigung zurücknehmen“). Sobald beide bestätigt haben, schließt `mtDone` das Blatt, dann Stempel und Bonus-Karte. Keine Meldung „Bestätigt, warte …“ mehr (nur noch im alten Stand `LS.mb='0'`).
 - /probe/: neue Ansicht „Lena bestätigt erst 4 s nach dir“; Test `probe_seite` prüft beide Fälle.
+
+## 25.12. – Dateinamen: erst Datum, dann Code (Zweig `dateinamen`)
+- Replays und Analysen heißen jetzt `blowncover_replay_<JJJJMMTT-HHMM>_<CODE>_r<n>.json` bzw. `blowncover_analyse_<JJJJMMTT-HHMM>_<CODE>_r<n>.json` (vorher Code vor dem Datum), damit sie im Explorer nach Zeit sortiert stehen. Zeit = **Rundenstart** (vorher Zeitpunkt des Speicherns), so tragen Replay und Analyse einer Runde dieselbe Zeit. Der Anfang `blowncover_replay`/`blowncover_analyse` bleibt, weil die App danach die Ordner „Replays“/„Analysen“ wählt (keine neue APK nötig). Replay-Liste erkennt beide Namensformen (je Code+Runde nur die neueste). Werkzeuge `export_zu_analyse.py`/`analyse_zu_replay.py` nachgezogen.
