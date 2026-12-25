@@ -577,3 +577,6 @@ Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
 ## 25.12. – Meeting ohne Blatt am Ende (nur /probe/ „Neu“, `mbOn()` = `LS.mb==='1'`)
 - Manuel: Benni übersah nach „Treffen bestätigen“ das Blatt („Treffen erfolgreich“), das die Bonus-Karte verdeckte, und hielt den Bonus für eingesetzt. Neu: das Meeting-Blatt schließt beim Bestätigen (`mtConfirm`); ist das Meeting erfüllt, kommt einmal je Gerät „Meeting erfolgreich: <Bonus>“ (`mtDone`, Merker `LS mtf_…`) → Stempel „Erledigt“ wie beim Dead Drop (RWT), danach fliegt der Bonus ins Dock (Reihenfolge über `rwSync`: erst Stempel, dann Karte; der Dock-Platz bleibt bis dahin frei). „Bestätigt, warte …“ nur noch, wenn der Partner noch nicht bestätigt hat. Über die Aufgabenliste öffnet sich das Meeting-Blatt wie bisher.
 - /probe/: Leiste „Heute/Neu“ mit Schalter `mb`; Test `probe_seite` prüft Neu (Blatt zu, Stempel, Satellitenbild einsetzbar).
+
+## 25.12. ~17:25 – Meeting ohne Blatt am Ende LIVE (Manuels Wort)
+- `mbOn()` jetzt standardmäßig an (`LS.mb!=='0'`); `LS.mb='0'` bzw. „Heute“ auf `/probe/` = alter Stand zum Vergleich.
