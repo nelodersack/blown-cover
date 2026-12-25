@@ -557,3 +557,6 @@ Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
 
 ## 24.12. ~22:40 – Start-Intro LIVE (Manuels Wort)
 - `siOn()` immer an (`LS.si!=='0'`); `LS.si='0'` bzw. „Heute“ auf `/probe/` = ohne Intro. Tests ohne `window.__SI` laufen weiter ohne Intro.
+
+## 25.12. – Ergebnis: ⋯-Menü war unsichtbar
+- Das ⋯-Menü im Ergebnis (Als Datei · Analyse · Verlassen, seit der Durchsicht „klobig“ 24.12.) lag mit `#fgm` z-index 1300 hinter dem Ergebnis-Vollbild `#res` (2000) – Tippen tat scheinbar nichts, Analysedaten ließen sich nicht herunterladen (Manuel, Runde 25.12.). `#fgm` jetzt z-index 2600 (über Blättern 2500). Test `ergebnis_menue`.

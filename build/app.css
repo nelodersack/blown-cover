@@ -952,7 +952,7 @@ body.rv #cb,body.rv #lgk,body.rv #hud,body.rv #rail>.rvb.no{display:none!importa
 /* Lagebericht → Legende: im Blatt die volle Höhe (die alte Legende war auf 52vh begrenzt und brach ab) */
 .blatt #lg{max-height:none;overflow:visible}
 /* Finger-Menü (fgMenu): gleich breite Spalten, wächst aus dem Finger, Einträge kommen kurz nacheinander */
-#fgm{position:fixed;z-index:1300;padding:6px;background:#1e2125f5;border-radius:var(--r-l);box-shadow:0 10px 30px #0008;transform:scale(.15);opacity:0}
+#fgm{position:fixed;z-index:2600;padding:6px;background:#1e2125f5;border-radius:var(--r-l);box-shadow:0 10px 30px #0008;transform:scale(.15);opacity:0}
 #fgm.in{animation:fgIn .26s cubic-bezier(.2,.9,.3,1.25) forwards}
 @keyframes fgIn{0%{transform:scale(.15);opacity:0}60%{opacity:1}100%{transform:scale(1);opacity:1}}
 #fgm .fgr{display:grid;grid-template-columns:repeat(var(--n),68px);gap:2px}
