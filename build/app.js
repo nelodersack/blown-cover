@@ -1911,10 +1911,10 @@ function mtUndo(id){const k=G.tasks&&G.tasks[id];if(!k||k.fin)return;const my=(k
 function mtConfirm(id){const k=G.tasks&&G.tasks[id];if(!k||k.fin||k.ex||k.sol)return;const my=(k.p||{})[uid]||{},ot=(k.p||{})[k.a===uid?k.b:k.a]||{},d=mtD(k),bon=bonOn(G);
   if(d===null||d>40)return msg('aufgabe','Dein Partner ist nicht nah genug','f');
   if(bon&&(!my.c||my.c===ot.c))return msg('aufgabe','Belohnungen müssen sich unterscheiden','f');
-  const o={ok:true};if(my.c)o.c=my.c;mtRef(id).set(o).then(()=>{if(mbOn()&&gdK==='t:'+id)gdClose();if(!mbOn()||!ot.ok)msg('aufgabe','Bestätigt, warte auf deinen Partner','f')})}   // Manuel 25.12.: Blatt schließt beim Bestätigen; ist der Partner schon fertig, folgen Stempel und Bonus-Karte
+  const o={ok:true};if(my.c)o.c=my.c;mtRef(id).set(o).then(()=>{if(!mbOn())msg('aufgabe','Bestätigt, warte auf deinen Partner','f')})}   // Manuel 25.12.: Blatt bleibt offen („Warte auf Partner …“); sobald beide bestätigt haben, schließt mtDone es und es folgen Stempel und Bonus-Karte
 // Meeting erfüllt (beide bestätigt): einmal je Gerät die Meldung „Meeting erfolgreich“ → Stempel wie beim Dead Drop (§BELOHNUNG), danach fliegt der Bonus ins Dock
 function mtDone(g){if(!mbOn())return;Object.entries(g.tasks||{}).forEach(([id,k])=>{if(!isMt(id)||!k.fin||k.sol||(k.a!==uid&&k.b!==uid)||now()-k.fin>60000)return;const key='mtf_'+code+'_'+(g.rn||0)+'_'+id;
-  if(LS[key])return;LS[key]='1';const c=((k.p||{})[uid]||{}).c;msg('aufgabe','Meeting erfolgreich'+(bonOn(g)&&c?': '+({bm:'Hunter-Radar',rad:'Satellitenbild'}[c]||''):''))})}
+  if(LS[key])return;LS[key]='1';if(gdK==='t:'+id)gdClose();const c=((k.p||{})[uid]||{}).c;msg('aufgabe','Meeting erfolgreich'+(bonOn(g)&&c?': '+({bm:'Hunter-Radar',rad:'Satellitenbild'}[c]||''):''))})}
 function mtTick(g){mtDone(g);Object.entries(g.tasks||{}).forEach(([id,k])=>{if(!isMt(id)||k.fin||k.ex||k.sol||(k.a!==uid&&k.b!==uid))return;
   const pa=(k.p||{})[k.a],pb=(k.p||{})[k.b];
   if(pa&&pb&&pa.ok&&pb.ok&&(!bonOn(g)||(pa.c&&pb.c&&pa.c!==pb.c)))db.ref(`games/${code}/tasks/${id}/fin`).set(now()).catch(()=>{})})}
@@ -2726,7 +2726,7 @@ function gdMeet(g,t,id){const k=(g.tasks||{})[id];if(!k)return null;const ot=k.a
     GDH.ex=`<button class=hdb onclick="chOpenDm('${ot}');gdClose()" aria-label="Nachricht an ${on}">${ic('chat')}</button>`;
     if(bon)b+=kopt('bm','radar','Hunter-Radar',`${fmt(bmTv(g.s)*1000)} lang Hunter in ${bmRv(g.s)} m zählen`)+kopt('rad','sat','Satellitenbild',`Standorte aller Hunter als Momentaufnahme (${sbV(g.s)} s sichtbar)`)
       +`<small class=mut>${on}: ${op.c?CH[op.c]+(op.c===my.c?' – wählt anders!':''):'wählt noch'}${op.ok?' · hat bestätigt':''}</small>`;
-    if(my.ok)return b+`<p><b>Du hast bestätigt.</b> Warte auf ${on}.</p><button class=lnk onclick="mtUndo('${id}')">Bestätigung zurücknehmen</button>`;
+    if(my.ok)return b+(mbOn()?`<button class=g disabled>Warte auf Partner …</button>`:`<p><b>Du hast bestätigt.</b> Warte auf ${on}.</p>`)+`<button class=lnk onclick="mtUndo('${id}')">Bestätigung zurücknehmen</button>`;
     return b+(can?`<button onclick="mtConfirm('${id}')">Treffen bestätigen</button>`:d!==null&&d<=40?`<p class=gfar>${ic('meet')}<span>${bon&&!my.c?'Erst einen Bonus wählen':'Ihr müsst verschieden wählen'}</span></p>`
       :`<p class=gfar>${ic('zone')}<span>${d===null?'Standort von '+on+' unbekannt':`Noch <b>${d} m</b> zu ${on}`}</span><small>dann bestätigen</small></p>`)}
   let b=gdHead('meet','Meeting mit '+on,'Einigt euch im privaten Chat auf einen Ort.');

@@ -580,3 +580,7 @@ Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
 
 ## 25.12. ~17:25 – Meeting ohne Blatt am Ende LIVE (Manuels Wort)
 - `mbOn()` jetzt standardmäßig an (`LS.mb!=='0'`); `LS.mb='0'` bzw. „Heute“ auf `/probe/` = alter Stand zum Vergleich.
+
+## 25.12. ~17:35 – Meeting: Blatt bleibt beim Warten offen (live, Manuels Wort)
+- Hat der Partner noch nicht bestätigt, bleibt das Meeting-Blatt nach „Treffen bestätigen“ offen, der Knopf steht ausgegraut auf „Warte auf Partner …“ (darunter weiter „Bestätigung zurücknehmen“). Sobald beide bestätigt haben, schließt `mtDone` das Blatt, dann Stempel und Bonus-Karte. Keine Meldung „Bestätigt, warte …“ mehr (nur noch im alten Stand `LS.mb='0'`).
+- /probe/: neue Ansicht „Lena bestätigt erst 4 s nach dir“; Test `probe_seite` prüft beide Fälle.

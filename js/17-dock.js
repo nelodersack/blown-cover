@@ -108,7 +108,7 @@ function gdMeet(g,t,id){const k=(g.tasks||{})[id];if(!k)return null;const ot=k.a
     GDH.ex=`<button class=hdb onclick="chOpenDm('${ot}');gdClose()" aria-label="Nachricht an ${on}">${ic('chat')}</button>`;
     if(bon)b+=kopt('bm','radar','Hunter-Radar',`${fmt(bmTv(g.s)*1000)} lang Hunter in ${bmRv(g.s)} m zählen`)+kopt('rad','sat','Satellitenbild',`Standorte aller Hunter als Momentaufnahme (${sbV(g.s)} s sichtbar)`)
       +`<small class=mut>${on}: ${op.c?CH[op.c]+(op.c===my.c?' – wählt anders!':''):'wählt noch'}${op.ok?' · hat bestätigt':''}</small>`;
-    if(my.ok)return b+`<p><b>Du hast bestätigt.</b> Warte auf ${on}.</p><button class=lnk onclick="mtUndo('${id}')">Bestätigung zurücknehmen</button>`;
+    if(my.ok)return b+(mbOn()?`<button class=g disabled>Warte auf Partner …</button>`:`<p><b>Du hast bestätigt.</b> Warte auf ${on}.</p>`)+`<button class=lnk onclick="mtUndo('${id}')">Bestätigung zurücknehmen</button>`;
     return b+(can?`<button onclick="mtConfirm('${id}')">Treffen bestätigen</button>`:d!==null&&d<=40?`<p class=gfar>${ic('meet')}<span>${bon&&!my.c?'Erst einen Bonus wählen':'Ihr müsst verschieden wählen'}</span></p>`
       :`<p class=gfar>${ic('zone')}<span>${d===null?'Standort von '+on+' unbekannt':`Noch <b>${d} m</b> zu ${on}`}</span><small>dann bestätigen</small></p>`)}
   let b=gdHead('meet','Meeting mit '+on,'Einigt euch im privaten Chat auf einen Ort.');

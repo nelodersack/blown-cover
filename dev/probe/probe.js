@@ -42,12 +42,14 @@
   // Max (u3) und Lena (u2) haben das Meeting m1. Lena steht schon dort und hat das Hunter-Radar gewählt und bestätigt.
   const meet = done => { const g = gm(), k = g.tasks.m1, L = near(k.loc, 8);
     Object.assign(g.players.u2, {lat: L.lat, lng: L.lng});
-    k.p = done ? {u2: {c: 'bm', ok: true}, u3: {c: 'rad', ok: true}} : {u2: {c: 'bm', ok: true}};
-    if (done) k.fin = now() - 30000;
-    at(near(k.loc, done ? 160 : 5)); notify(); setTimeout(() => panel(1), 300) };
+    k.p = done === 1 ? {u2: {c: 'bm', ok: true}, u3: {c: 'rad', ok: true}} : done === 2 ? {u2: {c: 'bm'}} : {u2: {c: 'bm', ok: true}};
+    if (done === 2) { const iv = setInterval(() => { const q = gm().tasks.m1.p || {}; if (q.u3 && q.u3.ok) { clearInterval(iv); setTimeout(() => { gm().tasks.m1.p.u2.ok = true; notify() }, 4000) } }, 300) }   // Lena bestätigt 4 s nach Max
+    if (done === 1) k.fin = now() - 30000;
+    at(near(k.loc, done === 1 ? 160 : 5)); notify(); setTimeout(() => panel(1), 300) };
   // Ansichten: [Name, Rolle, Phase ('start' = keine Runde, Startbildschirm), was danach passiert]
   const ANS = [
     ['Max: am Meeting, Belohnung wählen → Satellitenbild bekommen → einsetzen', 'u3', 'running', () => { meet(0); toast('Du bist Max und stehst am Meeting. Lena ist schon da.') }],
+    ['Max: am Meeting, Lena bestätigt erst 4 s nach dir', 'u3', 'running', () => { meet(2); toast('Du bist Max. Lena hat gewählt, bestätigt aber erst nach dir.') }],
     ['Max: Satellitenbild schon im Vorrat → einsetzen', 'u3', 'running', () => { meet(1); toast('Du bist Max. Das Satellitenbild aus dem Meeting liegt im Vorrat.') }],
   ];
   const cur = () => Math.min(ANS.length - 1, +SS.pa || 0);

@@ -25,8 +25,22 @@ with app(390,844,page='probe/index.html',init="sessionStorage.pa='0';sessionStor
             if not ev("!!radar&&radar.pts.length===2"):errors.append('Ansicht 1: Satellitenbild zeigt die Hunter nicht')
     except Exception as e:errors.append('Ansicht 1: '+str(e)[:200])
     errors+=['Ansicht 1: '+e for e in errs if 'Blocked call to navigator.vibrate' not in e]
+with app(390,844,page='probe/index.html',init="sessionStorage.pa='2'") as (pg,ev,errs):
+    pg.wait_for_timeout(3500)
+    if not ev("gItems(G,P()[uid],now()).some(x=>x.n==='Satellitenbild'&&x.can)"):errors.append('Ansicht 3: Satellitenbild nicht einsetzbar')
+    errors+=['Ansicht 3: '+e for e in errs if 'Blocked call to navigator.vibrate' not in e]
+# Ansicht 2: Partner bestätigt erst später → Blatt bleibt offen mit „Warte auf Partner …“, schließt dann, Stempel
 with app(390,844,page='probe/index.html',init="sessionStorage.pa='1'") as (pg,ev,errs):
     pg.wait_for_timeout(3500)
-    if not ev("gItems(G,P()[uid],now()).some(x=>x.n==='Satellitenbild'&&x.can)"):errors.append('Ansicht 2: Satellitenbild nicht einsetzbar')
+    try:
+        pg.click('#dock '+K("gdShow('t:m1')"));pg.wait_for_timeout(600)
+        pg.click("#gd [onclick*=\"mtChoice('m1','rad')\"]");pg.wait_for_timeout(600)
+        pg.click('#gd '+K("mtConfirm('m1')"));pg.wait_for_timeout(1200)
+        s=ev("(document.querySelector('#gd.on')||{}).innerText||''")
+        if 'Warte auf Partner' not in s:errors.append('Ansicht 2: Blatt zeigt nicht „Warte auf Partner …“: '+s[-120:])
+        pg.wait_for_timeout(5000)
+        if ev("!!document.querySelector('#gd.on')"):errors.append('Ansicht 2: Blatt schließt nach der Bestätigung des Partners nicht')
+        if 'Erledigt' not in (ev("window.__RW||[]") or []):errors.append('Ansicht 2: kein Stempel')
+    except Exception as e:errors.append('Ansicht 2: '+str(e)[:200])
     errors+=['Ansicht 2: '+e for e in errs if 'Blocked call to navigator.vibrate' not in e]
 print('errors:',errors);sys.exit(1 if errors else 0)
