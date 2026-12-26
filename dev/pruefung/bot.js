@@ -48,6 +48,18 @@ function step(){const B=window.__BOT;if(!B.an||typeof G==='undefined'||!G||!code
           try{if(/^m/.test(id)&&!k.sol){const my=(k.p||{})[uid]||{};if(!my.c&&bonOn(G)){log('mtChoice',id);mtChoice(id,k.a===uid?'bm':'rad')}else if(!my.ok){log('mtConfirm',id);mtConfirm(id)}}
             else{log('chk',id);chk(id)}}catch(e){log('chk-Fehler',e.message)}}}}
     else if(!ziel||Date.now()>zielT||dist(c,ziel)>R*.85){const a=rnd(0,6.283),r=Math.sqrt(Math.random())*R*.7;ziel=ll(c,Math.cos(a)*r,Math.sin(a)*r);zielT=Date.now()+rnd(20000,60000)}}
+  // --- Kopfgeld-Extras: Informanten holen/einsetzen, Marker setzen, Teamchat (window.__BOT.extra)
+  if(B.extra&&hunter&&typeof INF==='object'&&bty(G)){
+    for(const [n,x] of Object.entries(INF)){if(!x)continue;
+      if(x.by===uid&&!x.b&&Date.now()>(window.__ip||0)){window.__ip=Date.now()+5000;const b=(+n)%2?'st':'ab';/* abwechselnd, damit beide Arten vorkommen */log('infPick',n,b);infPick(n,b).then(()=>{try{gdClose()}catch(e){}})}
+      else if(x.by===uid&&x.b&&!x.u&&Date.now()>(window.__iu||0)){window.__iu=Date.now()+8000;const N=tmN(G),tg=x.b==='st'?((me.tm%N)+1):undefined;log('infUse',n,x.b,tg||'');infUse(n,tg)}}
+    let bi=null,bd=1e9;for(const [n,x] of Object.entries(INF)){if(x&&x.lat!=null&&!x.by){const d=dist(pos,x);if(d<bd){bd=d;bi=[n,x]}}}
+    if(bi&&bd<350&&!(ziel&&ziel.hz)){ziel={lat:bi[1].lat,lng:bi[1].lng,inf:1};if(bd<22&&Date.now()>(window.__ic||0)){window.__ic=Date.now()+6000;log('infClaim',bi[0]);infClaim(bi[0]).then(()=>{try{gdClose()}catch(e){}})}}
+    if(Date.now()>(window.__mk||0)&&typeof mkAt==='function'){window.__mk=Date.now()+rnd(60000,150000);
+      const hs=Object.entries(P_).filter(([k,p])=>p.role==='hider'&&p.state==='alive'&&p.lat);if(hs.length){const [hid,hp]=hs[Math.floor(Math.random()*hs.length)],q=ll(hp,rnd(-40,40),rnd(-40,40));
+        MKLL={lat:q.lat,lng:q.lng};const k=Math.random()<.5?'arrow':'excl';log('marker',k);try{mkAt(k);if(k==='excl')setTimeout(()=>{try{mkExcl(Math.random()<.7?hid:'')}catch(e){}},300)}catch(e){log('marker-Fehler',e.message)}}}}
+  if(B.extra&&Date.now()>(window.__ch||0)&&typeof chSend==='function'){window.__ch=Date.now()+rnd(90000,240000);
+    try{const c=chChans()[0];if(c){chCur=c;const T=['Bin Richtung Norden','Hab einen gesehen!','Wo seid ihr?','Ich warte am Platz','Achtung, Hunter in der Nähe'];log('chat',c);chSend(T[Math.floor(Math.random()*T.length)])}}catch(e){log('chat-Fehler',e.message)}}
   // --- Boni gelegentlich einsetzen
   if(Date.now()>boniT){boniT=Date.now()+rnd(25000,60000);
     try{if(!hunter){const it=gItems(G,me,t).filter(x=>x.can&&x.go);if(it.length&&Math.random()<.5){const x=it[0];log('bonus',x.n||x.id||'?');const s=document.createElement('script');s.textContent='try{'+x.go+'}catch(e){console.error("BONUS "+e.message)}';document.head.appendChild(s);s.remove()}}

@@ -13,6 +13,8 @@ os.makedirs(OUT, exist_ok=True)
 SZ = sys.argv[1] if len(sys.argv) > 1 else 'klassisch'
 N = int(sys.argv[2]) if len(sys.argv) > 2 else 13
 NH = int(sys.argv[3]) if len(sys.argv) > 3 else 3
+TEAMS = int(os.environ.get('TEAMS', str(NH if SZ == 'kopfgeld' else 2)))   # Kopfgeld: Anzahl Teams (Hunter werden reihum verteilt)
+EXTRA = os.environ.get('EXTRA', '1' if SZ == 'kopfgeld' else '0') == '1'   # Bots nutzen Informanten, Marker, Chat
 F = float(os.environ.get('FAKTOR', '8'))          # Spielzeit-Beschleunigung
 DUR = int(os.environ.get('DAUER', '30'))           # Spieldauer in Minuten (Spielzeit)
 STUB = open(os.path.join(D, 'memdb_netz.js'), encoding='utf-8').read()
@@ -51,7 +53,7 @@ def get(p):
 
 B0 = int(time.time() * 1000)
 INIT = ("window.__UID='%s';window.__F=%s;(()=>{const rn=Date.now.bind(Date),B=%d,F=%s;Date.now=()=>Math.round(B+(rn()-B)*F)})();"
-        "window.__BOT={an:true,tempo:%s};")
+        "window.__BOT={an:true,tempo:%s,extra:" + ('true' if EXTRA else 'false') + "};")
 P = []          # [(name, uid, page, errs)]
 WL = []         # Schreibprotokoll [uid, op, pfad, wert, zeit] für die Regelprüfung (regeln_probe.js)
 def bericht(t): print(t, flush=True)
@@ -123,11 +125,11 @@ with sync_playwright() as pw:
     # Rollen und Modus
     if SZ == 'zombie': tu(0, "setMode('zombie')")
     if SZ == 'mission': tu(0, "setMode('mission')")
-    if SZ == 'kopfgeld': tu(0, "setMode('bounty')"); warte(2); tu(0, f"setS('tN',{NH},2,4)")
+    if SZ == 'kopfgeld': tu(0, "setMode('bounty')"); warte(2); tu(0, f"setS('tN',{TEAMS},2,4)"); warte(1); tu(0, f"setS('infN',{os.environ.get('INFN','3')},1,5)")
     warte(2)
     for i in range(NH):
         tu(i, "setRole('hunter')"); warte(0.5)
-        if SZ == 'kopfgeld': tu(i, f"tmJoin({i % NH + 1})"); warte(0.5)
+        if SZ == 'kopfgeld': tu(i, f"tmJoin({i % TEAMS + 1})"); warte(0.5)
     tu(0, f"setS('dur',{DUR},5,180)"); warte(1)
     for k, v in [('fs', True), ('hk', True), ('an', True), ('rp', True), ('st', True)] + ([('inf', True)] if SZ == 'kopfgeld' else []):
         ev(0, f"db.ref('games/'+code+'/s/{k}').set({json.dumps(v)})")
@@ -219,6 +221,16 @@ with sync_playwright() as pw:
     with open(os.path.join(OUT, f'probe_{SZ}_writes.jsonl'), 'w') as fw:
         for w in WL: fw.write(json.dumps(w, ensure_ascii=False) + '\n')
     res['ev'] = [v.get('x') for v in sorted((g.get('ev') or {}).values(), key=lambda v: v.get('t', 0))]
+    if SZ == 'kopfgeld':
+        inf = get(f'inf/{code}') or {}; tmk = get(f'tmarks/{code}') or {}; chs = get(f'chats/{code}') or {}
+        res['informanten'] = {n: {k: x.get(k) for k in ('t', 'by', 'tm', 'b', 'u', 'tg') if k in x} | {'ort': x.get('lat') is not None} for n, x in (inf.items() if isinstance(inf, dict) else enumerate(inf)) if x}
+        res['marker'] = {tn: len(v or {}) for tn, v in (tmk.items() if isinstance(tmk, dict) else enumerate(tmk)) if v}
+        res['chat'] = {ch: len(v or {}) for ch, v in chs.items() if isinstance(v, dict)}
+        res['teams'] = {p.get('name'): p.get('tm') for p in pl.values() if p.get('role') == 'hunter'}
+        bericht(f"Teams: {res['teams']}")
+        bericht(f"Informanten: {res['informanten']}")
+        bericht(f"Marker je Team (Ende): {res['marker']} · Chat: {res['chat']}")
+        pruef.append(('Informant geholt und eingesetzt', any(x.get('by') and x.get('u') for x in res['informanten'].values())))
     bericht('Meldungen an alle: ' + ' / '.join(str(x)[:80] for x in res['ev']))
     bericht(f"Fänge: {res['faenge']}")
     bericht(f"Aufgaben: {json.dumps(res['aufgaben'], ensure_ascii=False)[:600]}")
