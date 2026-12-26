@@ -8,10 +8,10 @@ with app() as (pg,ev,errs):
       uid='u1';pos={lat:47.069,lng:15.4385};lastFix=Date.now()})()""")
     ev("join('K7QF')");pg.wait_for_timeout(600)
     ev("window.__k=setInterval(()=>{const p=__T.games.K7QF.players;for(const u in p)p[u].ts=Date.now();lastFix=Date.now()},500)")
-    ev("lobOpen('tasks',1)")
+    ev("ui.lhlp=true;lobOpen('tasks',1)")   # Belohnungen stehen seit 27.12. nur bei offenem „?“
     ev("G.s.ddN=1;__T.games.K7QF.s.ddN=1;__T.games.K7QF.s.mtN=1;__T.games.K7QF.s.man={ddN:true,mtN:true};notify()");pg.wait_for_timeout(500)
     pb=ev("__ui().innerText");
-    assert 'Belohnung: Satellitenbild und Hunter-Radar' in pb and 'Belohnung: jeder wählt Hunter-Radar' in pb and 'Belohnung: Immunität für Platz 1 und 2' in pb, pb[:900]
+    assert 'Belohnung: Satellitenbild und Hunter-Radar' in pb and 'Belohnung: jeder wählt Hunter-Radar' in pb and 'Belohnung: Immunität (Platz 1: ' in pb, pb[:900]
     ev("lobOpen('bon',1)");pg.wait_for_timeout(300);pb=ev("__ui().innerText")
     assert 'Hunter-Boni' in pb and 'Satellitenbild-Dauer' not in pb and 'Radar-Radius' not in pb
     tiles=ev("[...document.querySelectorAll('.mzi')].map(b=>b.querySelector('b').innerText+'|'+b.classList.contains('off'))");print(tiles)

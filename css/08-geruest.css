@@ -297,8 +297,9 @@ body.rv #cb,body.rv #lgk,body.rv #hud,body.rv #rail>.rvb.no{display:none!importa
 .kl #lob .mzi{display:grid!important;grid-template-columns:30px 1fr auto;grid-template-rows:auto;align-items:center;justify-items:start;text-align:left;gap:10px;min-height:46px;padding:6px 2px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important}
 .kl #lob .mzi .o{width:30px!important;height:30px!important;margin:0!important}.kl #lob .mzi .o .ic{width:16px;height:16px}.kl #lob .mzi .o.tri .ic{width:12px;height:12px;margin-top:5px}.kl #lob .mzi small{justify-self:end;font:var(--t-sm6);color:var(--fg)}.kl #lob .mzi.off small{color:var(--mut)}
 .kl #lob .mzi.sel{background:var(--sel)!important}
-.kl #lob.kurz .bd small,.kl #lob.kurz .bd .mzs,.kl #lob.kurz .bd .rw{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;max-height:1.5em;min-height:0;padding:0;border:0}.kl #lob.kurz .bd small br,.kl #lob.kurz .bd .mzs br{display:none}   /* 7 */
-.kl #lob.kurz .bd .mzi small{display:block}
+/* 7 Erklärtexte ganz oder gar nicht (27.12.): #lob.kurz = zu. Werte, Beschriftungen und das selbst geöffnete Bonus-Feld .mzsh bleiben. Liste passend zu LHX (js/16-lobby.js) */
+.kl #lob.kurz .bd :is(.xp,small.rw,.mzs,.mzlead,small[class=mut],label>small,.infh small):not(.mzsh *){display:none}
+.mzt small.xp{color:var(--fg)}
 .kl #gd .grow button.ggo{background:none;color:var(--task);padding:4px 2px;font:var(--t-sm6)}   /* 8 */
 .kl #gd .grow{min-height:56px}
 .kl #resb .two.kl3>.sm{flex:none;width:52px;padding:0;font-size:20px}   /* 9 */

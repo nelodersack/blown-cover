@@ -609,3 +609,11 @@ Manuels Entscheidungen zum Konzept `KONZEPT_Spielarten.md`: „Umdrehen“ statt
 - Generalprobe: `SA=tm,cv,mu,ev`, `SB=0|1|2`.
 - DB-Regeln (erst vor dem Livegang nötig): `s/sa|tm|cv|mu|ev|sb`, Zombie-/Kopfgeld-Bedingungen auch für `sa`+`cv`/`tm`, `players/tm|tj` beim Umdrehen nur = Team des Fängers; Fälle in `dev/rules/faelle.js`. Zweig `db-rules-spielarten`.
 - Nebenbei: Test `radar` schlug seit 25.12. fehl (Meldung „Meeting erfolgreich: Hunter-Radar“ passte in den Filter), Filter angepasst.
+
+## 27.12. – Lobby: Erklärtexte ganz oder gar nicht (Zweig `lobby-erklaerungen`)
+Manuel: halb angezeigte Erklärungen stören; zu = gar nicht, „?“ = vollständig, dafür auch die Aufgaben selbst erklären.
+- `#lob.kurz` blendet Erklärungen aus statt sie auf eine Zeile zu kürzen; „?“ erscheint nur, wenn das Blatt Erklärungen hat (`LHX`), jetzt auch in Spielmodus und Spieler, nicht mehr bei Zeit & Pings und Balancing (dort gab es keine).
+- Aufgaben-Blatt: jede Aufgabe mit Beschreibung (`.xp`) + Belohnung, auch noch nicht hinzugefügte.
+- Werte, die im Satz standen, sind eigene Zeilen und bleiben zugeklappt erreichbar: Evakuierung „Offen in den letzten“, „Abstand der Orte zur Zonenmitte“, „Ping-Deckel“.
+- Bleibt sichtbar: Beschriftungen/Werte (`.mzb`, `.mzi`, `.mzp`) und das selbst geöffnete Bonus-Feld `.mzsh` (dort jetzt ungekürzt).
+- Test `lobby_erklaerungen` (alle Lobby-Blätter, vier Modi, zu/auf), `lobby_boni` angepasst.

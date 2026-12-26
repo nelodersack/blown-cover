@@ -21,7 +21,7 @@ with app(390,844) as (pg,ev,errs):
     assert 'werden ausgelost' in t and '1 Zombie' in t and 'Anzahl Zombies' in t and 'Patient Null' in t
     shot(pg,'lobby_spieler')
     ev("lobOpen('mode',1)");pg.wait_for_timeout(300);shot(pg,'lobby_modus')
-    z=ev("__ui().textContent");assert 'Kreis warten' in z and 'Ping wächst' in z and 'Höchstens' in z,z[:500]
+    z=ev("__ui().textContent");assert 'Kreis warten' in z and 'Ping wächst' in z and 'Ping-Deckel (× Start-Ping)' in z,z[:500]
     ev("edGo('zT')");pg.wait_for_timeout(200);assert 'Verwandlungszeit' in ev("__ui().textContent")
     ev("setS('zC',2.5,1.5,5);setS('zR',40,20,100);setS('zT',30,10,600)");pg.wait_for_timeout(300)
     assert ev("G.s.zC")==2.5 and ev("G.s.zR")==40 and ev("G.s.zT")==30

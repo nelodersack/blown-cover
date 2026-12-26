@@ -69,12 +69,14 @@ const sbCard=g=>{const v=+g.s.sb||0;return card('Schneeball-Bremse',`<div class=
 const saMode=g=>{const v=saV(g);return card('',saSw(g,'tm')+saSw(g,'cv')+saSw(g,'mu')+saSw(g,'ev'))+(v.tm&&v.cv?sbCard(g):'')+(v.cv?`<h3>Umdrehen</h3>`+pgZmb(g):'')
   +`<small class=mut>Alle aus = Grundspiel. Teams stehen auch unter Spieler, Umdrehen unter Mehr, Aufgaben und Evakuierung unter Aufgaben.</small>`};
 const LST={mode:['Spielmodus','users'],dur:['Dauer','clock'],zone:['Zone','zone'],ping:['Zeit & Pings','ping'],tasks:['Aufgaben','box'],bon:['Boni','gift'],bal:['Balancing','bal'],more:['Mehr','gear'],inf:['Informanten','inf'],pl:['Spieler','users'],rules:['Diese Runde','list'],zmb:['Zombie','skull'],game:['Zeit & Pings','ping'],tech:['Mehr','gear']};
+const LHX=/<small class=(xp|rw)>|<p class="?(mzs|mzlead)|<small class=mut>|<label>[^<]*<small>/;   // passend zur CSS-Regel #lob.kurz (§CSS-GERUEST)
 function lobSheet(){const g=G;let k=ui.sub;if(k==='game')k=ui.sub='ping';if(k==='tech')k=ui.sub='more';if(k==='zmb')k=ui.sub='mode';
   if(!k||!g||g.status!=='lobby'||RV||g.sp||(P()[uid]||{}).w){if($('lob'))shClose('lob');if(k&&(!g||g.status!=='lobby'))ui.sub=null;return}
   const host=g.host===uid;if(!host&&k!=='pl'&&k!=='rules'){ui.sub=null;if($('lob'))shClose('lob');return}
   const e=$('lob');if(e&&e.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const [h,f]=lobBody(g,k,host);
-  const kh=klOn()&&['more','tasks','zone','bon','ping','inf','bal'].includes(k);   // Befund 7: Erklärzeilen einzeilig, „?“ zeigt alles
+  // Erklärtexte ganz oder gar nicht (Manuel 27.12., vorher einzeilig gekürzt): zu = nur Namen, Werte, Schalter; „?“ zeigt alles. Knopf nur, wenn das Blatt Erklärungen hat (LHX).
+  const kh=klOn()&&LHX.test(h);
   shOpen({id:'lob',t:k==='mode'&&saUI(g)?'Spielart':LST[k][0],ic:LST[k][1],h,f,hx:kh?`<button class="hlpb${ui.lhlp?' on':''}" onclick="ui.lhlp=!ui.lhlp;panel(1)" aria-label="Erklärungen zeigen" aria-expanded="${!!ui.lhlp}">?</button>`:'',
     cls:'lob'+(k==='pl'||k==='rules'||k==='bal'?' full':'')+(kh&&!ui.lhlp?' kurz':''),close:()=>{if(ui.sub){ui.sub=null;ui.ed=null;ui.zt=null;ui.zmap=false;ui.pal=false;if(G)draw()}}})}
 const infCard=g=>{const s=g.s;return card('',swt('inf',s.inf!==false,'Informanten','Tauchen im Spiel auf der Karte der Hunter auf. Wer zuerst dort ist, bekommt Abhören oder Störsender (unter Boni → Hunter).')+(s.inf!==false?KR([['Pro Runde','infN']])+`<p class="mzs s">Erscheinen zwischen 20 und 80 % der Spielzeit an zufälligen Orten in der Zone.</p>`+pop('infN','Anzahl'):''))+balLine(g,['infN'])};
@@ -221,23 +223,29 @@ const bigP=s=>`<div class=mzb><small>Ping alle</small><div class=r><b>${mmss(s.p
 const KR=rows=>`<div class=mzkv>${rows.filter(Boolean).map(([l,k,z])=>`<div><span>${l}</span>${chp(k,z)}</div>`).join('')}</div>`;   // layout (Impeccable 20.12.): Werte als Zeilen
 function pgTasks(g){const s=g.s,sv=!mu(g),bo=bonOn(g),T=s.dur||60,it=[],off=[];
   const rw=x=>bo?`<small class=rw>Belohnung: ${x}</small>`:'';
+  // Erklärung je Aufgabe (nur mit „?“), auch bei Aufgaben, die noch nicht im Spiel sind; Regeln wie Spielregeln-PDF
+  const im=s.imm||120,X={'Dead Drop':'Ein Hider legt am markierten Ort ein Dossier ab, ein zweiter holt es dort ab.',
+    Meeting:'Zwei Hider machen im Chat einen Treffpunkt aus. Sind sie höchstens 40 m auseinander, bestätigen beide das Treffen.',
+    Safehouse:'Ein markierter Ort mit zwei Plätzen. Wer zuerst dort eincheckt, bekommt den besseren.',
+    Evakuierung:'In den letzten Minuten öffnet sich ein Abholpunkt. Wer ihn erreicht und bestätigt, ist in Sicherheit.',
+    Terminal:`Die Hider hacken in einer Zone, die auch die Hunter kennen. Mehrere zusammen sind schneller. Gelingt der Hack, sehen sie die Hunter kurz live. Scheitert er, bekommen die Hunter ein Sperrgebiet.`},xp=n=>`<small class=xp>${X[n]}</small>`;
   const cnt=k=>`<span class=mzn><button class=n onclick="stp('${k}',-1)" aria-label="weniger">−</button><b>${s[k]||0}</b><button class=n onclick="stp('${k}',1)" aria-label="mehr">+</button></span>`;
-  const add=(t,tk,lab,q,name,ctl,sub,more)=>it.push({t,h:`<div class=mzl>${tk?chp(tk,lab):`<span class=mzl0>${lab}</span>`}</div><div class=mztc><div class=mzt><span class=q>${ic(q)}</span><b>${name}</b>${ctl}${sub}</div>${more||''}</div>`});
+  const add=(t,tk,lab,q,name,ctl,sub,more)=>it.push({t,h:`<div class=mzl>${tk?chp(tk,lab):`<span class=mzl0>${lab}</span>`}</div><div class=mztc><div class=mzt><span class=q>${ic(q)}</span><b>${name}</b>${ctl}${xp(name)}${sub}</div>${more||''}</div>`});
   if((s.ddN||0)>0)add(s.ddT||0,'ddT',(s.ddT||0)+'′','box','Dead Drop',cnt('ddN'),rw('Satellitenbild und Hunter-Radar, per Zufall verteilt'),pop('ddT','Dead Drop ab'));else off.push(['Dead Drop','box',"setS('ddN',1,0,9)"]);
   if((s.mtN||0)>0)add(s.mtT||0,'mtT',(s.mtT||0)+'′','meet','Meeting',cnt('mtN'),rw('jeder wählt Hunter-Radar oder Satellitenbild'),pop('mtT','Meeting ab'));else off.push(['Meeting','meet',"setS('mtN',1,0,9)"]);
   const su=saUI(g),ev=su&&saV(g).ev;   // Spielarten: Safehouse immer als eigener Schalter (nie verpflichtend), Evakuierung als eigene Aufgabe
-  if(sv||su){if(s.shOn)add(s.shT||0,'shT',(s.shT||0)+'′','home','Safehouse',swb('Safehouse',1,"setB('shOn','0')"),rw('Immunität für Platz 1 und 2'),pop('shT','Safehouse ab'));else off.push(['Safehouse','home',"setB('shOn','1')"])}
-  if(su){if(ev)add(T-(s.evT||0),null,(T-(s.evT||0))+'′','exit','Evakuierung',swb('Evakuierung',1,"saSet('ev',false)"),`<small>in den letzten ${chp('evT')} · wer ankommt, ist in Sicherheit</small>`,pop('evT','Evakuierung in den letzten'));else off.push(['Evakuierung','exit',"saSet('ev',true)"])}
-  else if(!sv)add(T-(s.evT||0),null,(T-(s.evT||0))+'′','exit','Evakuierung','',`<small>in den letzten ${chp('evT')}</small>`,pop('evT','Evakuierung in den letzten'));
-  if(s.hk)add(sv_('hkS'),'hkS',sv_('hkS')+'′','hack','Terminal',swb('Terminal',1,'setHk(0)'),`<small class=rw>Gelingt der Hack, sehen die Hider die Hunter live. Scheitert er, bekommen die Hunter ein Sperrgebiet.</small>`,
+  if(sv||su){if(s.shOn)add(s.shT||0,'shT',(s.shT||0)+'′','home','Safehouse',swb('Safehouse',1,"setB('shOn','0')"),rw(`Immunität (Platz 1: ${fmt(im*1000)}, Platz 2: ${fmt(im*500)})`),pop('shT','Safehouse ab'));else off.push(['Safehouse','home',"setB('shOn','1')"])}
+  if(su){if(ev)add(T-(s.evT||0),null,(T-(s.evT||0))+'′','exit','Evakuierung',swb('Evakuierung',1,"saSet('ev',false)"),'',KR([['Offen in den letzten','evT']])+pop('evT','Evakuierung in den letzten'));else off.push(['Evakuierung','exit',"saSet('ev',true)"])}
+  else if(!sv)add(T-(s.evT||0),null,(T-(s.evT||0))+'′','exit','Evakuierung','','',KR([['Offen in den letzten','evT']])+pop('evT','Evakuierung in den letzten'));
+  if(s.hk)add(sv_('hkS'),'hkS',sv_('hkS')+'′','hack','Terminal',swb('Terminal',1,'setHk(0)'),'',
     (entOn()&&!ui.hkv?`<div class=mzkv><div><span>Zone ${s.hkZ} m · ${fmt((s.hkT||0)*1000)} · ${s.hkN} Versuche</span><button class=mzc onclick="ui.hkv=1;panel(1)">Werte ${ic('chev')}</button></div></div>`:KR([['Zone (Radius)','hkZ'],['Hackdauer allein','hkT'],['Versuche','hkN'],['Gegenüberwachung','hkR'],['Sperrgebiet (Radius)','ozR']]))+pop('hkS','Terminal ab')+['hkZ','hkT','hkN','hkR','ozR'].map(q=>pop(q)).join(''));
   else off.push(['Terminal','hack','setHk(1)']);
   it.sort((a,b)=>a.t-b.t);
   const nh=plGet()?balRoster().X:Object.values(P()).filter(p=>p.role==='hider'&&!p.w).length,pr=(s.ddN||0)+(s.mtN||0),nT=(su?(s.shOn?1:0)+(ev?1:0):sv?(s.shOn?1:0):1)+pr+(s.hk?1:0);
-  return (su?card('',saSw(g,'mu')):'')+`${entOn()?'':'<p class=mzlead>Wann welche Aufgabe dazukommt. Die Minute antippen, um sie zu verschieben.</p>'}<div class=mztl>${it.map(x=>x.h).join('')}${off.map(([n,q,fn])=>`<div class=mzl><span class=mzl0>—</span></div><div class=mztc><div class="mzt off"><span class=q>${ic(q)}</span><b>${n}</b><button class=mza onclick="${fn}">Hinzufügen</button></div></div>`).join('')}</div>`
+  return (su?card('',saSw(g,'mu')):'')+`${entOn()?'':'<p class=mzlead>Wann welche Aufgabe dazukommt. Die Minute antippen, um sie zu verschieben.</p>'}<div class=mztl>${it.map(x=>x.h).join('')}${off.map(([n,q,fn])=>`<div class=mzl><span class=mzl0>—</span></div><div class=mztc><div class="mzt off"><span class=q>${ic(q)}</span><b>${n}</b><button class=mza onclick="${fn}">Hinzufügen</button>${xp(n)}</div></div>`).join('')}</div>`
     +(pr>0&&2*pr>=nh?`<small class=mut>Alle ${nh} Hider haben eine Aufgabe. Fällt ein Partner aus, ${s.tsol||!sv?'macht der andere allein weiter':'verfällt die Aufgabe'}.</small>`:'')
     +(pr>0?swt('tsol',!!s.tsol,'Kompromittierung','Gefangene verraten den Ort ihrer Aufgabe, wenn kein Ersatz frei ist. Der Partner kann sie allein erledigen.'):'')
-    +(nT>0?`<p class="mzs s">Aufgabenorte liegen ${(s.taskR||0)>0?`höchstens ${chp('taskR')}`:chp('taskR','automatisch')} um die Zonenmitte.</p>`+pop('taskR','Aufgabenradius · 0 = automatisch'):'')
+    +(nT>0?KR([['Abstand der Orte zur Zonenmitte','taskR',(s.taskR||0)>0?'bis '+fv('taskR'):'automatisch']])+pop('taskR','Aufgabenradius · 0 = automatisch'):'')
     +(nT>0?`<small class=mut>Die Werte der Belohnungen stellst du unter <b style="color:var(--fg)">Boni</b> ein.</small>`:'')+balLine(g,['ddN','mtN','shOn','hkZ','hkT','hkR','hkS','hkN','ozR'])}
 
 const TRIS='<svg class=t viewBox="0 0 56 56"><path d="M28 4 L53 51 L3 51Z" fill="var(--panel)" stroke="#4fb3f0" stroke-width="2.5" stroke-linejoin="round"/></svg>';
@@ -263,9 +271,9 @@ function pgZmb0(g){const s=g.s,pgr=zPg(g),zc=zCap(g),p0=s.ping||60;
     for(let H=H0;H<n;H++){const X=n-H;pts.push([H,Math.max(30,Math.min(zc*p0,Math.round(p0*Math.sqrt((H/X)/(H0/X0))/10)*10))])}
     const W=300,mx=zc*p0,px=i=>24+i*(W-48)/Math.max(1,pts.length-1),py=v=>84-60*(v-30)/Math.max(1,mx-30);
     ch=`<svg class=mzv viewBox="0 0 ${W} 108" role=img aria-label="Ping je Zahl der Zombies"><line x1="18" y1="${py(mx).toFixed(0)}" x2="${W-6}" y2="${py(mx).toFixed(0)}" stroke="#363b42" stroke-dasharray="4 4"/><text x="18" y="${(py(mx)-5).toFixed(0)}" class=t2>Deckel ${String(zc).replace('.',',')}×</text>
-      <path d="M${pts.map((q,i)=>px(i).toFixed(0)+' '+py(q[1]).toFixed(0)).join(' L')}" fill="none" stroke="#58c322" stroke-width="2"/>${pts.map((q,i)=>`<circle cx="${px(i).toFixed(0)}" cy="${py(q[1]).toFixed(0)}" r="3.5" fill="#58c322"/><text x="${px(i).toFixed(0)}" y="${(py(q[1])-8).toFixed(0)}" text-anchor="middle" class=t3>${mmss(q[1])}</text><text x="${px(i).toFixed(0)}" y="102" text-anchor="middle" class=t2>${q[0]}</text>`).join('')}</svg><small class=mut>Ping-Abstand je Zahl der Zombies (${n} Spieler)</small>`}
+      <path d="M${pts.map((q,i)=>px(i).toFixed(0)+' '+py(q[1]).toFixed(0)).join(' L')}" fill="none" stroke="#58c322" stroke-width="2"/>${pts.map((q,i)=>`<circle cx="${px(i).toFixed(0)}" cy="${py(q[1]).toFixed(0)}" r="3.5" fill="#58c322"/><text x="${px(i).toFixed(0)}" y="${(py(q[1])-8).toFixed(0)}" text-anchor="middle" class=t3>${mmss(q[1])}</text><text x="${px(i).toFixed(0)}" y="102" text-anchor="middle" class=t2>${q[0]}</text>`).join('')}</svg><small class="mut cap">Ping-Abstand je Zahl der Zombies (${n} Spieler)</small>`}
   return `<div class=mzf><div class=n>${cau}<b>Gefangen</b><small>am Fangort</small></div><span class=a>›</span><div class=n>${wai}<b>${chp('zT')}</b><small>im ${chp('zR')} Kreis warten</small></div><span class=a>›</span><div class="n z">${zom}<b>Zombie</b><small>jagt mit</small></div></div>`
     +pop('zT','Verwandlungszeit · wer den Kreis verlässt, beginnt von vorn')+pop('zR','Verwandlungsradius')
-    +card('',swt('zP',pgr,'Ping wächst mit der Horde','Je mehr Zombies und je weniger Hider, desto seltener der Ping')+(pgr?ch+`<p class=mzs>Höchstens ${chp('zC')} der Start-Ping.</p>`+pop('zC','Ping-Deckel (× Start-Ping)'):''))
+    +card('',swt('zP',pgr,'Ping wächst mit der Horde','Je mehr Zombies und je weniger Hider, desto seltener der Ping')+(pgr?ch+KR([['Ping-Deckel (× Start-Ping)','zC']])+pop('zC','Ping-Deckel (× Start-Ping)'):''))
     +swt('zB',zEarly(g),'Zeitbonus nur für frühe Zombies','Den Zeitbonus bekommt nur, wer zur Bonus-Minute schon Zombie ist')}
 
