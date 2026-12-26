@@ -8,8 +8,14 @@ function bfName(cd,rn){const r=bfRng('op:'+cd+':'+(rn||0)),a=BFA[r()*BFA.length|
 const bfMin=(t,R0)=>{const m=Math.round((t-R0)/6e4);return m<=0?'von Beginn an':'ab Minute '+m};
 const bfEvery=s=>s%60===0?(s===60?'jede Minute':'alle '+s/60+' Minuten'):s<120?'alle '+s+' Sekunden':'alle '+String(Math.round(s/30)/2).replace('.',',')+' Minuten';
 // Liefert {name, hider:{...}, hunter:{...}} – gleiche Eingaben ergeben auf allen Geräten denselben Text
-function bfData(g,cd){const s=g.s,rn=g.rn||0,S='Sektor '+cd,R0=rs(g),pl=Object.values(g.players||{}).filter(p=>isPl(p)&&!p.w),
-    H=pl.filter(p=>p.role==='hunter').length,X=pl.filter(p=>p.role==='hider').length,T=g.tasks||{},ms=md(g)==='mission',D=s.dur,P=bfEvery(s.ping||120),nm=bfName(cd,rn),SB=`<b>${S}</b>`;
+// Spielarten: Briefing aus den Bausteinen Teams/Umdrehen ergänzen (feste Texte, kein Zombie-Wortschatz)
+function bfData(g,cd){const o=bfData0(g,cd);if(!sa(g))return o;const H_=o.hider,U_=o.hunter,f=h=>zw(h).replace(/Umgedreht alle/g,'Dreht alle um');
+  ['lage','auf','op','role'].forEach(k=>{H_[k]=f(H_[k]);U_[k]=f(U_[k])});if(U_.op.startsWith('Umdrehen '))U_.op='Abwehrmaßnahme '+o.name;if(U_.role==='Die Umgedrehten')U_.role='Spionageabwehr';
+  if(bty(g)&&zmb(g)){H_.auf+=' Wer gefasst wird, läuft zu der Agentur über, die ihn gefangen hat.';U_.auf+=' Wen ihr fasst, der jagt ab dann für euer Team.'}
+  if(mu(g)&&(bty(g)||zmb(g))){H_.auf=`Erfüllt gemeinsam alle Aufträge und haltet bis zum Ende der Operation <b>(${g.s.dur} Min)</b> durch. Nur zusammen könnt ihr gewinnen.`+(bty(g)&&zmb(g)?' Wer gefasst wird, läuft zu der Agentur über, die ihn gefangen hat.':'');H_.zl='Missionsziele'}
+  return o}
+function bfData0(g,cd){const s=g.s,rn=g.rn||0,S='Sektor '+cd,R0=rs(g),pl=Object.values(g.players||{}).filter(p=>isPl(p)&&!p.w),
+    H=pl.filter(p=>p.role==='hunter').length,X=pl.filter(p=>p.role==='hider').length,T=g.tasks||{},ms=mu(g),D=s.dur,P=bfEvery(s.ping||120),nm=bfName(cd,rn),SB=`<b>${S}</b>`;
   // Feste Texte (Manuel, 31.10.): nur der Operationsname wechselt
   const lageH=`Unsere Tarnung in ${SB} ist aufgeflogen. Die Spionageabwehr hat <b>${entOn()?(H===1?'einen Hunter':H+' Hunter'):(H===1?'einen Jäger':H+' Jäger')}</b> auf euch angesetzt.`;
   const lageU=X===1?`<b>Ein feindlicher Agent</b> wurde in ${SB} gesichtet. Seine Position wird <b>${P}</b> übermittelt.`:`<b>${X} feindliche Agenten</b> wurden in ${SB} gesichtet. Ihre Positionen werden <b>${P}</b> übermittelt.`;
@@ -61,6 +67,6 @@ function bfAuto(){if(!G||G.status!=='running'||!code||$('bfd'))return;const m=P(
 function bfRes(r){if(!code||r.m==='zombie')return'';   // clarify 20.12.: Agentenzeile passt nicht zum Zombie-Modus
  const rn=r.rn!=null?r.rn:Math.max(0,((G&&G.rn)||1)-1),m=P()[uid]||{},hu=m.role==='hunter',nm=bfName(code,rn);
   if(r.w!=='hider'&&r.w!=='hunter')return `<div class=rsop>${AKTE}<span>${hu?'Abwehrmaßnahme':'Operation'} ${nm}: <b>abgebrochen</b></span></div>`;
-  if(r.m==='bounty'){const me=r.l.find(x=>x.u===uid),rk=r.tr||[],ok=hu?!!(rk[0]&&rk[0].f&&rk[0].n===m.tm):!!(me&&(me.s==='alive'||me.s==='safe'));
+  if(r.m==='bounty'){const me=r.l.find(x=>x.u===uid),rk=r.tr||[],ok=hu?!!(rk[0]&&rk[0].f&&rk[0].n===m.tm)&&!(r.mu&&r.w==='hider'):r.mu?r.w==='hider':!!(me&&(me.s==='alive'||me.s==='safe'));
     return `<div class=rsop>${AKTE}<span>${hu?'Kopfgeld':'Operation'} ${nm}: <b class=${ok?'ok':'no'}>${ok?'erfolgreich':'gescheitert'}</b></span></div>`}
   const ok=(r.w==='hunter')===hu;return `<div class=rsop>${AKTE}<span>${hu?'Abwehrmaßnahme':'Operation'} ${nm}: <b class=${ok?'ok':'no'}>${ok?'erfolgreich':'gescheitert'}</b></span></div>`}

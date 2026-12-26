@@ -172,7 +172,7 @@ function klTask(b){return b.replace(/<button (?:class="?g"? )?disabled[^>]*>([^<
 // Antippen der Statuszeile öffnet den Lagebericht (Reiter Lage: Wertung, Hider-Status). Fang-Raster, Festsetzen-Wahl, Aufgabenliste = Blätter.
 const SPT={spec:'Du schaust zu',caught:'Du wurdest gefangen',dq:'Disqualifiziert (GPS-Signal verloren)',safe:'Du bist in Sicherheit',quit:'Du hast aufgegeben'};
 const dkBn=(o,cls='')=>`<button class="bn ${cls}${o.off?' cool':''}${o.run?' on':''}" onclick="gdShow('${o.dk}')" aria-label="${esc(String(o.n).replace(/<[^>]*>/g,''))}">${ic(o.i)}${o.nw?'<i>neu</i>':o.cd?`<i class=cd>${cdT(o.cd,'')}</i>`:''}</button>`;
-const dkMe=(hu,k)=>{let s=SHPL(hu,colOf(k),inkOf(k),letOf(k));if(hu&&G&&zmb(G))s=s.replace('stroke="#fff"','stroke="#7ee04a"');return `<span class=me>${s}</span>`};   // Feinschliff 11: wie auf der Karte (Buchstabe, Zombie grün)
+const dkMe=(hu,k)=>{let s=SHPL(hu,colOf(k),inkOf(k),letOf(k));if(hu&&G&&zth(G))s=s.replace('stroke="#fff"','stroke="#7ee04a"');return `<span class=me>${s}</span>`};   // Feinschliff 11: wie auf der Karte (Buchstabe, Zombie grün)
 // Zustand für die Statuszeile: [Titel-HTML, Zeile darunter, Farbe]
 // Vorschlag 4 (19.12.): Die Zeile unter der Rolle zeigt, was sonst nirgends steht (der Ping steht schon oben):
 // Hider = offene Aufgaben + bereite Boni

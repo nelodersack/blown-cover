@@ -36,21 +36,45 @@
   const at = l => { pos = {lat: l.lat, lng: l.lng}; lastFix = Date.now(); panel(1) };   // eigenen Standort setzen (wie ein GPS-Fix)
   function toast(t) { try { msg('info', t, 'f') } catch (e) {} }
 
-  // ===== Laufender Test: Satellitenbild bekommen und einsetzen (25.12., für Benni; vorher Start-Intro, Git-Geschichte e5b2a9b) =====
-  // „Neu“ (mbOn, LS.mb='1'): Meeting-Blatt schließt beim Bestätigen, Stempel „Meeting erfolgreich“, dann fliegt der Bonus ins Dock
-  const SCHALTER = 'mb';
-  // Max (u3) und Lena (u2) haben das Meeting m1. Lena steht schon dort und hat das Hunter-Radar gewählt und bestätigt.
-  const meet = done => { const g = gm(), k = g.tasks.m1, L = near(k.loc, 8);
-    Object.assign(g.players.u2, {lat: L.lat, lng: L.lng});
-    k.p = done === 1 ? {u2: {c: 'bm', ok: true}, u3: {c: 'rad', ok: true}} : done === 2 ? {u2: {c: 'bm'}} : {u2: {c: 'bm', ok: true}};
-    if (done === 2) { const iv = setInterval(() => { const q = gm().tasks.m1.p || {}; if (q.u3 && q.u3.ok) { clearInterval(iv); setTimeout(() => { gm().tasks.m1.p.u2.ok = true; notify() }, 4000) } }, 300) }   // Lena bestätigt 4 s nach Max
-    if (done === 1) k.fin = now() - 30000;
-    at(near(k.loc, done === 1 ? 160 : 5)); notify(); setTimeout(() => panel(1), 300) };
-  // Ansichten: [Name, Rolle, Phase ('start' = keine Runde, Startbildschirm), was danach passiert]
+  // ===== Laufender Test: Spielarten als Schalter (26.12., KONZEPT_Spielarten; vorher Meeting/Satellitenbild, Git-Geschichte 0a712bc) =====
+  // „Neu“ (saOn, LS.sa='1'): Teams / Umdrehen / Aufgaben verpflichtend / Evakuierung als Schalter, Schneeball-Bremse.
+  // „Heute“: dieselbe Runde im alten Modus (Hauptart), soweit es ihn gibt.
+  const SCHALTER = 'sa';
+  if (LS.sa === undefined) LS.sa = '1';
+  const NEU = () => LS.sa === '1';
+  // Spielart setzen: Neu → Schalter (s.sa), Heute → alter Modus der Hauptart
+  const art = (g, o) => { if (NEU()) Object.assign(g.s, {sa: 1, tm: false, cv: false, mu: false, ev: false, sb: 0}, o);
+    else g.s.mode = o.tm ? 'bounty' : o.cv ? 'zombie' : o.mu ? 'mission' : 'survive'; if (o.tm) g.s.tN = 2 };
+  // Teams: Anna Agentur 1, Ben Agentur 2
+  const teams = g => { g.players.u1.tm = 1; g.players.u1.tj = 1; g.players.u5.tm = 2; g.players.u5.tj = 2 };
+  // Umgedrehter Hider: Rolle hunter, zt = Zeitpunkt, Team des Fängers
+  const turn = (g, h, by, t) => { const p = g.players[h], q = g.players[by]; Object.assign(p, {role: 'hunter', state: 'alive', zt: t, zs: t, zb: by, zd: t + 1, sT: t}); if (q.tm) { p.tm = q.tm; p.tj = t }
+    g.catches = g.catches || {}; g.catches[h] = {hunter: by, t: t - 2000, status: 'done', lat: p.lat, lng: p.lng} };
   const ANS = [
-    ['Max: am Meeting, Belohnung wählen → Satellitenbild bekommen → einsetzen', 'u3', 'running', () => { meet(0); toast('Du bist Max und stehst am Meeting. Lena ist schon da.') }],
-    ['Max: am Meeting, Lena bestätigt erst 4 s nach dir', 'u3', 'running', () => { meet(2); toast('Du bist Max. Lena hat gewählt, bestätigt aber erst nach dir.') }],
-    ['Max: Satellitenbild schon im Vorrat → einsetzen', 'u3', 'running', () => { meet(1); toast('Du bist Max. Das Satellitenbild aus dem Meeting liegt im Vorrat.') }],
+    ['Lobby als Host: Spielart-Chip, Schalter in Spielart/Spieler/Aufgaben/Mehr', 'u1', 'lobby', () => { const g = gm(); delete g.tasks; delete g.catches;
+      for (const u in g.players) Object.assign(g.players[u], {state: 'alive', sT: null}); g.players.u1.role = 'hunter'; g.players.u5.role = 'hunter'; notify();
+      setTimeout(() => { lobOpen('mode') }, 600);
+      setInterval(() => { const g = gm(); if (g && g.status === 'lobby' && bty(g) && !g.players.u5.tm) { g.players.u5.tm = 2; g.players.u5.tj = 2; notify() } }, 500);   /* Ben tritt wie auf seinem Handy einem Team bei */ toast('Du bist Host. Tippe in der Rundenkarte auf „Spielart“.') }],
+    ['Teams + Umdrehen: Anna fängt Lena, Lena jagt danach für Agentur 1', 'u1', 'running', () => { const g = gm(); art(g, {tm: true, cv: true}); teams(g);
+      delete g.catches.u6; Object.assign(g.players.u6, {state: 'alive', sT: null});
+      const A = g.players.u1, L = near(A, 10); Object.assign(g.players.u2, {lat: L.lat, lng: L.lng}); g.catches.u2 = {hunter: 'u1', t: now() - 26000, status: 'pending', lat: L.lat, lng: L.lng};
+      notify(); toast('Du bist Anna (Agentur 1). Lena hat deinen Fang nicht beantwortet, in ein paar Sekunden zählt er.') }],
+    ['Teams + Umdrehen, Bremse „Takt + Ausfall“: Agentur 1 hat gefangen, ihr nächster Ping fällt aus', 'u1', 'running', () => { const g = gm(), T = now();
+      art(g, {tm: true, cv: true, sb: 2}); teams(g); g.s.ping = 60; g.startAt = T - 52000 - g.s.head * 6e4; delete g.catches.u6; Object.assign(g.players.u6, {state: 'alive', sT: null});
+      turn(g, 'u6', 'u1', T - 40000); turn(g, 'u2', 'u1', T - 20000); notify();
+      toast('Du bist Anna. Agentur 1 ist durch Jana und Lena größer geworden. In 8 s wäre euer Ping dran.' + (NEU() ? '' : ' (Heute: keine Bremse)')) }],
+    ['Teams + Aufgaben verpflichtend: Ergebnis, die Hider gewinnen gemeinsam (als Max)', 'u3', 'over', () => { const g = gm(); art(g, {tm: true, mu: true}); teams(g);
+      g.winner = 'hider'; g.tasks.d1.fin = now() - 600000; g.tasks.m1.fin = now() - 500000; g.catches.u4 = {hunter: 'u5', t: now() - 300000, status: 'done'};
+      Object.assign(g.players.u4, {state: 'caught', sT: now() - 300000}); notify() }],
+    ['Dasselbe Ergebnis als Anna (Hunter): Rangliste der Teams', 'u1', 'over', () => { const g = gm(); art(g, {tm: true, mu: true}); teams(g);
+      g.winner = 'hider'; g.tasks.d1.fin = now() - 600000; g.tasks.m1.fin = now() - 500000; g.catches.u4 = {hunter: 'u5', t: now() - 300000, status: 'done'};
+      Object.assign(g.players.u4, {state: 'caught', sT: now() - 300000}); notify() }],
+    ['Umdrehen ohne Teams: Lena wurde gerade umgedreht und wartet am Fangort', 'u2', 'running', () => { const g = gm(), T = now(); art(g, {cv: true});
+      const p = g.players.u2; Object.assign(p, {role: 'hunter', zt: T - 5000, zs: T - 5000, zb: 'u1', sT: T - 5000, zl: {lat: p.lat, lng: p.lng}});
+      g.catches.u2 = {hunter: 'u1', t: T - 7000, status: 'done'}; notify(); toast('Du bist Lena und wurdest umgedreht.') }],
+    ['Evakuierung im Grundspiel: Tom erreicht den Fluchtpunkt', 'u4', 'running', () => { const g = gm(), T = now(); art(g, {ev: true});
+      const L = near(g.players.u4, 6); g.tasks.ev = {t0: T - 60000, loc: {lat: L.lat, lng: L.lng}, rr: 0}; notify(); setTimeout(() => panel(1), 300);
+      toast('Du bist Tom und stehst am Fluchtpunkt. ' + (NEU() ? 'Evakuierung ist hier eine eigene Aufgabe.' : '(Heute gibt es sie nur im Mission-Modus.)')) }],
   ];
   const cur = () => Math.min(ANS.length - 1, +SS.pa || 0);
 

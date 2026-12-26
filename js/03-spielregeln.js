@@ -9,16 +9,29 @@ const zsStep=(s,el)=>el<0?0:Math.floor(el/(s.shrink*6e4)); // Schrumpfstufe nach
 const zsTimes=(s,R0,end)=>{const a=[];for(let k=1;R0+k*s.shrink*6e4<end;k++){const t=R0+k*s.shrink*6e4,r=RadS(s,k*s.shrink*6e4);if(r>=RadS(s,(k-1)*s.shrink*6e4))break;a.push([t,Math.round(r)])}return a};
 const zoneSeq=s=>{const a=[s.r0],st=Math.max(1,sstp(s));let r=s.r0;while(r>s.rMin&&a.length<500){r=Math.max(s.rMin,r-st);a.push(r)}return a};
 const taskRad=s=>s.taskR>0?s.taskR:zoneSeq(s)[Math.max(0,zoneSeq(s).length-3)];
-const md=g=>g.s.mode||'survive';
+// Spielarten (KONZEPT_Spielarten): Spiele mit s.sa haben statt s.mode vier Schalter: s.tm Teams, s.cv Umdrehen (Gefangene jagen mit),
+// s.mu Aufgaben verpflichtend, s.ev Evakuierung; dazu s.sb Schneeball-Bremse (Teams + Umdrehen). md() liefert dann die „Hauptart“ für Ergebnis/Statistik.
+const sa=g=>!!(g&&g.s&&g.s.sa);
+const mu=g=>sa(g)?!!g.s.mu:!!(g&&g.s)&&g.s.mode==='mission';
+const evOn=g=>sa(g)?!!g.s.ev:!!(g&&g.s)&&g.s.mode==='mission';
+const md=g=>!sa(g)?g.s.mode||'survive':g.s.tm?'bounty':g.s.cv?'zombie':g.s.mu?'mission':'survive';
+const saName=g=>sa(g)?[g.s.tm&&'Teams',g.s.cv&&'Umdrehen',g.s.mu&&'Aufgaben verpflichtend'].filter(Boolean).join(' · ')||'Grundspiel':null;
 // Zombie-Modus (Konzept KONZEPT_Zombie V2): gefangene Hider werden zu Huntern („Zombies“); intern bleibt die Rolle 'hunter'
-const zmb=g=>!!(g&&g.s)&&md(g)==='zombie',HN=g=>zmb(g)?'Zombie':'Hunter',HNP=g=>zmb(g)?'Zombies':'Hunter';
+const zmb=g=>!!(g&&g.s)&&(sa(g)?!!g.s.cv:md(g)==='zombie');
+// Zombie-Aussehen (grün, Wort „Zombie“) nur im alten Modus; mit Spielarten heißt es „Umdrehen“ (Manuel 26.12.)
+const zth=g=>zmb(g)&&!sa(g),HN=g=>zth(g)?'Zombie':'Hunter',HNP=g=>zth(g)?'Zombies':'Hunter',zCol=g=>sa(g)?'#8d99a8':'#58c322';
+// Umdrehen: Zombie-Wörter an den Ausgabestellen ersetzen (zx, Ergebnis, Replay)
+const zw=h=>typeof h!=='string'?h:h.replace(/Zombies gewinnen/g,'Hunter gewinnen').replace(/Überlebende gewinnen/g,'Hider gewinnen').replace(/der letzte Überlebende/g,'der letzte freie Hider').replace(/Letzter Überlebender/g,'Letzter freier Hider')
+  .replace(/Alle infiziert/g,'Alle umgedreht').replace(/Deine Horde/g,'Andere Hunter').replace(/mit der Horde/g,'mit den Huntern').replace(/Horde/g,'Hunter').replace(/Infektionen/g,'Umgedrehte').replace(/Infektion/g,'Umdrehen')
+  .replace(/infiziert/g,'umgedreht').replace(/Infiziert/g,'Umgedreht').replace(/angesteckt/g,'umgedreht').replace(/Verwandelt/g,'Umgedreht').replace(/Verwandlungszeit/g,'Wartezeit nach dem Umdrehen').replace(/>Verwandlung</g,'>Umgedreht<').replace(/Verwandlung/g,'Wartezeit')
+  .replace(/grüner Punkt/g,'Punkt').replace(/grünen Kreis/g,'Kreis').replace(/grün gestrichelt/g,'gestrichelt').replace(/Zombies/g,'Hunter').replace(/Zombie/g,'Hunter');
 // Zombie-Modus: übrige „Hunter“-Texte (Boni-Namen, Erklärungen, Legende) als „Zombie(s)“ zeigen. Mehrzahl nach Artikel/Zahl oder vor einem Verb auf -en.
 // Wird an den Ausgabestellen angewendet (Panel, Anzeige, Meldungen, Fenster, Legende, Karten-Popups), nicht an den Texten selbst.
-const zx=h=>!zmb(G)||typeof h!=='string'||h.indexOf('Hunter')<0?h:h.replace(/Huntern/g,'Zombies').replace(/Hunter-/g,'Zombie-').replace(/\b1 Hunter\b/g,'1 Zombie')
+const zx=h=>sa(G)?(zmb(G)?zw(h):h):!zmb(G)||typeof h!=='string'||h.indexOf('Hunter')<0?h:h.replace(/Huntern/g,'Zombies').replace(/Hunter-/g,'Zombie-').replace(/\b1 Hunter\b/g,'1 Zombie')
   .replace(/\b((?:[Dd]ie|[Aa]lle[rn]?|[Bb]eide|[Kk]eine|[Vv]iele|\d+) )Hunter\b/g,'$1Zombies').replace(/>Hunter</g,'>Zombies<').replace(/\bHunter(?= [a-zäöü]+en\b)/g,'Zombies').replace(/Hunter/g,'Zombie');
 const isDd=id=>/^d[1-9]$/.test(id),isMt=id=>/^m[1-9]$/.test(id);
-const bonOn=g=>md(g)!=='mission'||g.s.bon!==false;
-const missionOk=g=>md(g)!=='mission'||Object.entries(g.tasks||{}).every(([id,k])=>!(isDd(id)||isMt(id))||k.fin||k.pick||k.ex);
+const bonOn=g=>!mu(g)||g.s.bon!==false;
+const missionOk=g=>!mu(g)||Object.entries(g.tasks||{}).every(([id,k])=>!(isDd(id)||isMt(id))||k.fin||k.pick||k.ex);
 // Fällt ein Partner aus, übernimmt zuerst ein freier Hider ohne Aufgabe. Erst wenn keiner frei ist: mit Schalter s.tsol (solo) macht der andere allein weiter (alle Modi);
 // wurde der Partner gefangen, erfahren die Hunter dann den Ort (cmp). Wird der Ableger eines abgelegten, noch nicht abgeholten Dead Drops gefangen, ist der Ort ebenfalls verraten.
 function ddPlan(T,pl,mission,t,solo){const out={};if(!T)return out;const cg=u=>!!solo&&!!pl[u]&&(pl[u].state==='caught'||!!pl[u].zt),so=mission||solo;

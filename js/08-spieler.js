@@ -28,7 +28,7 @@ function palUI(){if(G&&bty(G)&&(P()[uid]||{}).role==='hunter')return `<div class
 // Grundlage „Untertauchen“ (md() bleibt 'bounty', alle Prüfungen fragen nur nach 'mission'). Teamchef = Mitglied mit frühestem Beitritt (tj),
 // darum wird er nicht gespeichert. Teamfarbe: teams/n/col, sonst die erste freie Palettenfarbe; für Hider gesperrt (colBlk).
 let tmBusy=0;
-const bty=g=>!!(g&&g.s&&g.s.mode==='bounty');
+const bty=g=>!!(g&&g.s)&&(sa(g)?!!g.s.tm:g.s.mode==='bounty');
 const tmN=g=>Math.max(2,Math.min(4,(g&&g.s&&g.s.tN)||2));
 const tmOf=k=>{const p=P()[k];return p&&p.role==='hunter'&&G&&bty(G)&&p.tm>=1&&p.tm<=tmN(G)?p.tm:0};
 const tmMem=n=>Object.entries(P()).filter(([k,p])=>!p.lf&&p.role==='hunter'&&p.tm===n).sort((a,b)=>(a[1].tj||0)-(b[1].tj||0)||(a[1].j||0)-(b[1].j||0)||(a[0]<b[0]?-1:1));
@@ -65,25 +65,27 @@ function tmCheck(){const g=G,m=P()[uid];if(!g||g.status!=='lobby'||!bty(g)||!m||
 // Wertung: Fänge je Team (zählt für das Team des meldenden Hunters), Gleichstand → früherer letzter Fang gewinnt
 function tmRank(g){const pl=g.players||{},ct=g.catches||{},R0=rs(g),tc=tmCols(g),N=tmN(g),o=[];
   for(let n=1;n<=N;n++){const mem=Object.entries(pl).filter(([k,p])=>p.role==='hunter'&&p.tm===n&&isPl(p));
-    const f=Object.entries(ct).filter(([h,c])=>c&&c.status==='done'&&pl[c.hunter]&&pl[c.hunter].tm===n&&(pl[h]||{}).state==='caught');
+    const f=Object.entries(ct).filter(([h,c])=>c&&c.status==='done'&&pl[c.hunter]&&pl[c.hunter].tm===n&&((pl[h]||{}).state==='caught'||!!(pl[h]||{}).zt));
     o.push({n,name:tmName(g,n),c:PAL[tc[n]],i:PALK[tc[n]],f:f.length,lt:f.length?Math.max(...f.map(([h,c])=>c.t||0))-R0:null,
       mem:mem.map(([k,p])=>({n:p.name,f:f.filter(([h,c])=>c.hunter===k).length}))})}
   return o.sort((a,b)=>b.f-a.f||(a.lt==null?1e15:a.lt)-(b.lt==null?1e15:b.lt)||a.n-b.n)}
 // Endscreen Kopfgeld: Hider einzeln („Du hast gewonnen/verloren“), Hunter-Teams mit Rangliste
 function bResHTML(r,mode){const me_=P()[uid]||{},rk=r.tr||[],w=rk.length&&rk[0].f?rk[0]:null,mine=rk.findIndex(x=>x.n===me_.tm);
-  const hi=r.l.filter(x=>x.r==='hider'),meR=r.l.find(x=>x.u===uid),free=x=>x.s==='alive'||x.s==='safe';
-  const T=me_.role==='hider'&&meR?(free(meR)?'Du hast gewonnen':'Du hast verloren'):w?esc(w.name)+' gewinnt':'Kein Team gewinnt';
-  const sub=me_.role==='hider'&&meR&&meR.by?'Gefangen von '+esc(meR.by)+(meR.bt?' ('+esc(meR.bt)+')':''):me_.role==='hunter'&&mine>=0?(mine===0&&w?'Ihr habt gewonnen':'Ihr seid '+['Erster','Zweiter','Dritter','Vierter'][mine])+' · '+rk[mine].f+(rk[mine].f===1?' Fang':' Fänge'):'';
+  // Spielarten: Umgedrehte stehen weiter bei den Hidern („umgedreht“); Aufgaben verpflichtend → die Hider gewinnen gemeinsam, die Rangliste bleibt sichtbar (Manuel 26.12.)
+  const hi=r.l.filter(x=>x.r==='hider'||x.z!=null),meR=r.l.find(x=>x.u===uid),free=x=>x.z==null&&(x.s==='alive'||x.s==='safe'),M=!!r.mu&&(r.w==='hider'||r.w==='hunter'),hw=M&&r.w==='hider';
+  const xs=x=>free(x)?'frei':x.z!=null?'umgedreht':x.s==='caught'?'gefangen':x.s==='quit'?'aufgegeben':'Signal weg';
+  const T=hw?'Hider gewinnen':M&&me_.role==='hider'?'Mission gescheitert':me_.role==='hider'&&meR?(free(meR)?'Du hast gewonnen':'Du hast verloren'):w?esc(w.name)+' gewinnt':'Kein Team gewinnt';
+  const sub=M&&me_.role==='hider'?(hw?'Ihr habt die Aufgaben gemeinsam erfüllt':'Nicht alle Aufgaben erfüllt'):me_.role==='hider'&&meR&&meR.by?'Gefangen von '+esc(meR.by)+(meR.bt?' ('+esc(meR.bt)+')':''):me_.role==='hunter'&&mine>=0?(mine===0&&w?'Ihr habt gewonnen':'Ihr seid '+['Erster','Zweiter','Dritter','Vierter'][mine])+' · '+rk[mine].f+(rk[mine].f===1?' Fang':' Fänge'):'';
   const av=x=>`<span class=av style="background:${x.c||'#2c3744'};color:${x.i||'#fff'}">${esc(String(x.n||'?')[0].toUpperCase())}</span>`;
   const tl=rk.map((t,i)=>`<div class=rp><span class=rkn>${i+1}</span><span class=av style="background:${t.c};color:${t.i}">${esc(String(t.name)[0].toUpperCase())}</span><b>${esc(t.name)}</b><small class="${i===0&&t.f?'ok':''}">${t.f}${t.f===1?' Fang':' Fänge'}</small></div>`
     +`<small class=tmm>${t.lt!=null?'zuletzt '+fmt(Math.max(0,t.lt))+' · ':''}${t.mem.map(m=>esc(m.n)+(m.f?' ('+m.f+')':'')).join(', ')||'—'}</small>`).join('');
-  const hl=hi.map(x=>`<div class=rp title="${esc(x.n)}${x.bt?' · gefangen von '+esc(x.by||'')+' ('+esc(x.bt)+')':''}">${av(x)}<b>${esc(x.n)}</b><small class="${free(x)?'ok':'bad'}">${free(x)?'frei':x.s==='caught'?'gefangen':x.s==='quit'?'aufgegeben':'Signal weg'}</small></div>`).join('');
+  const hl=hi.map(x=>`<div class=rp title="${esc(x.n)}${x.bt?' · gefangen von '+esc(x.by||'')+' ('+esc(x.bt)+')':''}">${av(x)}<b>${esc(x.n)}</b><small class="${free(x)?'ok':'bad'}">${xs(x)}</small></div>`).join('');
   const tile=(l,v,s_)=>`<div><small>${l}</small><b>${v}</b><span>${s_}</span></div>`,fr=hi.filter(free).length;
   const rpOk=mode!=='prev'&&RP&&RP.snap,need=rpOk?rpNeed():[],nrp=rpOk?need.filter(k=>RP.got[k]||(k===uid&&RP.own.length)).length:0;
   return `<h2>${T}</h2>${sub?`<p class=rsub>${sub}</p>`:''}`+bfRes(r)+(mode==='prev'?'<small style="display:block;text-align:center">Letzte Runde</small>':'')
-    +sbHTML(rk.map((t,i)=>({x:{n:t.name,c:t.c,i:t.i,u:null},h:true,w:i===0&&t.f,s:t.f+(t.f===1?' Fang':' Fänge'),c:i===0&&t.f?'ok':'',off:!t.f})),'tm')
-    +sbHTML(hi.map(x=>({x,s:free(x)?'frei':x.s==='caught'?'gefangen':x.s==='quit'?'aufgegeben':'Signal weg',c:free(x)?'':'bad',off:!free(x)})),'sm2')
-    +`<div class=rhl>${tile('Hider frei',fr+' / '+hi.length,fr?'haben gewonnen':'keiner')}${tile('Fänge',hi.filter(x=>x.s==='caught').length,w?esc(w.name)+' vorn':'kein Team')}${r.tk&&r.tk[1]?tile('Aufgaben',r.tk[0]+' / '+r.tk[1],'erledigt'):tile('Teams',rk.length,'Agenturen')}</div>`
+    +sbHTML(rk.map((t,i)=>({x:{n:t.name,c:t.c,i:t.i,u:null},h:true,w:i===0&&t.f&&!hw,s:t.f+(t.f===1?' Fang':' Fänge'),c:i===0&&t.f?'ok':'',off:!t.f})),'tm')
+    +sbHTML(hi.map(x=>({x,s:xs(x),c:free(x)||hw?'':'bad',off:!free(x)&&!hw})),'sm2')
+    +`<div class=rhl>${tile('Hider frei',fr+' / '+hi.length,hw?'Mission erfüllt':M?'Mission gescheitert':fr?'haben gewonnen':'keiner')}${tile('Fänge',hi.filter(x=>x.s==='caught').length,w?esc(w.name)+' vorn':'kein Team')}${r.tk&&r.tk[1]?tile('Aufgaben',r.tk[0]+' / '+r.tk[1],'erledigt'):tile('Teams',rk.length,'Agenturen')}</div>`
     +`<div class=rcols><div><small class=rh>Agenturen</small>${tl}</div><div><small class=rh>Hider</small>${hl}</div></div>`
     +resTail(r,mode)}
 
@@ -95,10 +97,19 @@ function hLoad(){try{hidM=new Set(JSON.parse(LS[hkey()]||'[]'))}catch(e){hidM=ne
 function hSave(){try{LS[hkey()]=JSON.stringify([...hidM])}catch(e){}}
 // Ping-Takt. Grundspiel: fest alle s.ping. Zombie: nach jedem Ping neu p = p0·√((H/X)/(H0/X0)), 30 s … 3·p0, auf 10 s gerundet;
 // H/X aus der Besetzung zum Zeitpunkt des letzten Pings (Verwandlungszeit zt, Ausscheiden sT) – jeder Client rechnet gleich
-function zIv(g,pl,T){const p0=(g.s.ping||60)*1000;if(!zmb(g)||!zPg(g))return p0;let H0=0,X0=0,H=0,X=0;
-  Object.values(pl||{}).forEach(p=>{if(!p||!p.role||p.w)return;if(p.zt){X0++;if(p.zt<=T)H++;else X++}else if(p.role==='hunter'){H0++;H++}else if(p.role==='hider'){X0++;if(!(p.state!=='alive'&&p.sT&&p.sT<=T))X++}});
+// Schneeball-Bremse (Teams + Umdrehen, s.sb; Rechenmodell dev/modell/teams_zombie.py): 0 aus = Ping für alle gleich wie beim Umdrehen ohne Teams,
+// 1 = dieselbe Formel je Team mit der eigenen Teamgröße (H = Team inkl. Umgedrehter, H0 = Team beim Start), 2 = dazu fällt nach einem Fang der nächste Ping
+// des fangenden Teams aus, solange es größer ist als das kleinste Team (sbCaught). Standard aus (Manuel 26.12.: erst einschalten, wenn Runden es zeigen).
+let sbSeen=new Set();
+const sbOf=g=>bty(g)&&zmb(g)?(+g.s.sb||0):0;
+const sbSize=(pl,n,T)=>Object.values(pl||{}).filter(p=>p&&p.role==='hunter'&&p.tm===n&&!p.w&&(!p.zt||p.zt<T)).length;
+function sbCaught(g,pl,n,a,b){const N=tmN(g);return Object.entries(g.catches||{}).some(([h,c])=>{if(!c||c.status!=='done')return false;const q=pl[h]||{},hu=pl[c.hunter]||{},T=q.zt||c.t||0;
+  if(hu.tm!==n||!(T>a&&T<=b))return false;const sz=[];for(let k=1;k<=N;k++)sz.push(sbSize(pl,k,T));return sbSize(pl,n,T)>Math.min(...sz)})}
+function zIv(g,pl,T,tm){const p0=(g.s.ping||60)*1000,tb=tm&&sbOf(g)>=1;if(!zmb(g)||(!zPg(g)&&!tb))return p0;let H0=0,X0=0,H=0,X=0;
+  Object.values(pl||{}).forEach(p=>{if(!p||!p.role||p.w)return;if(p.zt){X0++;if(p.zt<=T){if(!tb||p.tm===tm)H++}else X++}else if(p.role==='hunter'){if(!tb||p.tm===tm){H0++;H++}}else if(p.role==='hider'){X0++;if(!(p.state!=='alive'&&p.sT&&p.sT<=T))X++}});
   if(!H0||!X0||!X)return p0;return Math.max(30000,Math.min(zCap(g)*p0,Math.round(p0*Math.sqrt((H/X)/(H0/X0))/1e4)*1e4))}
-function pgK(g,t,pl){const R0=rs(g),p0=(g.s.ping||60)*1000;if(t<R0)return{k:0,at:0,next:R0+p0,iv:p0};
+function pgK(g,t,pl,tm){const R0=rs(g),p0=(g.s.ping||60)*1000;if(t<R0)return{k:0,at:0,next:R0+p0,iv:p0};
+  if(tm&&sbOf(g)>=1){pl=pl||P();const d2=sbOf(g)>=2;let T=R0,k=0,iv=zIv(g,pl,R0,tm),dr=false;for(let i=0;i<2000&&T+iv<=t;i++){const pv=T;T+=iv;k++;dr=d2&&sbCaught(g,pl,tm,pv,T);iv=zIv(g,pl,T,tm)}return{k,at:k>=1?T:0,next:T+iv,iv,drop:dr}}
   if(!zmb(g)){const k=Math.floor((t-R0)/p0);return{k,at:k>=1?R0+k*p0:0,next:R0+(k+1)*p0,iv:p0}}
   pl=pl||P();let T=R0,k=0,iv=zIv(g,pl,R0);for(let i=0;i<2000&&T+iv<=t;i++){T+=iv;k++;iv=zIv(g,pl,T)}return{k,at:k>=1?T:0,next:T+iv,iv}}
 const lastPT=()=>pgK(G,now()).at;

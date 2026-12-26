@@ -1,12 +1,12 @@
 // §ONDATA onData() bei jeder DB-Änderung
 function onData(){
   if(RV&&G&&G.status!=='over')rvClose();
-  lgData();rpData();rotMode(!!G);document.body.classList.toggle('zm',zmb(G));document.body.classList.toggle('zmh',zmb(G)&&(P()[uid]||{}).role==='hunter');
+  lgData();rpData();rotMode(!!G);document.body.classList.toggle('zm',zth(G));document.body.classList.toggle('sa',sa(G));document.body.classList.toggle('zmh',zth(G)&&(P()[uid]||{}).role==='hunter');
   if(G&&G.status==='lobby'&&G.chk&&G.chk!==lastChk&&!(G.host===uid)){lastChk=G.chk;if(now()-G.chk<15000)fixNow()}
   if(!leaving&&code&&!P()[uid]){leaving=true;msg('info','Du wurdest aus der Runde entfernt');setTimeout(leave,1200);return}
   if(G.status==='over')try{statEnd()}catch(e){}
   if(G.status==='over'&&G.players&&!onData.pc){onData.pc=1;pclean(1);if(FSH)db.ref(`fzp/${code}/${uid}`).remove().catch(()=>{});db.ref(`games/${code}/players/${uid}`).update({lat:null,lng:null}).catch(()=>{})}else if(G.status!=='over')onData.pc=0;
-  if((G.rn||0)!==lastRn||!rstD){rstD=true;lastRn=G.rn||0;FSH=null;FSX=null;fsCand=null;ping=radar=xping=null;sping=null;lk={};lastK=0;zsK=null;lastTV='';lastHT=null;lastCT=null;netW=0;cand=[];hbPick=hbLive=null;wasOut=false;lastLv=0;lastXp=null;oaL=null;oaWarn=false;oaLast=-1;ddLock=0;endLock=0;evSeen=new Set();lastCm=null;cmWas=false;ozPrev=undefined;ozIn=false;hkOutMs=0;hkLT=0;hkLock=0;hkSP=undefined;onData.l=0;lastSig='';MK={};mkSeen=null;if(mkL){mkL.off();mkL=null}hidM=new Set();pclean();try{const sv=JSON.parse(LS['bp_'+code+'_'+lastRn]||'null');if(sv){ping=sv.ping||null;xping=sv.xping||null;lk=sv.lk||{}}}catch(e){}}
+  if((G.rn||0)!==lastRn||!rstD){rstD=true;lastRn=G.rn||0;FSH=null;FSX=null;fsCand=null;ping=radar=xping=null;sping=null;lk={};lastK=0;sbSeen=new Set();zsK=null;lastTV='';lastHT=null;lastCT=null;netW=0;cand=[];hbPick=hbLive=null;wasOut=false;lastLv=0;lastXp=null;oaL=null;oaWarn=false;oaLast=-1;ddLock=0;endLock=0;evSeen=new Set();lastCm=null;cmWas=false;ozPrev=undefined;ozIn=false;hkOutMs=0;hkLT=0;hkLock=0;hkSP=undefined;onData.l=0;lastSig='';MK={};mkSeen=null;if(mkL){mkL.off();mkL=null}hidM=new Set();pclean();try{const sv=JSON.parse(LS['bp_'+code+'_'+lastRn]||'null');if(sv){ping=sv.ping||null;xping=sv.xping||null;lk=sv.lk||{}}}catch(e){}}
   if(G.status==='running'&&!onData.l){onData.l=1;lock()}
   if(G.status==='lobby'&&P()[uid]&&!Number.isInteger(P()[uid].col)&&!P()[uid].w)autoCol();tmCheck();infSync();
   panel();draw();chatSync();mkSync();faSync(G,P()[uid],now());
@@ -34,7 +34,7 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
   TS.hs=t<R0;   // Vorsprung: eine Kachel mittig, Zone/Ping eingefahren (cz); beim Start gleitet sie nach links und wird zur Restzeit
   if(t<g.startAt)TS.c=tcl('Start in',fmt(g.startAt-t),'','r')+tcl('Zone',Math.round(g.s.r0)+' m','cz','z')+tcl('Ping','','cz','p');
   else if(t<R0)TS.c=tcl(m.role==='hunter'?HNP(g)+' starten in':'Vorsprung',fmt(R0-t),'','r')+tcl('Zone',Math.round(g.s.r0)+' m','cz','z')+tcl('Ping','','cz','p');
-  else{const el=t-R0,nextS=g.s.shrink*6e4-el%(g.s.shrink*6e4),pk=pgK(g,t),nextP=infNextP(g,t,pk,m);
+  else{const el=t-R0,nextS=g.s.shrink*6e4-el%(g.s.shrink*6e4),pk=pgK(g,t,null,m.role==='hunter'?m.tm:0),nextP=infNextP(g,t,pk,m);
     if(zmb(g)&&pk.iv!==zPiv){if(zPiv&&t-R0>2000)msg('ping','Ping jetzt alle '+fmt(pk.iv));zPiv=pk.iv}
     const rz=Rad(g,t),dz=Math.round(rz-Rad(g,t+nextS+500)),hot=m.role==='hider'&&m.state==='alive'&&nextP<=pk.iv/4,sh=rz>g.s.rMin&&dz>0;
     TS.np=t+nextP;TS.c=tcl('Restzeit',fmt(g.s.dur*6e4-el),'','r')+tcl('Zone',Math.round(rz)+' m'+(sh?`<i>${fmt(nextS)}</i>`:''),'','z',sh?1-nextS/(g.s.shrink*6e4):null)+tcl('Ping',fmt(nextP),hot?'hot':'','p',null,hot?'--ph:'+(1-nextP/(pk.iv/4)).toFixed(3):'')}   // im letzten Viertel immer orangener (Anteil, nicht Sekunden)
@@ -92,12 +92,14 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
   TS.x+=hkTick(g,m,t)+bmTick(g,t);
   // Aufgaben neu verteilen: nur einer rechnet (Host; ist er > 30 s still, alle), sonst könnten verzögerte Handys einen freien Hider doppelt vergeben
   const hoP=P()[g.host],ddLead=g.host===uid||!hoP||hoP.lf||t-(hoP.ts||0)>30000;
-  if(m.role&&ddLead&&t>=g.startAt&&t>=ddLock){const up=ddPlan(g.tasks,P(),md(g)==='mission',t,!!g.s.tsol),ks=Object.keys(up);
+  if(m.role&&ddLead&&t>=g.startAt&&t>=ddLock){const up=ddPlan(g.tasks,P(),mu(g),t,!!g.s.tsol),ks=Object.keys(up);
     if(ks.length){ddLock=t+2500;ks.forEach(i=>db.ref(`games/${code}/tasks/${i}`).update(up[i]).catch(()=>{}))}}
   if(m.role==='hider'&&m.state==='alive'){mtTick(g);const sk=g.tasks&&g.tasks.sh;
     if(sk&&sk.rv&&!Object.keys(sk.in||{}).length&&t>=rvLock){const el=rvEl();if(el.length&&el.every(u=>sk.rv[u])){rvLock=t+4000;rvApply(sk)}}}
   // Hider: eigener letzter Ping
-  if(m.role==='hider'&&m.state==='alive'&&t>=R0){const pk=pgK(g,t),k=pk.k;
+  if(m.role==='hider'&&m.state==='alive'&&t>=R0){let pk=pgK(g,t),k=pk.k;
+    // Schneeball-Bremse: jedes Team pingt nach eigenem Takt; der Hider merkt jeden Team-Ping (ausgefallene nicht), Schlüssel n:k
+    if(sbOf(g)>=1){let nw=null;for(let n=1;n<=tmN(g);n++){const q=pgK(g,t,null,n),kk=n+':'+q.k;if(q.k>=1&&!q.drop&&!sbSeen.has(kk)&&t-q.at<5000){sbSeen.add(kk);nw=q}}pk=nw||{k:lastK,at:0};k=nw?(lastK||0)+1:lastK}
     if(k>=1&&k!==lastK){const fr=t-pk.at<5000;lastK=k;if(fr){const q=P()[uid];
       const pts={};
       if(q&&((q.immUntil||0)>t||hkAct(g,uid)||fsSkip(q,pk.at)))msg('ping','Ping ausgesetzt: '+(hkAct(g,uid)?'Du hackst gerade':fsSkip(q,pk.at)?'Du bist entkommen':'Du bist geschützt'));
@@ -106,7 +108,8 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
       if(hpOn(g))Object.entries(P()).forEach(([id,p])=>{if(id===uid||p.role!=='hider'||p.state!=='alive'||!p.lat||(p.immUntil||0)>t||hkAct(g,id)||fsSkip(p,pk.at)||liveNow(g,id,t)||(!TEST&&t-(p.ts||0)>30000))return;pts[id]={lat:p.lat,lng:p.lng,name:p.name}});
       if(Object.keys(pts).length){ping={k,t:now(),pts};psave();draw()}}}}
   // Hunter: Ping-Snapshot
-  if(m.role==='hunter'&&m.state==='alive'&&t>=R0){const pk=pgK(g,t),k=pk.k,jd=infOn(g)?infJam(g,pk.at,m.tm):0;
+  if(m.role==='hunter'&&m.state==='alive'&&t>=R0){const pk=pgK(g,t,null,m.tm),k=pk.k,jd=infOn(g)?infJam(g,pk.at,m.tm):0;
+    if(pk.drop&&k>=1&&k!==lastK){lastK=k;if(t-pk.at<5000)msg('ping','Ping fällt aus: euer Team hat gerade gefangen')}
     if(k>=1&&k!==lastK&&jd&&t<pk.at+jd){if(infJK!==k){infJK=k;msg('ping','Funk gestört - Ping in '+fmt(pk.at+jd-t))}}
     else if(k>=1&&k!==lastK){const fr=t-(pk.at+jd)<5000;lastK=k;if(fr){ping={k,t:now(),pts:{},grey:{}};xping=null;const nm=[],old=[],offl=!TEST&&netGap()>gwv(g)*1000;
       Object.entries(P()).forEach(([id,p])=>{if(p.role!=='hider'||p.state!=='alive')return;

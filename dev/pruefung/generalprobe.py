@@ -4,6 +4,7 @@ Aufruf: python3 dev/pruefung/generalprobe.py <szenario> [spieler] [hunter]
   Szenarien: klassisch, zombie, kopfgeld, mission   (Standard 13 Spieler, 3 Hunter)
 Ablauf: Host erstellt (mk), alle treten bei (join), Rollen/Modus über setRole/setMode/setS, Start über st(); unterwegs zwei Neuladen,
 ein Spieler 40 s offline; nach Spielende Ergebnis, Ehrungen, Replay-Upload; dann Replay öffnen.
+Spielarten (KONZEPT_Spielarten): SA=tm,cv,mu,ev setzt die Schalter statt des Modus (Szenario beliebig, z. B. „sa“), SB=0|1|2 die Schneeball-Bremse.
 Ausgabe: Bericht mit Fehlern je Spieler, Ablauf (Fänge, Aufgaben, Boni) und Prüfungen; Screenshots in dev/out/probe_<szenario>_*.png,
 Bericht in dev/out/probe_<szenario>.json. Exit-Code 1, wenn eine Prüfung scheitert oder JS-Fehler auftreten."""
 import os, sys, json, time, random
@@ -13,8 +14,10 @@ os.makedirs(OUT, exist_ok=True)
 SZ = sys.argv[1] if len(sys.argv) > 1 else 'klassisch'
 N = int(sys.argv[2]) if len(sys.argv) > 2 else 13
 NH = int(sys.argv[3]) if len(sys.argv) > 3 else 3
-TEAMS = int(os.environ.get('TEAMS', str(NH if SZ == 'kopfgeld' else 2)))   # Kopfgeld: Anzahl Teams (Hunter werden reihum verteilt)
-EXTRA = os.environ.get('EXTRA', '1' if SZ == 'kopfgeld' else '0') == '1'   # Bots nutzen Informanten, Marker, Chat
+SA = [x for x in os.environ.get('SA', '').split(',') if x]
+TM = SZ == 'kopfgeld' or 'tm' in SA   # Teams (alter Modus oder Schalter)
+TEAMS = int(os.environ.get('TEAMS', str(NH if TM else 2)))   # Kopfgeld: Anzahl Teams (Hunter werden reihum verteilt)
+EXTRA = os.environ.get('EXTRA', '1' if TM else '0') == '1'   # Bots nutzen Informanten, Marker, Chat
 F = float(os.environ.get('FAKTOR', '8'))          # Spielzeit-Beschleunigung
 DUR = int(os.environ.get('DAUER', '30'))           # Spieldauer in Minuten (Spielzeit)
 STUB = open(os.path.join(D, 'memdb_netz.js'), encoding='utf-8').read()
@@ -125,13 +128,16 @@ with sync_playwright() as pw:
     # Rollen und Modus
     if SZ == 'zombie': tu(0, "setMode('zombie')")
     if SZ == 'mission': tu(0, "setMode('mission')")
-    if SZ == 'kopfgeld': tu(0, "setMode('bounty')"); warte(2); tu(0, f"setS('tN',{TEAMS},2,4)"); warte(1); tu(0, f"setS('infN',{os.environ.get('INFN','3')},1,5)")
+    if SZ == 'kopfgeld': tu(0, "setMode('bounty')"); warte(2)
+    for k in SA: tu(0, f"saSet('{k}',true)"); warte(1.5)
+    if SA and os.environ.get('SB'): tu(0, f"saSet('sb',{int(os.environ['SB'])})"); warte(1)
+    if TM: tu(0, f"setS('tN',{TEAMS},2,4)"); warte(1); tu(0, f"setS('infN',{os.environ.get('INFN','3')},1,5)")
     warte(2)
     for i in range(NH):
         tu(i, "setRole('hunter')"); warte(0.5)
-        if SZ == 'kopfgeld': tu(i, f"tmJoin({i % TEAMS + 1})"); warte(0.5)
+        if TM: tu(i, f"tmJoin({i % TEAMS + 1})"); warte(0.5)
     tu(0, f"setS('dur',{DUR},5,180)"); warte(1)
-    for k, v in [('fs', True), ('hk', True), ('an', True), ('rp', True), ('st', True)] + ([('inf', True)] if SZ == 'kopfgeld' else []):
+    for k, v in [('fs', True), ('hk', True), ('an', True), ('rp', True), ('st', True)] + ([('inf', True)] if TM else []):
         ev(0, f"db.ref('games/'+code+'/s/{k}').set({json.dumps(v)})")
     warte(6)
     s = get(f'games/{code}/s') or {}
@@ -221,7 +227,11 @@ with sync_playwright() as pw:
     with open(os.path.join(OUT, f'probe_{SZ}_writes.jsonl'), 'w') as fw:
         for w in WL: fw.write(json.dumps(w, ensure_ascii=False) + '\n')
     res['ev'] = [v.get('x') for v in sorted((g.get('ev') or {}).values(), key=lambda v: v.get('t', 0))]
-    if SZ == 'kopfgeld':
+    if SA:
+        res['spielart'] = {k: s.get(k) for k in ('sa', 'tm', 'cv', 'mu', 'ev', 'sb')}; bericht(f"Spielart: {res['spielart']}, Sieger {g.get('winner')}")
+        um = {p.get('name'): p.get('tm') for p in (g.get('players') or {}).values() if p.get('zt')}
+        if 'cv' in SA: bericht(f'Umgedreht (Team): {um}'); pruef.append(('Umgedrehte im Team des Fängers' if TM else 'Umgedreht', bool(um) and (not TM or all(um.values()))))
+    if TM:
         inf = get(f'inf/{code}') or {}; tmk = get(f'tmarks/{code}') or {}; chs = get(f'chats/{code}') or {}
         res['informanten'] = {n: {k: x.get(k) for k in ('t', 'by', 'tm', 'b', 'u', 'tg') if k in x} | {'ort': x.get('lat') is not None} for n, x in (inf.items() if isinstance(inf, dict) else enumerate(inf)) if x}
         res['marker'] = {tn: len(v or {}) for tn, v in (tmk.items() if isinstance(tmk, dict) else enumerate(tmk)) if v}

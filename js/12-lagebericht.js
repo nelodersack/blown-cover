@@ -52,7 +52,7 @@ function blRender(){if(!blOpen||!G)return;const b=blLoad()||{a:[]},m=P()[uid]||{
 function blStats(){const el=$('blS');if(!el||!G)return;const g=G,t=now(),R0=rs(g);let v;
   if(g.status==='over')v=[['Restzeit','vorbei'],['Zone',Math.round(Rad(g,g.end||t))+' m'],['Verkleinerung','–'],['Ping','–']];
   else if(t<R0)v=[['Headstart','noch '+fmt(R0-t)],['Zone',Math.round(g.s.r0)+' m'],['Verkleinerung','–'],['Ping','–']];
-  else{const el_=t-R0,nextS=g.s.shrink*6e4-el_%(g.s.shrink*6e4),rz=Rad(g,t),dz=Math.round(rz-Rad(g,t+nextS+500)),pk=pgK(g,t);
+  else{const el_=t-R0,nextS=g.s.shrink*6e4-el_%(g.s.shrink*6e4),rz=Rad(g,t),dz=Math.round(rz-Rad(g,t+nextS+500)),pk=pgK(g,t,null,(P()[uid]||{}).role==='hunter'?(P()[uid]||{}).tm:0);
     v=[['Restzeit',fmt(g.s.dur*6e4-el_)],['Zone',Math.round(rz)+' m'],['Verkleinerung',rz>g.s.rMin&&dz>0?'in '+fmt(nextS):'Endgröße'],['Ping','in '+fmt(pk.next-t)]]}
   el.innerHTML=v.map(([l,x])=>`<div><small>${l}</small><b>${x}</b></div>`).join('')}
 function blLage(){const g=G,pl=g.players||{},m=pl[uid]||{},R0=rs(g),ct=g.catches||{},tm=x=>x==null?'–':fmt(Math.max(0,x)),
@@ -62,11 +62,11 @@ function blLage(){const g=G,pl=g.players||{},m=pl[uid]||{},R0=rs(g),ct=g.catches
   let h='';
   if(bty(g)){h+=`<h4><span>Agenturen</span><span>Fänge</span></h4>`+tmRank(g).map(r=>`<div class="q${me==='hunter'&&m.tm===r.n?' me':''}">${tri(r.c)}<span class=n>${esc(r.name)}</span><small>${r.lt!=null?'letzter '+tm(r.lt):''}</small><span class=v>${r.f}</span></div>`).join('')}
   else if(zmb(g)){const zs=hu.map(([k,p])=>[k,p,Object.values(pl).filter(q=>q.zb===k).length]).sort((a,b)=>b[2]-a[2]);
-    h+=me==='hider'&&!all?`<h4><span>Zombies</span><span>${zs.length}</span></h4>`:`<h4><span>Zombies</span><span>Infektionen</span></h4>`+zs.map(([k,p,n])=>`<div class="q${k===uid?' me':''}">${tri(colOf(k))}<span class=n>${esc(p.name||'?')}</span><span class=v>${n}</span></div>`).join('')}
+    h+=me==='hider'&&!all?`<h4><span>${HNP(g)}</span><span>${zs.length}</span></h4>`:`<h4><span>${HNP(g)}</span><span>${zth(g)?'Infektionen':'Umgedreht'}</span></h4>`+zs.map(([k,p,n])=>`<div class="q${k===uid?' me':''}">${tri(colOf(k))}<span class=n>${esc(p.name||'?')}</span><span class=v>${n}</span></div>`).join('')}
   else{const n=k=>Object.values(ct).filter(c=>c&&c.status==='done'&&c.hunter===k).length;
     h+=me==='hider'&&!all?`<h4><span>${HNP(g)}</span><span>${hu.length}</span></h4>`:`<h4><span>${HNP(g)}</span><span>Fänge</span></h4>`+hu.map(([k,p])=>`<div class="q${k===uid?' me':''}">${tri(colOf(k))}<span class=n>${esc(p.name||'?')}</span><span class=v>${n(k)}</span></div>`).join('')}
   const X=Object.entries(pl).filter(([k,p])=>isPl(p)&&(p.role==='hider'||p.zt)),fr=X.filter(([k,p])=>p.role==='hider'&&p.state==='alive').length;
-  const st=(k,p)=>{if(p.zt)return'infiziert · '+tm(p.zt-R0);const c=ct[k];
+  const st=(k,p)=>{if(p.zt)return(zth(g)?'infiziert · ':'umgedreht · ')+tm(p.zt-R0);const c=ct[k];
     if(p.state==='caught'&&c){const by=pl[c.hunter];return(by?esc(by.name)+' · ':'')+tm((c.t||p.sT||0)-R0)}
     return{alive:'frei',safe:'in Sicherheit',dq:'disqualifiziert',quit:'aufgegeben',caught:'gefangen'}[p.state]||esc(p.state||'')};
   X.sort((a,b)=>(a[1].state==='alive'&&a[1].role==='hider'?0:1)-(b[1].state==='alive'&&b[1].role==='hider'?0:1)||String(a[1].name).localeCompare(b[1].name));

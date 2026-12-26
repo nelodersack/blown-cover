@@ -140,6 +140,8 @@ button.zr{display:grid!important;grid-template-columns:30px 1fr auto;gap:10px;al
 /* Zombie-Modus: Jäger-Seite in Zombie-Grün (Klassen zm/zmh am body, gesetzt in onData) */
 .zm #hud .hp{box-shadow:inset 0 -2px 0 #58c322}.zm .mkw.mate svg polygon,.zm .mkw.hunter svg polygon{stroke:#7ee04a;stroke-width:3.2}.zmh .mkw.me svg [stroke="#1e7cf0"]{stroke:#7ee04a}.chip.zw{color:#7ee04a;border-color:#58c32288;background:#58c3221a}
 .card.zv{border-color:#58c32299}.card.zv .zn{font:700 26px var(--f-m);color:#7ee04a}.card.zv.out{border-color:var(--danger)}.card.zv.out .zn{color:var(--danger)}.card.zv.pause .zn{color:var(--mut)}
+/* Spielarten (Umdrehen statt Zombie): Wartezeit-Karte ohne Grün */
+.sa .card.zv{border-color:var(--line)}.sa .card.zv .zn{color:var(--fg)}
 .bfrole{text-align:center;padding:12px 10px 10px;margin:-2px -2px 10px;border-radius:10px;font:600 15px var(--f-b);background:#1e7cf022;border:1px solid #1e7cf066}.bfrole.hu{background:#e5484d22;border-color:#e5484d66}
 .bfrole small{display:block;font:700 11px var(--f-b);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.bfrole b{display:block;font:700 30px var(--f-d);text-transform:uppercase;letter-spacing:.03em}
 /* §CSS-OVERLAYS toast, Marker-Menü (mm*), Farbwahl (pal), Chat-Knopf, Legende, Kartenmarker (mkw), Hacking (hkb, tsq) */
@@ -557,6 +559,10 @@ button.mzi{display:grid!important;justify-items:center;gap:5px;width:100%!import
 /* Feinschliff 20: Wert-Chips im Fließtext ohne Zeilensprünge */
 .mzs,.mzs.s{line-height:30px!important}.mzc{line-height:22px!important;vertical-align:baseline!important;margin:0 2px!important}
 .mzf .a{color:var(--mut);text-align:center;font:500 18px var(--f-b)}.mzf .n.z{box-shadow:inset 0 0 0 1.5px #58c322}
+
+/* Spielarten (KONZEPT_Spielarten): Teams-Schalter oben im Spieler-Blatt */
+.lsa{margin:0 0 12px;padding:0 0 4px;border-bottom:1px solid var(--line)}
+.mzk .seg button{flex:1}
 /* ===== css/06-intro.css ===== */
 /* §CSS-INTRO Spielerklärung: Knopf #inb oben links auf der Karte (wie #upb), Karte #intro unten, Demo-Fenster #inbx, Etiketten .intt */
 /* Introspiel-Übersicht (Manuel 23.11.): Pings fest und über den blassen Hidern; Hunter und live sichtbare Hider (out) voll */

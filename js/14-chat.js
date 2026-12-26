@@ -39,14 +39,14 @@ function chQR(){const g=G,m=P()[uid]||{};if(!g||g.status!=='running'||!chCur||is
       else if(k.b===uid&&!k.dep)o.push('Warte auf den Dead Drop');else if(k.b===uid&&!k.pick)o.push('Hole den Dead Drop ab')});
     Object.keys(T).filter(isMt).sort().forEach(id=>{const k=T[id];if(t<k.t0||k.fin||k.ex||(k.a!==uid&&k.b!==uid))return;
       if(k.sol===uid)o.push('Mache das Meeting allein');else o.push('Wo treffen wir uns?','Komme zum Meeting mit '+pn(k.a===uid?k.b:k.a))});
-    const sh=T.sh;if(sh&&t>=sh.t0&&!(sh.in&&sh.in[uid])&&(md(g)!=='mission'))o.push('Gehe ins Safehouse');
+    const sh=T.sh;if(sh&&t>=sh.t0&&!(sh.in&&sh.in[uid])&&(!mu(g)||sa(g)))o.push('Gehe ins Safehouse');
     const ev=T.ev;if(ev&&t>=ev.t0)o.push('Auf dem Weg zur Evakuierung');
     if(st&&st.open)o.push('Gehe zum Terminal','Wer hilft beim Terminal?');
     if(st&&st.run&&!hkAct(g,uid))o.push('Komme zum Terminal helfen')}
   else if(m.role==='hunter'){gen.push('Hider gesichtet!','Komme zu dir');
     Object.entries(g.live||{}).forEach(([hid,x])=>{if(x&&x[uid]>t)o.unshift('Ich orte '+pn(hid)+' live')});
     if(st&&st.run)o.unshift('Terminal wird gehackt!');else if(st&&st.open)o.push('Ich bewache das Terminal');
-    const sh=T.sh;if(sh&&t>=sh.t0&&md(g)!=='mission')o.push('Ich nehme das Safehouse');
+    const sh=T.sh;if(sh&&t>=sh.t0&&(!mu(g)||sa(g)))o.push('Ich nehme das Safehouse');
     const ev=T.ev;if(ev&&t>=ev.t0)o.push('Alle zur Evakuierung!');
     if(Object.keys(T).some(i=>(isDd(i)||isMt(i))&&t>=T[i].t0&&!T[i].fin&&!T[i].ex))o.push('Aufgaben laufen, Augen offen');
     gen.push('Ich übernehme den Rand')}

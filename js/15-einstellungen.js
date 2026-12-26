@@ -26,7 +26,7 @@ const balRoster=()=>{const p=plGet();return p?{H:bty(G)&&p.t?p.t*tmN(G):p.H,X:p.
 const lobRoster=()=>{if(rndOn(G)){const n=rndN(),H=n<2?0:rndH(G);return{H,X:n-H}}let H=0,X=0;Object.values(P()).forEach(p=>{if(p.lf)return;if(p.role==='hunter')H++;else if(p.role==='hider')X++});return{H,X}};
 function balCalc(s,H,X,k,pure){
   // Kopfgeld: Teams suchen unabhängig, jedes weitere Team zählt halb: H_eff = t · (1 + (n − 1)/2), t = Hunter je Team
-  if(s.mode==='bounty'){const n=Math.max(2,Math.min(4,s.tN||2));H=H/n*(1+(n-1)/2)}const T=s.dur||30,r50=v=>Math.round(v/50)*50,r10=v=>Math.round(v/10)*10,zb=s.mode==='zombie',He=zb?H+X/3:H;
+  if(bty({s})){const n=Math.max(2,Math.min(4,s.tN||2));H=H/n*(1+(n-1)/2)}const T=s.dur||30,r50=v=>Math.round(v/50)*50,r10=v=>Math.round(v/10)*10,zb=zmb({s}),He=zb?H+X/3:H;
   // Konstanten (15.11.): mit einem groben Rechenmodell (geeicht an L7VAKL/35P7RK) so bestimmt, dass die Hider bei jeder Besetzung und Dauer etwa die Hälfte der Runden gewinnen.
   // Startradius 840·H^0,61/X^0,52·(T/30)^e mit e = 0,37+0,26·ln(X/H) (0,3…1): Weil die Hunter alle fangen müssen, wird die Zone mit mehr Hidern kleiner; in langen Runden gleicht sich das an.
   // Der Regler k ändert Radius (BALR) und Ping (BAL), Headstart folgt dem Radius.
@@ -34,7 +34,7 @@ function balCalc(s,H,X,k,pure){
   // Kopfgeld (17.12., Manuel): Jeder Hider gewinnt einzeln; Ziel ≈ 30 % freie Hider bei Spielende (nicht „mindestens einer frei“).
   // Mit dev/modell/kopfgeld.py bestimmt: mit H_eff allein blieben nur 5–16 % frei; Zone ×1,2 und Ping ×1,4 ergeben 24–37 % (Mittel ~31 %).
   // Die Grenzen (Ping ≤ T·6 s, ≤ 7:00, Headstart ≤ T/3) gelten weiter.
-  const kgR=s.mode==='bounty'?KGR:1,kgP=s.mode==='bounty'?KGP:1;
+  const kgR=bty({s})?KGR:1,kgP=bty({s})?KGP:1;
   const r0=Math.max(200,r50(kgR*BALR[k]*(zb?60*Math.sqrt((He+X/4)*T):840*Math.pow(H,.61)/Math.pow(X,.52)*Math.pow(T/30,Math.min(1,Math.max(.3,.37+.26*Math.log(X/H))))))),rMin=Math.max(100,r50((zb?.6:.45)*r0)),shrink=Math.max(2,Math.round(T/15)),
     step=Math.max(5,Math.round((r0-rMin)/(.6*T/shrink)/5)*5),head=Math.max(1,Math.min(Math.round(T/3),Math.round(.45*r0/80))),
     // Ping (15.11. abends, Manuel): hängt nicht mehr an der Zonengröße. 3:00 für 2 Hunter/4 Hider in 60 Min; mehr Hunter → länger (√H, sie decken mehr ab),
@@ -43,7 +43,7 @@ function balCalc(s,H,X,k,pure){
   // Grenze (Konzept, seit 30.10.): mindestens 10 Pings pro Spiel → Ping ≤ T·6 s, in allen Modi. Am 15.11. bei der neuen Ping-Formel
   // verloren gegangen (nur noch 1:00–7:00) – darum prüft dev/tests/balancing_grenzen.py alle Grenzen für alle Besetzungen.
   const o={r0,rMin,shrink,step,head,ping,imm:ping,hbC:Math.max(10,r10(ping/2)),hbL:Math.max(10,r10(r0/12.5)),hbN:Math.min(4,Math.max(1,Math.ceil(X/2)))};
-  if(s.mode==='bounty')o.infN=Math.min(5,Math.ceil((s.tN||2)/2));   // Informanten: ⌈Teams/2⌉, höchstens 5
+  if(bty({s}))o.infN=Math.min(5,Math.ceil((s.tN||2)/2));   // Informanten: ⌈Teams/2⌉, höchstens 5
   for(const q in o)if(FD[q])o[q]=Math.max(FD[q][1],Math.min(FD[q][2],o[q]));
   // Aufgaben: Safehouse immer; je 2 Hider eine Aufgabe (alle Hider beschäftigt, bei ungerader Zahl bleibt einer als Ersatz); ab 2 Aufgaben jede Art mindestens einmal, sonst Zufall
   const n=Math.floor(X/2);if(pure)return{o,n,dd:1,mt:1};
@@ -51,7 +51,7 @@ function balCalc(s,H,X,k,pure){
   return{o,n,dd:ui.balRoll.dd,mt:ui.balRoll.mt}}
 // Zombie-Einstellungen (nur im Zombie-Modus, direkt unter den Modus-Kacheln)
 function balGo(){if(!G||G.host!==uid||G.status!=='lobby')return;const{H,X}=balRoster();if(!H||!X)return;const k=ui.balK==null?2:ui.balK,c=balCalc(G.s,H,X,k);
-  const u=Object.assign({},c.o,{ddN:c.dd,mtN:c.mt});if(md(G)!=='mission')u.shOn=true;if(G.s.hk)Object.assign(u,hkDef(Object.assign({},G.s,u)));
+  const u=Object.assign({},c.o,{ddN:c.dd,mtN:c.mt});if(!mu(G)||sa(G))u.shOn=true;if(G.s.hk)Object.assign(u,hkDef(Object.assign({},G.s,u)));
   db.ref(`games/${code}/s`).update(u).then(()=>{ui.balLast={H,X};ui.balRoll=null;msg('ok','Balancing angewendet','f');panel(1)}).catch(e=>msg('fehler','Fehler beim Speichern ('+(e&&e.code||e)+')','f'))}
 
 // §LOBBY-UI nf/swt (Einstellungszeilen, sb = Unterpunkt), acc, lobbyUI

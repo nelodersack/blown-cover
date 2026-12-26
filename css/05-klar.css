@@ -183,3 +183,7 @@ button.mzi{display:grid!important;justify-items:center;gap:5px;width:100%!import
 /* Feinschliff 20: Wert-Chips im Fließtext ohne Zeilensprünge */
 .mzs,.mzs.s{line-height:30px!important}.mzc{line-height:22px!important;vertical-align:baseline!important;margin:0 2px!important}
 .mzf .a{color:var(--mut);text-align:center;font:500 18px var(--f-b)}.mzf .n.z{box-shadow:inset 0 0 0 1.5px #58c322}
+
+/* Spielarten (KONZEPT_Spielarten): Teams-Schalter oben im Spieler-Blatt */
+.lsa{margin:0 0 12px;padding:0 0 4px;border-bottom:1px solid var(--line)}
+.mzk .seg button{flex:1}

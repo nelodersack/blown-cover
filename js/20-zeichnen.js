@@ -22,7 +22,7 @@ function lgHTML(){const m=(G&&P()[uid])||{};
   if(BM.id)ks.push('bm');
   const zb=zmb(G),LZ=zb?Object.assign({},LG,{mate:['Deine Horde','Dreieck: Zombies'],hunter:['Zombie','Dreieck'],pingme:['Dein letzter Ping','so sahen dich die Zombies']}):LG;
   if(zb){let i=ks.indexOf('hunter');if(i<0)i=ks.indexOf('mate');ks.splice(i<0?ks.length:i+1,0,'zb');if(m.zt&&!m.zd)ks.push('zr')}
-  const zSv=k=>k==='zb'?`<svg style="overflow:visible" viewBox="0 0 36 36" aria-hidden="true"><polygon points="18,5 31,29 5,29" fill="#7a8696" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="29.5" cy="8.5" r="5.5" fill="#58c322" stroke="#fff" stroke-width="2"/></svg>`:`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#58c322" fill-opacity=".12" stroke="#3f9e17" stroke-width="2" stroke-dasharray="5 4"/></svg>`;
+  const zSv=k=>k==='zb'?`<svg style="overflow:visible" viewBox="0 0 36 36" aria-hidden="true"><polygon points="18,5 31,29 5,29" fill="#7a8696" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="29.5" cy="8.5" r="5.5" fill="${zCol(G)}" stroke="#fff" stroke-width="2"/></svg>`:`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="${zCol(G)}" fill-opacity=".12" stroke="#3f9e17" stroke-width="2" stroke-dasharray="5 4"/></svg>`;
   return`<div id=lg class=open>`+zx(ks.map(k=>`<div>${k==='bm'?`<svg class=bmr viewBox="-52 -52 104 104">${BMSVG}</svg>`:k==='zb'||k==='zr'?zSv(k):shape(k,uid)}<span>${LZ[k][0]}${LZ[k][1]?`<small>${LZ[k][1]}</small>`:''}</span></div>`).join(''))+'</div>'}
 let mvg=false,pendD=false,mvT=0;
 map.on('movestart zoomstart move zoom',()=>{mvg=true;mvT=Date.now()});map.on('moveend zoomend',()=>{mvg=false;if(pendD){pendD=false;draw()}});
@@ -102,7 +102,7 @@ function draw(){if(mvg&&Date.now()-mvT<1500){pendD=true;return}if(G&&!MKS0)setTi
   if(spec&&g.status==='running')Object.entries(g.tasks||{}).forEach(([id,k])=>{if(id==='hk'||!k||!k.loc||(isMt(id)&&!k.sol)||t<k.t0||k.fin||k.ex||k.pick)return;
     if(id==='sh'&&Object.keys(k.in||{}).length>=2)return;task(id,k)});
   if(radar&&t-radar.t<sbV(g.s)*1000)radar.pts.forEach((p,i)=>mkr('hunter',[p.lat,p.lng],'rd'+i,()=>[HN(g)+' '+p.name,'Satellitenbild '+ago(radar.t)]));
-  {const me0=P()[uid]||{};if(zLock(g,uid)&&me0.zl)L.circle([me0.zl.lat,me0.zl.lng],{radius:zRad(g),color:'#58c322',weight:2,dashArray:'6 5',fillColor:'#58c322',fillOpacity:.12,interactive:false}).addTo(lay)}
+  {const me0=P()[uid]||{};if(zLock(g,uid)&&me0.zl)L.circle([me0.zl.lat,me0.zl.lng],{radius:zRad(g),color:zCol(g),weight:2,dashArray:'6 5',fillColor:zCol(g),fillOpacity:.12,interactive:false}).addTo(lay)}
   if(pos)L.marker([pos.lat,pos.lng],{icon:L.divIcon({className:'mkw me',html:(imMe()?shape('me',uid).replace('stroke="#1e7cf0"','stroke="#f2b705"'):shape('me',uid))+meH(),iconSize:[36,36],iconAnchor:[18,18]}),interactive:false,keyboard:false,zIndexOffset:1000}).addTo(lay);
   if(imMe()){clearTimeout(imT);imT=setTimeout(()=>{if(G)draw()},Math.max(500,(P()[uid].immUntil||0)-now()+300))}
   hkDraw(g,t,m,spec);

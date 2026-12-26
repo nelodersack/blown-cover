@@ -95,8 +95,9 @@ setInterval(()=>{try{rwWatch()}catch(e){}},500);
 
 // Rundenende: Stempel zwischen Titel und eigener Zeile (nur beim ersten Erscheinen), je Modus eigener Text
 function rwEnd(b,r){if(!fxOn()||!b||!r||!r.w)return;const m=P()[uid]||{};if(!(m.role==='hider'||m.role==='hunter'))return;let win,t,cls='';
-  if(r.m==='bounty'){win=/Du hast gewonnen/.test(b.textContent);t=win?'Kopfgeld kassiert':'Leer ausgegangen'}
-  else if(r.m==='zombie'){const zb=m.role==='hunter';win=zb?r.w==='hunter':m.state==='alive';t=zb?(win?'Alle infiziert':'Entkommen lassen'):(win?'Überlebt':'Infiziert');if(zb&&win)cls=' zmb'}
+  if(r.m==='bounty'&&r.mu){win=m.role==='hider'?r.w==='hider':r.w!=='hider'&&/Ihr habt gewonnen/.test(b.textContent);t=m.role==='hider'?(win?'Mission erfüllt':'Aufgeflogen'):(win?'Kopfgeld kassiert':'Leer ausgegangen')}
+  else if(r.m==='bounty'){win=/Du hast gewonnen/.test(b.textContent);t=win?'Kopfgeld kassiert':'Leer ausgegangen'}
+  else if(r.m==='zombie'){const zb=m.role==='hunter';win=zb?r.w==='hunter':r.mu?r.w==='hider':m.state==='alive';t=zb?(win?'Alle infiziert':'Entkommen lassen'):(win?'Überlebt':'Infiziert');if(r.sa)t=zw(t);else if(zb&&win)cls=' zmb'}
   else{win=m.role==='hunter'?r.w==='hunter':(r.w==='hider'&&(m.state==='alive'||m.state==='safe'));t=win?'Mission erfüllt':'Aufgeflogen'}
   const s=document.createElement('div');s.className='rwend'+(win?' win':'')+cls;s.innerHTML=`<b>${t}</b>`;
   const h=b.querySelector('h2')||b.firstElementChild;(h&&h.parentElement||b).insertBefore(s,h&&h.nextSibling);

@@ -103,6 +103,19 @@ T('Neues Spiel anlegen',true,{},'u9','set','/games/N3WG',{host:'u9',status:'lobb
 {const d=base({status:'lobby',startAt:null,catches:null});const S=(k,v,w)=>T('Einstellung '+k+'='+v,w,d,'u1','set',G+'/s/'+k,v);
  S('zT',60,true);S('zR',30,true);S('zC',2.5,true);S('zP',false,true);S('zB',false,true);S('fs',true,true);S('fsR',40,true);S('fsT',40,true);S('rnd',true,true);S('tsol',true,true);S('tsol',1,false);S('rH',2,true);S('mode','zombie',true);S('zC',9,false);S('mode','x',false);
  T('Einstellung durch Nicht-Host',false,d,'u2','set',G+'/s/zT',60)}
+// Spielarten als Schalter (KONZEPT_Spielarten): s.sa + tm/cv/mu/ev/sb; Umdrehen wie Zombie, mit Teams kommt der Umgedrehte ins Team des Fängers
+{const d=base({status:'lobby',startAt:null,catches:null});const S=(k,v,w)=>T('Spielart '+k+'='+v,w,d,'u1','set',G+'/s/'+k,v);
+ S('sa',1,true);S('sa',2,false);S('tm',true,true);S('cv',false,true);S('mu',true,true);S('ev',true,true);S('ev','ja',false);S('sb',2,true);S('sb',3,false);S('sb',1.5,false);
+ T('Spielart: Schalter auf einmal (saSet)',true,d,'u1','update',G+'/s',{sa:1,tm:true,cv:true,mu:false,ev:false,sb:0,rMin:300,step:20})}
+{const sv=o=>{const d=base();d.games.K7QF.s.mode='survive';Object.assign(d.games.K7QF.s,{sa:1,tm:false,cv:true,mu:false,ev:false,sb:0},o||{});return d};
+ T('Spielart Umdrehen: Fänger dreht um',true,sv(),'u1','update',G,zInf('u2','u1'));
+ T('Spielart ohne Umdrehen: Rollenwechsel',false,sv({cv:false}),'u1','update',G,zInf('u2','u1'));
+ const tm=o=>{const d=sv(Object.assign({tm:true,tN:2},o));d.games.K7QF.players.u1.tm=1;d.games.K7QF.players.u4.tm=2;return d};
+ T('Teams + Umdrehen: Umgedrehter ins Team des Fängers',true,tm(),'u1','update',G,Object.assign(zInf('u2','u1'),{'players/u2/tm':1,'players/u2/tj':N}));
+ T('Teams + Umdrehen: falsches Team',false,tm(),'u1','update',G,Object.assign(zInf('u2','u1'),{'players/u2/tm':2,'players/u2/tj':N}));
+ T('Teams + Umdrehen: Team ohne Fang wechseln',false,tm(),'u3','update',G,{'players/u3/tm':1});
+ T('Teams ohne Umdrehen: Team im Spiel setzen',false,tm({cv:false}),'u1','update',G,Object.assign(zInf('u2','u1'),{'players/u2/tm':1}));
+ T('Spielart Teams: Team-Marker',true,tm(),'u1','set','/tmarks/K7QF/1/u1_0',{u:'u1',k:'pin',lat:47.07,lng:15.44,t:N})}
 // Zuschauer über Einladungslink (Spiel läuft schon)
 {const sp={name:'Gast',role:'spec',state:'spec',j:N};
  T('Zuschauer tritt laufendem Spiel bei',true,base(),'u9','set',G+'/players/u9',sp);

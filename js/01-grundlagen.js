@@ -182,7 +182,10 @@ function evW(key,x,u){if(!code||evSeen.has(key))return;evSeen.add(key);db.ref(`g
 const entOn=()=>LS.ent!=='0';   // Entrümpeln live seit 24.12. (Manuels Wort); LS.ent='0' = alter Stand (/probe/ „Heute“)
 if(entOn())document.documentElement.classList.add('ent');
 // Durchsicht „klobig“ (24.12., 10 Befunde aus dev/design/sperrig.py): nur auf /probe/ „Neu“ (LS.kl='1'), live unverändert
-const mbOn=()=>LS.mb!=='0';   // Meeting ohne Blatt am Ende: Blatt schließt beim Bestätigen, Stempel „Meeting erfolgreich“; live seit 25.12. (Manuels Wort), LS.mb='0' = alter Stand (/probe/ „Heute“)
+const mbOn=()=>LS.mb!=='0';
+// Spielarten als Schalter (KONZEPT_Spielarten, 26.12.): nur auf /probe/ „Neu“ (LS.sa='1'). Steuert nur, was ein Host NEU einstellt (s.sa);
+// wie gespielt wird, steht im Spiel selbst (sa(g) in §ZONE-AUFGABEN-RECHNUNG), damit alle Geräte gleich rechnen.
+const saOn=()=>LS.sa==='1';   // Meeting ohne Blatt am Ende: Blatt schließt beim Bestätigen, Stempel „Meeting erfolgreich“; live seit 25.12. (Manuels Wort), LS.mb='0' = alter Stand (/probe/ „Heute“)
 const klOn=()=>LS.kl!=='0';   // live seit 24.12. (Manuels Wort); LS.kl='0' = alter Stand (/probe/ „Heute“)
 if(klOn())document.documentElement.classList.add('kl');
 let vibLock=0;function vib(p){if(p!==0&&Date.now()<vibLock)return true;try{return !!(navigator.vibrate&&navigator.vibrate(p))}catch(e){return false}}

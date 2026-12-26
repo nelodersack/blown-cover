@@ -5,7 +5,7 @@
 // gefiltert wird erst bei der Auswertung (dev/modell/runden.py). Abruf für alle: blowncover.app/?statistik (stPage).
 const ST={k:null,m:0,last:null,o:0,gp:0,n:0};
 const stOn=g=>!!(g&&g.s)&&g.s.st!==false,stKey=g=>g&&g.startAt?String(g.startAt):null;
-const SK=['r0','rMin','shrink','step','head','ping','imm','ot','pen','ddN','mtN','shOn','hk','fs','fsR','fsT','hbOn','hbN','hbC','hbL','hbT','bon','tsol','dq','hp','inf','infN','zT','zR','zP','zC','tN','tS','rnd','rH','bmR','bmT','sbT','taskR','evT'];
+const SK=['sa','tm','cv','mu','ev','sb','r0','rMin','shrink','step','head','ping','imm','ot','pen','ddN','mtN','shOn','hk','fs','fsR','fsT','hbOn','hbN','hbC','hbL','hbT','bon','tsol','dq','hp','inf','infN','zT','zR','zP','zC','tN','tS','rnd','rH','bmR','bmT','sbT','taskR','evT'];
 // Technik-Zähler je Spieler (17.12.): verworfene GPS-Sprünge (j) und fehlgeschlagene Schreibvorgänge (wf) – zeigen in der Auswertung,
 // welche Runden technisch gestört waren (dann gezielt mit Analyse-Protokoll nachspielen); nur während einer laufenden Runde
 function stCnt(q){try{if(G&&G.status==='running'&&stOn(G)&&G.startAt){if(ST.k!==stKey(G))stLoad(stKey(G));ST[q]=(ST[q]||0)+1}}catch(e){}}

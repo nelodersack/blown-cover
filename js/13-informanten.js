@@ -33,7 +33,7 @@ const infOpen=()=>Object.entries(INF).filter(([n,x])=>x&&x.lat!=null&&!x.by);
 const infNear=()=>pos?infOpen().filter(([n,x])=>D(pos,x)<=INFR):[];
 const infMine=()=>Object.entries(INF).filter(([n,x])=>x&&x.by===uid);
 // Wirkung: Abhören fürs Team aktiv? Störsender-Verzögerung für einen regulären Ping (Zeit at) des eigenen Teams
-function infAb(g,t,tm){const iv=pgK(g,t).iv;return Object.values(INF).some(x=>x&&x.b==='ab'&&x.u&&x.tm===tm&&t>=x.u&&t<x.u+iv/2)}
+function infAb(g,t,tm){const iv=pgK(g,t,null,tm).iv;return Object.values(INF).some(x=>x&&x.b==='ab'&&x.u&&x.tm===tm&&t>=x.u&&t<x.u+iv/2)}
 function infJam(g,at,tm){if(!at||!tm)return 0;const R0=rs(g),iv=(g.s.ping||60)*1000,js=Object.values(INF).filter(x=>x&&x.b==='st'&&x.u&&x.tg===tm).map(x=>x.u).sort((a,b)=>a-b),used=new Set();
   for(const u of js){let k=Math.floor((u-R0)/iv)+1;while(used.has(k))k++;used.add(k)}return used.has(Math.round((at-R0)/iv))?Math.round(iv/2):0}
 async function infClaim(n){const g=G,m=P()[uid]||{},x=INF[n];if(!x||x.by||!pos||D(pos,x)>INFR)return msg('info','Zu weit weg','f');

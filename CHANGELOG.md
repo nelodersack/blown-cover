@@ -594,3 +594,18 @@ Alter Probe-Inhalt (Entrümpeln) entfernt, neue Ansichten je Befund. Umgesetzt:
 
 ## 26.12. – Konzept „Spielarten als Schalter“ (nur Konzept + Modell, Zweig `spielarten`)
 - Modell `dev/modell/teams_zombie.py`: Teams + „Hider werden zu Huntern“ – Schneeball-Effekt und Bremsen (kein, Zombie-Ping für alle, Ping je Team nach Teamgröße, Ping-Ausfall nach Fang, beides, Hider sehen Team). Ergebnis im Projekt-Konzept `KONZEPT_Spielarten.md`.
+
+## 26.12. abends – Spielarten als Schalter auf `/probe/` (Zweig `spielarten`, live unverändert)
+Manuels Entscheidungen zum Konzept `KONZEPT_Spielarten.md`: „Umdrehen“ statt Zombie (überall, ohne Grün), Schneeball-Bremse einbauen, **Standard aus**; bei Teams + verpflichtend reicht „Hider gewinnen“, die Rangliste bleibt sichtbar; Evakuierung rettet einzeln und öffnet wie gehabt in den letzten Minuten; Chip „Spielart“ in der Rundenkarte mit eigenem Blatt; Safehouse eigener Schalter, nie verpflichtend.
+- Nur für Spiele mit `s.sa` (neu eingestellt von einem Host mit `saOn()`, also nur auf `/probe/` „Neu“, `LS.sa='1'`). Alte Spiele/Modi rechnen unverändert (Test `spielarten` Teil 1).
+- §ZONE-AUFGABEN-RECHNUNG: `sa`, `mu`, `evOn`, `saName`, `zth`, `zw`, `zCol`; `md`/`zmb`/`bty`/`bonOn`/`missionOk` lesen die Schalter. `zx` ersetzt bei Umdrehen Zombie-Wörter statt Hunter-Wörter.
+- Teams + Umdrehen: `zInf` gibt dem Umgedrehten `tm`/`tj` des Fängers, Meldung „Lena wurde von Anna umgedreht und jagt jetzt für Agentur 1“; `tmRank` zählt Umgedrehte als Fang.
+- Schneeball-Bremse `s.sb` (0 aus, 1 Ping-Takt je Team nach eigener Größe, 2 dazu Ping-Ausfall nach Fang, solange das Team nicht das kleinste ist): `pgK(g,t,pl,tm)`, `zIv(…,tm)`, `sbCaught`; Hunter-Meldung „Ping fällt aus: euer Team hat gerade gefangen“; Hider merkt jeden Team-Ping (`sbSeen`). Replay zeigt Pings weiter im gemeinsamen Takt (offen).
+- Aufgaben verpflichtend (`s.mu`): Hider gewinnen gemeinsam; Ergebnis bei Teams „Hider gewinnen“ + Rangliste, Aufgabenbilanz zählt nur Dead Drops/Meetings; Stempel, Briefing, Replay-Titel angepasst.
+- Evakuierung (`s.ev`) als eigene Aufgabe in jeder Spielart, Start legt `tasks/ev` neben dem Safehouse an.
+- Lobby: Chip „Spielart“ („Teams +2“), Blatt mit vier Schaltern (+ Bremse, + Umdrehen-Werte), Teams-Schalter oben im Spieler-Blatt, Umdrehen (+ Bremse) unter Mehr, verpflichtend + Evakuierung im Aufgaben-Blatt; Mitspieler sehen „Spielart“ unter „Diese Runde“.
+- Statistik speichert `sa/tm/cv/mu/ev/sb` mit (`SK`).
+- `/probe/`: sieben Ansichten (Lobby, Teams + Umdrehen, Bremse, Ergebnis als Hider/Hunter, Umdrehen ohne Teams, Evakuierung). Test `spielarten` (neu), `probe_seite` (alle Ansichten in Heute/Neu).
+- Generalprobe: `SA=tm,cv,mu,ev`, `SB=0|1|2`.
+- DB-Regeln (erst vor dem Livegang nötig): `s/sa|tm|cv|mu|ev|sb`, Zombie-/Kopfgeld-Bedingungen auch für `sa`+`cv`/`tm`, `players/tm|tj` beim Umdrehen nur = Team des Fängers; Fälle in `dev/rules/faelle.js`. Zweig `db-rules-spielarten`.
+- Nebenbei: Test `radar` schlug seit 25.12. fehl (Meldung „Meeting erfolgreich: Hunter-Radar“ passte in den Filter), Filter angepasst.

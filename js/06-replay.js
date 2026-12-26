@@ -109,7 +109,7 @@ window.bcReplaysChanged=()=>{if(RL.on&&RL.src==='app'&&!RV)rlOpen()};
 // Zusammenfassung aus der Datei (Format blown-cover-replay v2; ältere über rvConv)
 function rlSum(txt,f){const o=rvConv(JSON.parse(txt)),g=o&&o.game;if(!g||!g.startAt||!o.players)throw 0;
   const s=g.s||{},R0=g.R0||(g.startAt+(s.head||0)*6e4),m=g.end&&g.end>R0?Math.round((g.end-R0)/6e4):(s.dur||null);
-  return{d:g.startAt||f.t,op:o.code?bfName(o.code,o.round||0):'',m,p:s.dur||null,w:g.winner||'',z:zmb(g)?1:0,mo:md(g)}}
+  return{d:g.startAt||f.t,op:o.code?bfName(o.code,o.round||0):'',m,p:s.dur||null,w:g.winner||'',z:zth(g)?1:0,mo:md(g)}}
 function rlFill(){if(RL.busy||RL.src!=='app')return;const c=rlCache(),f=RL.items.find(x=>!c[rlKey(x)]);if(!f||!RL.on)return;RL.busy=true;
   setTimeout(()=>{let v;try{const t=NB.readReplay(f.id);if(!t)throw 0;v=rlSum(t,f)}catch(e){v={bad:1}}
     const c2=rlCache();c2[rlKey(f)]=v;try{LS.rlS=JSON.stringify(c2)}catch(e){}
@@ -230,7 +230,7 @@ function rvScan(f,P_){const cur={},ev=[],nm=k=>esc((P_[k]||{}).name||'?'),st={pl
       if(x.u&&x.b==='st')ev.push({t:x.u,k:'bonus',i:'jam',c:'#4fb3f0',sd:['t'+x.tm,'t'+x.tg],by:x.by,x:`${nm(x.by)} stört den Funk von ${tn(x.tg)}`,ti:'Störsender'})})}
   Object.values(P_).forEach(p=>{if(p._sT&&p.state&&p.state!=='alive')p.sT=p._sT;delete p._sT});
   const ca=(st.catches)||{};Object.values(P_).forEach(p=>{if(p.state==='caught'&&p.sT){const h=(ca[p.id]||{}).hunter;ev.push({t:p.sT,k:'catch',hu:1,i:'catch',x:`${h&&P_[h]?nm(h):'Ein Hunter'} fängt ${nm(p.id)}`,ti:'Fang!',hider:p.id,hunter:h})}});
-  Object.values(P_).forEach(p=>{if(!p.zt)return;const h=p.zb||((st.players||{})[p.id]||{}).zb;ev.push({t:p.zt,k:'catch',hu:1,i:'catch',x:`${h&&P_[h]?nm(h):'Ein Zombie'} infiziert ${nm(p.id)}`,ti:'Infiziert!',hider:p.id,hunter:h,z:1})});
+  Object.values(P_).forEach(p=>{if(!p.zt)return;const h=p.zb||((st.players||{})[p.id]||{}).zb;ev.push({t:p.zt,k:'catch',hu:1,i:'catch',x:zth(g)?`${h&&P_[h]?nm(h):'Ein Zombie'} infiziert ${nm(p.id)}`:`${h&&P_[h]?nm(h):'Ein Hunter'} dreht ${nm(p.id)} um`,ti:zth(g)?'Infiziert!':'Umgedreht!',hider:p.id,hunter:h,z:1})});
   const SX={safe:'ist in Sicherheit',quit:'hat aufgegeben',dq:'wurde disqualifiziert'};
   Object.values(P_).forEach(p=>{if(SX[p.state]&&p.sT)ev.push({t:p.sT,k:'out',x:`${nm(p.id)} ${SX[p.state]}`,ti:{safe:'In Sicherheit',quit:'Aufgegeben',dq:'Disqualifiziert'}[p.state]})});
   return{ev,final:st}}
@@ -285,7 +285,7 @@ function rvTeams(f){const g=f.game;RV.bt=bty(g);RV.teams={};RV.view='all';
   RV.vw=RV.bt?['all'].concat(tn.map(n=>'t'+n),['x']):zmb(g)?[]:['all','h','x']}
 function rvTcount(cs){RV.tc={};RV.tl={};if(!RV.bt)return;cs.forEach(c=>{const n=(RV.pl[c.hunter]||{}).tm;if(!n)return;RV.tc[n]=(RV.tc[n]||0)+1;RV.tl[n]=Math.max(RV.tl[n]||0,c.t)});
   const r=Object.keys(RV.tc).sort((a,b)=>RV.tc[b]-RV.tc[a]||RV.tl[a]-RV.tl[b]);RV.wt=r[0]||0}
-function rvWinT(g){if(RV.bt)return RV.wt?'Sieg: '+rvTN_(RV.wt):'Kein Team gewinnt';const z=zmb(g);return g.winner==='hunter'?(z?'Zombies gewinnen':'Hunter gewinnen'):g.winner==='hider'?(z?'Überlebende gewinnen':'Hider gewinnen'):''}
+function rvWinT(g){if(RV.bt&&mu(g)&&g.winner==='hider')return 'Hider gewinnen';if(RV.bt)return RV.wt?'Sieg: '+rvTN_(RV.wt):'Kein Team gewinnt';const z=zth(g);return g.winner==='hunter'?(z?'Zombies gewinnen':'Hunter gewinnen'):g.winner==='hider'?(z?'Überlebende gewinnen':'Hider gewinnen'):''}
 function rvPrep(f,ev){const pl=RV.pl,PUB={catch:1,fs:1,ping:1,zone:1,end:1,out:1};
   ev.forEach(e=>{if(e.sd||PUB[e.k])return;if(e.k==='task')e.sd=e.i==='hack'?null:['x'];else if(e.k==='bonus')e.sd=e.by&&pl[e.by]?[rvSide(pl[e.by])]:null});
   if(RV.bt)ev.forEach(e=>{if(e.k==='catch'&&e.hunter&&pl[e.hunter]&&pl[e.hunter].tm)e.c=rvLite(rvTeamCol(pl[e.hunter].tm))});
@@ -426,7 +426,7 @@ function rvFit(anim){const g=RV.f.game,ph=Math.min(pVis(),innerHeight*.6),av=Mat
 function rvClose(){if(!RV)return;{const el=$('rvpill');if(el)el.remove()}document.body.classList.remove('rv');if($('rvs'))shClose('rvs');{const s=$('rvside');if(s)s.remove()}cancelAnimationFrame(RV.raf);cancelAnimationFrame(RV.fl);map.off('zoomstart',rvZs);map.off('zoomend',rvZe);map.removeLayer(RV.L);RV=null;$('hud').innerHTML='';$('hud')._h=null;rotMode(!!G);panel(1);if(G){draw();resSync(G)}}
 // Boni und Status eines Spielers zum Zeitpunkt t (für das Popup)
 function rvInfo(id,t){const p=RV.pl[id],S=rvState(t),q=S.players[id]||{},g=RV.f.game,gT={s:g.s,tasks:S.tasks||{},hb:S.hb||{},players:S.players,code:RV.f.code,rn:RV.f.round};
-  const SL={caught:'gefangen',safe:'in Sicherheit',quit:'aufgegeben',dq:'disqualifiziert'},out=rvOut(p,t);let h=`<b style="display:block">${esc(p.name)}</b><div class=mut style="font-size:12px;margin-bottom:4px">${RV.bt&&p.role==='hunter'&&p.tm?`<span class=tdot style="background:${rvTeamCol(p.tm)}"></span>`+esc(rvTN_(p.tm))+' · ':''}${rvRole(p,t)==='hunter'?(zmb(g)?'Zombie':'Hunter'):'Hider'} · ${out?SL[p.state]||p.state:p.zt&&t>=p.zt?'infiziert':'aktiv'}</div>`;
+  const SL={caught:'gefangen',safe:'in Sicherheit',quit:'aufgegeben',dq:'disqualifiziert'},out=rvOut(p,t);let h=`<b style="display:block">${esc(p.name)}</b><div class=mut style="font-size:12px;margin-bottom:4px">${RV.bt&&p.role==='hunter'&&p.tm?`<span class=tdot style="background:${rvTeamCol(p.tm)}"></span>`+esc(rvTN_(p.tm))+' · ':''}${rvRole(p,t)==='hunter'?(zth(g)?'Zombie':'Hunter'):'Hider'} · ${out?SL[p.state]||p.state:p.zt&&t>=p.zt?'infiziert':'aktiv'}</div>`;
   const rows=[];
   if(rvRole(p,t)==='hider'){const im=(q.immUntil||0)>t,lh=Object.entries((S.live||{})[id]||{}).filter(([h,u])=>u>t);
     lh.forEach(([h,u])=>rows.push(`<span style="color:var(--live);font-weight:600">Live geortet</span> von ${esc((RV.pl[h]||{}).name||'?')} · noch ${fmt(u-t)}`));

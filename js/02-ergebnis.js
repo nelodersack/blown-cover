@@ -4,16 +4,16 @@ const catchWhy=(p,t)=>(!p||!p.lat||!pos||t-(p.ts||0)>30000||Date.now()-lastFix>3
 function buildRes(g){const R0=rs(g),ct=g.catches||{},pl=g.players||{};
   const bt_=k=>{const h=(ct[k]||{}).hunter,q=pl[h];return bty(g)&&p_st(k)&&q&&q.tm?tmName(g,q.tm):null},p_st=k=>(pl[k]||{}).state==='caught';
   const l=Object.entries(pl).filter(([k,p])=>isPl(p)).map(([k,p])=>({u:k,tm:p.tm||null,bt:bt_(k),n:p.name,r:p.role,s:p.state,t:p.sT?p.sT-R0:null,by:p.zt?((pl[p.zb||(ct[k]||{}).hunter]||{}).name||null):p.state==='caught'&&ct[k]&&ct[k].hunter?((pl[ct[k].hunter]||{}).name||null):null,lf:!!p.lf,c:colOf(k),i:inkOf(k),z:p.zt?p.zt-R0:null}));
-  const T=g.tasks||{};let tn=0,td=0;Object.entries(T).forEach(([id,k])=>{if(!k)return;
+  const T=g.tasks||{},mo=sa(g)&&mu(g);let tn=0,td=0;Object.entries(T).forEach(([id,k])=>{if(!k||(mo&&!(isDd(id)||isMt(id))))return;   // Spielarten + verpflichtend: nur die Pflichtaufgaben zählen
     if(isDd(id)||isMt(id)){tn++;if(k.fin||(isDd(id)&&k.pick))td++}else if(id==='sh'){tn++;if(Object.keys(k.in||{}).length)td++}else if(id==='hk'){tn++;if(k.res&&k.res.k==='ok')td++}else if(id==='ev'){tn++;if(Object.values(pl).some(p=>p.state==='safe'))td++}});
   l.sort((a,b)=>(a.t==null?1e12:a.t)-(b.t==null?1e12:b.t));
-  return{w:g.winner||'host',l,rn:g.rn||0,tk:[td,tn],m:md(g),tr:bty(g)?tmRank(g):null}}
+  return{w:g.winner||'host',l,rn:g.rn||0,tk:[td,tn],m:md(g),sa:sa(g),mu:mu(g),tr:bty(g)?tmRank(g):null}}
 // Siegerbild (Vorschlag 3, 19.12.): Spielerformen statt Kennzahlen-Kasten; a = [{x, h Hunter?, s Beschriftung, off blass, z Zombie, w Gewinner}]
 const sbL=x=>P()[x.u]?letOf(x.u):esc(String(x.n||'?')[0].toUpperCase());
 function sbHTML(a,cls){const sm=a.length>8?' sm':'';return `<div class="sb${sm}${cls?' '+cls:''}">${a.map(o=>{let s=SHPL(o.h,o.x.c||'#2c3744',o.x.i||'#fff',sbL(o.x));if(o.z)s=s.replace('stroke="#fff"','stroke="#7ee04a"');
   return `<div class="${o.off?'x':''}${o.w?' w':''}">${s}<b>${esc(o.x.n||'?')}</b><small class="${o.c||''}">${o.s||''}</small></div>`}).join('')}</div>`}
 const sbBy=(l,t,z)=>l.length?`<div class=sh>${t} ${l.map(x=>{let s=SHPL(true,x.c||'#2c3744',x.i||'#fff',sbL(x));if(z)s=s.replace('stroke="#fff"','stroke="#7ee04a"');return `<span title="${esc(x.n)}">${s}</span>`}).join('')}</div>`:'';
-function resHTML(r,mode){if(r.m==='zombie')return zResHTML(r,mode);if(r.m==='bounty')return bResHTML(r,mode);
+function resHTML(r,mode){if(r.m==='zombie')return r.sa?zw(zResHTML(r,mode)).replace(/stroke="#7ee04a"/g,'stroke="#fff"'):zResHTML(r,mode);if(r.m==='bounty')return bResHTML(r,mode);
   const T=r.w==='hunter'?'Hunter gewinnen':r.w==='hider'?'Hider gewinnen':'Vom Host beendet';
   const hi=r.l.filter(x=>x.r==='hider'),hu=r.l.filter(x=>x.r==='hunter'),fr=hi.filter(x=>x.s==='alive'||x.s==='safe').length,cg=hi.filter(x=>x.s==='caught'),
     by={};cg.forEach(x=>{if(x.by)by[x.by]=(by[x.by]||0)+1});const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];

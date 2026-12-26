@@ -15,7 +15,9 @@ function ok(){const c=G.catches&&G.catches[uid];if(!c||c.status!=='pending')retu
 // Infektion: Rollenwechsel hider → hunter (state bleibt 'alive'), zt Verwandlungszeit, zl Fangort, zb Fänger, zs Start des Countdowns
 function zInf(h,hu,t,q,u){const p=P()[h]||{},o=Object.assign({},u);o[`players/${h}/role`]='hunter';o[`players/${h}/zt`]=t;o[`players/${h}/zs`]=t;o[`players/${h}/zb`]=hu;o[`players/${h}/sT`]=t;
   o[`players/${h}/immUntil`]=null;o[`players/${h}/revealUntil`]=null;o[`players/${h}/out`]=null;if(q&&q.lat)o[`players/${h}/zl`]={lat:q.lat,lng:q.lng};
-  o[`ev/${h}_c`]={t,x:((p.name||'?')+' wurde von '+((P()[hu]||{}).name||'einem Zombie')+' infiziert').slice(0,100),u:h};return o}
+  // Spielarten: Teams + Umdrehen → der Umgedrehte jagt für das Team, das ihn gefangen hat (Manuel 26.12.)
+  const q_=P()[hu]||{};if(G&&bty(G)&&q_.tm){o[`players/${h}/tm`]=q_.tm;o[`players/${h}/tj`]=t}
+  o[`ev/${h}_c`]={t,x:(G&&sa(G)?(p.name||'?')+' wurde von '+(q_.name||'einem Hunter')+' umgedreht'+(bty(G)&&q_.tm?' und jagt jetzt für '+tmName(G,q_.tm):''):(p.name||'?')+' wurde von '+(q_.name||'einem Zombie')+' infiziert').slice(0,100),u:h};return o}
 // Letzter Überlebender (nur Zombie): Meldung an alle, sobald genau ein Hider frei ist
 function zLast(g,t){if(!zmb(g)||g.status!=='running')return;const a=Object.entries(P()).filter(([k,p])=>p.role==='hider'&&p.state==='alive');
   if(a.length===1&&Object.values(P()).some(p=>p.zt)){const k='ls_'+a[0][0];if(a[0][0]===uid&&!evSeen.has(k))note('zombie','Du bist der letzte Überlebende. Halte durch!');evW(k,'Letzter Überlebender: '+a[0][1].name,a[0][0])}}

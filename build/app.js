@@ -183,7 +183,10 @@ function evW(key,x,u){if(!code||evSeen.has(key))return;evSeen.add(key);db.ref(`g
 const entOn=()=>LS.ent!=='0';   // Entrümpeln live seit 24.12. (Manuels Wort); LS.ent='0' = alter Stand (/probe/ „Heute“)
 if(entOn())document.documentElement.classList.add('ent');
 // Durchsicht „klobig“ (24.12., 10 Befunde aus dev/design/sperrig.py): nur auf /probe/ „Neu“ (LS.kl='1'), live unverändert
-const mbOn=()=>LS.mb!=='0';   // Meeting ohne Blatt am Ende: Blatt schließt beim Bestätigen, Stempel „Meeting erfolgreich“; live seit 25.12. (Manuels Wort), LS.mb='0' = alter Stand (/probe/ „Heute“)
+const mbOn=()=>LS.mb!=='0';
+// Spielarten als Schalter (KONZEPT_Spielarten, 26.12.): nur auf /probe/ „Neu“ (LS.sa='1'). Steuert nur, was ein Host NEU einstellt (s.sa);
+// wie gespielt wird, steht im Spiel selbst (sa(g) in §ZONE-AUFGABEN-RECHNUNG), damit alle Geräte gleich rechnen.
+const saOn=()=>LS.sa==='1';   // Meeting ohne Blatt am Ende: Blatt schließt beim Bestätigen, Stempel „Meeting erfolgreich“; live seit 25.12. (Manuels Wort), LS.mb='0' = alter Stand (/probe/ „Heute“)
 const klOn=()=>LS.kl!=='0';   // live seit 24.12. (Manuels Wort); LS.kl='0' = alter Stand (/probe/ „Heute“)
 if(klOn())document.documentElement.classList.add('kl');
 let vibLock=0;function vib(p){if(p!==0&&Date.now()<vibLock)return true;try{return !!(navigator.vibrate&&navigator.vibrate(p))}catch(e){return false}}
@@ -196,16 +199,16 @@ const catchWhy=(p,t)=>(!p||!p.lat||!pos||t-(p.ts||0)>30000||Date.now()-lastFix>3
 function buildRes(g){const R0=rs(g),ct=g.catches||{},pl=g.players||{};
   const bt_=k=>{const h=(ct[k]||{}).hunter,q=pl[h];return bty(g)&&p_st(k)&&q&&q.tm?tmName(g,q.tm):null},p_st=k=>(pl[k]||{}).state==='caught';
   const l=Object.entries(pl).filter(([k,p])=>isPl(p)).map(([k,p])=>({u:k,tm:p.tm||null,bt:bt_(k),n:p.name,r:p.role,s:p.state,t:p.sT?p.sT-R0:null,by:p.zt?((pl[p.zb||(ct[k]||{}).hunter]||{}).name||null):p.state==='caught'&&ct[k]&&ct[k].hunter?((pl[ct[k].hunter]||{}).name||null):null,lf:!!p.lf,c:colOf(k),i:inkOf(k),z:p.zt?p.zt-R0:null}));
-  const T=g.tasks||{};let tn=0,td=0;Object.entries(T).forEach(([id,k])=>{if(!k)return;
+  const T=g.tasks||{},mo=sa(g)&&mu(g);let tn=0,td=0;Object.entries(T).forEach(([id,k])=>{if(!k||(mo&&!(isDd(id)||isMt(id))))return;   // Spielarten + verpflichtend: nur die Pflichtaufgaben zählen
     if(isDd(id)||isMt(id)){tn++;if(k.fin||(isDd(id)&&k.pick))td++}else if(id==='sh'){tn++;if(Object.keys(k.in||{}).length)td++}else if(id==='hk'){tn++;if(k.res&&k.res.k==='ok')td++}else if(id==='ev'){tn++;if(Object.values(pl).some(p=>p.state==='safe'))td++}});
   l.sort((a,b)=>(a.t==null?1e12:a.t)-(b.t==null?1e12:b.t));
-  return{w:g.winner||'host',l,rn:g.rn||0,tk:[td,tn],m:md(g),tr:bty(g)?tmRank(g):null}}
+  return{w:g.winner||'host',l,rn:g.rn||0,tk:[td,tn],m:md(g),sa:sa(g),mu:mu(g),tr:bty(g)?tmRank(g):null}}
 // Siegerbild (Vorschlag 3, 19.12.): Spielerformen statt Kennzahlen-Kasten; a = [{x, h Hunter?, s Beschriftung, off blass, z Zombie, w Gewinner}]
 const sbL=x=>P()[x.u]?letOf(x.u):esc(String(x.n||'?')[0].toUpperCase());
 function sbHTML(a,cls){const sm=a.length>8?' sm':'';return `<div class="sb${sm}${cls?' '+cls:''}">${a.map(o=>{let s=SHPL(o.h,o.x.c||'#2c3744',o.x.i||'#fff',sbL(o.x));if(o.z)s=s.replace('stroke="#fff"','stroke="#7ee04a"');
   return `<div class="${o.off?'x':''}${o.w?' w':''}">${s}<b>${esc(o.x.n||'?')}</b><small class="${o.c||''}">${o.s||''}</small></div>`}).join('')}</div>`}
 const sbBy=(l,t,z)=>l.length?`<div class=sh>${t} ${l.map(x=>{let s=SHPL(true,x.c||'#2c3744',x.i||'#fff',sbL(x));if(z)s=s.replace('stroke="#fff"','stroke="#7ee04a"');return `<span title="${esc(x.n)}">${s}</span>`}).join('')}</div>`:'';
-function resHTML(r,mode){if(r.m==='zombie')return zResHTML(r,mode);if(r.m==='bounty')return bResHTML(r,mode);
+function resHTML(r,mode){if(r.m==='zombie')return r.sa?zw(zResHTML(r,mode)).replace(/stroke="#7ee04a"/g,'stroke="#fff"'):zResHTML(r,mode);if(r.m==='bounty')return bResHTML(r,mode);
   const T=r.w==='hunter'?'Hunter gewinnen':r.w==='hider'?'Hider gewinnen':'Vom Host beendet';
   const hi=r.l.filter(x=>x.r==='hider'),hu=r.l.filter(x=>x.r==='hunter'),fr=hi.filter(x=>x.s==='alive'||x.s==='safe').length,cg=hi.filter(x=>x.s==='caught'),
     by={};cg.forEach(x=>{if(x.by)by[x.by]=(by[x.by]||0)+1});const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
@@ -313,16 +316,29 @@ const zsStep=(s,el)=>el<0?0:Math.floor(el/(s.shrink*6e4)); // Schrumpfstufe nach
 const zsTimes=(s,R0,end)=>{const a=[];for(let k=1;R0+k*s.shrink*6e4<end;k++){const t=R0+k*s.shrink*6e4,r=RadS(s,k*s.shrink*6e4);if(r>=RadS(s,(k-1)*s.shrink*6e4))break;a.push([t,Math.round(r)])}return a};
 const zoneSeq=s=>{const a=[s.r0],st=Math.max(1,sstp(s));let r=s.r0;while(r>s.rMin&&a.length<500){r=Math.max(s.rMin,r-st);a.push(r)}return a};
 const taskRad=s=>s.taskR>0?s.taskR:zoneSeq(s)[Math.max(0,zoneSeq(s).length-3)];
-const md=g=>g.s.mode||'survive';
+// Spielarten (KONZEPT_Spielarten): Spiele mit s.sa haben statt s.mode vier Schalter: s.tm Teams, s.cv Umdrehen (Gefangene jagen mit),
+// s.mu Aufgaben verpflichtend, s.ev Evakuierung; dazu s.sb Schneeball-Bremse (Teams + Umdrehen). md() liefert dann die „Hauptart“ für Ergebnis/Statistik.
+const sa=g=>!!(g&&g.s&&g.s.sa);
+const mu=g=>sa(g)?!!g.s.mu:!!(g&&g.s)&&g.s.mode==='mission';
+const evOn=g=>sa(g)?!!g.s.ev:!!(g&&g.s)&&g.s.mode==='mission';
+const md=g=>!sa(g)?g.s.mode||'survive':g.s.tm?'bounty':g.s.cv?'zombie':g.s.mu?'mission':'survive';
+const saName=g=>sa(g)?[g.s.tm&&'Teams',g.s.cv&&'Umdrehen',g.s.mu&&'Aufgaben verpflichtend'].filter(Boolean).join(' · ')||'Grundspiel':null;
 // Zombie-Modus (Konzept KONZEPT_Zombie V2): gefangene Hider werden zu Huntern („Zombies“); intern bleibt die Rolle 'hunter'
-const zmb=g=>!!(g&&g.s)&&md(g)==='zombie',HN=g=>zmb(g)?'Zombie':'Hunter',HNP=g=>zmb(g)?'Zombies':'Hunter';
+const zmb=g=>!!(g&&g.s)&&(sa(g)?!!g.s.cv:md(g)==='zombie');
+// Zombie-Aussehen (grün, Wort „Zombie“) nur im alten Modus; mit Spielarten heißt es „Umdrehen“ (Manuel 26.12.)
+const zth=g=>zmb(g)&&!sa(g),HN=g=>zth(g)?'Zombie':'Hunter',HNP=g=>zth(g)?'Zombies':'Hunter',zCol=g=>sa(g)?'#8d99a8':'#58c322';
+// Umdrehen: Zombie-Wörter an den Ausgabestellen ersetzen (zx, Ergebnis, Replay)
+const zw=h=>typeof h!=='string'?h:h.replace(/Zombies gewinnen/g,'Hunter gewinnen').replace(/Überlebende gewinnen/g,'Hider gewinnen').replace(/der letzte Überlebende/g,'der letzte freie Hider').replace(/Letzter Überlebender/g,'Letzter freier Hider')
+  .replace(/Alle infiziert/g,'Alle umgedreht').replace(/Deine Horde/g,'Andere Hunter').replace(/mit der Horde/g,'mit den Huntern').replace(/Horde/g,'Hunter').replace(/Infektionen/g,'Umgedrehte').replace(/Infektion/g,'Umdrehen')
+  .replace(/infiziert/g,'umgedreht').replace(/Infiziert/g,'Umgedreht').replace(/angesteckt/g,'umgedreht').replace(/Verwandelt/g,'Umgedreht').replace(/Verwandlungszeit/g,'Wartezeit nach dem Umdrehen').replace(/>Verwandlung</g,'>Umgedreht<').replace(/Verwandlung/g,'Wartezeit')
+  .replace(/grüner Punkt/g,'Punkt').replace(/grünen Kreis/g,'Kreis').replace(/grün gestrichelt/g,'gestrichelt').replace(/Zombies/g,'Hunter').replace(/Zombie/g,'Hunter');
 // Zombie-Modus: übrige „Hunter“-Texte (Boni-Namen, Erklärungen, Legende) als „Zombie(s)“ zeigen. Mehrzahl nach Artikel/Zahl oder vor einem Verb auf -en.
 // Wird an den Ausgabestellen angewendet (Panel, Anzeige, Meldungen, Fenster, Legende, Karten-Popups), nicht an den Texten selbst.
-const zx=h=>!zmb(G)||typeof h!=='string'||h.indexOf('Hunter')<0?h:h.replace(/Huntern/g,'Zombies').replace(/Hunter-/g,'Zombie-').replace(/\b1 Hunter\b/g,'1 Zombie')
+const zx=h=>sa(G)?(zmb(G)?zw(h):h):!zmb(G)||typeof h!=='string'||h.indexOf('Hunter')<0?h:h.replace(/Huntern/g,'Zombies').replace(/Hunter-/g,'Zombie-').replace(/\b1 Hunter\b/g,'1 Zombie')
   .replace(/\b((?:[Dd]ie|[Aa]lle[rn]?|[Bb]eide|[Kk]eine|[Vv]iele|\d+) )Hunter\b/g,'$1Zombies').replace(/>Hunter</g,'>Zombies<').replace(/\bHunter(?= [a-zäöü]+en\b)/g,'Zombies').replace(/Hunter/g,'Zombie');
 const isDd=id=>/^d[1-9]$/.test(id),isMt=id=>/^m[1-9]$/.test(id);
-const bonOn=g=>md(g)!=='mission'||g.s.bon!==false;
-const missionOk=g=>md(g)!=='mission'||Object.entries(g.tasks||{}).every(([id,k])=>!(isDd(id)||isMt(id))||k.fin||k.pick||k.ex);
+const bonOn=g=>!mu(g)||g.s.bon!==false;
+const missionOk=g=>!mu(g)||Object.entries(g.tasks||{}).every(([id,k])=>!(isDd(id)||isMt(id))||k.fin||k.pick||k.ex);
 // Fällt ein Partner aus, übernimmt zuerst ein freier Hider ohne Aufgabe. Erst wenn keiner frei ist: mit Schalter s.tsol (solo) macht der andere allein weiter (alle Modi);
 // wurde der Partner gefangen, erfahren die Hunter dann den Ort (cmp). Wird der Ableger eines abgelegten, noch nicht abgeholten Dead Drops gefangen, ist der Ort ebenfalls verraten.
 function ddPlan(T,pl,mission,t,solo){const out={};if(!T)return out;const cg=u=>!!solo&&!!pl[u]&&(pl[u].state==='caught'||!!pl[u].zt),so=mission||solo;
@@ -611,7 +627,7 @@ function shape(k,pid,hid){const sv=b=>`<svg style="overflow:visible" viewBox="0 
   if(pid){switch(k){
     case'me':return sv(`<circle cx="18" cy="18" r="14" fill="none" stroke="#1e7cf0" stroke-width="2"/><circle cx="18" cy="18" r="10" fill="${C}" stroke="${W}" stroke-width="2.5"/>`+tx(L_,I_,22,12));
     case'hider':case'ping':case'pingS':case'pingme':case'live':case'out':return sv(`<circle cx="18" cy="18" r="${k==='pingme'?12:10}" fill="${C}" stroke="${W}" stroke-width="2.5"/>`+tx(L_,I_,k==='pingme'?23:22.5,k==='pingme'?15:13));
-    case'hunter':case'mate':case'huab':return sv(`<polygon points="18,5 31,29 5,29" fill="${C}" stroke="${W}" stroke-width="2.5" stroke-linejoin="round"/>`+tx(L_,I_,25,13)+(zBadge(pid)?`<circle cx="29.5" cy="8.5" r="5.5" fill="#58c322" stroke="${W}" stroke-width="2"/>`:''));
+    case'hunter':case'mate':case'huab':return sv(`<polygon points="18,5 31,29 5,29" fill="${C}" stroke="${W}" stroke-width="2.5" stroke-linejoin="round"/>`+tx(L_,I_,25,13)+(zBadge(pid)?`<circle cx="29.5" cy="8.5" r="5.5" fill="${zCol(RV&&RV.f?RV.f.game:G)}" stroke="${W}" stroke-width="2"/>`:''));
     case'xping':return sv(`<circle cx="18" cy="18" r="15" fill="none" stroke="${C}" stroke-width="2"/><circle cx="18" cy="18" r="12" fill="none" stroke="${C}" stroke-width="2"/><circle cx="18" cy="18" r="8.5" fill="${C}" stroke="${W}" stroke-width="2"/>`+tx(L_,I_,22,11));
     case'stale':return sv(`<circle cx="18" cy="18" r="9" fill="#7a8696" fill-opacity=".65" stroke="#4f5967" stroke-width="2.5" stroke-dasharray="4 3"/>`+tx(L_,'#2c3744',22,12));
     case'arrow':return sv(`<polygon points="18,34 33,19 24,19 24,3 12,3 12,19 3,19" fill="${C}" stroke="${W}" stroke-width="2.5" stroke-linejoin="round"/>`+tx(L_,I_,16,12));
@@ -917,7 +933,7 @@ window.bcReplaysChanged=()=>{if(RL.on&&RL.src==='app'&&!RV)rlOpen()};
 // Zusammenfassung aus der Datei (Format blown-cover-replay v2; ältere über rvConv)
 function rlSum(txt,f){const o=rvConv(JSON.parse(txt)),g=o&&o.game;if(!g||!g.startAt||!o.players)throw 0;
   const s=g.s||{},R0=g.R0||(g.startAt+(s.head||0)*6e4),m=g.end&&g.end>R0?Math.round((g.end-R0)/6e4):(s.dur||null);
-  return{d:g.startAt||f.t,op:o.code?bfName(o.code,o.round||0):'',m,p:s.dur||null,w:g.winner||'',z:zmb(g)?1:0,mo:md(g)}}
+  return{d:g.startAt||f.t,op:o.code?bfName(o.code,o.round||0):'',m,p:s.dur||null,w:g.winner||'',z:zth(g)?1:0,mo:md(g)}}
 function rlFill(){if(RL.busy||RL.src!=='app')return;const c=rlCache(),f=RL.items.find(x=>!c[rlKey(x)]);if(!f||!RL.on)return;RL.busy=true;
   setTimeout(()=>{let v;try{const t=NB.readReplay(f.id);if(!t)throw 0;v=rlSum(t,f)}catch(e){v={bad:1}}
     const c2=rlCache();c2[rlKey(f)]=v;try{LS.rlS=JSON.stringify(c2)}catch(e){}
@@ -1038,7 +1054,7 @@ function rvScan(f,P_){const cur={},ev=[],nm=k=>esc((P_[k]||{}).name||'?'),st={pl
       if(x.u&&x.b==='st')ev.push({t:x.u,k:'bonus',i:'jam',c:'#4fb3f0',sd:['t'+x.tm,'t'+x.tg],by:x.by,x:`${nm(x.by)} stört den Funk von ${tn(x.tg)}`,ti:'Störsender'})})}
   Object.values(P_).forEach(p=>{if(p._sT&&p.state&&p.state!=='alive')p.sT=p._sT;delete p._sT});
   const ca=(st.catches)||{};Object.values(P_).forEach(p=>{if(p.state==='caught'&&p.sT){const h=(ca[p.id]||{}).hunter;ev.push({t:p.sT,k:'catch',hu:1,i:'catch',x:`${h&&P_[h]?nm(h):'Ein Hunter'} fängt ${nm(p.id)}`,ti:'Fang!',hider:p.id,hunter:h})}});
-  Object.values(P_).forEach(p=>{if(!p.zt)return;const h=p.zb||((st.players||{})[p.id]||{}).zb;ev.push({t:p.zt,k:'catch',hu:1,i:'catch',x:`${h&&P_[h]?nm(h):'Ein Zombie'} infiziert ${nm(p.id)}`,ti:'Infiziert!',hider:p.id,hunter:h,z:1})});
+  Object.values(P_).forEach(p=>{if(!p.zt)return;const h=p.zb||((st.players||{})[p.id]||{}).zb;ev.push({t:p.zt,k:'catch',hu:1,i:'catch',x:zth(g)?`${h&&P_[h]?nm(h):'Ein Zombie'} infiziert ${nm(p.id)}`:`${h&&P_[h]?nm(h):'Ein Hunter'} dreht ${nm(p.id)} um`,ti:zth(g)?'Infiziert!':'Umgedreht!',hider:p.id,hunter:h,z:1})});
   const SX={safe:'ist in Sicherheit',quit:'hat aufgegeben',dq:'wurde disqualifiziert'};
   Object.values(P_).forEach(p=>{if(SX[p.state]&&p.sT)ev.push({t:p.sT,k:'out',x:`${nm(p.id)} ${SX[p.state]}`,ti:{safe:'In Sicherheit',quit:'Aufgegeben',dq:'Disqualifiziert'}[p.state]})});
   return{ev,final:st}}
@@ -1093,7 +1109,7 @@ function rvTeams(f){const g=f.game;RV.bt=bty(g);RV.teams={};RV.view='all';
   RV.vw=RV.bt?['all'].concat(tn.map(n=>'t'+n),['x']):zmb(g)?[]:['all','h','x']}
 function rvTcount(cs){RV.tc={};RV.tl={};if(!RV.bt)return;cs.forEach(c=>{const n=(RV.pl[c.hunter]||{}).tm;if(!n)return;RV.tc[n]=(RV.tc[n]||0)+1;RV.tl[n]=Math.max(RV.tl[n]||0,c.t)});
   const r=Object.keys(RV.tc).sort((a,b)=>RV.tc[b]-RV.tc[a]||RV.tl[a]-RV.tl[b]);RV.wt=r[0]||0}
-function rvWinT(g){if(RV.bt)return RV.wt?'Sieg: '+rvTN_(RV.wt):'Kein Team gewinnt';const z=zmb(g);return g.winner==='hunter'?(z?'Zombies gewinnen':'Hunter gewinnen'):g.winner==='hider'?(z?'Überlebende gewinnen':'Hider gewinnen'):''}
+function rvWinT(g){if(RV.bt&&mu(g)&&g.winner==='hider')return 'Hider gewinnen';if(RV.bt)return RV.wt?'Sieg: '+rvTN_(RV.wt):'Kein Team gewinnt';const z=zth(g);return g.winner==='hunter'?(z?'Zombies gewinnen':'Hunter gewinnen'):g.winner==='hider'?(z?'Überlebende gewinnen':'Hider gewinnen'):''}
 function rvPrep(f,ev){const pl=RV.pl,PUB={catch:1,fs:1,ping:1,zone:1,end:1,out:1};
   ev.forEach(e=>{if(e.sd||PUB[e.k])return;if(e.k==='task')e.sd=e.i==='hack'?null:['x'];else if(e.k==='bonus')e.sd=e.by&&pl[e.by]?[rvSide(pl[e.by])]:null});
   if(RV.bt)ev.forEach(e=>{if(e.k==='catch'&&e.hunter&&pl[e.hunter]&&pl[e.hunter].tm)e.c=rvLite(rvTeamCol(pl[e.hunter].tm))});
@@ -1234,7 +1250,7 @@ function rvFit(anim){const g=RV.f.game,ph=Math.min(pVis(),innerHeight*.6),av=Mat
 function rvClose(){if(!RV)return;{const el=$('rvpill');if(el)el.remove()}document.body.classList.remove('rv');if($('rvs'))shClose('rvs');{const s=$('rvside');if(s)s.remove()}cancelAnimationFrame(RV.raf);cancelAnimationFrame(RV.fl);map.off('zoomstart',rvZs);map.off('zoomend',rvZe);map.removeLayer(RV.L);RV=null;$('hud').innerHTML='';$('hud')._h=null;rotMode(!!G);panel(1);if(G){draw();resSync(G)}}
 // Boni und Status eines Spielers zum Zeitpunkt t (für das Popup)
 function rvInfo(id,t){const p=RV.pl[id],S=rvState(t),q=S.players[id]||{},g=RV.f.game,gT={s:g.s,tasks:S.tasks||{},hb:S.hb||{},players:S.players,code:RV.f.code,rn:RV.f.round};
-  const SL={caught:'gefangen',safe:'in Sicherheit',quit:'aufgegeben',dq:'disqualifiziert'},out=rvOut(p,t);let h=`<b style="display:block">${esc(p.name)}</b><div class=mut style="font-size:12px;margin-bottom:4px">${RV.bt&&p.role==='hunter'&&p.tm?`<span class=tdot style="background:${rvTeamCol(p.tm)}"></span>`+esc(rvTN_(p.tm))+' · ':''}${rvRole(p,t)==='hunter'?(zmb(g)?'Zombie':'Hunter'):'Hider'} · ${out?SL[p.state]||p.state:p.zt&&t>=p.zt?'infiziert':'aktiv'}</div>`;
+  const SL={caught:'gefangen',safe:'in Sicherheit',quit:'aufgegeben',dq:'disqualifiziert'},out=rvOut(p,t);let h=`<b style="display:block">${esc(p.name)}</b><div class=mut style="font-size:12px;margin-bottom:4px">${RV.bt&&p.role==='hunter'&&p.tm?`<span class=tdot style="background:${rvTeamCol(p.tm)}"></span>`+esc(rvTN_(p.tm))+' · ':''}${rvRole(p,t)==='hunter'?(zth(g)?'Zombie':'Hunter'):'Hider'} · ${out?SL[p.state]||p.state:p.zt&&t>=p.zt?'infiziert':'aktiv'}</div>`;
   const rows=[];
   if(rvRole(p,t)==='hider'){const im=(q.immUntil||0)>t,lh=Object.entries((S.live||{})[id]||{}).filter(([h,u])=>u>t);
     lh.forEach(([h,u])=>rows.push(`<span style="color:var(--live);font-weight:600">Live geortet</span> von ${esc((RV.pl[h]||{}).name||'?')} · noch ${fmt(u-t)}`));
@@ -1531,7 +1547,7 @@ function palUI(){if(G&&bty(G)&&(P()[uid]||{}).role==='hunter')return `<div class
 // Grundlage „Untertauchen“ (md() bleibt 'bounty', alle Prüfungen fragen nur nach 'mission'). Teamchef = Mitglied mit frühestem Beitritt (tj),
 // darum wird er nicht gespeichert. Teamfarbe: teams/n/col, sonst die erste freie Palettenfarbe; für Hider gesperrt (colBlk).
 let tmBusy=0;
-const bty=g=>!!(g&&g.s&&g.s.mode==='bounty');
+const bty=g=>!!(g&&g.s)&&(sa(g)?!!g.s.tm:g.s.mode==='bounty');
 const tmN=g=>Math.max(2,Math.min(4,(g&&g.s&&g.s.tN)||2));
 const tmOf=k=>{const p=P()[k];return p&&p.role==='hunter'&&G&&bty(G)&&p.tm>=1&&p.tm<=tmN(G)?p.tm:0};
 const tmMem=n=>Object.entries(P()).filter(([k,p])=>!p.lf&&p.role==='hunter'&&p.tm===n).sort((a,b)=>(a[1].tj||0)-(b[1].tj||0)||(a[1].j||0)-(b[1].j||0)||(a[0]<b[0]?-1:1));
@@ -1568,25 +1584,27 @@ function tmCheck(){const g=G,m=P()[uid];if(!g||g.status!=='lobby'||!bty(g)||!m||
 // Wertung: Fänge je Team (zählt für das Team des meldenden Hunters), Gleichstand → früherer letzter Fang gewinnt
 function tmRank(g){const pl=g.players||{},ct=g.catches||{},R0=rs(g),tc=tmCols(g),N=tmN(g),o=[];
   for(let n=1;n<=N;n++){const mem=Object.entries(pl).filter(([k,p])=>p.role==='hunter'&&p.tm===n&&isPl(p));
-    const f=Object.entries(ct).filter(([h,c])=>c&&c.status==='done'&&pl[c.hunter]&&pl[c.hunter].tm===n&&(pl[h]||{}).state==='caught');
+    const f=Object.entries(ct).filter(([h,c])=>c&&c.status==='done'&&pl[c.hunter]&&pl[c.hunter].tm===n&&((pl[h]||{}).state==='caught'||!!(pl[h]||{}).zt));
     o.push({n,name:tmName(g,n),c:PAL[tc[n]],i:PALK[tc[n]],f:f.length,lt:f.length?Math.max(...f.map(([h,c])=>c.t||0))-R0:null,
       mem:mem.map(([k,p])=>({n:p.name,f:f.filter(([h,c])=>c.hunter===k).length}))})}
   return o.sort((a,b)=>b.f-a.f||(a.lt==null?1e15:a.lt)-(b.lt==null?1e15:b.lt)||a.n-b.n)}
 // Endscreen Kopfgeld: Hider einzeln („Du hast gewonnen/verloren“), Hunter-Teams mit Rangliste
 function bResHTML(r,mode){const me_=P()[uid]||{},rk=r.tr||[],w=rk.length&&rk[0].f?rk[0]:null,mine=rk.findIndex(x=>x.n===me_.tm);
-  const hi=r.l.filter(x=>x.r==='hider'),meR=r.l.find(x=>x.u===uid),free=x=>x.s==='alive'||x.s==='safe';
-  const T=me_.role==='hider'&&meR?(free(meR)?'Du hast gewonnen':'Du hast verloren'):w?esc(w.name)+' gewinnt':'Kein Team gewinnt';
-  const sub=me_.role==='hider'&&meR&&meR.by?'Gefangen von '+esc(meR.by)+(meR.bt?' ('+esc(meR.bt)+')':''):me_.role==='hunter'&&mine>=0?(mine===0&&w?'Ihr habt gewonnen':'Ihr seid '+['Erster','Zweiter','Dritter','Vierter'][mine])+' · '+rk[mine].f+(rk[mine].f===1?' Fang':' Fänge'):'';
+  // Spielarten: Umgedrehte stehen weiter bei den Hidern („umgedreht“); Aufgaben verpflichtend → die Hider gewinnen gemeinsam, die Rangliste bleibt sichtbar (Manuel 26.12.)
+  const hi=r.l.filter(x=>x.r==='hider'||x.z!=null),meR=r.l.find(x=>x.u===uid),free=x=>x.z==null&&(x.s==='alive'||x.s==='safe'),M=!!r.mu&&(r.w==='hider'||r.w==='hunter'),hw=M&&r.w==='hider';
+  const xs=x=>free(x)?'frei':x.z!=null?'umgedreht':x.s==='caught'?'gefangen':x.s==='quit'?'aufgegeben':'Signal weg';
+  const T=hw?'Hider gewinnen':M&&me_.role==='hider'?'Mission gescheitert':me_.role==='hider'&&meR?(free(meR)?'Du hast gewonnen':'Du hast verloren'):w?esc(w.name)+' gewinnt':'Kein Team gewinnt';
+  const sub=M&&me_.role==='hider'?(hw?'Ihr habt die Aufgaben gemeinsam erfüllt':'Nicht alle Aufgaben erfüllt'):me_.role==='hider'&&meR&&meR.by?'Gefangen von '+esc(meR.by)+(meR.bt?' ('+esc(meR.bt)+')':''):me_.role==='hunter'&&mine>=0?(mine===0&&w?'Ihr habt gewonnen':'Ihr seid '+['Erster','Zweiter','Dritter','Vierter'][mine])+' · '+rk[mine].f+(rk[mine].f===1?' Fang':' Fänge'):'';
   const av=x=>`<span class=av style="background:${x.c||'#2c3744'};color:${x.i||'#fff'}">${esc(String(x.n||'?')[0].toUpperCase())}</span>`;
   const tl=rk.map((t,i)=>`<div class=rp><span class=rkn>${i+1}</span><span class=av style="background:${t.c};color:${t.i}">${esc(String(t.name)[0].toUpperCase())}</span><b>${esc(t.name)}</b><small class="${i===0&&t.f?'ok':''}">${t.f}${t.f===1?' Fang':' Fänge'}</small></div>`
     +`<small class=tmm>${t.lt!=null?'zuletzt '+fmt(Math.max(0,t.lt))+' · ':''}${t.mem.map(m=>esc(m.n)+(m.f?' ('+m.f+')':'')).join(', ')||'—'}</small>`).join('');
-  const hl=hi.map(x=>`<div class=rp title="${esc(x.n)}${x.bt?' · gefangen von '+esc(x.by||'')+' ('+esc(x.bt)+')':''}">${av(x)}<b>${esc(x.n)}</b><small class="${free(x)?'ok':'bad'}">${free(x)?'frei':x.s==='caught'?'gefangen':x.s==='quit'?'aufgegeben':'Signal weg'}</small></div>`).join('');
+  const hl=hi.map(x=>`<div class=rp title="${esc(x.n)}${x.bt?' · gefangen von '+esc(x.by||'')+' ('+esc(x.bt)+')':''}">${av(x)}<b>${esc(x.n)}</b><small class="${free(x)?'ok':'bad'}">${xs(x)}</small></div>`).join('');
   const tile=(l,v,s_)=>`<div><small>${l}</small><b>${v}</b><span>${s_}</span></div>`,fr=hi.filter(free).length;
   const rpOk=mode!=='prev'&&RP&&RP.snap,need=rpOk?rpNeed():[],nrp=rpOk?need.filter(k=>RP.got[k]||(k===uid&&RP.own.length)).length:0;
   return `<h2>${T}</h2>${sub?`<p class=rsub>${sub}</p>`:''}`+bfRes(r)+(mode==='prev'?'<small style="display:block;text-align:center">Letzte Runde</small>':'')
-    +sbHTML(rk.map((t,i)=>({x:{n:t.name,c:t.c,i:t.i,u:null},h:true,w:i===0&&t.f,s:t.f+(t.f===1?' Fang':' Fänge'),c:i===0&&t.f?'ok':'',off:!t.f})),'tm')
-    +sbHTML(hi.map(x=>({x,s:free(x)?'frei':x.s==='caught'?'gefangen':x.s==='quit'?'aufgegeben':'Signal weg',c:free(x)?'':'bad',off:!free(x)})),'sm2')
-    +`<div class=rhl>${tile('Hider frei',fr+' / '+hi.length,fr?'haben gewonnen':'keiner')}${tile('Fänge',hi.filter(x=>x.s==='caught').length,w?esc(w.name)+' vorn':'kein Team')}${r.tk&&r.tk[1]?tile('Aufgaben',r.tk[0]+' / '+r.tk[1],'erledigt'):tile('Teams',rk.length,'Agenturen')}</div>`
+    +sbHTML(rk.map((t,i)=>({x:{n:t.name,c:t.c,i:t.i,u:null},h:true,w:i===0&&t.f&&!hw,s:t.f+(t.f===1?' Fang':' Fänge'),c:i===0&&t.f?'ok':'',off:!t.f})),'tm')
+    +sbHTML(hi.map(x=>({x,s:xs(x),c:free(x)||hw?'':'bad',off:!free(x)&&!hw})),'sm2')
+    +`<div class=rhl>${tile('Hider frei',fr+' / '+hi.length,hw?'Mission erfüllt':M?'Mission gescheitert':fr?'haben gewonnen':'keiner')}${tile('Fänge',hi.filter(x=>x.s==='caught').length,w?esc(w.name)+' vorn':'kein Team')}${r.tk&&r.tk[1]?tile('Aufgaben',r.tk[0]+' / '+r.tk[1],'erledigt'):tile('Teams',rk.length,'Agenturen')}</div>`
     +`<div class=rcols><div><small class=rh>Agenturen</small>${tl}</div><div><small class=rh>Hider</small>${hl}</div></div>`
     +resTail(r,mode)}
 
@@ -1598,10 +1616,19 @@ function hLoad(){try{hidM=new Set(JSON.parse(LS[hkey()]||'[]'))}catch(e){hidM=ne
 function hSave(){try{LS[hkey()]=JSON.stringify([...hidM])}catch(e){}}
 // Ping-Takt. Grundspiel: fest alle s.ping. Zombie: nach jedem Ping neu p = p0·√((H/X)/(H0/X0)), 30 s … 3·p0, auf 10 s gerundet;
 // H/X aus der Besetzung zum Zeitpunkt des letzten Pings (Verwandlungszeit zt, Ausscheiden sT) – jeder Client rechnet gleich
-function zIv(g,pl,T){const p0=(g.s.ping||60)*1000;if(!zmb(g)||!zPg(g))return p0;let H0=0,X0=0,H=0,X=0;
-  Object.values(pl||{}).forEach(p=>{if(!p||!p.role||p.w)return;if(p.zt){X0++;if(p.zt<=T)H++;else X++}else if(p.role==='hunter'){H0++;H++}else if(p.role==='hider'){X0++;if(!(p.state!=='alive'&&p.sT&&p.sT<=T))X++}});
+// Schneeball-Bremse (Teams + Umdrehen, s.sb; Rechenmodell dev/modell/teams_zombie.py): 0 aus = Ping für alle gleich wie beim Umdrehen ohne Teams,
+// 1 = dieselbe Formel je Team mit der eigenen Teamgröße (H = Team inkl. Umgedrehter, H0 = Team beim Start), 2 = dazu fällt nach einem Fang der nächste Ping
+// des fangenden Teams aus, solange es größer ist als das kleinste Team (sbCaught). Standard aus (Manuel 26.12.: erst einschalten, wenn Runden es zeigen).
+let sbSeen=new Set();
+const sbOf=g=>bty(g)&&zmb(g)?(+g.s.sb||0):0;
+const sbSize=(pl,n,T)=>Object.values(pl||{}).filter(p=>p&&p.role==='hunter'&&p.tm===n&&!p.w&&(!p.zt||p.zt<T)).length;
+function sbCaught(g,pl,n,a,b){const N=tmN(g);return Object.entries(g.catches||{}).some(([h,c])=>{if(!c||c.status!=='done')return false;const q=pl[h]||{},hu=pl[c.hunter]||{},T=q.zt||c.t||0;
+  if(hu.tm!==n||!(T>a&&T<=b))return false;const sz=[];for(let k=1;k<=N;k++)sz.push(sbSize(pl,k,T));return sbSize(pl,n,T)>Math.min(...sz)})}
+function zIv(g,pl,T,tm){const p0=(g.s.ping||60)*1000,tb=tm&&sbOf(g)>=1;if(!zmb(g)||(!zPg(g)&&!tb))return p0;let H0=0,X0=0,H=0,X=0;
+  Object.values(pl||{}).forEach(p=>{if(!p||!p.role||p.w)return;if(p.zt){X0++;if(p.zt<=T){if(!tb||p.tm===tm)H++}else X++}else if(p.role==='hunter'){if(!tb||p.tm===tm){H0++;H++}}else if(p.role==='hider'){X0++;if(!(p.state!=='alive'&&p.sT&&p.sT<=T))X++}});
   if(!H0||!X0||!X)return p0;return Math.max(30000,Math.min(zCap(g)*p0,Math.round(p0*Math.sqrt((H/X)/(H0/X0))/1e4)*1e4))}
-function pgK(g,t,pl){const R0=rs(g),p0=(g.s.ping||60)*1000;if(t<R0)return{k:0,at:0,next:R0+p0,iv:p0};
+function pgK(g,t,pl,tm){const R0=rs(g),p0=(g.s.ping||60)*1000;if(t<R0)return{k:0,at:0,next:R0+p0,iv:p0};
+  if(tm&&sbOf(g)>=1){pl=pl||P();const d2=sbOf(g)>=2;let T=R0,k=0,iv=zIv(g,pl,R0,tm),dr=false;for(let i=0;i<2000&&T+iv<=t;i++){const pv=T;T+=iv;k++;dr=d2&&sbCaught(g,pl,tm,pv,T);iv=zIv(g,pl,T,tm)}return{k,at:k>=1?T:0,next:T+iv,iv,drop:dr}}
   if(!zmb(g)){const k=Math.floor((t-R0)/p0);return{k,at:k>=1?R0+k*p0:0,next:R0+(k+1)*p0,iv:p0}}
   pl=pl||P();let T=R0,k=0,iv=zIv(g,pl,R0);for(let i=0;i<2000&&T+iv<=t;i++){T+=iv;k++;iv=zIv(g,pl,T)}return{k,at:k>=1?T:0,next:T+iv,iv}}
 const lastPT=()=>pgK(G,now()).at;
@@ -1682,6 +1709,12 @@ const setB=(k,v)=>{db.ref(`games/${code}/s/${k}`).set(v==='1');manMark(k)};
 // Zone passend zum Modus: Zombie rMin = 0,6 · r0, sonst 0,4 · r0; Schritte so, dass rMin nach 60 % der Zeit erreicht ist
 const zoneFit=(s,f)=>{const r50=v=>Math.round(v/50)*50,rMin=Math.max(50,r50(f*s.r0)),step=Math.max(5,Math.round((s.r0-rMin)/(.6*s.dur/Math.max(1,s.shrink))/5)*5);return{rMin,step}};
 const setMode=m=>{const s=G.s,u={mode:m,shOn:m!=='mission'};if(m==='bounty'&&!s.tN)u.tN=2;if(m==='zombie'||s.mode==='zombie')Object.assign(u,zoneFit(s,m==='zombie'?.6:.45));if(m==='zombie'&&s.rnd)u.rH=1;db.ref(`games/${code}/s`).update(u)};
+// Spielarten (nur mit saOn, KONZEPT_Spielarten): Schalter statt Modus. Neues bzw. umgestelltes Spiel bekommt s.sa=1 und die vier Schalter aus dem alten Modus.
+const saInit=s=>{const m=s.mode||'survive';return{sa:1,tm:m==='bounty',cv:m==='zombie',mu:m==='mission',ev:m==='mission',sb:0}};
+function saSet(k,v){const s=G.s,u=s.sa?{}:saInit(s);u[k]=v;
+  if(k==='tm'&&v&&!s.tN)u.tN=2;
+  if(k==='cv')Object.assign(u,zoneFit(s,v?.6:.45));if(k==='cv'&&v&&s.rnd&&!(s.sa?s.tm:s.mode==='bounty'))u.rH=1;
+  db.ref(`games/${code}/s`).update(u);manMark(k)}
 // Teams auslosen: Host stellt nur die Zahl der Hunter ein, die Rollen lost st() beim Start aus
 const rndOn=g=>!!(g&&g.s&&g.s.rnd),rndN=()=>Object.values(P()).filter(p=>!p.lf&&!p.w).length,rndH=g=>{const n=rndN();if(bty(g))return Math.max(tmN(g),Math.min(n-2,tmN(g)*(g.s.tS||2)));return Math.max(1,Math.min(Math.max(1,n-1),g.s.rH||1))};
 const setRnd=on=>{const u={rnd:!!on};if(on)u.rH=zmb(G)?1:Math.max(1,Object.values(P()).filter(p=>p.role==='hunter'&&!p.lf&&!p.w).length);db.ref(`games/${code}/s`).update(u)};
@@ -1747,10 +1780,10 @@ async function st(){if(stBusy)return;stBusy=true;stChk=true;stP=0;stAb=false;pan
   if(pend.length&&!(await dlg({t:'Noch nicht in der Lobby',x:'Diese Spieler fliegen aus dem Spiel, wenn du jetzt startest:<br><b>'+pend.map(x=>esc(x[1].name)).join(', ')+'</b>',ok:'Trotzdem starten',no:'Abbruch'}))){stEnd();panel(1);return}
   if(stAb)return;let nog=[];try{nog=await chkGps()}catch(e){}if(stAb)return;
   if(nog.length&&!(await dlg({t:'Standort nicht abrufbar',x:'Bei diesen Spielern lässt sich der Standort nicht abrufen:<br><b>'+nog.map(esc).join(', ')+'</b>',ok:'Trotzdem starten',no:'Abbruch'}))){stEnd();panel(1);return}
-  if(stAb)return;spSet('o');stChk=false;stBusy=true;stP=3;clearInterval(stTm);stTm=setInterval(()=>{stP+=(92-stP)*.035;const x=$('stb');if(x)x.style.setProperty('--p',stP.toFixed(1)+'%')},100);const g=G,s=g.s,b=$('stb'),base=md(g)==='mission'?['ev']:(s.shOn?['sh']:[]);
+  if(stAb)return;spSet('o');stChk=false;stBusy=true;stP=3;clearInterval(stTm);stTm=setInterval(()=>{stP+=(92-stP)*.035;const x=$('stb');if(x)x.style.setProperty('--p',stP.toFixed(1)+'%')},100);const g=G,s=g.s,b=$('stb'),base=sa(g)?(s.ev?['ev']:[]).concat(s.shOn?['sh']:[]):md(g)==='mission'?['ev']:(s.shOn?['sh']:[]);
   // Teams auslosen: Rollen gleichverteilt (Fisher-Yates), im selben Update wie status:'running'
   const rl={},rtm={},rtj={};if(rndOn(g)){const ids=Object.entries(P()).filter(([k,p])=>!p.w&&!p.lf).map(e=>e[0]);for(let i=ids.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ids[i],ids[j]]=[ids[j],ids[i]]}
-    const H=rndH(g);if(!bty(g)&&(s.rH||1)>H)msg('info','Nur '+ids.length+' Spieler: '+H+' '+HN(g)+(H>1&&zmb(g)?'s':'')+' statt '+s.rH,'f');ids.forEach((k,i)=>{rl[k]=i<H?'hunter':'hider'})
+    const H=rndH(g);if(!bty(g)&&(s.rH||1)>H)msg('info','Nur '+ids.length+' Spieler: '+H+' '+HN(g)+(H>1&&zth(g)?'s':'')+' statt '+s.rH,'f');ids.forEach((k,i)=>{rl[k]=i<H?'hunter':'hider'})
     if(bty(g)){const N=tmN(g),t0=now();ids.forEach((k,i)=>{if(i<H){rtm[k]=i%N+1;rtj[k]=t0+i}})}}
   const roleOf=k=>rl[k]||(P()[k]||{}).role;
   const hs=Object.entries(P()).filter(([k,p])=>roleOf(k)==='hider'&&p.state==='alive'&&!p.w&&!p.lf).map(e=>e[0]);
@@ -1789,7 +1822,9 @@ function ok(){const c=G.catches&&G.catches[uid];if(!c||c.status!=='pending')retu
 // Infektion: Rollenwechsel hider → hunter (state bleibt 'alive'), zt Verwandlungszeit, zl Fangort, zb Fänger, zs Start des Countdowns
 function zInf(h,hu,t,q,u){const p=P()[h]||{},o=Object.assign({},u);o[`players/${h}/role`]='hunter';o[`players/${h}/zt`]=t;o[`players/${h}/zs`]=t;o[`players/${h}/zb`]=hu;o[`players/${h}/sT`]=t;
   o[`players/${h}/immUntil`]=null;o[`players/${h}/revealUntil`]=null;o[`players/${h}/out`]=null;if(q&&q.lat)o[`players/${h}/zl`]={lat:q.lat,lng:q.lng};
-  o[`ev/${h}_c`]={t,x:((p.name||'?')+' wurde von '+((P()[hu]||{}).name||'einem Zombie')+' infiziert').slice(0,100),u:h};return o}
+  // Spielarten: Teams + Umdrehen → der Umgedrehte jagt für das Team, das ihn gefangen hat (Manuel 26.12.)
+  const q_=P()[hu]||{};if(G&&bty(G)&&q_.tm){o[`players/${h}/tm`]=q_.tm;o[`players/${h}/tj`]=t}
+  o[`ev/${h}_c`]={t,x:(G&&sa(G)?(p.name||'?')+' wurde von '+(q_.name||'einem Hunter')+' umgedreht'+(bty(G)&&q_.tm?' und jagt jetzt für '+tmName(G,q_.tm):''):(p.name||'?')+' wurde von '+(q_.name||'einem Zombie')+' infiziert').slice(0,100),u:h};return o}
 // Letzter Überlebender (nur Zombie): Meldung an alle, sobald genau ein Hider frei ist
 function zLast(g,t){if(!zmb(g)||g.status!=='running')return;const a=Object.entries(P()).filter(([k,p])=>p.role==='hider'&&p.state==='alive');
   if(a.length===1&&Object.values(P()).some(p=>p.zt)){const k='ls_'+a[0][0];if(a[0][0]===uid&&!evSeen.has(k))note('zombie','Du bist der letzte Überlebende. Halte durch!');evW(k,'Letzter Überlebender: '+a[0][1].name,a[0][0])}}
@@ -2110,7 +2145,7 @@ function blRender(){if(!blOpen||!G)return;const b=blLoad()||{a:[]},m=P()[uid]||{
 function blStats(){const el=$('blS');if(!el||!G)return;const g=G,t=now(),R0=rs(g);let v;
   if(g.status==='over')v=[['Restzeit','vorbei'],['Zone',Math.round(Rad(g,g.end||t))+' m'],['Verkleinerung','–'],['Ping','–']];
   else if(t<R0)v=[['Headstart','noch '+fmt(R0-t)],['Zone',Math.round(g.s.r0)+' m'],['Verkleinerung','–'],['Ping','–']];
-  else{const el_=t-R0,nextS=g.s.shrink*6e4-el_%(g.s.shrink*6e4),rz=Rad(g,t),dz=Math.round(rz-Rad(g,t+nextS+500)),pk=pgK(g,t);
+  else{const el_=t-R0,nextS=g.s.shrink*6e4-el_%(g.s.shrink*6e4),rz=Rad(g,t),dz=Math.round(rz-Rad(g,t+nextS+500)),pk=pgK(g,t,null,(P()[uid]||{}).role==='hunter'?(P()[uid]||{}).tm:0);
     v=[['Restzeit',fmt(g.s.dur*6e4-el_)],['Zone',Math.round(rz)+' m'],['Verkleinerung',rz>g.s.rMin&&dz>0?'in '+fmt(nextS):'Endgröße'],['Ping','in '+fmt(pk.next-t)]]}
   el.innerHTML=v.map(([l,x])=>`<div><small>${l}</small><b>${x}</b></div>`).join('')}
 function blLage(){const g=G,pl=g.players||{},m=pl[uid]||{},R0=rs(g),ct=g.catches||{},tm=x=>x==null?'–':fmt(Math.max(0,x)),
@@ -2120,11 +2155,11 @@ function blLage(){const g=G,pl=g.players||{},m=pl[uid]||{},R0=rs(g),ct=g.catches
   let h='';
   if(bty(g)){h+=`<h4><span>Agenturen</span><span>Fänge</span></h4>`+tmRank(g).map(r=>`<div class="q${me==='hunter'&&m.tm===r.n?' me':''}">${tri(r.c)}<span class=n>${esc(r.name)}</span><small>${r.lt!=null?'letzter '+tm(r.lt):''}</small><span class=v>${r.f}</span></div>`).join('')}
   else if(zmb(g)){const zs=hu.map(([k,p])=>[k,p,Object.values(pl).filter(q=>q.zb===k).length]).sort((a,b)=>b[2]-a[2]);
-    h+=me==='hider'&&!all?`<h4><span>Zombies</span><span>${zs.length}</span></h4>`:`<h4><span>Zombies</span><span>Infektionen</span></h4>`+zs.map(([k,p,n])=>`<div class="q${k===uid?' me':''}">${tri(colOf(k))}<span class=n>${esc(p.name||'?')}</span><span class=v>${n}</span></div>`).join('')}
+    h+=me==='hider'&&!all?`<h4><span>${HNP(g)}</span><span>${zs.length}</span></h4>`:`<h4><span>${HNP(g)}</span><span>${zth(g)?'Infektionen':'Umgedreht'}</span></h4>`+zs.map(([k,p,n])=>`<div class="q${k===uid?' me':''}">${tri(colOf(k))}<span class=n>${esc(p.name||'?')}</span><span class=v>${n}</span></div>`).join('')}
   else{const n=k=>Object.values(ct).filter(c=>c&&c.status==='done'&&c.hunter===k).length;
     h+=me==='hider'&&!all?`<h4><span>${HNP(g)}</span><span>${hu.length}</span></h4>`:`<h4><span>${HNP(g)}</span><span>Fänge</span></h4>`+hu.map(([k,p])=>`<div class="q${k===uid?' me':''}">${tri(colOf(k))}<span class=n>${esc(p.name||'?')}</span><span class=v>${n(k)}</span></div>`).join('')}
   const X=Object.entries(pl).filter(([k,p])=>isPl(p)&&(p.role==='hider'||p.zt)),fr=X.filter(([k,p])=>p.role==='hider'&&p.state==='alive').length;
-  const st=(k,p)=>{if(p.zt)return'infiziert · '+tm(p.zt-R0);const c=ct[k];
+  const st=(k,p)=>{if(p.zt)return(zth(g)?'infiziert · ':'umgedreht · ')+tm(p.zt-R0);const c=ct[k];
     if(p.state==='caught'&&c){const by=pl[c.hunter];return(by?esc(by.name)+' · ':'')+tm((c.t||p.sT||0)-R0)}
     return{alive:'frei',safe:'in Sicherheit',dq:'disqualifiziert',quit:'aufgegeben',caught:'gefangen'}[p.state]||esc(p.state||'')};
   X.sort((a,b)=>(a[1].state==='alive'&&a[1].role==='hider'?0:1)-(b[1].state==='alive'&&b[1].role==='hider'?0:1)||String(a[1].name).localeCompare(b[1].name));
@@ -2174,7 +2209,7 @@ const infOpen=()=>Object.entries(INF).filter(([n,x])=>x&&x.lat!=null&&!x.by);
 const infNear=()=>pos?infOpen().filter(([n,x])=>D(pos,x)<=INFR):[];
 const infMine=()=>Object.entries(INF).filter(([n,x])=>x&&x.by===uid);
 // Wirkung: Abhören fürs Team aktiv? Störsender-Verzögerung für einen regulären Ping (Zeit at) des eigenen Teams
-function infAb(g,t,tm){const iv=pgK(g,t).iv;return Object.values(INF).some(x=>x&&x.b==='ab'&&x.u&&x.tm===tm&&t>=x.u&&t<x.u+iv/2)}
+function infAb(g,t,tm){const iv=pgK(g,t,null,tm).iv;return Object.values(INF).some(x=>x&&x.b==='ab'&&x.u&&x.tm===tm&&t>=x.u&&t<x.u+iv/2)}
 function infJam(g,at,tm){if(!at||!tm)return 0;const R0=rs(g),iv=(g.s.ping||60)*1000,js=Object.values(INF).filter(x=>x&&x.b==='st'&&x.u&&x.tg===tm).map(x=>x.u).sort((a,b)=>a-b),used=new Set();
   for(const u of js){let k=Math.floor((u-R0)/iv)+1;while(used.has(k))k++;used.add(k)}return used.has(Math.round((at-R0)/iv))?Math.round(iv/2):0}
 async function infClaim(n){const g=G,m=P()[uid]||{},x=INF[n];if(!x||x.by||!pos||D(pos,x)>INFR)return msg('info','Zu weit weg','f');
@@ -2248,14 +2283,14 @@ function chQR(){const g=G,m=P()[uid]||{};if(!g||g.status!=='running'||!chCur||is
       else if(k.b===uid&&!k.dep)o.push('Warte auf den Dead Drop');else if(k.b===uid&&!k.pick)o.push('Hole den Dead Drop ab')});
     Object.keys(T).filter(isMt).sort().forEach(id=>{const k=T[id];if(t<k.t0||k.fin||k.ex||(k.a!==uid&&k.b!==uid))return;
       if(k.sol===uid)o.push('Mache das Meeting allein');else o.push('Wo treffen wir uns?','Komme zum Meeting mit '+pn(k.a===uid?k.b:k.a))});
-    const sh=T.sh;if(sh&&t>=sh.t0&&!(sh.in&&sh.in[uid])&&(md(g)!=='mission'))o.push('Gehe ins Safehouse');
+    const sh=T.sh;if(sh&&t>=sh.t0&&!(sh.in&&sh.in[uid])&&(!mu(g)||sa(g)))o.push('Gehe ins Safehouse');
     const ev=T.ev;if(ev&&t>=ev.t0)o.push('Auf dem Weg zur Evakuierung');
     if(st&&st.open)o.push('Gehe zum Terminal','Wer hilft beim Terminal?');
     if(st&&st.run&&!hkAct(g,uid))o.push('Komme zum Terminal helfen')}
   else if(m.role==='hunter'){gen.push('Hider gesichtet!','Komme zu dir');
     Object.entries(g.live||{}).forEach(([hid,x])=>{if(x&&x[uid]>t)o.unshift('Ich orte '+pn(hid)+' live')});
     if(st&&st.run)o.unshift('Terminal wird gehackt!');else if(st&&st.open)o.push('Ich bewache das Terminal');
-    const sh=T.sh;if(sh&&t>=sh.t0&&md(g)!=='mission')o.push('Ich nehme das Safehouse');
+    const sh=T.sh;if(sh&&t>=sh.t0&&(!mu(g)||sa(g)))o.push('Ich nehme das Safehouse');
     const ev=T.ev;if(ev&&t>=ev.t0)o.push('Alle zur Evakuierung!');
     if(Object.keys(T).some(i=>(isDd(i)||isMt(i))&&t>=T[i].t0&&!T[i].fin&&!T[i].ex))o.push('Aufgaben laufen, Augen offen');
     gen.push('Ich übernehme den Rand')}
@@ -2311,7 +2346,7 @@ const balRoster=()=>{const p=plGet();return p?{H:bty(G)&&p.t?p.t*tmN(G):p.H,X:p.
 const lobRoster=()=>{if(rndOn(G)){const n=rndN(),H=n<2?0:rndH(G);return{H,X:n-H}}let H=0,X=0;Object.values(P()).forEach(p=>{if(p.lf)return;if(p.role==='hunter')H++;else if(p.role==='hider')X++});return{H,X}};
 function balCalc(s,H,X,k,pure){
   // Kopfgeld: Teams suchen unabhängig, jedes weitere Team zählt halb: H_eff = t · (1 + (n − 1)/2), t = Hunter je Team
-  if(s.mode==='bounty'){const n=Math.max(2,Math.min(4,s.tN||2));H=H/n*(1+(n-1)/2)}const T=s.dur||30,r50=v=>Math.round(v/50)*50,r10=v=>Math.round(v/10)*10,zb=s.mode==='zombie',He=zb?H+X/3:H;
+  if(bty({s})){const n=Math.max(2,Math.min(4,s.tN||2));H=H/n*(1+(n-1)/2)}const T=s.dur||30,r50=v=>Math.round(v/50)*50,r10=v=>Math.round(v/10)*10,zb=zmb({s}),He=zb?H+X/3:H;
   // Konstanten (15.11.): mit einem groben Rechenmodell (geeicht an L7VAKL/35P7RK) so bestimmt, dass die Hider bei jeder Besetzung und Dauer etwa die Hälfte der Runden gewinnen.
   // Startradius 840·H^0,61/X^0,52·(T/30)^e mit e = 0,37+0,26·ln(X/H) (0,3…1): Weil die Hunter alle fangen müssen, wird die Zone mit mehr Hidern kleiner; in langen Runden gleicht sich das an.
   // Der Regler k ändert Radius (BALR) und Ping (BAL), Headstart folgt dem Radius.
@@ -2319,7 +2354,7 @@ function balCalc(s,H,X,k,pure){
   // Kopfgeld (17.12., Manuel): Jeder Hider gewinnt einzeln; Ziel ≈ 30 % freie Hider bei Spielende (nicht „mindestens einer frei“).
   // Mit dev/modell/kopfgeld.py bestimmt: mit H_eff allein blieben nur 5–16 % frei; Zone ×1,2 und Ping ×1,4 ergeben 24–37 % (Mittel ~31 %).
   // Die Grenzen (Ping ≤ T·6 s, ≤ 7:00, Headstart ≤ T/3) gelten weiter.
-  const kgR=s.mode==='bounty'?KGR:1,kgP=s.mode==='bounty'?KGP:1;
+  const kgR=bty({s})?KGR:1,kgP=bty({s})?KGP:1;
   const r0=Math.max(200,r50(kgR*BALR[k]*(zb?60*Math.sqrt((He+X/4)*T):840*Math.pow(H,.61)/Math.pow(X,.52)*Math.pow(T/30,Math.min(1,Math.max(.3,.37+.26*Math.log(X/H))))))),rMin=Math.max(100,r50((zb?.6:.45)*r0)),shrink=Math.max(2,Math.round(T/15)),
     step=Math.max(5,Math.round((r0-rMin)/(.6*T/shrink)/5)*5),head=Math.max(1,Math.min(Math.round(T/3),Math.round(.45*r0/80))),
     // Ping (15.11. abends, Manuel): hängt nicht mehr an der Zonengröße. 3:00 für 2 Hunter/4 Hider in 60 Min; mehr Hunter → länger (√H, sie decken mehr ab),
@@ -2328,7 +2363,7 @@ function balCalc(s,H,X,k,pure){
   // Grenze (Konzept, seit 30.10.): mindestens 10 Pings pro Spiel → Ping ≤ T·6 s, in allen Modi. Am 15.11. bei der neuen Ping-Formel
   // verloren gegangen (nur noch 1:00–7:00) – darum prüft dev/tests/balancing_grenzen.py alle Grenzen für alle Besetzungen.
   const o={r0,rMin,shrink,step,head,ping,imm:ping,hbC:Math.max(10,r10(ping/2)),hbL:Math.max(10,r10(r0/12.5)),hbN:Math.min(4,Math.max(1,Math.ceil(X/2)))};
-  if(s.mode==='bounty')o.infN=Math.min(5,Math.ceil((s.tN||2)/2));   // Informanten: ⌈Teams/2⌉, höchstens 5
+  if(bty({s}))o.infN=Math.min(5,Math.ceil((s.tN||2)/2));   // Informanten: ⌈Teams/2⌉, höchstens 5
   for(const q in o)if(FD[q])o[q]=Math.max(FD[q][1],Math.min(FD[q][2],o[q]));
   // Aufgaben: Safehouse immer; je 2 Hider eine Aufgabe (alle Hider beschäftigt, bei ungerader Zahl bleibt einer als Ersatz); ab 2 Aufgaben jede Art mindestens einmal, sonst Zufall
   const n=Math.floor(X/2);if(pure)return{o,n,dd:1,mt:1};
@@ -2336,7 +2371,7 @@ function balCalc(s,H,X,k,pure){
   return{o,n,dd:ui.balRoll.dd,mt:ui.balRoll.mt}}
 // Zombie-Einstellungen (nur im Zombie-Modus, direkt unter den Modus-Kacheln)
 function balGo(){if(!G||G.host!==uid||G.status!=='lobby')return;const{H,X}=balRoster();if(!H||!X)return;const k=ui.balK==null?2:ui.balK,c=balCalc(G.s,H,X,k);
-  const u=Object.assign({},c.o,{ddN:c.dd,mtN:c.mt});if(md(G)!=='mission')u.shOn=true;if(G.s.hk)Object.assign(u,hkDef(Object.assign({},G.s,u)));
+  const u=Object.assign({},c.o,{ddN:c.dd,mtN:c.mt});if(!mu(G)||sa(G))u.shOn=true;if(G.s.hk)Object.assign(u,hkDef(Object.assign({},G.s,u)));
   db.ref(`games/${code}/s`).update(u).then(()=>{ui.balLast={H,X};ui.balRoll=null;msg('ok','Balancing angewendet','f');panel(1)}).catch(e=>msg('fehler','Fehler beim Speichern ('+(e&&e.code||e)+')','f'))}
 
 // §LOBBY-UI nf/swt (Einstellungszeilen, sb = Unterpunkt), acc, lobbyUI
@@ -2400,11 +2435,11 @@ function lobRow(g){const all=Object.entries(P()).filter(([k,p])=>!p.lf).sort(byJ
     h+=`<span class=grp>${all.filter(([k,p])=>p.role!=='hunter').map(([k,p])=>pv(k,p,0)).join('')||'<em>—</em>'}</span>`}
   else h=['hunter','hider'].map(r=>`<span class=grp>${all.filter(([k,p])=>(p.role==='hunter'?'hunter':'hider')===r).map(([k,p])=>pv(k,p,r==='hunter')).join('')||'<em>—</em>'}</span>`).join('');
   return `<div class="pr${all.length>8?' cmp':''}" onclick="lobOpen('pl')" role=button aria-label="Spieler">${h}<span class=more>${all.length}${ic('chev')}</span></div>`}
-function lobChips(g,host){const s=g.s,sv=md(g)!=='mission',nT=(sv?(s.shOn?1:0):1)+(s.ddN||0)+(s.mtN||0)+(s.hk?1:0)+(bty(g)&&s.inf!==false?1:0),D_=bnDefs(g),nb=['imm','sat','live','ping','bmh','bmx'].concat(bty(g)?['ab','st']:[]).filter(k=>D_[k].on).length,
+function lobChips(g,host){const s=g.s,sv=!mu(g),nT=(saUI(g)?(s.shOn?1:0)+(saV(g).ev?1:0):sv?(s.shOn?1:0):1)+(s.ddN||0)+(s.mtN||0)+(s.hk?1:0)+(bty(g)&&s.inf!==false?1:0),D_=bnDefs(g),nb=['imm','sat','live','ping','bmh','bmx'].concat(bty(g)?['ab','st']:[]).filter(k=>D_[k].on).length,
     // Rundenkarte (Vorschlag 1, 19.12.): sechs Kacheln auf einen Blick, Punkt = von Hand geändert; Mitspieler lesen nur (öffnet „Diese Runde“)
     c=(k,i,l,v,a)=>`<button class="chip${a?' adj':''}" data-k="${k}" onclick="lobOpen('${host?k:'rules'}')"><small>${ic(i)}<span>${l}</span></small><b>${v}</b></button>`;
   const {H,X}=balRoster(),ba=host?balMan(g).length:0,A=k=>host&&adjOf(g,k);
-  const t=`<div class=rk>${[c('mode',zmb(g)?'skull':'users','Modus',MDN[md(g)]),c('dur','clock','Dauer',s.dur+' Min'),c('zone','zone','Zone',`${s.r0} → ${s.rMin} m`,A(['r0','rMin','shrink','step'])),
+  const t=`<div class=rk>${[(saUI(g)?c('mode','users','Spielart',saShort(g)):c('mode',zmb(g)?'skull':'users','Modus',MDN[md(g)])),c('dur','clock','Dauer',s.dur+' Min'),c('zone','zone','Zone',`${s.r0} → ${s.rMin} m`,A(['r0','rMin','shrink','step'])),
     c('ping','ping','Ping','alle '+mmss(s.ping),A(['ping','head'])),c('tasks','box','Aufgaben',klOn()?(nT?nT+' Aufgaben':'Keine Aufgaben'):nT?nT+' aktiv':'keine',A(['ddN','mtN','shOn','infN'])),c('bon','gift','Boni',klOn()?(nb?nb+' Boni':'Keine Boni'):nb?nb+' aktiv':'keine',A(['imm','hbN','hbC','hbL']))].join('')}</div>`;
   const f=host?`<div class=rkf><button class="bal${ba?' adj':''}" onclick="lobOpen('bal')">${ic('bal')}${!H||!X?'Balancing':ba?`Angepasst: ${ba} von Hand`:`Ausgeglichen für ${H} gegen ${X}`}</button><button onclick="lobOpen('more')">Mehr${ic('chev')}</button></div>`
     :`<div class=rkf><span></span><button onclick="lobOpen('rules')">Alle Regeln${ic('chev')}</button></div>`;
@@ -2419,6 +2454,20 @@ function lobDock(g,host,me_){const n=Object.values(P()).filter(p=>!p.lf&&!p.w).l
  document.addEventListener('pointermove',e=>{if(lpT&&Math.hypot(e.clientX-lpX,e.clientY-lpY)>10)clr()});document.addEventListener('pointerup',clr);document.addEventListener('pointercancel',clr)}
 function lobOpen(k,force){if(!force&&ui.lpT&&Date.now()-ui.lpT<600)return;if(k!=='pl')ui.pal=false;ui.sub=k;ui.ed=null;ui.zmap=false;if(k!=='zone')ui.zt=null;lobSheet();if(G)draw();
   const e=$('lob');if(e){const b=e.querySelector('.bd');if(b)b.scrollTop=0}}
+// Spielarten als Schalter (saOn, KONZEPT_Spielarten): Host auf /probe/ „Neu“ sieht Schalter statt Modus-Kacheln; laufende Spiele mit s.sa zeigen sie allen.
+const saUI=g=>sa(g)||(saOn()&&!!g&&g.host===uid&&g.status==='lobby');
+const saV=g=>sa(g)?g.s:Object.assign({},g.s,saInit(g.s));
+const saShort=g=>{const v=saV(g),a=[v.tm&&'Teams',v.cv&&'Umdrehen',v.mu&&'Pflichtaufgaben'].filter(Boolean);return a.length?a[0]+(a.length>1?' +'+(a.length-1):''):'Grundspiel'};   // Chip kurz, Einzelheiten im Blatt
+const sws=(k,on,l,sub='')=>`<div class=fl><label>${l}${sub?`<small>${sub}</small>`:''}</label><button class="sw ${on?'on':''}" role=switch aria-checked="${!!on}" aria-label="${l}" data-sa="${k}" onclick="saSet('${k}',${on?'false':'true'})"></button></div>`;
+const SAT={tm:['Teams','Hunter spielen in Teams gegeneinander, jedes Team mit eigenem Chat, eigenen Markern und Informanten.'],
+  cv:['Umdrehen','Gefangene Hider jagen nach einer Wartezeit am Fangort als Hunter mit.'],
+  mu:['Aufgaben verpflichtend','Die Hider gewinnen nur gemeinsam und nur, wenn alle Dead Drops und Meetings erfüllt sind.'],
+  ev:['Evakuierung','Ein Fluchtpunkt öffnet sich in den letzten Minuten. Wer ihn erreicht, ist in Sicherheit.']};
+const saSw=(g,k)=>{const v=saV(g);return sws(k,v[k],SAT[k][0],k==='cv'&&v.tm?SAT.cv[1].replace('.',', im Team, das sie gefangen hat.'):SAT[k][1])};
+const SBT=['Alle Teams pingen im gleichen Takt.','Jedes Team pingt seltener, je größer es durch Umgedrehte wird.','Jedes Team pingt seltener, je größer es wird. Nach einem Fang fällt außerdem sein nächster Ping aus, solange es nicht das kleinste Team ist.'];
+const sbCard=g=>{const v=+g.s.sb||0;return card('Schneeball-Bremse',`<div class=seg role=radiogroup aria-label="Schneeball-Bremse">${[[0,'Aus'],[1,'Ping-Takt'],[2,'Takt + Ausfall']].map(([x,l])=>`<button role=radio aria-checked="${v===x}" class="${v===x?'on':''}" onclick="saSet('sb',${x})">${l}</button>`).join('')}</div><p class="mzs s">${SBT[v]} Umgedrehte machen das fangende Team stärker; die Bremse hält das in Grenzen. Standard: aus.</p>`)};
+const saMode=g=>{const v=saV(g);return card('',saSw(g,'tm')+saSw(g,'cv')+saSw(g,'mu')+saSw(g,'ev'))+(v.tm&&v.cv?sbCard(g):'')+(v.cv?`<h3>Umdrehen</h3>`+pgZmb(g):'')
+  +`<small class=mut>Alle aus = Grundspiel. Teams stehen auch unter Spieler, Umdrehen unter Mehr, Aufgaben und Evakuierung unter Aufgaben.</small>`};
 const LST={mode:['Spielmodus','users'],dur:['Dauer','clock'],zone:['Zone','zone'],ping:['Zeit & Pings','ping'],tasks:['Aufgaben','box'],bon:['Boni','gift'],bal:['Balancing','bal'],more:['Mehr','gear'],inf:['Informanten','inf'],pl:['Spieler','users'],rules:['Diese Runde','list'],zmb:['Zombie','skull'],game:['Zeit & Pings','ping'],tech:['Mehr','gear']};
 function lobSheet(){const g=G;let k=ui.sub;if(k==='game')k=ui.sub='ping';if(k==='tech')k=ui.sub='more';if(k==='zmb')k=ui.sub='mode';
   if(!k||!g||g.status!=='lobby'||RV||g.sp||(P()[uid]||{}).w){if($('lob'))shClose('lob');if(k&&(!g||g.status!=='lobby'))ui.sub=null;return}
@@ -2426,10 +2475,11 @@ function lobSheet(){const g=G;let k=ui.sub;if(k==='game')k=ui.sub='ping';if(k===
   const e=$('lob');if(e&&e.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const [h,f]=lobBody(g,k,host);
   const kh=klOn()&&['more','tasks','zone','bon','ping','inf','bal'].includes(k);   // Befund 7: Erklärzeilen einzeilig, „?“ zeigt alles
-  shOpen({id:'lob',t:LST[k][0],ic:LST[k][1],h,f,hx:kh?`<button class="hlpb${ui.lhlp?' on':''}" onclick="ui.lhlp=!ui.lhlp;panel(1)" aria-label="Erklärungen zeigen" aria-expanded="${!!ui.lhlp}">?</button>`:'',
+  shOpen({id:'lob',t:k==='mode'&&saUI(g)?'Spielart':LST[k][0],ic:LST[k][1],h,f,hx:kh?`<button class="hlpb${ui.lhlp?' on':''}" onclick="ui.lhlp=!ui.lhlp;panel(1)" aria-label="Erklärungen zeigen" aria-expanded="${!!ui.lhlp}">?</button>`:'',
     cls:'lob'+(k==='pl'||k==='rules'||k==='bal'?' full':'')+(kh&&!ui.lhlp?' kurz':''),close:()=>{if(ui.sub){ui.sub=null;ui.ed=null;ui.zt=null;ui.zmap=false;ui.pal=false;if(G)draw()}}})}
 const infCard=g=>{const s=g.s;return card('',swt('inf',s.inf!==false,'Informanten','Tauchen im Spiel auf der Karte der Hunter auf. Wer zuerst dort ist, bekommt Abhören oder Störsender (unter Boni → Hunter).')+(s.inf!==false?KR([['Pro Runde','infN']])+`<p class="mzs s">Erscheinen zwischen 20 und 80 % der Spielzeit an zufälligen Orten in der Zone.</p>`+pop('infN','Anzahl'):''))+balLine(g,['infN'])};
 function lobBody(g,k,host){const s=g.s,mo=md(g);
+  if(k==='mode'&&saUI(g))return[saMode(g),''];
   if(k==='mode')return[`<div class="tiles t4"><button class="tile ${mo==='survive'?'on':''}" onclick="setMode('survive')"><b>Untertauchen</b><span>Durchhalten</span></button><button class="tile ${mo==='mission'?'on':''}" onclick="setMode('mission')"><b>Mission</b><span>Aufgaben erfüllen</span></button><button class="tile zt ${mo==='zombie'?'on':''}" onclick="setMode('zombie')"><b>Zombie</b><span>Gefangene jagen mit</span></button><button class="tile ${mo==='bounty'?'on':''}" onclick="setMode('bounty')"><b>Kopfgeld</b><span>Hunter-Teams gegeneinander</span></button></div>`
     +(mo==='zombie'?`<h3>Zombie-Regeln</h3>`+pgZmb(g):''),''];
   if(k==='dur'&&klOn()){const pr=[30,60,90,120].includes(s.dur),x=ui.durx||!pr;   // Befund 5: nur Vorwahlen, „Andere“ öffnet das Feld
@@ -2442,7 +2492,7 @@ function lobBody(g,k,host){const s=g.s,mo=md(g);
       +(sd==='hi'?pgTasks(g):`<div class=infh><span class=infs>${shape('inf')}</span><div><b>Informant</b><small>Aufgabe für die Hunter-Teams</small></div></div>`+infCard(g)),'']}
   if(k==='bon')return[pgBon(g),''];
   if(k==='inf')return[infCard(g),''];
-  if(k==='more')return[`<h3>Fangen</h3>`+card('',swt('fs',fsOn(g),'Festsetzen','Hunter zwingen einen Hider in der Nähe zum Stehenbleiben.')+(fsOn(g)?KR([['Reichweite','fsR'],['Stehzeit','fsT']])+`<p class="mzs s">Danach wartet der Hunter so lange wie nach einem Fang. Missglückt der Fang, ist der Hider ½ Immunität geschützt, der nächste Ping fällt aus und er sieht den Hunter live.</p>`+pop('fsR')+pop('fsT'):''))
+  if(k==='more')return[(saUI(g)?`<h3>Spielart</h3>`+card('',saSw(g,'cv'))+(saV(g).tm&&saV(g).cv?sbCard(g):''):'')+`<h3>Fangen</h3>`+card('',swt('fs',fsOn(g),'Festsetzen','Hunter zwingen einen Hider in der Nähe zum Stehenbleiben.')+(fsOn(g)?KR([['Reichweite','fsR'],['Stehzeit','fsT']])+`<p class="mzs s">Danach wartet der Hunter so lange wie nach einem Fang. Missglückt der Fang, ist der Hider ½ Immunität geschützt, der nächste Ping fällt aus und er sieht den Hunter live.</p>`+pop('fsR')+pop('fsT'):''))
       +card('',swt('hp',hpOn(g),'Hider sehen einander','Bei jedem Ping auch die Mitspieler'))
       +card('Signal',KR([['Warnung ohne GPS nach','gw'],dqOn(g)?['Ausschluss nach','gd']:null])+pop('gw','Warnung ohne Signal nach')+pop('gd','Ausschluss ohne Signal nach')+swt('dq',dqOn(g),'Ausschluss bei Signalverlust','Aus: nur Warnung, Wiedereinstieg jederzeit'))
       +`<h3>Technik</h3>`+card('',swt('rp',!!s.rp,'Runde aufzeichnen','Für das Replay am Ende. Jedes Handy speichert seinen eigenen Weg und teilt ihn bei Spielende; mit der nächsten Runde wird alles vom Server gelöscht.')
@@ -2458,17 +2508,17 @@ function lobPlayers(g,host){const pl=Object.entries(P()).filter(([k,p])=>!p.lf);
       const r=p.w?'<span class=spin role=img aria-label="sieht noch das Ergebnis"></span>':ng?'<span class="r w">kein GPS</span>':k===g.host?ic('crown'):'';
       return `<${on?'button':'div'} class="lp${me?' me':''}"${on?` onclick="${on}" aria-label="${me?'Farbe ändern':esc(p.name)+': Host abgeben oder entfernen'}"`:''}>${SHPL(!rndOn(g)&&p.role==='hunter',colOf(k),inkOf(k),letOf(k))}<span class=nm>${esc(p.name)}</span>${r}</${on?'button':'div'}>`},
     col=(r,t)=>{const a=pl.filter(([k,p])=>p.role===r),mine=(P()[uid]||{}).role,sw=mine&&mine!==r&&!(P()[uid]||{}).w;
-      return `<div class=lcol><h4>${SHP(r==='hunter','transparent')}${t}<i>${a.length}</i></h4>${a.map(row).join('')}${sw?`<button class=lsw onclick="setRole('${r}')">Zu den ${r==='hunter'?(zmb(g)?'Zombies':'Huntern'):'Hidern'}</button>`:''}</div>`};
-  return (rndOn(g)?(()=>{const n=rndN(),H=rndH(g);
+      return `<div class=lcol><h4>${SHP(r==='hunter','transparent')}${t}<i>${a.length}</i></h4>${a.map(row).join('')}${sw?`<button class=lsw onclick="setRole('${r}')">Zu den ${r==='hunter'?(zth(g)?'Zombies':'Huntern'):'Hidern'}</button>`:''}</div>`};
+  return (host&&saUI(g)?`<div class=lsa>${saSw(g,'tm')}</div>`:'')+(rndOn(g)?(()=>{const n=rndN(),H=rndH(g);
       return `<div class="lcol lall"><h4>Spieler<i>${pl.length}</i></h4><div class=lallg>${pl.map(row).join('')}</div></div>`
         +(host?(bty(g)?`<div class=lrh>${nfl('tN','Anzahl Teams')}${nfl('tS','Hunter pro Team')}</div>`:`<div class=lrh>${nfl('rH','Anzahl '+HNP(g))}</div>`):'')
         +(bty(g)?`<div class=lrs>${n<tmN(g)+2?'Mindestens '+(tmN(g)+2)+' Spieler nötig':`<b>${tmN(g)}</b> Teams mit zusammen <b>${H}</b> Huntern · <b>${n-H}</b> Hider werden ausgelost`}</div>`
-        :`<div class=lrs>${n<2?'Mindestens 2 Spieler nötig':`<b>${H}</b> ${HN(g)}${H>1&&!zmb(g)?'':H>1?'s':''} · <b>${n-H}</b> Hider werden ausgelost`}${zmb(g)&&H===1?' · <span>Patient Null</span>':''}</div>`)})()
+        :`<div class=lrs>${n<2?'Mindestens 2 Spieler nötig':`<b>${H}</b> ${HN(g)}${H>1&&!zth(g)?'':H>1?'s':''} · <b>${n-H}</b> Hider werden ausgelost`}${zth(g)&&H===1?' · <span>Patient Null</span>':''}</div>`)})()
       :bty(g)?`<div class=ltms><small class=tmsec>Agenturen</small>${tmLobby(g,host,row)}<small class=tmsec>Gejagt</small><div class="tmk2 hid">${col('hider','Hider')}</div></div>`+(host?`<div class=lrh>${nfl('tN','Anzahl Teams')}</div>`:''):`<div class=lcols>${col('hunter',HNP(g))}${col('hider','Hider')}</div>`)
     +(ui.pal&&!(P()[uid]||{}).w?palUI():'')
     +(host?`<div class="fl lrnd"><label>Teams auslosen<small>Rollen werden beim Start verteilt.</small></label><button class="sw ${rndOn(g)?'on':''}" role=switch aria-checked="${rndOn(g)}" aria-label="Teams auslosen" onclick="setRnd(${rndOn(g)?0:1})"></button></div>`:'')}
 function lobRules(g){const s=g.s,R=(a,v)=>`<span>${a}</span><b>${v}</b>`;
-  return `<div class=kv>`+R('Modus',MDN[md(g)]||'Untertauchen')+(zmb(g)?R('Verwandlung',(s.zT??DEF.zT)+' s im '+(s.zR??DEF.zR)+'-m-Kreis')+R('Ping wächst mit der Horde',zPg(g)?'bis '+String(zCap(g)).replace('.',',')+'×':'nein'):'')+(rndOn(g)?R('Teams',rndH(g)+' '+HN(g)+(rndH(g)>1&&zmb(g)?'s':'')+' werden ausgelost'):'')
+  return `<div class=kv>`+(sa(g)?R('Spielart',saName(g))+(s.ev?R('Evakuierung','in den letzten '+(s.evT||0)+' Min'):'')+(bty(g)&&zmb(g)?R('Schneeball-Bremse',['aus','Ping-Takt','Takt + Ausfall'][+s.sb||0]):''):R('Modus',MDN[md(g)]||'Untertauchen'))+(zmb(g)?R(sa(g)?'Wartezeit nach dem Umdrehen':'Verwandlung',(s.zT??DEF.zT)+' s im '+(s.zR??DEF.zR)+'-m-Kreis')+R(sa(g)?'Ping wächst mit den Huntern':'Ping wächst mit der Horde',zPg(g)?'bis '+String(zCap(g)).replace('.',',')+'×':'nein'):'')+(rndOn(g)?R('Teams',rndH(g)+' '+HN(g)+(rndH(g)>1&&zth(g)?'s':'')+' werden ausgelost'):'')
     +R('Dauer',s.dur+' Min')+R('Zone',s.r0+' → '+s.rMin+' m')+R('Ping alle',mmss(s.ping))+R('Vorsprung',s.head+' Min')+R('Dead Drops · Meetings',(s.ddN||0)+' · '+(s.mtN||0))+R('Hunter-Boni',hbOn(g)?'an':'aus')+R('Terminal',s.hk?'an':'aus')
     +R('Festsetzen',fsOn(g)?fsRv(g)+' m · '+fsTv(g)/1000+' s':'aus')+R('Kompromittierung',s.tsol?'an':'aus')+R('Hider sehen einander',hpOn(g)?'ja':'nein')+R('Ausschluss bei Signalverlust',dqOn(g)?'nach '+gdv(g)+' s':'aus')+R('Replay aufzeichnen',s.rp?'an':'aus')+R('Runde fürs Balancing teilen',s.st!==false?'an (anonym)':'aus')+'</div>'}
 // Balancing-Blatt: Regler (Hider- ↔ Hunter-freundlich, s/bk), aktuelle Werte, von Hand geänderte Werte mit „zurücksetzen“, geplante Besetzung
@@ -2486,7 +2536,7 @@ function balSheet(g){const s=g.s,{H,X}=balRoster(),k=balK(g),pl=plGet(),lr=lobRo
 // §BONI Lobby-Bereich „Boni“ (Variante B): Kacheln mit Seite, Herkunft und Wert; Antippen öffnet das Fenster #bnd zum Einstellen
 const nfl=(k,l,u)=>nf(k).replace(/<label>[^<]*<\/label>/,`<label>${l}${u?`<small>${u}</small>`:''}</label>`);
 const BNS={hi:'<span class="chip ok">Hider</span>',hu:'<span class="chip hu">Hunter</span>'};
-function bnDefs(g){const s=g.s,sv=md(g)!=='mission',bo=bonOn(g),tk=(s.ddN||0)+(s.mtN||0)>0,hb=hbOn(g),hz=hb&&(s.hbT||0)>0,au=!(s.bmR>0)&&!(s.bmT>0);
+function bnDefs(g){const s=g.s,sv=!mu(g),bo=bonOn(g),tk=(s.ddN||0)+(s.mtN||0)>0,hb=hbOn(g),hz=hb&&(s.hbT||0)>0,au=!(s.bmR>0)&&!(s.bmT>0);
   const aut=`<div class="fl sub"><small class=mut>Auto: ${bmRv(Object.assign({},s,{bmR:0}))} m · ${fmt(bmTv(Object.assign({},s,{bmT:0}))*1000)} (0,2 × Startradius · 1 Ping-Intervall)</small></div>`;
   return{
     imm:{i:'shield',n:'Immunität',sd:'hi',src:'Safehouse',on:sv&&!!s.shOn,why:sv?'Safehouse ist aus':'nur im Modus Untertauchen',val:fmt((s.imm||120)*1000),
@@ -2569,27 +2619,29 @@ function pgZeit(g){const s=g.s,T=s.dur||60,h=s.head||0,p=(s.ping||60)/60,X=m=>10
 const bigP=s=>`<div class=mzb><small>Ping alle</small><div class=r><b>${mmss(s.ping)}<span>Min</span></b><span class=pm><button class=n onclick="stp('ping',-1)" aria-label="Ping seltener">−</button><button class=n onclick="stp('ping',1)" aria-label="Ping öfter">+</button></span></div></div>`;
 
 const KR=rows=>`<div class=mzkv>${rows.filter(Boolean).map(([l,k,z])=>`<div><span>${l}</span>${chp(k,z)}</div>`).join('')}</div>`;   // layout (Impeccable 20.12.): Werte als Zeilen
-function pgTasks(g){const s=g.s,sv=md(g)!=='mission',bo=bonOn(g),T=s.dur||60,it=[],off=[];
+function pgTasks(g){const s=g.s,sv=!mu(g),bo=bonOn(g),T=s.dur||60,it=[],off=[];
   const rw=x=>bo?`<small class=rw>Belohnung: ${x}</small>`:'';
   const cnt=k=>`<span class=mzn><button class=n onclick="stp('${k}',-1)" aria-label="weniger">−</button><b>${s[k]||0}</b><button class=n onclick="stp('${k}',1)" aria-label="mehr">+</button></span>`;
   const add=(t,tk,lab,q,name,ctl,sub,more)=>it.push({t,h:`<div class=mzl>${tk?chp(tk,lab):`<span class=mzl0>${lab}</span>`}</div><div class=mztc><div class=mzt><span class=q>${ic(q)}</span><b>${name}</b>${ctl}${sub}</div>${more||''}</div>`});
   if((s.ddN||0)>0)add(s.ddT||0,'ddT',(s.ddT||0)+'′','box','Dead Drop',cnt('ddN'),rw('Satellitenbild und Hunter-Radar, per Zufall verteilt'),pop('ddT','Dead Drop ab'));else off.push(['Dead Drop','box',"setS('ddN',1,0,9)"]);
   if((s.mtN||0)>0)add(s.mtT||0,'mtT',(s.mtT||0)+'′','meet','Meeting',cnt('mtN'),rw('jeder wählt Hunter-Radar oder Satellitenbild'),pop('mtT','Meeting ab'));else off.push(['Meeting','meet',"setS('mtN',1,0,9)"]);
-  if(sv){if(s.shOn)add(s.shT||0,'shT',(s.shT||0)+'′','home','Safehouse',swb('Safehouse',1,"setB('shOn','0')"),rw('Immunität für Platz 1 und 2'),pop('shT','Safehouse ab'));else off.push(['Safehouse','home',"setB('shOn','1')"])}
-  else add(T-(s.evT||0),null,(T-(s.evT||0))+'′','exit','Evakuierung','',`<small>in den letzten ${chp('evT')}</small>`,pop('evT','Evakuierung in den letzten'));
+  const su=saUI(g),ev=su&&saV(g).ev;   // Spielarten: Safehouse immer als eigener Schalter (nie verpflichtend), Evakuierung als eigene Aufgabe
+  if(sv||su){if(s.shOn)add(s.shT||0,'shT',(s.shT||0)+'′','home','Safehouse',swb('Safehouse',1,"setB('shOn','0')"),rw('Immunität für Platz 1 und 2'),pop('shT','Safehouse ab'));else off.push(['Safehouse','home',"setB('shOn','1')"])}
+  if(su){if(ev)add(T-(s.evT||0),null,(T-(s.evT||0))+'′','exit','Evakuierung',swb('Evakuierung',1,"saSet('ev',false)"),`<small>in den letzten ${chp('evT')} · wer ankommt, ist in Sicherheit</small>`,pop('evT','Evakuierung in den letzten'));else off.push(['Evakuierung','exit',"saSet('ev',true)"])}
+  else if(!sv)add(T-(s.evT||0),null,(T-(s.evT||0))+'′','exit','Evakuierung','',`<small>in den letzten ${chp('evT')}</small>`,pop('evT','Evakuierung in den letzten'));
   if(s.hk)add(sv_('hkS'),'hkS',sv_('hkS')+'′','hack','Terminal',swb('Terminal',1,'setHk(0)'),`<small class=rw>Gelingt der Hack, sehen die Hider die Hunter live. Scheitert er, bekommen die Hunter ein Sperrgebiet.</small>`,
     (entOn()&&!ui.hkv?`<div class=mzkv><div><span>Zone ${s.hkZ} m · ${fmt((s.hkT||0)*1000)} · ${s.hkN} Versuche</span><button class=mzc onclick="ui.hkv=1;panel(1)">Werte ${ic('chev')}</button></div></div>`:KR([['Zone (Radius)','hkZ'],['Hackdauer allein','hkT'],['Versuche','hkN'],['Gegenüberwachung','hkR'],['Sperrgebiet (Radius)','ozR']]))+pop('hkS','Terminal ab')+['hkZ','hkT','hkN','hkR','ozR'].map(q=>pop(q)).join(''));
   else off.push(['Terminal','hack','setHk(1)']);
   it.sort((a,b)=>a.t-b.t);
-  const nh=plGet()?balRoster().X:Object.values(P()).filter(p=>p.role==='hider'&&!p.w).length,pr=(s.ddN||0)+(s.mtN||0),nT=(sv?(s.shOn?1:0):1)+pr+(s.hk?1:0);
-  return `${entOn()?'':'<p class=mzlead>Wann welche Aufgabe dazukommt. Die Minute antippen, um sie zu verschieben.</p>'}<div class=mztl>${it.map(x=>x.h).join('')}${off.map(([n,q,fn])=>`<div class=mzl><span class=mzl0>—</span></div><div class=mztc><div class="mzt off"><span class=q>${ic(q)}</span><b>${n}</b><button class=mza onclick="${fn}">Hinzufügen</button></div></div>`).join('')}</div>`
+  const nh=plGet()?balRoster().X:Object.values(P()).filter(p=>p.role==='hider'&&!p.w).length,pr=(s.ddN||0)+(s.mtN||0),nT=(su?(s.shOn?1:0)+(ev?1:0):sv?(s.shOn?1:0):1)+pr+(s.hk?1:0);
+  return (su?card('',saSw(g,'mu')):'')+`${entOn()?'':'<p class=mzlead>Wann welche Aufgabe dazukommt. Die Minute antippen, um sie zu verschieben.</p>'}<div class=mztl>${it.map(x=>x.h).join('')}${off.map(([n,q,fn])=>`<div class=mzl><span class=mzl0>—</span></div><div class=mztc><div class="mzt off"><span class=q>${ic(q)}</span><b>${n}</b><button class=mza onclick="${fn}">Hinzufügen</button></div></div>`).join('')}</div>`
     +(pr>0&&2*pr>=nh?`<small class=mut>Alle ${nh} Hider haben eine Aufgabe. Fällt ein Partner aus, ${s.tsol||!sv?'macht der andere allein weiter':'verfällt die Aufgabe'}.</small>`:'')
     +(pr>0?swt('tsol',!!s.tsol,'Kompromittierung','Gefangene verraten den Ort ihrer Aufgabe, wenn kein Ersatz frei ist. Der Partner kann sie allein erledigen.'):'')
     +(nT>0?`<p class="mzs s">Aufgabenorte liegen ${(s.taskR||0)>0?`höchstens ${chp('taskR')}`:chp('taskR','automatisch')} um die Zonenmitte.</p>`+pop('taskR','Aufgabenradius · 0 = automatisch'):'')
     +(nT>0?`<small class=mut>Die Werte der Belohnungen stellst du unter <b style="color:var(--fg)">Boni</b> ein.</small>`:'')+balLine(g,['ddN','mtN','shOn','hkZ','hkT','hkR','hkS','hkN','ozR'])}
 
 const TRIS='<svg class=t viewBox="0 0 56 56"><path d="M28 4 L53 51 L3 51Z" fill="var(--panel)" stroke="#4fb3f0" stroke-width="2.5" stroke-linejoin="round"/></svg>';
-function pgBon(g){const s=g.s,D_=bnDefs(g),sv=md(g)!=='mission',hb=hbOn(g),sel=ui.ed&&ui.ed.startsWith('b:')?ui.ed.slice(2):null,bt=bty(g);
+function pgBon(g){const s=g.s,D_=bnDefs(g),sv=!mu(g),hb=hbOn(g),sel=ui.ed&&ui.ed.startsWith('b:')?ui.ed.slice(2):null,bt=bty(g);
   const I=(key,def,icn,tri,label,val)=>{const d=D_[def];return `<button class="mzi${d.on?'':' off'}${sel===key?' sel':''}" onclick="edGo('b:${key}')" aria-label="${label} einstellen"><span class="o${tri?' tri':''}">${tri?TRIS:''}${ic(icn)}</span><b>${label}</b><small>${d.on?val:'aus'}</small></button>`};
   const SH=(keys,map)=>{const k=keys.find(x=>x===sel);if(!k)return'';const d=D_[map[k]];return `<div class=mzsh style="--x:${16+(keys.indexOf(k)%3)*33}%"><p class="mzs s">${d.d}</p>${d.on?'':`<small class=mut>Nicht im Spiel: ${d.why}</small>`}${d.f?d.f():''}</div>`};
   const hi=['imm','sat','bm1'],hu=['live','ping','bm2'].concat(bt?['ab','st']:[]),map={imm:'imm',sat:'sat',bm1:'bmh',live:'live',ping:'ping',bm2:'bmx',ab:'ab',st:'st'};
@@ -2601,7 +2653,9 @@ function pgBon(g){const s=g.s,D_=bnDefs(g),sv=md(g)!=='mission',hb=hbOn(g),sel=u
     +swt('hbOn',hb,'Hunter-Boni','Live-Standort und Extra-Ping nach jedem Fang')
     +balLine(g,['imm','hbN','hbC','hbL'])}
 
-function pgZmb(g){const s=g.s,pgr=zPg(g),zc=zCap(g),p0=s.ping||60;
+// Umdrehen statt Zombie (Spielarten): gleiche Seite ohne Grün und ohne Zombie-Wörter
+function pgZmb(g){const h=pgZmb0(g);return saUI(g)?zw(h).replace(/#58c322/g,'#8d99a8').replace(/#7ee04a/g,'#fff'):h}
+function pgZmb0(g){const s=g.s,pgr=zPg(g),zc=zCap(g),p0=s.ping||60;
   const cau='<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="9" fill="#eab308" stroke="#e4e2dd" stroke-width="2"/><path d="M8 8 L22 22 M22 8 L8 22" stroke="#e5484d" stroke-width="2.5"/></svg>',
     wai='<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="none" stroke="#58c322" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="15" cy="15" r="5" fill="#eab308" stroke="#e4e2dd" stroke-width="1.5"/></svg>',
     zom='<svg viewBox="0 0 30 30"><path d="M15 3 L27 26 L3 26Z" fill="#eab308" stroke="#7ee04a" stroke-width="2.5" stroke-linejoin="round"/></svg>';
@@ -2790,7 +2844,7 @@ function klTask(b){return b.replace(/<button (?:class="?g"? )?disabled[^>]*>([^<
 // Antippen der Statuszeile öffnet den Lagebericht (Reiter Lage: Wertung, Hider-Status). Fang-Raster, Festsetzen-Wahl, Aufgabenliste = Blätter.
 const SPT={spec:'Du schaust zu',caught:'Du wurdest gefangen',dq:'Disqualifiziert (GPS-Signal verloren)',safe:'Du bist in Sicherheit',quit:'Du hast aufgegeben'};
 const dkBn=(o,cls='')=>`<button class="bn ${cls}${o.off?' cool':''}${o.run?' on':''}" onclick="gdShow('${o.dk}')" aria-label="${esc(String(o.n).replace(/<[^>]*>/g,''))}">${ic(o.i)}${o.nw?'<i>neu</i>':o.cd?`<i class=cd>${cdT(o.cd,'')}</i>`:''}</button>`;
-const dkMe=(hu,k)=>{let s=SHPL(hu,colOf(k),inkOf(k),letOf(k));if(hu&&G&&zmb(G))s=s.replace('stroke="#fff"','stroke="#7ee04a"');return `<span class=me>${s}</span>`};   // Feinschliff 11: wie auf der Karte (Buchstabe, Zombie grün)
+const dkMe=(hu,k)=>{let s=SHPL(hu,colOf(k),inkOf(k),letOf(k));if(hu&&G&&zth(G))s=s.replace('stroke="#fff"','stroke="#7ee04a"');return `<span class=me>${s}</span>`};   // Feinschliff 11: wie auf der Karte (Buchstabe, Zombie grün)
 // Zustand für die Statuszeile: [Titel-HTML, Zeile darunter, Farbe]
 // Vorschlag 4 (19.12.): Die Zeile unter der Rolle zeigt, was sonst nirgends steht (der Ping steht schon oben):
 // Hider = offene Aufgaben + bereite Boni
@@ -2919,8 +2973,14 @@ function bfName(cd,rn){const r=bfRng('op:'+cd+':'+(rn||0)),a=BFA[r()*BFA.length|
 const bfMin=(t,R0)=>{const m=Math.round((t-R0)/6e4);return m<=0?'von Beginn an':'ab Minute '+m};
 const bfEvery=s=>s%60===0?(s===60?'jede Minute':'alle '+s/60+' Minuten'):s<120?'alle '+s+' Sekunden':'alle '+String(Math.round(s/30)/2).replace('.',',')+' Minuten';
 // Liefert {name, hider:{...}, hunter:{...}} – gleiche Eingaben ergeben auf allen Geräten denselben Text
-function bfData(g,cd){const s=g.s,rn=g.rn||0,S='Sektor '+cd,R0=rs(g),pl=Object.values(g.players||{}).filter(p=>isPl(p)&&!p.w),
-    H=pl.filter(p=>p.role==='hunter').length,X=pl.filter(p=>p.role==='hider').length,T=g.tasks||{},ms=md(g)==='mission',D=s.dur,P=bfEvery(s.ping||120),nm=bfName(cd,rn),SB=`<b>${S}</b>`;
+// Spielarten: Briefing aus den Bausteinen Teams/Umdrehen ergänzen (feste Texte, kein Zombie-Wortschatz)
+function bfData(g,cd){const o=bfData0(g,cd);if(!sa(g))return o;const H_=o.hider,U_=o.hunter,f=h=>zw(h).replace(/Umgedreht alle/g,'Dreht alle um');
+  ['lage','auf','op','role'].forEach(k=>{H_[k]=f(H_[k]);U_[k]=f(U_[k])});if(U_.op.startsWith('Umdrehen '))U_.op='Abwehrmaßnahme '+o.name;if(U_.role==='Die Umgedrehten')U_.role='Spionageabwehr';
+  if(bty(g)&&zmb(g)){H_.auf+=' Wer gefasst wird, läuft zu der Agentur über, die ihn gefangen hat.';U_.auf+=' Wen ihr fasst, der jagt ab dann für euer Team.'}
+  if(mu(g)&&(bty(g)||zmb(g))){H_.auf=`Erfüllt gemeinsam alle Aufträge und haltet bis zum Ende der Operation <b>(${g.s.dur} Min)</b> durch. Nur zusammen könnt ihr gewinnen.`+(bty(g)&&zmb(g)?' Wer gefasst wird, läuft zu der Agentur über, die ihn gefangen hat.':'');H_.zl='Missionsziele'}
+  return o}
+function bfData0(g,cd){const s=g.s,rn=g.rn||0,S='Sektor '+cd,R0=rs(g),pl=Object.values(g.players||{}).filter(p=>isPl(p)&&!p.w),
+    H=pl.filter(p=>p.role==='hunter').length,X=pl.filter(p=>p.role==='hider').length,T=g.tasks||{},ms=mu(g),D=s.dur,P=bfEvery(s.ping||120),nm=bfName(cd,rn),SB=`<b>${S}</b>`;
   // Feste Texte (Manuel, 31.10.): nur der Operationsname wechselt
   const lageH=`Unsere Tarnung in ${SB} ist aufgeflogen. Die Spionageabwehr hat <b>${entOn()?(H===1?'einen Hunter':H+' Hunter'):(H===1?'einen Jäger':H+' Jäger')}</b> auf euch angesetzt.`;
   const lageU=X===1?`<b>Ein feindlicher Agent</b> wurde in ${SB} gesichtet. Seine Position wird <b>${P}</b> übermittelt.`:`<b>${X} feindliche Agenten</b> wurden in ${SB} gesichtet. Ihre Positionen werden <b>${P}</b> übermittelt.`;
@@ -2972,7 +3032,7 @@ function bfAuto(){if(!G||G.status!=='running'||!code||$('bfd'))return;const m=P(
 function bfRes(r){if(!code||r.m==='zombie')return'';   // clarify 20.12.: Agentenzeile passt nicht zum Zombie-Modus
  const rn=r.rn!=null?r.rn:Math.max(0,((G&&G.rn)||1)-1),m=P()[uid]||{},hu=m.role==='hunter',nm=bfName(code,rn);
   if(r.w!=='hider'&&r.w!=='hunter')return `<div class=rsop>${AKTE}<span>${hu?'Abwehrmaßnahme':'Operation'} ${nm}: <b>abgebrochen</b></span></div>`;
-  if(r.m==='bounty'){const me=r.l.find(x=>x.u===uid),rk=r.tr||[],ok=hu?!!(rk[0]&&rk[0].f&&rk[0].n===m.tm):!!(me&&(me.s==='alive'||me.s==='safe'));
+  if(r.m==='bounty'){const me=r.l.find(x=>x.u===uid),rk=r.tr||[],ok=hu?!!(rk[0]&&rk[0].f&&rk[0].n===m.tm)&&!(r.mu&&r.w==='hider'):r.mu?r.w==='hider':!!(me&&(me.s==='alive'||me.s==='safe'));
     return `<div class=rsop>${AKTE}<span>${hu?'Kopfgeld':'Operation'} ${nm}: <b class=${ok?'ok':'no'}>${ok?'erfolgreich':'gescheitert'}</b></span></div>`}
   const ok=(r.w==='hunter')===hu;return `<div class=rsop>${AKTE}<span>${hu?'Abwehrmaßnahme':'Operation'} ${nm}: <b class=${ok?'ok':'no'}>${ok?'erfolgreich':'gescheitert'}</b></span></div>`}
 // ===== js/19-terminal.js =====
@@ -3156,7 +3216,7 @@ function lgHTML(){const m=(G&&P()[uid])||{};
   if(BM.id)ks.push('bm');
   const zb=zmb(G),LZ=zb?Object.assign({},LG,{mate:['Deine Horde','Dreieck: Zombies'],hunter:['Zombie','Dreieck'],pingme:['Dein letzter Ping','so sahen dich die Zombies']}):LG;
   if(zb){let i=ks.indexOf('hunter');if(i<0)i=ks.indexOf('mate');ks.splice(i<0?ks.length:i+1,0,'zb');if(m.zt&&!m.zd)ks.push('zr')}
-  const zSv=k=>k==='zb'?`<svg style="overflow:visible" viewBox="0 0 36 36" aria-hidden="true"><polygon points="18,5 31,29 5,29" fill="#7a8696" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="29.5" cy="8.5" r="5.5" fill="#58c322" stroke="#fff" stroke-width="2"/></svg>`:`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#58c322" fill-opacity=".12" stroke="#3f9e17" stroke-width="2" stroke-dasharray="5 4"/></svg>`;
+  const zSv=k=>k==='zb'?`<svg style="overflow:visible" viewBox="0 0 36 36" aria-hidden="true"><polygon points="18,5 31,29 5,29" fill="#7a8696" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="29.5" cy="8.5" r="5.5" fill="${zCol(G)}" stroke="#fff" stroke-width="2"/></svg>`:`<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="${zCol(G)}" fill-opacity=".12" stroke="#3f9e17" stroke-width="2" stroke-dasharray="5 4"/></svg>`;
   return`<div id=lg class=open>`+zx(ks.map(k=>`<div>${k==='bm'?`<svg class=bmr viewBox="-52 -52 104 104">${BMSVG}</svg>`:k==='zb'||k==='zr'?zSv(k):shape(k,uid)}<span>${LZ[k][0]}${LZ[k][1]?`<small>${LZ[k][1]}</small>`:''}</span></div>`).join(''))+'</div>'}
 let mvg=false,pendD=false,mvT=0;
 map.on('movestart zoomstart move zoom',()=>{mvg=true;mvT=Date.now()});map.on('moveend zoomend',()=>{mvg=false;if(pendD){pendD=false;draw()}});
@@ -3236,7 +3296,7 @@ function draw(){if(mvg&&Date.now()-mvT<1500){pendD=true;return}if(G&&!MKS0)setTi
   if(spec&&g.status==='running')Object.entries(g.tasks||{}).forEach(([id,k])=>{if(id==='hk'||!k||!k.loc||(isMt(id)&&!k.sol)||t<k.t0||k.fin||k.ex||k.pick)return;
     if(id==='sh'&&Object.keys(k.in||{}).length>=2)return;task(id,k)});
   if(radar&&t-radar.t<sbV(g.s)*1000)radar.pts.forEach((p,i)=>mkr('hunter',[p.lat,p.lng],'rd'+i,()=>[HN(g)+' '+p.name,'Satellitenbild '+ago(radar.t)]));
-  {const me0=P()[uid]||{};if(zLock(g,uid)&&me0.zl)L.circle([me0.zl.lat,me0.zl.lng],{radius:zRad(g),color:'#58c322',weight:2,dashArray:'6 5',fillColor:'#58c322',fillOpacity:.12,interactive:false}).addTo(lay)}
+  {const me0=P()[uid]||{};if(zLock(g,uid)&&me0.zl)L.circle([me0.zl.lat,me0.zl.lng],{radius:zRad(g),color:zCol(g),weight:2,dashArray:'6 5',fillColor:zCol(g),fillOpacity:.12,interactive:false}).addTo(lay)}
   if(pos)L.marker([pos.lat,pos.lng],{icon:L.divIcon({className:'mkw me',html:(imMe()?shape('me',uid).replace('stroke="#1e7cf0"','stroke="#f2b705"'):shape('me',uid))+meH(),iconSize:[36,36],iconAnchor:[18,18]}),interactive:false,keyboard:false,zIndexOffset:1000}).addTo(lay);
   if(imMe()){clearTimeout(imT);imT=setTimeout(()=>{if(G)draw()},Math.max(500,(P()[uid].immUntil||0)-now()+300))}
   hkDraw(g,t,m,spec);
@@ -3247,12 +3307,12 @@ function draw(){if(mvg&&Date.now()-mvT<1500){pendD=true;return}if(G&&!MKS0)setTi
 // §ONDATA onData() bei jeder DB-Änderung
 function onData(){
   if(RV&&G&&G.status!=='over')rvClose();
-  lgData();rpData();rotMode(!!G);document.body.classList.toggle('zm',zmb(G));document.body.classList.toggle('zmh',zmb(G)&&(P()[uid]||{}).role==='hunter');
+  lgData();rpData();rotMode(!!G);document.body.classList.toggle('zm',zth(G));document.body.classList.toggle('sa',sa(G));document.body.classList.toggle('zmh',zth(G)&&(P()[uid]||{}).role==='hunter');
   if(G&&G.status==='lobby'&&G.chk&&G.chk!==lastChk&&!(G.host===uid)){lastChk=G.chk;if(now()-G.chk<15000)fixNow()}
   if(!leaving&&code&&!P()[uid]){leaving=true;msg('info','Du wurdest aus der Runde entfernt');setTimeout(leave,1200);return}
   if(G.status==='over')try{statEnd()}catch(e){}
   if(G.status==='over'&&G.players&&!onData.pc){onData.pc=1;pclean(1);if(FSH)db.ref(`fzp/${code}/${uid}`).remove().catch(()=>{});db.ref(`games/${code}/players/${uid}`).update({lat:null,lng:null}).catch(()=>{})}else if(G.status!=='over')onData.pc=0;
-  if((G.rn||0)!==lastRn||!rstD){rstD=true;lastRn=G.rn||0;FSH=null;FSX=null;fsCand=null;ping=radar=xping=null;sping=null;lk={};lastK=0;zsK=null;lastTV='';lastHT=null;lastCT=null;netW=0;cand=[];hbPick=hbLive=null;wasOut=false;lastLv=0;lastXp=null;oaL=null;oaWarn=false;oaLast=-1;ddLock=0;endLock=0;evSeen=new Set();lastCm=null;cmWas=false;ozPrev=undefined;ozIn=false;hkOutMs=0;hkLT=0;hkLock=0;hkSP=undefined;onData.l=0;lastSig='';MK={};mkSeen=null;if(mkL){mkL.off();mkL=null}hidM=new Set();pclean();try{const sv=JSON.parse(LS['bp_'+code+'_'+lastRn]||'null');if(sv){ping=sv.ping||null;xping=sv.xping||null;lk=sv.lk||{}}}catch(e){}}
+  if((G.rn||0)!==lastRn||!rstD){rstD=true;lastRn=G.rn||0;FSH=null;FSX=null;fsCand=null;ping=radar=xping=null;sping=null;lk={};lastK=0;sbSeen=new Set();zsK=null;lastTV='';lastHT=null;lastCT=null;netW=0;cand=[];hbPick=hbLive=null;wasOut=false;lastLv=0;lastXp=null;oaL=null;oaWarn=false;oaLast=-1;ddLock=0;endLock=0;evSeen=new Set();lastCm=null;cmWas=false;ozPrev=undefined;ozIn=false;hkOutMs=0;hkLT=0;hkLock=0;hkSP=undefined;onData.l=0;lastSig='';MK={};mkSeen=null;if(mkL){mkL.off();mkL=null}hidM=new Set();pclean();try{const sv=JSON.parse(LS['bp_'+code+'_'+lastRn]||'null');if(sv){ping=sv.ping||null;xping=sv.xping||null;lk=sv.lk||{}}}catch(e){}}
   if(G.status==='running'&&!onData.l){onData.l=1;lock()}
   if(G.status==='lobby'&&P()[uid]&&!Number.isInteger(P()[uid].col)&&!P()[uid].w)autoCol();tmCheck();infSync();
   panel();draw();chatSync();mkSync();faSync(G,P()[uid],now());
@@ -3280,7 +3340,7 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
   TS.hs=t<R0;   // Vorsprung: eine Kachel mittig, Zone/Ping eingefahren (cz); beim Start gleitet sie nach links und wird zur Restzeit
   if(t<g.startAt)TS.c=tcl('Start in',fmt(g.startAt-t),'','r')+tcl('Zone',Math.round(g.s.r0)+' m','cz','z')+tcl('Ping','','cz','p');
   else if(t<R0)TS.c=tcl(m.role==='hunter'?HNP(g)+' starten in':'Vorsprung',fmt(R0-t),'','r')+tcl('Zone',Math.round(g.s.r0)+' m','cz','z')+tcl('Ping','','cz','p');
-  else{const el=t-R0,nextS=g.s.shrink*6e4-el%(g.s.shrink*6e4),pk=pgK(g,t),nextP=infNextP(g,t,pk,m);
+  else{const el=t-R0,nextS=g.s.shrink*6e4-el%(g.s.shrink*6e4),pk=pgK(g,t,null,m.role==='hunter'?m.tm:0),nextP=infNextP(g,t,pk,m);
     if(zmb(g)&&pk.iv!==zPiv){if(zPiv&&t-R0>2000)msg('ping','Ping jetzt alle '+fmt(pk.iv));zPiv=pk.iv}
     const rz=Rad(g,t),dz=Math.round(rz-Rad(g,t+nextS+500)),hot=m.role==='hider'&&m.state==='alive'&&nextP<=pk.iv/4,sh=rz>g.s.rMin&&dz>0;
     TS.np=t+nextP;TS.c=tcl('Restzeit',fmt(g.s.dur*6e4-el),'','r')+tcl('Zone',Math.round(rz)+' m'+(sh?`<i>${fmt(nextS)}</i>`:''),'','z',sh?1-nextS/(g.s.shrink*6e4):null)+tcl('Ping',fmt(nextP),hot?'hot':'','p',null,hot?'--ph:'+(1-nextP/(pk.iv/4)).toFixed(3):'')}   // im letzten Viertel immer orangener (Anteil, nicht Sekunden)
@@ -3338,12 +3398,14 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
   TS.x+=hkTick(g,m,t)+bmTick(g,t);
   // Aufgaben neu verteilen: nur einer rechnet (Host; ist er > 30 s still, alle), sonst könnten verzögerte Handys einen freien Hider doppelt vergeben
   const hoP=P()[g.host],ddLead=g.host===uid||!hoP||hoP.lf||t-(hoP.ts||0)>30000;
-  if(m.role&&ddLead&&t>=g.startAt&&t>=ddLock){const up=ddPlan(g.tasks,P(),md(g)==='mission',t,!!g.s.tsol),ks=Object.keys(up);
+  if(m.role&&ddLead&&t>=g.startAt&&t>=ddLock){const up=ddPlan(g.tasks,P(),mu(g),t,!!g.s.tsol),ks=Object.keys(up);
     if(ks.length){ddLock=t+2500;ks.forEach(i=>db.ref(`games/${code}/tasks/${i}`).update(up[i]).catch(()=>{}))}}
   if(m.role==='hider'&&m.state==='alive'){mtTick(g);const sk=g.tasks&&g.tasks.sh;
     if(sk&&sk.rv&&!Object.keys(sk.in||{}).length&&t>=rvLock){const el=rvEl();if(el.length&&el.every(u=>sk.rv[u])){rvLock=t+4000;rvApply(sk)}}}
   // Hider: eigener letzter Ping
-  if(m.role==='hider'&&m.state==='alive'&&t>=R0){const pk=pgK(g,t),k=pk.k;
+  if(m.role==='hider'&&m.state==='alive'&&t>=R0){let pk=pgK(g,t),k=pk.k;
+    // Schneeball-Bremse: jedes Team pingt nach eigenem Takt; der Hider merkt jeden Team-Ping (ausgefallene nicht), Schlüssel n:k
+    if(sbOf(g)>=1){let nw=null;for(let n=1;n<=tmN(g);n++){const q=pgK(g,t,null,n),kk=n+':'+q.k;if(q.k>=1&&!q.drop&&!sbSeen.has(kk)&&t-q.at<5000){sbSeen.add(kk);nw=q}}pk=nw||{k:lastK,at:0};k=nw?(lastK||0)+1:lastK}
     if(k>=1&&k!==lastK){const fr=t-pk.at<5000;lastK=k;if(fr){const q=P()[uid];
       const pts={};
       if(q&&((q.immUntil||0)>t||hkAct(g,uid)||fsSkip(q,pk.at)))msg('ping','Ping ausgesetzt: '+(hkAct(g,uid)?'Du hackst gerade':fsSkip(q,pk.at)?'Du bist entkommen':'Du bist geschützt'));
@@ -3352,7 +3414,8 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
       if(hpOn(g))Object.entries(P()).forEach(([id,p])=>{if(id===uid||p.role!=='hider'||p.state!=='alive'||!p.lat||(p.immUntil||0)>t||hkAct(g,id)||fsSkip(p,pk.at)||liveNow(g,id,t)||(!TEST&&t-(p.ts||0)>30000))return;pts[id]={lat:p.lat,lng:p.lng,name:p.name}});
       if(Object.keys(pts).length){ping={k,t:now(),pts};psave();draw()}}}}
   // Hunter: Ping-Snapshot
-  if(m.role==='hunter'&&m.state==='alive'&&t>=R0){const pk=pgK(g,t),k=pk.k,jd=infOn(g)?infJam(g,pk.at,m.tm):0;
+  if(m.role==='hunter'&&m.state==='alive'&&t>=R0){const pk=pgK(g,t,null,m.tm),k=pk.k,jd=infOn(g)?infJam(g,pk.at,m.tm):0;
+    if(pk.drop&&k>=1&&k!==lastK){lastK=k;if(t-pk.at<5000)msg('ping','Ping fällt aus: euer Team hat gerade gefangen')}
     if(k>=1&&k!==lastK&&jd&&t<pk.at+jd){if(infJK!==k){infJK=k;msg('ping','Funk gestört - Ping in '+fmt(pk.at+jd-t))}}
     else if(k>=1&&k!==lastK){const fr=t-(pk.at+jd)<5000;lastK=k;if(fr){ping={k,t:now(),pts:{},grey:{}};xping=null;const nm=[],old=[],offl=!TEST&&netGap()>gwv(g)*1000;
       Object.entries(P()).forEach(([id,p])=>{if(p.role!=='hider'||p.state!=='alive')return;
@@ -3706,7 +3769,7 @@ async function updCheck(){let c=null;try{c=JSON.parse(LS.updC||'null')}catch(e){
 // gefiltert wird erst bei der Auswertung (dev/modell/runden.py). Abruf für alle: blowncover.app/?statistik (stPage).
 const ST={k:null,m:0,last:null,o:0,gp:0,n:0};
 const stOn=g=>!!(g&&g.s)&&g.s.st!==false,stKey=g=>g&&g.startAt?String(g.startAt):null;
-const SK=['r0','rMin','shrink','step','head','ping','imm','ot','pen','ddN','mtN','shOn','hk','fs','fsR','fsT','hbOn','hbN','hbC','hbL','hbT','bon','tsol','dq','hp','inf','infN','zT','zR','zP','zC','tN','tS','rnd','rH','bmR','bmT','sbT','taskR','evT'];
+const SK=['sa','tm','cv','mu','ev','sb','r0','rMin','shrink','step','head','ping','imm','ot','pen','ddN','mtN','shOn','hk','fs','fsR','fsT','hbOn','hbN','hbC','hbL','hbT','bon','tsol','dq','hp','inf','infN','zT','zR','zP','zC','tN','tS','rnd','rH','bmR','bmT','sbT','taskR','evT'];
 // Technik-Zähler je Spieler (17.12.): verworfene GPS-Sprünge (j) und fehlgeschlagene Schreibvorgänge (wf) – zeigen in der Auswertung,
 // welche Runden technisch gestört waren (dann gezielt mit Analyse-Protokoll nachspielen); nur während einer laufenden Runde
 function stCnt(q){try{if(G&&G.status==='running'&&stOn(G)&&G.startAt){if(ST.k!==stKey(G))stLoad(stKey(G));ST[q]=(ST[q]||0)+1}}catch(e){}}
@@ -3904,8 +3967,9 @@ setInterval(()=>{try{rwWatch()}catch(e){}},500);
 
 // Rundenende: Stempel zwischen Titel und eigener Zeile (nur beim ersten Erscheinen), je Modus eigener Text
 function rwEnd(b,r){if(!fxOn()||!b||!r||!r.w)return;const m=P()[uid]||{};if(!(m.role==='hider'||m.role==='hunter'))return;let win,t,cls='';
-  if(r.m==='bounty'){win=/Du hast gewonnen/.test(b.textContent);t=win?'Kopfgeld kassiert':'Leer ausgegangen'}
-  else if(r.m==='zombie'){const zb=m.role==='hunter';win=zb?r.w==='hunter':m.state==='alive';t=zb?(win?'Alle infiziert':'Entkommen lassen'):(win?'Überlebt':'Infiziert');if(zb&&win)cls=' zmb'}
+  if(r.m==='bounty'&&r.mu){win=m.role==='hider'?r.w==='hider':r.w!=='hider'&&/Ihr habt gewonnen/.test(b.textContent);t=m.role==='hider'?(win?'Mission erfüllt':'Aufgeflogen'):(win?'Kopfgeld kassiert':'Leer ausgegangen')}
+  else if(r.m==='bounty'){win=/Du hast gewonnen/.test(b.textContent);t=win?'Kopfgeld kassiert':'Leer ausgegangen'}
+  else if(r.m==='zombie'){const zb=m.role==='hunter';win=zb?r.w==='hunter':r.mu?r.w==='hider':m.state==='alive';t=zb?(win?'Alle infiziert':'Entkommen lassen'):(win?'Überlebt':'Infiziert');if(r.sa)t=zw(t);else if(zb&&win)cls=' zmb'}
   else{win=m.role==='hunter'?r.w==='hunter':(r.w==='hider'&&(m.state==='alive'||m.state==='safe'));t=win?'Mission erfüllt':'Aufgeflogen'}
   const s=document.createElement('div');s.className='rwend'+(win?' win':'')+cls;s.innerHTML=`<b>${t}</b>`;
   const h=b.querySelector('h2')||b.firstElementChild;(h&&h.parentElement||b).insertBefore(s,h&&h.nextSibling);

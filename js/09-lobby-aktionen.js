@@ -5,6 +5,12 @@ const setB=(k,v)=>{db.ref(`games/${code}/s/${k}`).set(v==='1');manMark(k)};
 // Zone passend zum Modus: Zombie rMin = 0,6 · r0, sonst 0,4 · r0; Schritte so, dass rMin nach 60 % der Zeit erreicht ist
 const zoneFit=(s,f)=>{const r50=v=>Math.round(v/50)*50,rMin=Math.max(50,r50(f*s.r0)),step=Math.max(5,Math.round((s.r0-rMin)/(.6*s.dur/Math.max(1,s.shrink))/5)*5);return{rMin,step}};
 const setMode=m=>{const s=G.s,u={mode:m,shOn:m!=='mission'};if(m==='bounty'&&!s.tN)u.tN=2;if(m==='zombie'||s.mode==='zombie')Object.assign(u,zoneFit(s,m==='zombie'?.6:.45));if(m==='zombie'&&s.rnd)u.rH=1;db.ref(`games/${code}/s`).update(u)};
+// Spielarten (nur mit saOn, KONZEPT_Spielarten): Schalter statt Modus. Neues bzw. umgestelltes Spiel bekommt s.sa=1 und die vier Schalter aus dem alten Modus.
+const saInit=s=>{const m=s.mode||'survive';return{sa:1,tm:m==='bounty',cv:m==='zombie',mu:m==='mission',ev:m==='mission',sb:0}};
+function saSet(k,v){const s=G.s,u=s.sa?{}:saInit(s);u[k]=v;
+  if(k==='tm'&&v&&!s.tN)u.tN=2;
+  if(k==='cv')Object.assign(u,zoneFit(s,v?.6:.45));if(k==='cv'&&v&&s.rnd&&!(s.sa?s.tm:s.mode==='bounty'))u.rH=1;
+  db.ref(`games/${code}/s`).update(u);manMark(k)}
 // Teams auslosen: Host stellt nur die Zahl der Hunter ein, die Rollen lost st() beim Start aus
 const rndOn=g=>!!(g&&g.s&&g.s.rnd),rndN=()=>Object.values(P()).filter(p=>!p.lf&&!p.w).length,rndH=g=>{const n=rndN();if(bty(g))return Math.max(tmN(g),Math.min(n-2,tmN(g)*(g.s.tS||2)));return Math.max(1,Math.min(Math.max(1,n-1),g.s.rH||1))};
 const setRnd=on=>{const u={rnd:!!on};if(on)u.rH=zmb(G)?1:Math.max(1,Object.values(P()).filter(p=>p.role==='hunter'&&!p.lf&&!p.w).length);db.ref(`games/${code}/s`).update(u)};
@@ -70,10 +76,10 @@ async function st(){if(stBusy)return;stBusy=true;stChk=true;stP=0;stAb=false;pan
   if(pend.length&&!(await dlg({t:'Noch nicht in der Lobby',x:'Diese Spieler fliegen aus dem Spiel, wenn du jetzt startest:<br><b>'+pend.map(x=>esc(x[1].name)).join(', ')+'</b>',ok:'Trotzdem starten',no:'Abbruch'}))){stEnd();panel(1);return}
   if(stAb)return;let nog=[];try{nog=await chkGps()}catch(e){}if(stAb)return;
   if(nog.length&&!(await dlg({t:'Standort nicht abrufbar',x:'Bei diesen Spielern lässt sich der Standort nicht abrufen:<br><b>'+nog.map(esc).join(', ')+'</b>',ok:'Trotzdem starten',no:'Abbruch'}))){stEnd();panel(1);return}
-  if(stAb)return;spSet('o');stChk=false;stBusy=true;stP=3;clearInterval(stTm);stTm=setInterval(()=>{stP+=(92-stP)*.035;const x=$('stb');if(x)x.style.setProperty('--p',stP.toFixed(1)+'%')},100);const g=G,s=g.s,b=$('stb'),base=md(g)==='mission'?['ev']:(s.shOn?['sh']:[]);
+  if(stAb)return;spSet('o');stChk=false;stBusy=true;stP=3;clearInterval(stTm);stTm=setInterval(()=>{stP+=(92-stP)*.035;const x=$('stb');if(x)x.style.setProperty('--p',stP.toFixed(1)+'%')},100);const g=G,s=g.s,b=$('stb'),base=sa(g)?(s.ev?['ev']:[]).concat(s.shOn?['sh']:[]):md(g)==='mission'?['ev']:(s.shOn?['sh']:[]);
   // Teams auslosen: Rollen gleichverteilt (Fisher-Yates), im selben Update wie status:'running'
   const rl={},rtm={},rtj={};if(rndOn(g)){const ids=Object.entries(P()).filter(([k,p])=>!p.w&&!p.lf).map(e=>e[0]);for(let i=ids.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ids[i],ids[j]]=[ids[j],ids[i]]}
-    const H=rndH(g);if(!bty(g)&&(s.rH||1)>H)msg('info','Nur '+ids.length+' Spieler: '+H+' '+HN(g)+(H>1&&zmb(g)?'s':'')+' statt '+s.rH,'f');ids.forEach((k,i)=>{rl[k]=i<H?'hunter':'hider'})
+    const H=rndH(g);if(!bty(g)&&(s.rH||1)>H)msg('info','Nur '+ids.length+' Spieler: '+H+' '+HN(g)+(H>1&&zth(g)?'s':'')+' statt '+s.rH,'f');ids.forEach((k,i)=>{rl[k]=i<H?'hunter':'hider'})
     if(bty(g)){const N=tmN(g),t0=now();ids.forEach((k,i)=>{if(i<H){rtm[k]=i%N+1;rtj[k]=t0+i}})}}
   const roleOf=k=>rl[k]||(P()[k]||{}).role;
   const hs=Object.entries(P()).filter(([k,p])=>roleOf(k)==='hider'&&p.state==='alive'&&!p.w&&!p.lf).map(e=>e[0]);

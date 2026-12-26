@@ -49,7 +49,7 @@ with app() as (pg,ev,errs):
     mv(ev,'u5',110);pg.wait_for_timeout(1300);print('Hysterese',hud(ev));assert 'Radar · 2 Gegner' in hud(ev)   # 110 m ≤ 100+15: bleibt drin
     mv(ev,'u5',130);pg.wait_for_timeout(1300);assert 'Radar · 1 Gegner' in hud(ev)
     mv(ev,'u1',300);pg.wait_for_timeout(1300);assert 'Radar · 0 Gegner' in hud(ev) and not ev("document.querySelector('.leaflet-overlay-pane svg.bmr').classList.contains('hit')")
-    ts=ev("__ts.filter(x=>/Radar/.test(x))");print('Meldungen',ts)
+    ts=ev("__ts.filter(x=>/Radar/.test(x)&&!/^Meeting erfolgreich/.test(x))");print('Meldungen',ts)   # seit 25.12. meldet das Meeting „Meeting erfolgreich: <Bonus>“
     assert ts[0].startswith('Hunter-Radar aktiv') and any('2 Hunter' in x for x in ts) and ts[-1]=='Hunter-Radar: niemand mehr in der Nähe'
     # zweites Radar nicht gleichzeitig
     ev("__ts=window.__MS=[]");ev("useBm('d1a')");assert 'Radar läuft noch' in ev("__ts")
