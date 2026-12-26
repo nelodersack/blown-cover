@@ -610,7 +610,7 @@ Manuels Entscheidungen zum Konzept `KONZEPT_Spielarten.md`: „Umdrehen“ statt
 - DB-Regeln (erst vor dem Livegang nötig): `s/sa|tm|cv|mu|ev|sb`, Zombie-/Kopfgeld-Bedingungen auch für `sa`+`cv`/`tm`, `players/tm|tj` beim Umdrehen nur = Team des Fängers; Fälle in `dev/rules/faelle.js`. Zweig `db-rules-spielarten`.
 - Nebenbei: Test `radar` schlug seit 25.12. fehl (Meldung „Meeting erfolgreich: Hunter-Radar“ passte in den Filter), Filter angepasst.
 
-## 27.12. – Lobby: Erklärtexte ganz oder gar nicht (Zweig `lobby-erklaerungen`)
+## 27.12. – Lobby: Erklärtexte ganz oder gar nicht (live, Manuels Wort)
 Manuel: halb angezeigte Erklärungen stören; zu = gar nicht, „?“ = vollständig, dafür auch die Aufgaben selbst erklären.
 - `#lob.kurz` blendet Erklärungen aus statt sie auf eine Zeile zu kürzen; „?“ erscheint nur, wenn das Blatt Erklärungen hat (`LHX`), jetzt auch in Spielmodus und Spieler, nicht mehr bei Zeit & Pings und Balancing (dort gab es keine).
 - Aufgaben-Blatt: jede Aufgabe mit Beschreibung (`.xp`) + Belohnung, auch noch nicht hinzugefügte.
