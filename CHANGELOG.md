@@ -634,3 +634,8 @@ Anlass: Runden vom 28.12., 0 von 6 Dead Drops/Meetings geschafft, alle verfallen
 - Host still > 30 s: Vertretung setzt nur das Paar, es gilt der Reserveort (Regeln erlauben anderen keine Orte). Keine neuen DB-Regeln nötig, Fälle „Nähe“ in `dev/rules/faelle.js`.
 - `/probe/`: Orte-Generator (zwei bzw. sieben Hider, neue Positionen/Orte auf Knopfdruck, Spielminute 4/8/15, „Heute“ = alte Regeln), drei Ansichten im echten Ablauf; die Spielarten-Ansichten bleiben darunter.
 - Test `aufgaben_naehe`; Generalprobe `AO=1` (13 Bots, 2 Dead Drops + 2 Meetings alle erledigt). Modell `dev/modell/aufgaben_orte.py`.
+
+## 29.12. – Aufgaben in der Nähe LIVE (Manuels Wort)
+- `aoOn()` immer an, `LS.ao='0'` bzw. „Heute“ auf `/probe/` = alte Verteilung. Kompromittierung bei neu erstellten Spielen standardmäßig an (bestehende Lobbys behalten ihre Einstellung).
+- Lobby-Erklärungen (Dead Drop, Meeting, Ersatz) und Spielregeln-PDF (Seite 12, Kompromittierung) nachgezogen. Das Intro nennt die Verteilung nicht, bleibt unverändert.
+- Ganzer Testlauf grün, keine neuen DB-Regeln.

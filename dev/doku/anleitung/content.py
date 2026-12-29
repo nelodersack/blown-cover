@@ -252,9 +252,10 @@ V.append(page("c-modes", A, "Vier Modi",
 ))
 
 V.append(page("c-task", A, "Aufgaben für Hider",
-    "<p>Aufgaben erscheinen im Lauf der Runde unten im Dock, die Liste zeigt alle mit Entfernung. Safehouse, Dead Drop und Evakuierung haben einen festen Ort, der als lila Quadrat mit einem Kreis von 40&nbsp;m auf der Karte liegt. Den Treffpunkt für ein Meeting legen die beiden Hider selbst fest.</p>" +
+    "<p>Aufgaben erscheinen im Lauf der Runde unten im Dock. Orte liegen als lila Quadrat mit einem Kreis von 40&nbsp;m auf der Karte, den Treffpunkt für ein Meeting legen die beiden Hider selbst fest.</p>"
+    "<p>Dead Drops und Meetings gehen beim Start an zwei freie Hider, die nah beieinander sind. Der Ort liegt in ihrer Nähe, aber mindestens 100&nbsp;m entfernt.</p>" +
     fig("hider_panel", "Die Aufgabenliste eines Hiders", 62) +
-    note("Dead Drops und Meetings brauchen je zwei Hider. Fällt ein Partner aus, übernimmt ein Hider ohne Aufgabe.")
+    note("Fällt ein Partner aus, übernimmt der nächste freie Hider. Ist beim Start nur einer frei, macht er es allein.")
 ))
 
 V.append(page("c-task", A, "Safehouse und Dead Drop",
@@ -342,7 +343,7 @@ V.append(page("c-switch", E, "Auslosen und Festsetzen",
 ))
 
 V.append(page("c-switch", E, "Kompromittierung und Signal",
-    item("Kompromittierung", "Fällt ein Partner durch einen Fang aus und ist kein Hider mehr frei, sehen die Hunter, wo die Aufgabe erledigt werden muss (magenta). Bei einem Meeting legt die App dafür einen Ort fest. Der Übriggebliebene kann sie allein erledigen und behält die Belohnung. Ohne diese Einstellung verfällt die Aufgabe.", "t_ddc") +
+    item("Kompromittierung", "Fällt ein Partner durch einen Fang aus und ist kein Hider mehr frei, sehen die Hunter, wo die Aufgabe erledigt werden muss (magenta). Bei einem Meeting legt die App dafür einen Ort fest. Der Übriggebliebene kann sie allein erledigen und behält die Belohnung. Standardmäßig an. Ohne diese Einstellung verfällt die Aufgabe.", "t_ddc") +
     item("Signalverlust", "Ohne GPS oder Internet warnt die App nach etwa 20&nbsp;s. Ausscheiden muss deshalb nur, wer die Disqualifikation eingeschaltet hat: Dann nach 60&nbsp;s ohne Signal.") +
     item("Balancing", "Die Standardwerte passen für 2 Hunter gegen 4 Hider. Für jede andere Besetzung rechnet die App Zone, Pings, Boni und Aufgaben so um, dass beide Seiten etwa gleich oft gewinnen.")
 ))

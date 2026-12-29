@@ -224,8 +224,8 @@ const KR=rows=>`<div class=mzkv>${rows.filter(Boolean).map(([l,k,z])=>`<div><spa
 function pgTasks(g){const s=g.s,sv=!mu(g),bo=bonOn(g),T=s.dur||60,it=[],off=[];
   const rw=x=>bo?`<small class=rw>Belohnung: ${x}</small>`:'';
   // Erklärung je Aufgabe (nur mit „?“), auch bei Aufgaben, die noch nicht im Spiel sind; Regeln wie Spielregeln-PDF
-  const im=s.imm||120,X={'Dead Drop':'Ein Hider legt am markierten Ort ein Dossier ab, ein zweiter holt es dort ab.',
-    Meeting:'Zwei Hider machen im Chat einen Treffpunkt aus. Sind sie höchstens 40 m auseinander, bestätigen beide das Treffen.',
+  const im=s.imm||120,X={'Dead Drop':'Ein Hider legt am markierten Ort ein Dossier ab, ein zweiter holt es dort ab. Die App wählt beim Start zwei Hider, die nah beieinander sind, und einen Ort in ihrer Nähe.',
+    Meeting:'Zwei Hider, die beim Start nah beieinander sind, machen im Chat einen Treffpunkt aus. Sind sie höchstens 40 m auseinander, bestätigen beide das Treffen.',
     Safehouse:'Ein markierter Ort mit zwei Plätzen. Wer zuerst dort eincheckt, bekommt den besseren.',
     Evakuierung:'In den letzten Minuten öffnet sich ein Abholpunkt. Wer ihn erreicht und bestätigt, ist in Sicherheit.',
     Terminal:`Die Hider hacken in einer Zone, die auch die Hunter kennen. Mehrere zusammen sind schneller. Gelingt der Hack, sehen sie die Hunter kurz live. Scheitert er, bekommen die Hunter ein Sperrgebiet.`},xp=n=>`<small class=xp>${X[n]}</small>`;
@@ -243,7 +243,7 @@ function pgTasks(g){const s=g.s,sv=!mu(g),bo=bonOn(g),T=s.dur||60,it=[],off=[];
   it.sort((a,b)=>a.t-b.t);
   const nh=plGet()?balRoster().X:Object.values(P()).filter(p=>p.role==='hider'&&!p.w).length,pr=(s.ddN||0)+(s.mtN||0),nT=(su?(s.shOn?1:0)+(ev?1:0):sv?(s.shOn?1:0):1)+pr+(s.hk?1:0);
   return (su?card('',saSw(g,'mu')):'')+`${entOn()?'':'<p class=mzlead>Wann welche Aufgabe dazukommt. Die Minute antippen, um sie zu verschieben.</p>'}<div class=mztl>${it.map(x=>x.h).join('')}${off.map(([n,q,fn])=>`<div class=mzl><span class=mzl0>—</span></div><div class=mztc><div class="mzt off"><span class=q>${ic(q)}</span><b>${n}</b><button class=mza onclick="${fn}">Hinzufügen</button>${xp(n)}</div></div>`).join('')}</div>`
-    +(pr>0&&2*pr>=nh?`<small class=mut>Alle ${nh} Hider haben eine Aufgabe. Fällt ein Partner aus, ${s.tsol||!sv?'macht der andere allein weiter':'verfällt die Aufgabe'}.</small>`:'')
+    +(pr>0&&2*pr>=nh?`<small class=mut>Alle ${nh} Hider haben eine Aufgabe. Fällt ein Partner aus und ist niemand frei, ${s.tsol||!sv?'macht der andere allein weiter':'verfällt die Aufgabe'}.</small>`:'')
     +(pr>0?swt('tsol',!!s.tsol,'Kompromittierung','Gefangene verraten den Ort ihrer Aufgabe, wenn kein Ersatz frei ist. Der Partner kann sie allein erledigen.'):'')
     +(nT>0?KR([['Abstand der Orte zur Zonenmitte','taskR',(s.taskR||0)>0?'bis '+fv('taskR'):'automatisch']])+pop('taskR','Aufgabenradius · 0 = automatisch'):'')
     +(nT>0?`<small class=mut>Die Werte der Belohnungen stellst du unter <b style="color:var(--fg)">Boni</b> ein.</small>`:'')+balLine(g,['ddN','mtN','shOn','hkZ','hkT','hkR','hkS','hkN','ozR'])}
