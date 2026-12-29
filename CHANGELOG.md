@@ -617,3 +617,10 @@ Manuel: halb angezeigte Erklärungen stören; zu = gar nicht, „?“ = vollstä
 - Werte, die im Satz standen, sind eigene Zeilen und bleiben zugeklappt erreichbar: Evakuierung „Offen in den letzten“, „Abstand der Orte zur Zonenmitte“, „Ping-Deckel“.
 - Bleibt sichtbar: Beschriftungen/Werte (`.mzb`, `.mzi`, `.mzp`) und das selbst geöffnete Bonus-Feld `.mzsh` (dort jetzt ungekürzt).
 - Test `lobby_erklaerungen` (alle Lobby-Blätter, vier Modi, zu/auf), `lobby_boni` angepasst.
+
+## 29.12. – Drei Fehler aus der Runde vom 28.12. (live, Manuels Wort)
+Runde ZW6XLT (28.12., zwei Runden Kopfgeld, 4 Hunter/7 Hider) ausgewertet: keine Fehler mit Einfluss aufs Spiel. Fang-Alarm bleibt auf Manuels Wunsch unverändert.
+- Replay: Zeitleiste ziehen, während das Replay zugeht (neue Runde startet) → kein Fehler mehr (`rvDrag`, `rvScrub` melden ihre Zuhörer ab).
+- „… ist wieder verbunden“ nur noch, wenn der Abbruch vorher allen gemeldet wurde (`rcn`, prüft `ev/<uid>_w_*` nach 3 s).
+- iPhone: abgebrochene Datenbankzugriffe von Safari („in-progress transaction“) nur noch im Protokoll, nicht als Fehlermeldung.
+- Test `runde_2812`.

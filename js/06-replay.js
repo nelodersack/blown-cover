@@ -532,8 +532,9 @@ function rvHide(k){RV.hide=RV.hide||{};RV.hide[k]=!RV.hide[k];panel(1)}
 function rvDrag(e){const b=$('rvD');if(!b)return;const r=b.getBoundingClientRect(),x0=e.clientX,t0=RV.t,w=rvWin(),a0=rvWA(RV.t),cl=v=>Math.max(RV.T0,Math.min(RV.T1,v)),fl=!!RV.fl;let mv=0;
   if(RV.fl){cancelAnimationFrame(RV.fl);RV.fl=0}
   const sm=[[performance.now(),x0]],
-    m=ev=>{const dx=ev.clientX-x0,n=performance.now();sm.push([n,ev.clientX]);while(sm.length>2&&n-sm[0][0]>100)sm.shift();if(!mv&&Math.abs(dx)<6)return;mv=1;RV.t=cl(t0-dx/r.width*w);rvDraw()},
-    up=ev=>{removeEventListener('pointermove',m);removeEventListener('pointerup',up);
+    off_=()=>{removeEventListener('pointermove',m);removeEventListener('pointerup',up)},   // Replay kann mitten im Wischen zugehen (neue Runde, Runde 28.12.)
+    m=ev=>{if(!RV)return off_();const dx=ev.clientX-x0,n=performance.now();sm.push([n,ev.clientX]);while(sm.length>2&&n-sm[0][0]>100)sm.shift();if(!mv&&Math.abs(dx)<6)return;mv=1;RV.t=cl(t0-dx/r.width*w);rvDraw()},
+    up=ev=>{off_();if(!RV)return;
       if(!mv){if(!fl){RV.t=cl(a0+(ev.clientX-r.left)/r.width*w);rvDraw()}return}
       const n=performance.now(),a=sm[0],z=sm[sm.length-1],dt=z[0]-a[0];if(n-z[0]>80||dt<10)return;   // Finger stand vor dem Loslassen still: kein Schwung
       let v=-(z[1]-a[1])/dt*w/r.width;if(Math.abs(v)*r.width/w<.3)return;                          // unter 0,3 px/ms: kein Schwung
@@ -542,7 +543,7 @@ function rvDrag(e){const b=$('rvD');if(!b)return;const r=b.getBoundingClientRect
       RV.fl=requestAnimationFrame(go)};
   addEventListener('pointermove',m);addEventListener('pointerup',up)}
 function rvScrub(e){const b=$('rvT');if(!b)return;const r=b.getBoundingClientRect(),go=x=>{RV.t=RV.T0+Math.max(0,Math.min(1,(x-r.left)/r.width))*(RV.T1-RV.T0);rvDraw()};
-  go(e.clientX);const mv=ev=>go(ev.clientX),up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)}
+  go(e.clientX);const mv=ev=>RV?go(ev.clientX):up(),up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)}
 // Form um das Symbol: Dreieck = Hunter-Ereignis (Fang, Knapp!, Hunter-Boni, Sperrgebiet), abgerundetes Quadrat = Aufgaben/Hack (wie auf der Karte), Kreis = Hider-Boni
 const RVTRI='<svg class=tri viewBox="0 0 28 25" aria-hidden=true><path d="M14 2L26.5 23H1.5Z" fill="#0b0e12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 const RVC={catch:'#e5484d',fs:'#ffb03b',knapp:'#ff8a1f',task:'#7c6cff',bonus:'#4fb3f0',duel:'#f0c24b'},RVI={catch:'catch',fs:'block',knapp:'knapp',task:'box',bonus:'gift',duel:'vs'};

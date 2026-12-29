@@ -164,7 +164,10 @@ db.ref('.info/connected').on('value',s=>{conn=!!s.val();if(conn){connSince=Date.
 let lastAck=0,netOkSince=0; // Eigene Verbindung nachweislich ok? (Schutz gegen Fehl-Disqualifikationen aus dem Funkloch)
 const BOOT=Date.now(); // Seitenstart (GPS-Lücke nach Neuladen erst ab hier zählen)
 const netGap=()=>{const n=Date.now();return Math.max(connLost?n-connLost:0,wrOld?n-wrOld:0)};
-function rcn(){const mm=P()[uid],n=Date.now();if(!mm||mm.state!=='alive'||!G||G.status!=='running'||now()<G.startAt||n-lastRcn<8000)return;lastRcn=n;evW(uid+'_r_'+n,mm.name+' ist wieder verbunden')}
+function rcn(){const mm=P()[uid],n=Date.now();if(!mm||mm.state!=='alive'||!G||G.status!=='running'||now()<G.startAt||n-lastRcn<8000)return;lastRcn=n;
+  // Nur melden, wenn der Abbruch auch allen gemeldet war (sonst siebenmal „wieder verbunden“ ohne Abbruch, Runde 28.12.); 3 s warten, bis G nach dem Funkloch nachgezogen ist
+  setTimeout(()=>{if(!G||G.status!=='running')return;let w=0,r=0;Object.entries(G.ev||{}).forEach(([k,e])=>{const t=(e&&e.t)||0;if(k.startsWith(uid+'_w_'))w=Math.max(w,t);if(k.startsWith(uid+'_r_'))r=Math.max(r,t)});
+    if(w>r)evW(uid+'_r_'+n,mm.name+' ist wieder verbunden')},3000)}
 const now=()=>Date.now()+off,$=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const D=(a,b)=>{const t=Math.PI/180,x=(b.lat-a.lat)*t,y=(b.lng-a.lng)*t*Math.cos((a.lat+b.lat)*t/2);return 6371000*Math.hypot(x,y)};

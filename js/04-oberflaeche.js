@@ -1,5 +1,7 @@
 // §UI-BASIS toast, Icons (SV, ic), Spielerfarben (PAL, colOf), Markerformen (shape, shape0), Wake Lock
-let lastE=0;addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reason.message)||'';if(Date.now()-lastE>4000){lastE=Date.now();msg('fehler','Fehler: '+m.slice(0,80),'f')}});
+let lastE=0;addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reason.message)||'';
+  // iPhone: Safari bricht Datenbankzugriffe (Anmeldung) ab, wenn die Seite kurz ruht; harmlos, wird von selbst wiederholt → nur Protokoll (lg 'rej')
+  if(/in-progress transaction|IDBDatabase|IndexedDB|database connection is closing/i.test(m))return;if(Date.now()-lastE>4000){lastE=Date.now();msg('fehler','Fehler: '+m.slice(0,80),'f')}});
 // §MELDUNGEN Drei Stufen (KONZEPT_Design.md): Alarm 'a' (Vollbild kommt vom Aufrufer, hier Vibration) · Hinweis 'h' (Zeile #hint unter der Kopfleiste, ~4 s,
 // neueste ersetzt die vorige) · Protokoll 'p' (nur Lagebericht). 'f' = Rückmeldung auf eine eigene Bedienung (Hinweis, nicht ins Protokoll).
 // Die Art kommt von der Quelle (msg('ping',…)), nie aus dem Wortlaut. Nach Spielende keine Hinweise mehr (außer Rückmeldungen).
