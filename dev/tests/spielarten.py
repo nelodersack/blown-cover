@@ -9,7 +9,7 @@ import sys,os;sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(
 from harness import app
 errors=[]
 ok=lambda c,t:None if c else errors.append(t)
-def view(i,neu='1',w=4500):return app(390,844,page='probe/index.html',init=f"sessionStorage.pa='{i}';sessionStorage.sa='{neu}';window.__MS=[]")
+def view(i,neu='1',w=4500):return app(390,844,page='probe/index.html',init=f"sessionStorage.pa='{i+5}';sessionStorage.sa='{neu}';window.__MS=[]")
 clean=lambda errs:[e for e in errs if 'vibrate' not in e]
 
 # 1) Alte Modi

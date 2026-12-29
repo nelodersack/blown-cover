@@ -189,7 +189,9 @@ if(entOn())document.documentElement.classList.add('ent');
 const mbOn=()=>LS.mb!=='0';
 // Spielarten als Schalter (KONZEPT_Spielarten, 26.12.): nur auf /probe/ „Neu“ (LS.sa='1'). Steuert nur, was ein Host NEU einstellt (s.sa);
 // wie gespielt wird, steht im Spiel selbst (sa(g) in §ZONE-AUFGABEN-RECHNUNG), damit alle Geräte gleich rechnen.
-const saOn=()=>LS.sa==='1';   // Meeting ohne Blatt am Ende: Blatt schließt beim Bestätigen, Stempel „Meeting erfolgreich“; live seit 25.12. (Manuels Wort), LS.mb='0' = alter Stand (/probe/ „Heute“)
+const saOn=()=>LS.sa==='1';
+// Aufgaben in der Nähe (29.12., §AUFGABEN-NAEHE): Paare und Orte erst beim Start der Aufgabe; nur auf /probe/ „Neu“ (LS.ao='1'). Zählt nur beim Host.
+const aoOn=()=>LS.ao==='1';   // Meeting ohne Blatt am Ende: Blatt schließt beim Bestätigen, Stempel „Meeting erfolgreich“; live seit 25.12. (Manuels Wort), LS.mb='0' = alter Stand (/probe/ „Heute“)
 const klOn=()=>LS.kl!=='0';   // live seit 24.12. (Manuels Wort); LS.kl='0' = alter Stand (/probe/ „Heute“)
 if(klOn())document.documentElement.classList.add('kl');
 let vibLock=0;function vib(p){if(p!==0&&Date.now()<vibLock)return true;try{return !!(navigator.vibrate&&navigator.vibrate(p))}catch(e){return false}}
@@ -344,24 +346,67 @@ const bonOn=g=>!mu(g)||g.s.bon!==false;
 const missionOk=g=>!mu(g)||Object.entries(g.tasks||{}).every(([id,k])=>!(isDd(id)||isMt(id))||k.fin||k.pick||k.ex);
 // Fällt ein Partner aus, übernimmt zuerst ein freier Hider ohne Aufgabe. Erst wenn keiner frei ist: mit Schalter s.tsol (solo) macht der andere allein weiter (alle Modi);
 // wurde der Partner gefangen, erfahren die Hunter dann den Ort (cmp). Wird der Ableger eines abgelegten, noch nicht abgeholten Dead Drops gefangen, ist der Ort ebenfalls verraten.
-function ddPlan(T,pl,mission,t,solo){const out={};if(!T)return out;const cg=u=>!!solo&&!!pl[u]&&(pl[u].state==='caught'||!!pl[u].zt),so=mission||solo;
+// ao (§AUFGABEN-NAEHE): Ersatz ist der nächste Hider ohne offene Aufgabe; fallen beide aus, wird neu verteilt (aoPlan)
+function ddPlan(T,pl,mission,t,solo,ao){const out={};if(!T)return out;const cg=u=>!!solo&&!!pl[u]&&(pl[u].state==='caught'||!!pl[u].zt),so=mission||solo;
   const ids=Object.keys(T).filter(i=>isDd(i)||isMt(i)).sort();if(!ids.length)return out;
   const gone=u=>!!pl[u]&&(pl[u].state!=='alive'||pl[u].role!=='hider'),used=new Set();
   ids.forEach(i=>{used.add(T[i].a);used.add(T[i].b)});
-  const free=Object.entries(pl).filter(([u,p])=>p.role==='hider'&&p.state==='alive'&&!used.has(u)).map(e=>e[0]).sort();
+  const free=Object.entries(pl).filter(([u,p])=>p.role==='hider'&&p.state==='alive'&&(ao?!aoBusy(T,u):!used.has(u))).map(e=>e[0]).sort();
+  const nah=u=>{const q=pl[u];if(ao&&q&&q.lat)free.sort((x,y)=>(pl[x].lat?D(q,pl[x]):1e9)-(pl[y].lat?D(q,pl[y]):1e9))};
   ids.forEach(i=>{const k=T[i];if(k.fin||k.pick||k.ex)return;const u={};
     if(k.sol){if(gone(k.sol))u.ex=true}
-    else if(isMt(i)){const nA=gone(k.a),nB=gone(k.b);
+    else if(ao&&!k.dep&&k.a&&k.b&&gone(k.a)&&gone(k.b)){u.a=null;u.b=null;if(isMt(i))u.p=null}
+    else if(isMt(i)){const nA=gone(k.a),nB=gone(k.b);if(nA!==nB)nah(nA?k.b:k.a);
       if(nA&&nB){if(free.length>=2){u.a=free.shift();u.b=free.shift();u.p=null}else u.ex=true}
       else if(nA){if(free.length){u.a=free.shift();u.p=null}else if(cg(k.a)){u.sol=k.b;u.cmp=true}else if(so)u.sol=k.b;else u.ex=true}
       else if(nB){if(free.length){u.b=free.shift();u.p=null}else if(cg(k.b)){u.sol=k.a;u.cmp=true}else if(so)u.sol=k.a;else u.ex=true}}
-    else{const nA=gone(k.a)&&!k.dep,nB=gone(k.b)&&!k.pick;
+    else{const nA=gone(k.a)&&!k.dep,nB=gone(k.b)&&!k.pick;if(nA!==nB)nah(nA?k.b:k.a);
       if(nA&&nB){if(free.length>=2){u.a=free.shift();u.b=free.shift()}else u.ex=true}
       else if(nA){if(free.length)u.a=free.shift();else if(cg(k.a)){u.sol=k.b;u.cmp=true}else if(so)u.sol=k.b;else u.ex=true}
       else if(nB){if(free.length)u.b=free.shift();else if(k.dep)u.fin=t;else if(cg(k.b)){u.sol=k.a;u.cmp=true}else if(so)u.sol=k.a;else u.ex=true}
       else if(k.dep&&!k.cmp&&cg(k.a))u.cmp=true}
     if(Object.keys(u).length)out[i]=u});
   return out}
+// §AUFGABEN-NAEHE Dead Drops/Meetings erst beim Start der Aufgabe verteilen (Runde 28.12.: 0 von 6 geschafft, Orte bis 800 m weg, alle mit Partner verfallen).
+// Der Host legt beim Spielstart nur Zeit + Reserveort an (kein a/b) und merkt sich ~40 echte Orte (aoPool, LS). Bei t0 bildet er Paare aus nahen Hidern ohne
+// offene Aufgabe (aoPairs) und wählt den Ort passend zum Paar (aoLoc). Wer schon gefangen ist, wird nicht mehr zugeteilt; bleibt ein Hider ohne Partner übrig,
+// bekommt er die Aufgabe allein (sol) und die Hunter erfahren den Ort NICHT (niemand kannte ihn, der ihn verraten könnte).
+const aoBusy=(T,u)=>Object.entries(T||{}).some(([i,k])=>(isDd(i)||isMt(i))&&!k.fin&&!k.pick&&!k.ex&&(k.sol?k.sol===u:(k.a===u&&!k.dep)||k.b===u));
+// n Paare mit kleinster Summe der Abstandsquadrate (Tauschverfahren, mehrere Anläufe); Rest bleibt frei. us = [{u,lat,lng}]
+function aoPairs(us,n){n=Math.min(n,Math.floor(us.length/2));if(n<1)return{pairs:[],rest:us.slice()};
+  const c=o=>{let s=0;for(let i=0;i<n;i++)s+=D(o[2*i],o[2*i+1])**2;return s};let best=null,bc=1/0;
+  for(let r=0;r<12;r++){const o=us.slice();for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}
+    let k=c(o),go=true;while(go){go=false;for(let i=0;i<2*n;i++)for(let j=i+1;j<o.length;j++){[o[i],o[j]]=[o[j],o[i]];const x=c(o);if(x<k-1e-6){k=x;go=true}else[o[i],o[j]]=[o[j],o[i]]}}
+    if(k<bc){bc=k;best=o}}
+  return{pairs:Array.from({length:n},(_,i)=>[best[2*i],best[2*i+1]]),rest:best.slice(2*n)}}
+// Ort für ein Paar (b fehlt = allein): mind. 100 m von jedem weg, in 8 Min noch in der Zone (12 zog die Orte wieder zur Mitte, dev/modell/aufgaben_orte.py), 80 m zu anderen Aufgaben; Zufall unter den kürzesten (bis 80 m Umweg). [Ort, 3 Ausweichorte]
+const AOMIN=100,AOSP=80;
+function aoLoc(a,b,pts,c,R,av){const w=p=>b?Math.max(D(a,p),D(b,p)):D(a,p),mn=p=>b?Math.min(D(a,p),D(b,p)):D(a,p);let q=[];
+  for(const [m,s] of [[AOMIN,AOSP],[60,40],[0,0]]){q=(pts||[]).filter(p=>D(c,p)<=R&&mn(p)>=m&&(av||[]).every(x=>D(x,p)>=s));if(q.length)break}
+  if(!q.length)return null;q.sort((x,y)=>w(x)-w(y));const top=q.filter(p=>w(p)<=w(q[0])+80).slice(0,6),o=[top[Math.random()*top.length|0]];
+  for(const p of q){if(o.length>3)break;if(o.every(x=>D(x,p)>=AOSP))o.push(p)}return o.map(p=>({lat:p.lat,lng:p.lng}))}
+// Bis zu welchem Abstand von der Mitte ein Ort liegen darf (Zone in 8 Min, höchstens Spielende; eigener Aufgabenradius zählt weiter)
+const aoR=(g,t)=>{const r=Math.max(40,Rad(g,Math.min(t+48e4,rs(g)+g.s.dur*6e4))-20);return g.s.taskR>0?Math.min(r,g.s.taskR):r};
+function aoLocs(g,T,a,b,t,pts,id){const av=Object.entries(T).filter(([i,k])=>i!==id&&k&&k.loc&&!k.fin&&!k.ex&&!k.pick&&!((isDd(i)||isMt(i))&&!k.a&&!k.sol)).map(e=>e[1].loc),l=aoLoc(a,b,pts,g.c,aoR(g,t),av);
+  return l?{loc:l[0],alt:l.slice(1),rr:0}:{}}
+function aoPlan(g,pl,t,pts){const T=g.tasks||{},out={},due=Object.keys(T).filter(i=>(isDd(i)||isMt(i))&&t>=T[i].t0&&!T[i].a&&!T[i].b&&!T[i].sol&&!T[i].fin&&!T[i].ex).sort();if(!due.length)return out;
+  const had=u=>Object.values(T).some(k=>k&&(k.a===u||k.b===u)),al=Object.entries(pl).filter(([u,p])=>p.role==='hider'&&p.state==='alive'&&!p.w&&p.lat).map(([u,p])=>({u,lat:p.lat,lng:p.lng,ts:p.ts||0}));
+  let fr=al.filter(x=>!aoBusy(T,x.u));const ok=fr.filter(x=>t-x.ts<12e4);if(ok.length>1)fr=ok;                       // ohne Signal nur, wenn sonst niemand da ist
+  const fresh=fr.filter(x=>!had(x.u));if(fresh.length>=2*due.length)fr=fresh;                                        // wer noch keine hatte, zuerst
+  const {pairs,rest}=aoPairs(fr,due.length),N={...T};
+  due.forEach(id=>{const p=pairs.shift(),u=out[id]={};
+    if(p){const l=aoLocs(g,N,p[0],p[1],t,pts,id),z=l.loc||T[id].loc,[a,b]=!z||D(p[0],z)<=D(p[1],z)?p:[p[1],p[0]];Object.assign(u,l,{a:a.u,b:b.u})}   // näherer Hider legt ab
+    else if(rest.length&&(g.s.tsol||mu(g))){const x=rest.shift();Object.assign(u,aoLocs(g,N,x,null,t,pts,id),{a:x.u,sol:x.u})}
+    else if(!al.length||rs(g)+g.s.dur*6e4-t<24e4)u.ex=true;else{delete out[id];return}                             // alle beschäftigt: warten, bis jemand frei wird
+    N[id]=Object.assign({},T[id],u)});
+  return out}
+const aoKey=()=>'aop_'+code+'_'+((G&&G.rn)||0);
+let aoP=null,aoBusyQ=0;
+const aoSave=p=>{aoP={k:aoKey(),p};try{Object.keys(LS).forEach(k=>{if(k.startsWith('aop_')&&k!==aoP.k)LS.removeItem(k)});LS[aoP.k]=JSON.stringify(p.map(x=>[+x.lat.toFixed(6),+x.lng.toFixed(6)]))}catch(e){}};
+// Orte über die ganze Zone zur Zeit t; ohne Kartendaten Zufallspunkte
+const aoPool=async(g,t)=>{const r=await mkPts(g.c,Math.max(60,Rad(g,t)-20),40,70,1500);return r.real>=8?r.pts.slice(0,r.real):r.pts};
+function aoPts(g,t){if(aoP&&aoP.k===aoKey())return aoP.p;try{const o=JSON.parse(LS[aoKey()]||'null');if(o&&o.length){aoP={k:aoKey(),p:o.map(x=>({lat:x[0],lng:x[1]}))};return aoP.p}}catch(e){}
+  if(!aoBusyQ){aoBusyQ=1;aoPool(g,t).then(aoSave).catch(()=>{}).finally(()=>{aoBusyQ=0})}return null}   // Host hat neu geladen/gewechselt: nachladen
 const hbOn=g=>g.s.hbOn!==false,HBK={live:'Live-Standort',ping:'Extra-Ping',bm:'Hider-Radar'};
 // Warum ein Hider gerade nicht ortbar ist: 'imm' Schutz, 'hk' hackt, 'old' kein aktuelles Signal (> 30 s), sonst null
 const locWhy=(p,t,u)=>!p||p.state!=='alive'||!p.lat?'old':(p.immUntil||0)>t?'imm':(u&&hkAct(G,u))?'hk':t-p.ts>=30000?'old':null;
@@ -393,7 +438,7 @@ const bmRv=s=>s.bmR>0?s.bmR:Math.max(40,Math.round(.2*(s.r0||500)/5)*5),bmTv=s=>
 const ddBm=(g,id)=>{const s=(g.code||code)+':'+(g.rn||0)+':'+id;let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h%2===1};
 const solRw=g=>!!g.s.tsol&&bonOn(g); // allein erledigte Aufgabe bringt die Belohnung (nur mit Schalter)
 const cmpTx=g=>'<b class=cmpt>Kompromittiert:</b> Die '+HNP(g)+' kennen den Ort und können dort auf dich warten.';
-const solTx=(g,k)=>(k.cmp?cmpTx(g)+' ':'')+'Dein Partner fällt aus. Erledige den Auftrag allein am markierten Ort'+(solRw(g)?'':' (ohne Belohnung)')+'.',solSb=(g,k)=>(k.cmp?'Kompromittiert · '+HNP(g)+' kennen den Ort':'Partner fällt aus')+(solRw(g)?'':' · ohne Belohnung');
+const solTx=(g,k)=>(k.cmp?cmpTx(g)+' ':'')+(k.a&&k.b?'Dein Partner fällt aus.':'Kein Partner frei. Die '+HNP(g)+' kennen den Ort nicht.')+' Erledige den Auftrag allein am markierten Ort'+(solRw(g)?'':' (ohne Belohnung)')+'.',solSb=(g,k)=>(k.cmp?'Kompromittiert · '+HNP(g)+' kennen den Ort':k.a&&k.b?'Partner fällt aus':'Kein Partner frei')+(solRw(g)?'':' · ohne Belohnung');
 const ITN=i=>i.type==='radar'?'Satellitenbild':i.type==='bm'?'Hunter-Radar':'Immunität '+fmt((i.sec||0)*1000);
 function myItems(g,u=uid){const r=rankOf(g.tasks&&g.tasks.sh&&g.tasks.sh.in,u),im=g.s.imm||120,o=[];
   if(r===1)o.push({id:'sh',type:'imm',sec:im});else if(r===2)o.push({id:'sh',type:'imm',sec:Math.round(im/2)});
@@ -430,8 +475,8 @@ async function ovPost(q){const hs=['https://overpass-api.de/api/interpreter','ht
     fetch(h,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal})
       .then(r=>{clearTimeout(tm);if(!r.ok){ovErr='HTTP '+r.status;throw 0}return r.json()}).then(res).catch(e=>{clearTimeout(tm);if(e)ovErr=String(e.name||e).slice(0,20);rej()})});
   try{const r=await Promise.any(hs.map(run));acs.forEach(a=>{try{a.abort()}catch(e){}});return r}catch(e){return null}}
-async function mkPts(c,R,n){const d=Math.max(40,Math.min(120,R/5)),A=`(around:${Math.round(R)},${c.lat},${c.lng})`;
-  const j1=await ovPost(`[out:json][timeout:20];way${A}["highway"]["highway"!~"^(motorway|motorway_link|trunk|trunk_link|construction|proposed|raceway|bus_guideway|primary|primary_link|secondary|secondary_link)$"]["access"!~"^(private|no)$"];out geom 600;way${A}["leisure"~"^(park|playground|garden)$"];out center 100;`);
+async function mkPts(c,R,n,d0,lim){const d=d0||Math.max(40,Math.min(120,R/5)),A=`(around:${Math.round(R)},${c.lat},${c.lng})`;
+  const j1=await ovPost(`[out:json][timeout:20];way${A}["highway"]["highway"!~"^(motorway|motorway_link|trunk|trunk_link|construction|proposed|raceway|bus_guideway|primary|primary_link|secondary|secondary_link)$"]["access"!~"^(private|no)$"];out geom ${lim||600};way${A}["leisure"~"^(park|playground|garden)$"];out center 100;`);
   let sel=pickSpaced(ovPts(j1,c,R),n,d);
   if(j1&&sel.length<n){const x=ovPts(await ovPost(`[out:json][timeout:20];way${A}["highway"~"^(primary|primary_link|secondary|secondary_link)$"]["access"!~"^(private|no)$"];out geom 500;`),c,R).filter(p=>sel.every(q=>D(p,q)>=d));
     sel=sel.concat(pickSpaced(x,n-sel.length,d))}
@@ -1484,7 +1529,7 @@ async function mk(){if(!appReady(mk))return;me.name=($('nm').value.trim()||'Agen
   let c='';for(let k=0;k<8;k++){c=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b&31]).join('');
     try{if(!(await Promise.race([db.ref('games/'+c+'/status').get(),new Promise((_,j)=>setTimeout(j,6000))])).exists())break}catch(e){break}}
   const tmo=new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),12000));
-  try{await Promise.race([tmo,db.ref('games/'+c).set({host:uid,status:'lobby',c:pos,s:Object.assign({mode:'survive',taskR:0,shOn:true,bon:true,hbOn:true,hbN:2,gw:20,gd:60},preOf(60))})]);const b=$('mkb');if(b)b.textContent='Spiel erstellen'}catch(e){const b=$('mkb');if(b){b.textContent='Spiel erstellen';b.disabled=false}return msg('fehler','Keine Verbindung zur Datenbank','f')}
+  try{await Promise.race([tmo,db.ref('games/'+c).set({host:uid,status:'lobby',c:pos,s:Object.assign({mode:'survive',taskR:0,shOn:true,bon:true,hbOn:true,hbN:2,gw:20,gd:60},aoOn()?{tsol:true}:{},preOf(60))})]);const b=$('mkb');if(b)b.textContent='Spiel erstellen'}catch(e){const b=$('mkb');if(b){b.textContent='Spiel erstellen';b.disabled=false}return msg('fehler','Keine Verbindung zur Datenbank','f')}
   join(c)}
 function jn(){if(!appReady(jn))return;me.name=($('nm').value.trim()||'Agent').slice(0,16);LS.n=me.name;startGPS();const c=$('cd').value.trim().toUpperCase();LINKC='';join(c).then(()=>{if(!G)panel()})}
 async function join(c){
@@ -1797,13 +1842,13 @@ async function st(){if(stBusy)return;stBusy=true;stChk=true;stP=0;stAb=false;pan
   const nd=Math.min(s.ddN||0,Math.floor(hs.length/2)),nm=Math.min(s.mtN||0,Math.floor((hs.length-2*nd)/2)),notes=[];
   if((s.ddN||0)>nd||(s.mtN||0)>nm)notes.push('Zu wenige Hider: nur '+nd+' Dead Drop(s) und '+nm+' Meeting(s)');
   const dd=Array.from({length:nd},(_,i)=>'d'+(i+1)),need=base.concat(dd);
-  try{const rest=need.filter(i=>i!=='ev'),hasEv=need.includes('ev'),nO=4*rest.length+nm+(s.hk?1:0);let r=null,re=null;
-    if(hasEv||nO)[re,r]=await Promise.all([hasEv?mkPts(g.c,Math.max(40,(s.taskR>0?s.taskR:s.rMin)-15),4):null,nO?mkPts(g.c,Math.max(40,taskRad(s)-15),nO):null]);
+  try{const rest=need.filter(i=>i!=='ev'),hasEv=need.includes('ev'),nO=4*rest.length+nm+(s.hk?1:0);let r=null,re=null;const ao=aoOn()&&nd+nm>0,ap=ao?aoPool({s,c:g.c,startAt:1},1+(s.head+Math.min(nd?s.ddT||0:1e3,nm?s.mtT||0:1e3))*6e4).then(aoSave).catch(()=>{}):0;
+    if(hasEv||nO||ao)[re,r]=await Promise.all([hasEv?mkPts(g.c,Math.max(40,(s.taskR>0?s.taskR:s.rMin)-15),4):null,nO?mkPts(g.c,Math.max(40,taskRad(s)-15),nO):null,ap]);
     const startAt=now()+5000,R0=startAt+s.head*6e4,tasks={};
     need.forEach(id=>{const i=rest.indexOf(id),a=id==='ev'?re.pts.slice(0,4):r.pts.slice(i*4,i*4+4),d=isDd(id);
       tasks[id]={t0:id==='ev'?R0+Math.max(0,s.dur-s.evT)*6e4:R0+Math.min(d?(s.ddT||0):s.shT,s.dur-1)*6e4,loc:a[0],alt:a.slice(1),rr:0};
-      if(d){const n=+id.slice(1)-1;tasks[id].a=hs[2*n];tasks[id].b=hs[2*n+1]}});
-    for(let j=0;j<nm;j++)tasks['m'+(j+1)]={t0:R0+Math.min(s.mtT||0,s.dur-1)*6e4,loc:r.pts[4*rest.length+j],rr:0,a:hs[2*nd+2*j],b:hs[2*nd+2*j+1]};
+      if(d&&!ao){const n=+id.slice(1)-1;tasks[id].a=hs[2*n];tasks[id].b=hs[2*n+1]}});
+    for(let j=0;j<nm;j++)tasks['m'+(j+1)]={t0:R0+Math.min(s.mtT||0,s.dur-1)*6e4,loc:r.pts[4*rest.length+j],rr:0,...(ao?{}:{a:hs[2*nd+2*j],b:hs[2*nd+2*j+1]})};
     if(s.hk){const hd=hkDef(s);tasks.hk={t0:R0+Math.max(1,Math.min(s.hkS||hd.hkS,s.dur-1))*6e4,loc:r.pts[4*rest.length+nm],rr:0}}
     const fr=[r,re].find(x=>x&&x.fb);if(fr)notes.unshift(fr.net?'Kartendienst nicht erreichbar ('+(fr.err||'?')+'): Zufallsorte':'Nur '+fr.real+' von '+fr.n+' Orten aus Kartendaten, Rest zufällig');
     if(notes.length)msg('info',notes.join(' · '),'f');
@@ -2785,7 +2830,7 @@ function gdBody(k,g,t,me_){const [kind,id]=k.split(/:(.*)/);
   if(kind==='hh'){const x=hkHunterCard(g,t,me_);return x?gdHead('hack','Terminal')+(entOn()?x.replace(/<div class=hd>[\s\S]*?<\/div>/g,''):x):null}   // Blattkopf sagt schon „Terminal“
   return null}
 function gdMeet(g,t,id){const k=(g.tasks||{})[id];if(!k)return null;const ot=k.a===uid?k.b:k.a,on=esc((P()[ot]||{}).name||'Partner'),my=(k.p||{})[uid]||{},op=(k.p||{})[ot]||{},CH=MTC(g),bon=bonOn(g)&&!k.sol;
-  if(k.fin||k.ex||k.sol)return gdHead('meet','Meeting mit '+on)+`<p>${k.fin?'Treffen erfolgreich.'+(bon&&my.c?' Du hast '+CH[my.c]+' erhalten.':''):k.ex?'Verfallen: dein Partner ist ausgeschieden.':solTx(g,k)}</p><button class=g onclick="gdClose()">Schließen</button>`;
+  if(k.fin||k.ex||k.sol)return gdHead('meet',k.sol&&!k.b?'Meeting allein':'Meeting mit '+on)+`<p>${k.fin?'Treffen erfolgreich.'+(bon&&my.c?' Du hast '+CH[my.c]+' erhalten.':''):k.ex?'Verfallen: dein Partner ist ausgeschieden.':solTx(g,k)}</p><button class=g onclick="gdClose()">Schließen</button>`;
   const sel=mtSel[id]||my.c||'',d=mtD(k),near=d!==null&&d<=40,can=near&&(!bon||(my.c&&my.c!==op.c));
   const opt=(c,i,n,tx)=>`<button class="gopt${sel===c?' on':''}${op.c===c?' taken':''}" ${my.ok?'disabled':''} onclick="mtSel['${id}']='${c}';gdSync()"><span class=gci>${ic(i)}</span><span><b>${n}</b><small>${tx}</small>${op.c===c?`<small class=gtk>${on} hat das schon gewählt</small>`:''}</span></button>`;
   if(klOn()){   // Befund 3: Antippen = gewählt, eine Statuszeile, Nachricht im Kopf, Entfernung als Zeile
@@ -3412,7 +3457,12 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
   TS.x+=hkTick(g,m,t)+bmTick(g,t);
   // Aufgaben neu verteilen: nur einer rechnet (Host; ist er > 30 s still, alle), sonst könnten verzögerte Handys einen freien Hider doppelt vergeben
   const hoP=P()[g.host],ddLead=g.host===uid||!hoP||hoP.lf||t-(hoP.ts||0)>30000;
-  if(m.role&&ddLead&&t>=g.startAt&&t>=ddLock){const up=ddPlan(g.tasks,P(),mu(g),t,!!g.s.tsol),ks=Object.keys(up);
+  if(m.role&&ddLead&&t>=g.startAt&&t>=ddLock){const ao=aoOn(),h_=g.host===uid;let up=ddPlan(g.tasks,P(),mu(g),t,!!g.s.tsol,ao);
+    // §AUFGABEN-NAEHE: neuer Partner vor dem Ablegen → Ort passend zum neuen Paar; fällige Aufgaben ohne Paar verteilen. Orte darf nur der Host schreiben (Regeln), sonst gilt der Reserveort
+    if(ao){const T=g.tasks||{},q=u=>P()[u]&&P()[u].lat?P()[u]:null;if(h_)Object.keys(up).forEach(i=>{const k=T[i],u=up[i];if(k.dep||!(u.a||u.b))return;const a=q(u.a||k.a),b=q(u.b||k.b),ps=aoPts(g,t);if(a&&b&&ps)Object.assign(u,aoLocs(g,T,a,b,t,ps,i))});
+      if(!Object.keys(up).length&&Object.keys(T).some(i=>(isDd(i)||isMt(i))&&t>=T[i].t0&&!T[i].a&&!T[i].b&&!T[i].sol&&!T[i].ex&&!T[i].fin)){const ps=h_?aoPts(g,t):[],w=Math.min(...Object.keys(T).filter(i=>(isDd(i)||isMt(i))&&!T[i].a&&!T[i].sol).map(i=>T[i].t0));
+        if(ps||t-w>2e4){up=aoPlan(g,P(),t,ps||[]);if(!h_)Object.values(up).forEach(u=>{delete u.loc;delete u.alt;delete u.rr})}}}
+    const ks=Object.keys(up);
     if(ks.length){ddLock=t+2500;ks.forEach(i=>db.ref(`games/${code}/tasks/${i}`).update(up[i]).catch(()=>{}))}}
   if(m.role==='hider'&&m.state==='alive'){mtTick(g);const sk=g.tasks&&g.tasks.sh;
     if(sk&&sk.rv&&!Object.keys(sk.in||{}).length&&t>=rvLock){const el=rvEl();if(el.length&&el.every(u=>sk.rv[u])){rvLock=t+4000;rvApply(sk)}}}

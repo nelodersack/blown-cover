@@ -34,24 +34,67 @@ const bonOn=g=>!mu(g)||g.s.bon!==false;
 const missionOk=g=>!mu(g)||Object.entries(g.tasks||{}).every(([id,k])=>!(isDd(id)||isMt(id))||k.fin||k.pick||k.ex);
 // Fällt ein Partner aus, übernimmt zuerst ein freier Hider ohne Aufgabe. Erst wenn keiner frei ist: mit Schalter s.tsol (solo) macht der andere allein weiter (alle Modi);
 // wurde der Partner gefangen, erfahren die Hunter dann den Ort (cmp). Wird der Ableger eines abgelegten, noch nicht abgeholten Dead Drops gefangen, ist der Ort ebenfalls verraten.
-function ddPlan(T,pl,mission,t,solo){const out={};if(!T)return out;const cg=u=>!!solo&&!!pl[u]&&(pl[u].state==='caught'||!!pl[u].zt),so=mission||solo;
+// ao (§AUFGABEN-NAEHE): Ersatz ist der nächste Hider ohne offene Aufgabe; fallen beide aus, wird neu verteilt (aoPlan)
+function ddPlan(T,pl,mission,t,solo,ao){const out={};if(!T)return out;const cg=u=>!!solo&&!!pl[u]&&(pl[u].state==='caught'||!!pl[u].zt),so=mission||solo;
   const ids=Object.keys(T).filter(i=>isDd(i)||isMt(i)).sort();if(!ids.length)return out;
   const gone=u=>!!pl[u]&&(pl[u].state!=='alive'||pl[u].role!=='hider'),used=new Set();
   ids.forEach(i=>{used.add(T[i].a);used.add(T[i].b)});
-  const free=Object.entries(pl).filter(([u,p])=>p.role==='hider'&&p.state==='alive'&&!used.has(u)).map(e=>e[0]).sort();
+  const free=Object.entries(pl).filter(([u,p])=>p.role==='hider'&&p.state==='alive'&&(ao?!aoBusy(T,u):!used.has(u))).map(e=>e[0]).sort();
+  const nah=u=>{const q=pl[u];if(ao&&q&&q.lat)free.sort((x,y)=>(pl[x].lat?D(q,pl[x]):1e9)-(pl[y].lat?D(q,pl[y]):1e9))};
   ids.forEach(i=>{const k=T[i];if(k.fin||k.pick||k.ex)return;const u={};
     if(k.sol){if(gone(k.sol))u.ex=true}
-    else if(isMt(i)){const nA=gone(k.a),nB=gone(k.b);
+    else if(ao&&!k.dep&&k.a&&k.b&&gone(k.a)&&gone(k.b)){u.a=null;u.b=null;if(isMt(i))u.p=null}
+    else if(isMt(i)){const nA=gone(k.a),nB=gone(k.b);if(nA!==nB)nah(nA?k.b:k.a);
       if(nA&&nB){if(free.length>=2){u.a=free.shift();u.b=free.shift();u.p=null}else u.ex=true}
       else if(nA){if(free.length){u.a=free.shift();u.p=null}else if(cg(k.a)){u.sol=k.b;u.cmp=true}else if(so)u.sol=k.b;else u.ex=true}
       else if(nB){if(free.length){u.b=free.shift();u.p=null}else if(cg(k.b)){u.sol=k.a;u.cmp=true}else if(so)u.sol=k.a;else u.ex=true}}
-    else{const nA=gone(k.a)&&!k.dep,nB=gone(k.b)&&!k.pick;
+    else{const nA=gone(k.a)&&!k.dep,nB=gone(k.b)&&!k.pick;if(nA!==nB)nah(nA?k.b:k.a);
       if(nA&&nB){if(free.length>=2){u.a=free.shift();u.b=free.shift()}else u.ex=true}
       else if(nA){if(free.length)u.a=free.shift();else if(cg(k.a)){u.sol=k.b;u.cmp=true}else if(so)u.sol=k.b;else u.ex=true}
       else if(nB){if(free.length)u.b=free.shift();else if(k.dep)u.fin=t;else if(cg(k.b)){u.sol=k.a;u.cmp=true}else if(so)u.sol=k.a;else u.ex=true}
       else if(k.dep&&!k.cmp&&cg(k.a))u.cmp=true}
     if(Object.keys(u).length)out[i]=u});
   return out}
+// §AUFGABEN-NAEHE Dead Drops/Meetings erst beim Start der Aufgabe verteilen (Runde 28.12.: 0 von 6 geschafft, Orte bis 800 m weg, alle mit Partner verfallen).
+// Der Host legt beim Spielstart nur Zeit + Reserveort an (kein a/b) und merkt sich ~40 echte Orte (aoPool, LS). Bei t0 bildet er Paare aus nahen Hidern ohne
+// offene Aufgabe (aoPairs) und wählt den Ort passend zum Paar (aoLoc). Wer schon gefangen ist, wird nicht mehr zugeteilt; bleibt ein Hider ohne Partner übrig,
+// bekommt er die Aufgabe allein (sol) und die Hunter erfahren den Ort NICHT (niemand kannte ihn, der ihn verraten könnte).
+const aoBusy=(T,u)=>Object.entries(T||{}).some(([i,k])=>(isDd(i)||isMt(i))&&!k.fin&&!k.pick&&!k.ex&&(k.sol?k.sol===u:(k.a===u&&!k.dep)||k.b===u));
+// n Paare mit kleinster Summe der Abstandsquadrate (Tauschverfahren, mehrere Anläufe); Rest bleibt frei. us = [{u,lat,lng}]
+function aoPairs(us,n){n=Math.min(n,Math.floor(us.length/2));if(n<1)return{pairs:[],rest:us.slice()};
+  const c=o=>{let s=0;for(let i=0;i<n;i++)s+=D(o[2*i],o[2*i+1])**2;return s};let best=null,bc=1/0;
+  for(let r=0;r<12;r++){const o=us.slice();for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}
+    let k=c(o),go=true;while(go){go=false;for(let i=0;i<2*n;i++)for(let j=i+1;j<o.length;j++){[o[i],o[j]]=[o[j],o[i]];const x=c(o);if(x<k-1e-6){k=x;go=true}else[o[i],o[j]]=[o[j],o[i]]}}
+    if(k<bc){bc=k;best=o}}
+  return{pairs:Array.from({length:n},(_,i)=>[best[2*i],best[2*i+1]]),rest:best.slice(2*n)}}
+// Ort für ein Paar (b fehlt = allein): mind. 100 m von jedem weg, in 8 Min noch in der Zone (12 zog die Orte wieder zur Mitte, dev/modell/aufgaben_orte.py), 80 m zu anderen Aufgaben; Zufall unter den kürzesten (bis 80 m Umweg). [Ort, 3 Ausweichorte]
+const AOMIN=100,AOSP=80;
+function aoLoc(a,b,pts,c,R,av){const w=p=>b?Math.max(D(a,p),D(b,p)):D(a,p),mn=p=>b?Math.min(D(a,p),D(b,p)):D(a,p);let q=[];
+  for(const [m,s] of [[AOMIN,AOSP],[60,40],[0,0]]){q=(pts||[]).filter(p=>D(c,p)<=R&&mn(p)>=m&&(av||[]).every(x=>D(x,p)>=s));if(q.length)break}
+  if(!q.length)return null;q.sort((x,y)=>w(x)-w(y));const top=q.filter(p=>w(p)<=w(q[0])+80).slice(0,6),o=[top[Math.random()*top.length|0]];
+  for(const p of q){if(o.length>3)break;if(o.every(x=>D(x,p)>=AOSP))o.push(p)}return o.map(p=>({lat:p.lat,lng:p.lng}))}
+// Bis zu welchem Abstand von der Mitte ein Ort liegen darf (Zone in 8 Min, höchstens Spielende; eigener Aufgabenradius zählt weiter)
+const aoR=(g,t)=>{const r=Math.max(40,Rad(g,Math.min(t+48e4,rs(g)+g.s.dur*6e4))-20);return g.s.taskR>0?Math.min(r,g.s.taskR):r};
+function aoLocs(g,T,a,b,t,pts,id){const av=Object.entries(T).filter(([i,k])=>i!==id&&k&&k.loc&&!k.fin&&!k.ex&&!k.pick&&!((isDd(i)||isMt(i))&&!k.a&&!k.sol)).map(e=>e[1].loc),l=aoLoc(a,b,pts,g.c,aoR(g,t),av);
+  return l?{loc:l[0],alt:l.slice(1),rr:0}:{}}
+function aoPlan(g,pl,t,pts){const T=g.tasks||{},out={},due=Object.keys(T).filter(i=>(isDd(i)||isMt(i))&&t>=T[i].t0&&!T[i].a&&!T[i].b&&!T[i].sol&&!T[i].fin&&!T[i].ex).sort();if(!due.length)return out;
+  const had=u=>Object.values(T).some(k=>k&&(k.a===u||k.b===u)),al=Object.entries(pl).filter(([u,p])=>p.role==='hider'&&p.state==='alive'&&!p.w&&p.lat).map(([u,p])=>({u,lat:p.lat,lng:p.lng,ts:p.ts||0}));
+  let fr=al.filter(x=>!aoBusy(T,x.u));const ok=fr.filter(x=>t-x.ts<12e4);if(ok.length>1)fr=ok;                       // ohne Signal nur, wenn sonst niemand da ist
+  const fresh=fr.filter(x=>!had(x.u));if(fresh.length>=2*due.length)fr=fresh;                                        // wer noch keine hatte, zuerst
+  const {pairs,rest}=aoPairs(fr,due.length),N={...T};
+  due.forEach(id=>{const p=pairs.shift(),u=out[id]={};
+    if(p){const l=aoLocs(g,N,p[0],p[1],t,pts,id),z=l.loc||T[id].loc,[a,b]=!z||D(p[0],z)<=D(p[1],z)?p:[p[1],p[0]];Object.assign(u,l,{a:a.u,b:b.u})}   // näherer Hider legt ab
+    else if(rest.length&&(g.s.tsol||mu(g))){const x=rest.shift();Object.assign(u,aoLocs(g,N,x,null,t,pts,id),{a:x.u,sol:x.u})}
+    else if(!al.length||rs(g)+g.s.dur*6e4-t<24e4)u.ex=true;else{delete out[id];return}                             // alle beschäftigt: warten, bis jemand frei wird
+    N[id]=Object.assign({},T[id],u)});
+  return out}
+const aoKey=()=>'aop_'+code+'_'+((G&&G.rn)||0);
+let aoP=null,aoBusyQ=0;
+const aoSave=p=>{aoP={k:aoKey(),p};try{Object.keys(LS).forEach(k=>{if(k.startsWith('aop_')&&k!==aoP.k)LS.removeItem(k)});LS[aoP.k]=JSON.stringify(p.map(x=>[+x.lat.toFixed(6),+x.lng.toFixed(6)]))}catch(e){}};
+// Orte über die ganze Zone zur Zeit t; ohne Kartendaten Zufallspunkte
+const aoPool=async(g,t)=>{const r=await mkPts(g.c,Math.max(60,Rad(g,t)-20),40,70,1500);return r.real>=8?r.pts.slice(0,r.real):r.pts};
+function aoPts(g,t){if(aoP&&aoP.k===aoKey())return aoP.p;try{const o=JSON.parse(LS[aoKey()]||'null');if(o&&o.length){aoP={k:aoKey(),p:o.map(x=>({lat:x[0],lng:x[1]}))};return aoP.p}}catch(e){}
+  if(!aoBusyQ){aoBusyQ=1;aoPool(g,t).then(aoSave).catch(()=>{}).finally(()=>{aoBusyQ=0})}return null}   // Host hat neu geladen/gewechselt: nachladen
 const hbOn=g=>g.s.hbOn!==false,HBK={live:'Live-Standort',ping:'Extra-Ping',bm:'Hider-Radar'};
 // Warum ein Hider gerade nicht ortbar ist: 'imm' Schutz, 'hk' hackt, 'old' kein aktuelles Signal (> 30 s), sonst null
 const locWhy=(p,t,u)=>!p||p.state!=='alive'||!p.lat?'old':(p.immUntil||0)>t?'imm':(u&&hkAct(G,u))?'hk':t-p.ts>=30000?'old':null;
@@ -83,7 +126,7 @@ const bmRv=s=>s.bmR>0?s.bmR:Math.max(40,Math.round(.2*(s.r0||500)/5)*5),bmTv=s=>
 const ddBm=(g,id)=>{const s=(g.code||code)+':'+(g.rn||0)+':'+id;let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h%2===1};
 const solRw=g=>!!g.s.tsol&&bonOn(g); // allein erledigte Aufgabe bringt die Belohnung (nur mit Schalter)
 const cmpTx=g=>'<b class=cmpt>Kompromittiert:</b> Die '+HNP(g)+' kennen den Ort und können dort auf dich warten.';
-const solTx=(g,k)=>(k.cmp?cmpTx(g)+' ':'')+'Dein Partner fällt aus. Erledige den Auftrag allein am markierten Ort'+(solRw(g)?'':' (ohne Belohnung)')+'.',solSb=(g,k)=>(k.cmp?'Kompromittiert · '+HNP(g)+' kennen den Ort':'Partner fällt aus')+(solRw(g)?'':' · ohne Belohnung');
+const solTx=(g,k)=>(k.cmp?cmpTx(g)+' ':'')+(k.a&&k.b?'Dein Partner fällt aus.':'Kein Partner frei. Die '+HNP(g)+' kennen den Ort nicht.')+' Erledige den Auftrag allein am markierten Ort'+(solRw(g)?'':' (ohne Belohnung)')+'.',solSb=(g,k)=>(k.cmp?'Kompromittiert · '+HNP(g)+' kennen den Ort':k.a&&k.b?'Partner fällt aus':'Kein Partner frei')+(solRw(g)?'':' · ohne Belohnung');
 const ITN=i=>i.type==='radar'?'Satellitenbild':i.type==='bm'?'Hunter-Radar':'Immunität '+fmt((i.sec||0)*1000);
 function myItems(g,u=uid){const r=rankOf(g.tasks&&g.tasks.sh&&g.tasks.sh.in,u),im=g.s.imm||120,o=[];
   if(r===1)o.push({id:'sh',type:'imm',sec:im});else if(r===2)o.push({id:'sh',type:'imm',sec:Math.round(im/2)});
@@ -120,8 +163,8 @@ async function ovPost(q){const hs=['https://overpass-api.de/api/interpreter','ht
     fetch(h,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal})
       .then(r=>{clearTimeout(tm);if(!r.ok){ovErr='HTTP '+r.status;throw 0}return r.json()}).then(res).catch(e=>{clearTimeout(tm);if(e)ovErr=String(e.name||e).slice(0,20);rej()})});
   try{const r=await Promise.any(hs.map(run));acs.forEach(a=>{try{a.abort()}catch(e){}});return r}catch(e){return null}}
-async function mkPts(c,R,n){const d=Math.max(40,Math.min(120,R/5)),A=`(around:${Math.round(R)},${c.lat},${c.lng})`;
-  const j1=await ovPost(`[out:json][timeout:20];way${A}["highway"]["highway"!~"^(motorway|motorway_link|trunk|trunk_link|construction|proposed|raceway|bus_guideway|primary|primary_link|secondary|secondary_link)$"]["access"!~"^(private|no)$"];out geom 600;way${A}["leisure"~"^(park|playground|garden)$"];out center 100;`);
+async function mkPts(c,R,n,d0,lim){const d=d0||Math.max(40,Math.min(120,R/5)),A=`(around:${Math.round(R)},${c.lat},${c.lng})`;
+  const j1=await ovPost(`[out:json][timeout:20];way${A}["highway"]["highway"!~"^(motorway|motorway_link|trunk|trunk_link|construction|proposed|raceway|bus_guideway|primary|primary_link|secondary|secondary_link)$"]["access"!~"^(private|no)$"];out geom ${lim||600};way${A}["leisure"~"^(park|playground|garden)$"];out center 100;`);
   let sel=pickSpaced(ovPts(j1,c,R),n,d);
   if(j1&&sel.length<n){const x=ovPts(await ovPost(`[out:json][timeout:20];way${A}["highway"~"^(primary|primary_link|secondary|secondary_link)$"]["access"!~"^(private|no)$"];out geom 500;`),c,R).filter(p=>sel.every(q=>D(p,q)>=d));
     sel=sel.concat(pickSpaced(x,n-sel.length,d))}

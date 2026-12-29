@@ -624,3 +624,13 @@ Runde ZW6XLT (28.12., zwei Runden Kopfgeld, 4 Hunter/7 Hider) ausgewertet: keine
 - „… ist wieder verbunden“ nur noch, wenn der Abbruch vorher allen gemeldet wurde (`rcn`, prüft `ev/<uid>_w_*` nach 3 s).
 - iPhone: abgebrochene Datenbankzugriffe von Safari („in-progress transaction“) nur noch im Protokoll, nicht als Fehlermeldung.
 - Test `runde_2812`.
+
+## 29.12. – Aufgaben in der Nähe auf `/probe/` (§AUFGABEN-NAEHE, live unverändert)
+Anlass: Runden vom 28.12., 0 von 6 Dead Drops/Meetings geschafft, alle verfallen, weil ein Partner gefangen wurde; Orte 200–800 m entfernt. Schalter `aoOn()` (`LS.ao='1'`, nur `/probe/` „Neu“, zählt beim Host).
+- Spielstart legt nur Zeit und Reserveort an; der Host merkt sich ~40 echte Orte (`aoPool`, LS `aop_<code>_<rn>`). Bei `t0` bildet er Paare aus nahen Hidern ohne offene Aufgabe (`aoPairs`, wer noch keine hatte zuerst) und wählt den Ort dazu (`aoLoc`: ≥ 100 m von beiden, in 8 Min noch in der Zone, ≥ 80 m zu anderen Aufgaben, Zufall unter den kürzesten; 3 Ausweichorte).
+- Schon Gefangene werden nicht zugeteilt. Bleibt ein Hider ohne Partner übrig: Aufgabe allein (`sol`), Ort den Huntern nicht verraten. Sind alle beschäftigt, wartet die Aufgabe, bis jemand frei wird.
+- Fällt ein Partner nach der Verteilung aus: nächster freier Hider + neuer Ort, sonst Kompromittierung wie bisher; fallen beide aus, wird neu verteilt.
+- Kompromittierung (`tsol`) bei neuen Spielen standardmäßig an (nur mit `aoOn`).
+- Host still > 30 s: Vertretung setzt nur das Paar, es gilt der Reserveort (Regeln erlauben anderen keine Orte). Keine neuen DB-Regeln nötig, Fälle „Nähe“ in `dev/rules/faelle.js`.
+- `/probe/`: Orte-Generator (zwei bzw. sieben Hider, neue Positionen/Orte auf Knopfdruck, Spielminute 4/8/15, „Heute“ = alte Regeln), drei Ansichten im echten Ablauf; die Spielarten-Ansichten bleiben darunter.
+- Test `aufgaben_naehe`; Generalprobe `AO=1` (13 Bots, 2 Dead Drops + 2 Meetings alle erledigt). Modell `dev/modell/aufgaben_orte.py`.

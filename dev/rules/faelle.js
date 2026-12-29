@@ -116,6 +116,13 @@ T('Neues Spiel anlegen',true,{},'u9','set','/games/N3WG',{host:'u9',status:'lobb
  T('Teams + Umdrehen: Team ohne Fang wechseln',false,tm(),'u3','update',G,{'players/u3/tm':1});
  T('Teams ohne Umdrehen: Team im Spiel setzen',false,tm({cv:false}),'u1','update',G,Object.assign(zInf('u2','u1'),{'players/u2/tm':1}));
  T('Spielart Teams: Team-Marker',true,tm(),'u1','set','/tmarks/K7QF/1/u1_0',{u:'u1',k:'pin',lat:47.07,lng:15.44,t:N})}
+// Aufgaben in der Nähe (§AUFGABEN-NAEHE): Start ohne a/b; Host verteilt bei t0 Paar + Ort, andere (Host still) nur das Paar
+{const d=base();d.games.K7QF.tasks={d1:{t0:N-1000,loc:{lat:47.07,lng:15.44},rr:0}};const o={loc:{lat:47.071,lng:15.441},alt:[{lat:47.072,lng:15.442}],rr:0,a:'u2',b:'u3'};
+ T('Nähe: Host verteilt Paar + Ort',true,d,d.games.K7QF.host,'update',G+'/tasks/d1',o);
+ T('Nähe: Host verteilt allein',true,d,d.games.K7QF.host,'update',G+'/tasks/d1',{loc:o.loc,alt:o.alt,rr:0,a:'u2',sol:'u2'});
+ T('Nähe: Host setzt Paar zurück',true,d,d.games.K7QF.host,'update',G+'/tasks/d1',{a:null,b:null});
+ T('Nähe: Vertretung nur Paar',true,d,'u2','update',G+'/tasks/d1',{a:'u2',b:'u3'});
+ T('Nähe: Vertretung darf keinen Ort schreiben',false,d,'u3','update',G+'/tasks/d1',o)}
 // Zuschauer über Einladungslink (Spiel läuft schon)
 {const sp={name:'Gast',role:'spec',state:'spec',j:N};
  T('Zuschauer tritt laufendem Spiel bei',true,base(),'u9','set',G+'/players/u9',sp);

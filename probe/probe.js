@@ -36,11 +36,10 @@
   const at = l => { pos = {lat: l.lat, lng: l.lng}; lastFix = Date.now(); panel(1) };   // eigenen Standort setzen (wie ein GPS-Fix)
   function toast(t) { try { msg('info', t, 'f') } catch (e) {} }
 
-  // ===== Laufender Test: Spielarten als Schalter (26.12., KONZEPT_Spielarten; vorher Meeting/Satellitenbild, Git-Geschichte 0a712bc) =====
+  // ===== Geparkt (Manuel 27.12.), bleibt hier zum Testen: Spielarten als Schalter (26.12., KONZEPT_Spielarten; vorher Meeting/Satellitenbild, Git-Geschichte 0a712bc) =====
   // „Neu“ (saOn, LS.sa='1'): Teams / Umdrehen / Aufgaben verpflichtend / Evakuierung als Schalter, Schneeball-Bremse.
   // „Heute“: dieselbe Runde im alten Modus (Hauptart), soweit es ihn gibt.
-  const SCHALTER = 'sa';
-  if (LS.sa === undefined) LS.sa = '1';
+  if (LS.sa === undefined) LS.sa = '1'; if (LS.ao === undefined) LS.ao = '1';
   const NEU = () => LS.sa === '1';
   // Spielart setzen: Neu → Schalter (s.sa), Heute → alter Modus der Hauptart
   const art = (g, o) => { if (NEU()) Object.assign(g.s, {sa: 1, tm: false, cv: false, mu: false, ev: false, sb: 0}, o);
@@ -50,7 +49,7 @@
   // Umgedrehter Hider: Rolle hunter, zt = Zeitpunkt, Team des Fängers
   const turn = (g, h, by, t) => { const p = g.players[h], q = g.players[by]; Object.assign(p, {role: 'hunter', state: 'alive', zt: t, zs: t, zb: by, zd: t + 1, sT: t}); if (q.tm) { p.tm = q.tm; p.tj = t }
     g.catches = g.catches || {}; g.catches[h] = {hunter: by, t: t - 2000, status: 'done', lat: p.lat, lng: p.lng} };
-  const ANS = [
+  const SPIELARTEN = [
     ['Lobby als Host: Spielart-Chip, Schalter in Spielart/Spieler/Aufgaben/Mehr', 'u1', 'lobby', () => { const g = gm(); delete g.tasks; delete g.catches;
       for (const u in g.players) Object.assign(g.players[u], {state: 'alive', sT: null}); g.players.u1.role = 'hunter'; g.players.u5.role = 'hunter'; notify();
       setTimeout(() => { lobOpen('mode') }, 600);
@@ -76,7 +75,67 @@
       const L = near(g.players.u4, 6); g.tasks.ev = {t0: T - 60000, loc: {lat: L.lat, lng: L.lng}, rr: 0}; notify(); setTimeout(() => panel(1), 300);
       toast('Du bist Tom und stehst am Fluchtpunkt. ' + (NEU() ? 'Evakuierung ist hier eine eigene Aufgabe.' : '(Heute gibt es sie nur im Mission-Modus.)')) }],
   ];
-  const cur = () => Math.min(ANS.length - 1, +SS.pa || 0);
+
+  // ===== Laufender Test (29.12.): Aufgaben in der Nähe (§AUFGABEN-NAEHE, aoOn, LS.ao='1') =====
+  // Orte-Generator: rechnet mit den echten Funktionen der App (mkPts, aoPairs, aoLoc, aoR). „Heute“ = Zufallspaar + Zufallsort im alten Aufgabenradius.
+  const RUNDE = {r0: 800, rMin: 350, step: 50, shrink: 2, head: 4, dur: 30, ping: 180, tsol: true, hk: false, shOn: false, taskR: 0, imm: 180};   // wie Runde 2 am 28.12.
+  const MITTE = {lat: 47.0737, lng: 15.4399}, FARBE = ['#7c6cff', '#e39a2d', '#2fb380'], NAMEN = ['Lena', 'Max', 'Tom', 'Jana', 'Nina', 'Paul', 'Kim'];
+  // Ganze Zone zwischen Kopfleiste und unterem Rand zeigen (eigene Rechnung, weil die drehbare Karte größer als der Bildschirm ist)
+  const sicht = (r, unten) => { const o = 80, w = innerWidth - 24, h = innerHeight - o - unten - 24, mpp = 2 * r * 1.04 / Math.min(w, h), z = Math.log2(156543.034 * Math.cos(MITTE.lat * Math.PI / 180) / mpp);
+    FM = 0; FA = false; const s = map.options.zoomSnap; map.options.zoomSnap = 0; map.setView([MITTE.lat - (unten - o) / 2 * mpp / 111320, MITTE.lng], z, {animate: false}); map.options.zoomSnap = s };
+  function gen(nH) {
+    const g = gm(), LG_ = L.layerGroup().addTo(map), pool = {}, mins = [4, 8, 15]; let mi = 0, us = [], sum = 0, cnt = 0, busy = false;
+    Object.assign(g.s, RUNDE); g.c = MITTE; g.tasks = null; g.catches = null; for (const u in g.players) if (u !== 'u2') delete g.players[u];
+    document.body.classList.add('pgen');
+    const bar = document.createElement('div'); bar.id = 'pgb'; document.body.appendChild(bar);
+    bar.innerHTML = '<div class=pgt></div><div class=pgr><button data-g=pos>Neue Positionen</button><button data-g=ort>Nur neue Orte</button></div><button class=pgm data-g=min></button>';
+    const txt = h => bar.querySelector('.pgt').innerHTML = h;
+    const zeit = () => { g.startAt = now() - (g.s.head + mins[mi]) * 6e4 - 2000; bar.querySelector('.pgm').textContent = 'Spielminute ' + mins[mi] + ' · Zone ' + Math.round(Rad(g, now())) + ' m · antippen zum Wechseln'; notify() };
+    async function orte() { const k = mins[mi]; if (!pool[k]) { busy = true; txt('Orte werden geladen …'); const r = await mkPts(g.c, Math.max(60, Rad(g, now()) - 20), 40, 70, 1500); pool[k] = {p: r.real >= 8 ? r.pts.slice(0, r.real) : r.pts, echt: r.real >= 8}; busy = false } return pool[k] }
+    const mark = (p, n, me) => L.marker([p.lat, p.lng], {icon: L.divIcon({className: 'mkw', html: `<div class=pgh${me ? ' style="outline:3px solid #fff"' : ''}>${n[0]}</div>`, iconSize: [30, 30], iconAnchor: [15, 15]}), zIndexOffset: 900, keyboard: false}).addTo(LG_);
+    const linie = (a, b, c) => { L.polyline([[a.lat, a.lng], [b.lat, b.lng]], {color: c, weight: 3, dashArray: '6 6'}).addTo(LG_) };   // Meter stehen in der Leiste (auf der Karte verdeckten sie die Punkte)
+    async function los(neuPos) {
+      if (busy) return; const O = await orte(), t = now(), mx = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a };
+      if (neuPos || us.length !== nH) us = mx(O.p.slice()).slice(0, nH).map((p, i) => ({u: 'h' + i, n: NAMEN[i], lat: p.lat + (Math.random() - .5) * 3e-4, lng: p.lng + (Math.random() - .5) * 4e-4}));
+      pos = {lat: us[0].lat, lng: us[0].lng}; Object.assign(g.players.u2, pos); LG_.clearLayers();
+      const nT = nH > 2 ? 3 : 1, neu = LS.ao === '1', R = neu ? aoR(g, t) : Math.max(40, taskRad(g.s) - 15), al = mx(us.slice());
+      const paare = neu ? aoPairs(us, nT).pairs : Array.from({length: nT}, (_, i) => [al[2 * i], al[2 * i + 1]]);
+      L.circle([g.c.lat, g.c.lng], {radius: R, color: '#9ca1a8', weight: 1.5, dashArray: '3 6', fill: false}).addTo(LG_);
+      O.p.forEach(p => L.circleMarker([p.lat, p.lng], {radius: 2.5, stroke: false, fillColor: '#6b7280', fillOpacity: .7}).addTo(LG_));
+      const av = [], z = []; paare.forEach(([a, b], i) => { const c = FARBE[i];
+        if (i === 2) { const d = Math.round(D(a, b)); linie(a, b, c); z.push(`<span style="color:${c}">■</span> Meeting: <b>${a.n}</b> und <b>${b.n}</b>, ${d} m auseinander`); return }
+        const l = neu ? (aoLoc(a, b, O.p, g.c, R, av) || [])[0] : mx(O.p.filter(p => D(g.c, p) <= R))[0]; if (!l) { z.push('Kein passender Ort'); return } av.push(l);
+        const da = Math.round(D(a, l)), db_ = Math.round(D(b, l)); linie(a, l, c); linie(b, l, c); sum += Math.max(da, db_); cnt++;
+        L.circle([l.lat, l.lng], {radius: 40, color: c, weight: 2.5, dashArray: '5 5', fillColor: c, fillOpacity: .25}).addTo(LG_);
+        L.marker([l.lat, l.lng], {icon: L.divIcon({className: 'mkw', html: `<div class=pgd style="background:${c}">${ic('box')}</div>`, iconSize: [30, 30], iconAnchor: [15, 15]}), zIndexOffset: 800, keyboard: false}).addTo(LG_);
+        z.push(`<span style="color:${c}">■</span> Dead Drop: <b>${a.n}</b> ${da} m, <b>${b.n}</b> ${db_} m`) });
+      us.forEach((p, i) => mark(p, p.n, false));
+      txt(z.join('<br>') + `<small>Weitester Weg im Schnitt: ${Math.round(sum / Math.max(1, cnt))} m (${cnt} Dead Drop${cnt === 1 ? '' : 's'}) · ${neu ? 'neue' : 'heutige'} Regeln${O.echt ? '' : ' · Zufallspunkte, Kartendienst nicht erreichbar'}</small>`);
+      window.__GEN = {us, paare, R, z, echt: O.echt} }
+    bar.onclick = e => { const k = e.target.dataset.g; if (!k || busy) return; if (k === 'min') { mi = (mi + 1) % mins.length; sum = cnt = 0; zeit(); fit(); los(true) } else los(k === 'pos') };
+    const fit = () => sicht(Rad(g, now()), bar.offsetHeight);
+    zeit(); setTimeout(fit, 500); setTimeout(fit, 2500); los(true);
+  }
+  // Echter Ablauf: dieses Handy ist Host, Orte werden vorgeladen, die Aufgabe startet kurz danach ohne vorherige Zuteilung (Heute: a/b und Ort stehen schon fest)
+  async function lauf(id, vorher, nachher) {
+    const g = gm(); Object.assign(g.s, RUNDE); g.c = MITTE; g.host = uid; g.catches = null; g.startAt = now() - 8 * 6e4;
+    const P_ = {u1: [230, 60], u5: [-260, 120], u2: [120, -330], u3: [-60, -240], u4: [-330, -60], u6: [60, 330]};
+    for (const u in P_) { const q = g.players[u]; Object.assign(q, {state: 'alive', sT: null, lat: MITTE.lat + P_[u][0] / 111320, lng: MITTE.lng + P_[u][1] / 75900}) }
+    pos = {lat: g.players[uid].lat, lng: g.players[uid].lng}; const ort = {lat: MITTE.lat + .001, lng: MITTE.lng + .0012};
+    g.tasks = {[id]: Object.assign({t0: now() + 6e7, loc: ort, rr: 0}, NEU_AO() ? {} : {a: 'u2', b: 'u6'})}; if (vorher) vorher(g); notify(); panel(1);
+    if (NEU_AO()) { toast('Orte werden geladen …'); aoSave(await aoPool(g, now())) }
+    const k = gm().tasks[id]; k.t0 = now() + 3500; notify(); setTimeout(() => sicht(450, 150), 4500); if (nachher) setTimeout(() => nachher(gm()), 11000) }
+  const NEU_AO = () => LS.ao === '1';
+  const fang = (g, h, by) => { const q = g.players[h]; Object.assign(q, {state: 'caught', sT: now()}); g.catches = Object.assign({}, g.catches, {[h]: {hunter: by, t: now(), status: 'done', lat: q.lat, lng: q.lng}}) };
+  const NAEHE = [
+    ['Orte-Generator: zwei Hider', 'u2', 'running', () => gen(2)],
+    ['Orte-Generator: sieben Hider (2 Dead Drops + 1 Meeting)', 'u2', 'running', () => gen(7)],
+    ['Echter Ablauf als Lena: Dead Drop startet, Partner und Ort entstehen erst jetzt', 'u2', 'running', () => { lauf('d1'); toast('Du bist Lena. Gleich startet ein Dead Drop.') }],
+    ['Als Lena: alle anderen Hider sind schon vor der Verteilung gefangen', 'u2', 'running', () => { lauf('d1', g => ['u3', 'u4', 'u6'].forEach(u => fang(g, u, 'u1'))); toast('Du bist Lena, der letzte freie Hider. Gleich startet ein Dead Drop.') }],
+    ['Als Anna (Hunter): ein Partner wird nach der Verteilung gefangen, der Ort wird verraten', 'u1', 'running', () => { lauf('d1', g => ['u4', 'u6'].forEach(u => { if (NEU_AO()) delete g.players[u] }), g => { const k = g.tasks.d1; fang(g, k.b, 'u5'); notify() }); toast('Du bist Anna. Der Dead Drop startet, kurz danach fängt Ben einen der Partner.') }],
+  ];
+  const ANS = NAEHE.map(x => [...x, 'ao']).concat(SPIELARTEN.map(x => ['Spielarten · ' + x[0], x[1], x[2], x[3], 'sa']));
+  const cur = () => Math.min(ANS.length - 1, +SS.pa || 0), SCHALTER = ANS[cur()][4];
 
   // Oberfläche: Knopf am linken Rand, Blatt mit Heute/Neu und den Ansichten
   function ui_() {
