@@ -469,7 +469,6 @@
               }
             },
             "p": {
-              ".write": "!newData.exists() && $tid.matches(/^[dm][1-9]$/) && root.child('games').child($code).child('players').child(auth.uid).child('role').val() !== 'spec' && root.child('games').child($code).child('players').child(auth.uid).exists() && root.child('games').child($code).child('status').val() === 'running' && !data.parent().child('dep').exists() && !data.parent().child('fin').exists() && !data.parent().child('sol').exists() && (!data.parent().child('a').exists() || root.child('games').child($code).child('players').child(data.parent().child('a').val()).child('state').val() !== 'alive' || root.child('games').child($code).child('players').child(data.parent().child('a').val()).child('role').val() !== 'hider' || !data.parent().child('b').exists() || root.child('games').child($code).child('players').child(data.parent().child('b').val()).child('state').val() !== 'alive' || root.child('games').child($code).child('players').child(data.parent().child('b').val()).child('role').val() !== 'hider')",
               "$u": {
                 ".write": "auth.uid === $u && ($u === data.parent().parent().child('a').val() || $u === data.parent().parent().child('b').val()) && !data.parent().parent().child('fin').exists() && !data.parent().parent().child('sol').exists() && now >= data.parent().parent().child('t0').val()",
                 ".validate": "newData.hasChildren(['ok'])",
