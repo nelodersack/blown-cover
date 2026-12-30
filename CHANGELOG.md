@@ -648,3 +648,6 @@ Anlass (Manuel): Zwei Hider, die immer zusammen laufen, bekommen das Meeting ges
 - **Host-Ausfall (> 30 s still):** genau ein anderes Handy übernimmt (`aoVt`, bisher alle gleichzeitig), lädt die Orte selbst und setzt Paar + Ort. Braucht neue DB-Regeln (Zweig `db-rules-vertretung`: `loc`/`rr`/`alt` und Löschen von `p` durch Mitspieler, solange die Aufgabe kein vollständiges freies Paar hat); ohne sie Rückfall auf das Paar mit Reserveort.
 - `/probe/`: Meeting-Generator mit Duo, drei Abläufe, Lobby mit zwei Hidern; die bisherigen Ansichten stehen darunter.
 - Test `meeting_abstand`, Regelfälle „Vertretung“, ganzer Lauf grün, Generalprobe `AO=1 MS=1` (13 Bots, alle Aufgaben erledigt). Offen vor dem Livegang: DB-Regeln, Spielregeln-PDF.
+
+## 31.12. – DB-Regeln Host-Vertretung: doppelte `.write` entfernt
+Firebase lehnte die Datei vom 30.12. ab („Line 486: Cannot have multiple '.write' rules“): `tasks/$tid/p` hatte schon eine Löschregel für Mitspieler, die neue war überflüssig und ist wieder weg. Die Offline-Prüfung übersah das, weil `JSON.parse` doppelte Schlüssel still übergeht; `dev/rules.sh` prüft jetzt zuerst mit `dev/rules/doppelt.py`.
