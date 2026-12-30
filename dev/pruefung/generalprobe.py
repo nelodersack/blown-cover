@@ -5,7 +5,7 @@ Aufruf: python3 dev/pruefung/generalprobe.py <szenario> [spieler] [hunter]
 Ablauf: Host erstellt (mk), alle treten bei (join), Rollen/Modus über setRole/setMode/setS, Start über st(); unterwegs zwei Neuladen,
 ein Spieler 40 s offline; nach Spielende Ergebnis, Ehrungen, Replay-Upload; dann Replay öffnen.
 Spielarten (KONZEPT_Spielarten): SA=tm,cv,mu,ev setzt die Schalter statt des Modus (Szenario beliebig, z. B. „sa“), SB=0|1|2 die Schneeball-Bremse.
-AO=1: Aufgaben in der Nähe (§AUFGABEN-NAEHE).
+AO=1: Aufgaben in der Nähe (§AUFGABEN-NAEHE). MS=1: Meeting-Abstand + Host-Vertretung.
 Ausgabe: Bericht mit Fehlern je Spieler, Ablauf (Fänge, Aufgaben, Boni) und Prüfungen; Screenshots in dev/out/probe_<szenario>_*.png,
 Bericht in dev/out/probe_<szenario>.json. Exit-Code 1, wenn eine Prüfung scheitert oder JS-Fehler auftreten."""
 import os, sys, json, time, random
@@ -15,7 +15,7 @@ os.makedirs(OUT, exist_ok=True)
 SZ = sys.argv[1] if len(sys.argv) > 1 else 'klassisch'
 N = int(sys.argv[2]) if len(sys.argv) > 2 else 13
 NH = int(sys.argv[3]) if len(sys.argv) > 3 else 3
-AO = "LS.ao='1';" if os.environ.get('AO') else ''   # Aufgaben in der Nähe
+AO = ("LS.ao='1';" if os.environ.get('AO') else '') + ("LS.ms='1';" if os.environ.get('MS') else '')   # Aufgaben in der Nähe; MS=1: Meeting-Abstand + Host-Vertretung
 SA = [x for x in os.environ.get('SA', '').split(',') if x]
 TM = SZ == 'kopfgeld' or 'tm' in SA   # Teams (alter Modus oder Schalter)
 TEAMS = int(os.environ.get('TEAMS', str(NH if TM else 2)))   # Kopfgeld: Anzahl Teams (Hunter werden reihum verteilt)

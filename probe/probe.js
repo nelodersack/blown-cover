@@ -29,9 +29,10 @@
     bcPass = true; join(CODE);
     setTimeout(() => { try { bfClose() } catch (e) {} }, 1300);
     // Alle bleiben „online“ (wie echte Handys, die alle paar Sekunden schreiben)
-    setInterval(() => { const g = gm(); if (!g) return; for (const u in g.players) g.players[u].ts = now(); if (pos) { g.players[uid].lat = pos.lat; g.players[uid].lng = pos.lng } lastFix = Date.now() }, 700);
+    setInterval(() => { const g = gm(); if (!g) return; for (const u in g.players) if (!STILL.has(u)) g.players[u].ts = now(); if (pos) { g.players[uid].lat = pos.lat; g.players[uid].lng = pos.lng } lastFix = Date.now() }, 700);
   }
 
+  const STILL = new Set();   // Handys ohne Verbindung (Host-Ausfall)
   const near = (a, m = 12) => ({lat: a.lat + m / 111000, lng: a.lng + m / 75000});
   const at = l => { pos = {lat: l.lat, lng: l.lng}; lastFix = Date.now(); panel(1) };   // eigenen Standort setzen (wie ein GPS-Fix)
   function toast(t) { try { msg('info', t, 'f') } catch (e) {} }
@@ -39,7 +40,7 @@
   // ===== Geparkt (Manuel 27.12.), bleibt hier zum Testen: Spielarten als Schalter (26.12., KONZEPT_Spielarten; vorher Meeting/Satellitenbild, Git-Geschichte 0a712bc) =====
   // „Neu“ (saOn, LS.sa='1'): Teams / Umdrehen / Aufgaben verpflichtend / Evakuierung als Schalter, Schneeball-Bremse.
   // „Heute“: dieselbe Runde im alten Modus (Hauptart), soweit es ihn gibt.
-  if (LS.sa === undefined) LS.sa = '1'; if (LS.ao === undefined) LS.ao = '1';
+  if (LS.sa === undefined) LS.sa = '1'; if (LS.ao === undefined) LS.ao = '1'; if (LS.ms === undefined) LS.ms = '1';
   const NEU = () => LS.sa === '1';
   // Spielart setzen: Neu → Schalter (s.sa), Heute → alter Modus der Hauptart
   const art = (g, o) => { if (NEU()) Object.assign(g.s, {sa: 1, tm: false, cv: false, mu: false, ev: false, sb: 0}, o);
@@ -76,7 +77,8 @@
       toast('Du bist Tom und stehst am Fluchtpunkt. ' + (NEU() ? 'Evakuierung ist hier eine eigene Aufgabe.' : '(Heute gibt es sie nur im Mission-Modus.)')) }],
   ];
 
-  // ===== Laufender Test (29.12.): Aufgaben in der Nähe (§AUFGABEN-NAEHE, aoOn, LS.ao='1') =====
+  // ===== Laufender Test (30.12.): Meeting-Abstand + Host-Vertretung (§AUFGABEN-NAEHE, msOn, LS.ms='1'), Ansichten ABSTAND =====
+  // Seit 29.12. live, zum Nachsehen: Aufgaben in der Nähe (§AUFGABEN-NAEHE, aoOn, LS.ao='1') =====
   // Orte-Generator: rechnet mit den echten Funktionen der App (mkPts, aoPairs, aoLoc, aoR). „Heute“ = Zufallspaar + Zufallsort im alten Aufgabenradius.
   const RUNDE = {r0: 800, rMin: 350, step: 50, shrink: 2, head: 4, dur: 30, ping: 180, tsol: true, hk: false, shOn: false, taskR: 0, imm: 180};   // wie Runde 2 am 28.12.
   const MITTE = {lat: 47.0737, lng: 15.4399}, FARBE = ['#7c6cff', '#e39a2d', '#2fb380'], NAMEN = ['Lena', 'Max', 'Tom', 'Jana', 'Nina', 'Paul', 'Kim'];
@@ -84,7 +86,7 @@
   const sicht = (r, unten) => { const o = 80, w = innerWidth - 24, h = innerHeight - o - unten - 24, mpp = 2 * r * 1.04 / Math.min(w, h), z = Math.log2(156543.034 * Math.cos(MITTE.lat * Math.PI / 180) / mpp);
     FM = 0; FA = false; const s = map.options.zoomSnap; map.options.zoomSnap = 0; map.setView([MITTE.lat - (unten - o) / 2 * mpp / 111320, MITTE.lng], z, {animate: false}); map.options.zoomSnap = s };
   function gen(nH) {
-    const g = gm(), LG_ = L.layerGroup().addTo(map), pool = {}, mins = [4, 8, 15]; let mi = 0, us = [], sum = 0, cnt = 0, busy = false;
+    const g = gm(), LG_ = L.layerGroup().addTo(map), pool = {}, mins = [4, 8, 15]; let z0 = '', mi = 0, us = [], sum = 0, cnt = 0, busy = false;
     Object.assign(g.s, RUNDE); g.c = MITTE; g.tasks = null; g.catches = null; for (const u in g.players) if (u !== 'u2') delete g.players[u];
     document.body.classList.add('pgen');
     const bar = document.createElement('div'); bar.id = 'pgb'; document.body.appendChild(bar);
@@ -100,15 +102,16 @@
       pos = {lat: us[0].lat, lng: us[0].lng}; Object.assign(g.players.u2, pos); LG_.clearLayers();
       const nT = nH > 2 ? 3 : 1, neu = LS.ao === '1', R = neu ? aoR(g, t) : Math.max(40, taskRad(g.s) - 15), al = mx(us.slice());
       const paare = neu ? aoPairs(us, nT).pairs : Array.from({length: nT}, (_, i) => [al[2 * i], al[2 * i + 1]]);
+      if (nT > 2 && msOn()) { const dd = aoPairs(us, 2).pairs, rest = us.filter(x => !dd.flat().includes(x)), m = mtPair(rest); paare.splice(0, 3, ...dd); if (m) paare.push(m); else z0 = '<span style="color:#2fb380">■</span> Meeting wartet: kein freies Paar ab 150 m' } else z0 = ''
       L.circle([g.c.lat, g.c.lng], {radius: R, color: '#9ca1a8', weight: 1.5, dashArray: '3 6', fill: false}).addTo(LG_);
       O.p.forEach(p => L.circleMarker([p.lat, p.lng], {radius: 2.5, stroke: false, fillColor: '#6b7280', fillOpacity: .7}).addTo(LG_));
-      const av = [], z = []; paare.forEach(([a, b], i) => { const c = FARBE[i];
+      const av = [], z = z0 ? [z0] : []; paare.forEach(([a, b], i) => { const c = FARBE[i];
         if (i === 2) { const d = Math.round(D(a, b)); linie(a, b, c); z.push(`<span style="color:${c}">■</span> Meeting: <b>${a.n}</b> und <b>${b.n}</b>, ${d} m auseinander`); return }
         const l = neu ? (aoLoc(a, b, O.p, g.c, R, av) || [])[0] : mx(O.p.filter(p => D(g.c, p) <= R))[0]; if (!l) { z.push('Kein passender Ort'); return } av.push(l);
-        const da = Math.round(D(a, l)), db_ = Math.round(D(b, l)); linie(a, l, c); linie(b, l, c); sum += Math.max(da, db_); cnt++;
+        const da = Math.round(D(a, l)), db_ = Math.round(D(b, l)); linie(a, l, c); linie(b, l, c); sum += Math.max(da, db_); cnt++; const weit = neu && msOn() && Math.max(da, db_) > AOMAX;
         L.circle([l.lat, l.lng], {radius: 40, color: c, weight: 2.5, dashArray: '5 5', fillColor: c, fillOpacity: .25}).addTo(LG_);
         L.marker([l.lat, l.lng], {icon: L.divIcon({className: 'mkw', html: `<div class=pgd style="background:${c}">${ic('box')}</div>`, iconSize: [30, 30], iconAnchor: [15, 15]}), zIndexOffset: 800, keyboard: false}).addTo(LG_);
-        z.push(`<span style="color:${c}">■</span> Dead Drop: <b>${a.n}</b> ${da} m, <b>${b.n}</b> ${db_} m`) });
+        z.push(`<span style="color:${c}">■</span> Dead Drop: <b>${a.n}</b> ${da} m, <b>${b.n}</b> ${db_} m${weit ? ' · <b>zu weit, wartet</b> (höchstens 5 Min)' : ''}`) });
       us.forEach((p, i) => mark(p, p.n, false));
       txt(z.join('<br>') + `<small>Weitester Weg im Schnitt: ${Math.round(sum / Math.max(1, cnt))} m (${cnt} Dead Drop${cnt === 1 ? '' : 's'}) · ${neu ? 'neue' : 'heutige'} Regeln${O.echt ? '' : ' · Zufallspunkte, Kartendienst nicht erreichbar'}</small>`);
       window.__GEN = {us, paare, R, z, echt: O.echt} }
@@ -127,6 +130,27 @@
     const k = gm().tasks[id]; k.t0 = now() + 3500; notify(); setTimeout(() => sicht(450, 150), 4500); if (nachher) setTimeout(() => nachher(gm()), 11000) }
   const NEU_AO = () => LS.ao === '1';
   const fang = (g, h, by) => { const q = g.players[h]; Object.assign(q, {state: 'caught', sT: now()}); g.catches = Object.assign({}, g.catches, {[h]: {hunter: by, t: now(), status: 'done', lat: q.lat, lng: q.lng}}) };
+  // Meeting-Generator: Lena + Max laufen immer zusammen, dazu drei andere. Heute = nächstes Paar, Neu = nächstes Paar ab 150 m
+  function genM(nur) {
+    const g = gm(), LG_ = L.layerGroup().addTo(map); Object.assign(g.s, RUNDE); g.c = MITTE; g.tasks = null; g.catches = null; g.startAt = now() - 12 * 6e4; for (const u in g.players) if (u !== 'u2') delete g.players[u];
+    document.body.classList.add('pgen'); const bar = document.createElement('div'); bar.id = 'pgb'; document.body.appendChild(bar); let duo = 0, n = 0;
+    bar.innerHTML = '<div class=pgt></div><div class=pgr><button data-g=pos>Neue Positionen</button></div>';
+    const los = () => { const R = Rad(g, now()) - 40, us = randPts(MITTE, R, 4, 60).map((p, i) => ({u: 'h' + i, n: NAMEN[i ? i + 1 : 0], lat: p.lat, lng: p.lng}));
+      us.splice(1, 0, {u: 'hx', n: NAMEN[1], lat: us[0].lat + 12e-5, lng: us[0].lng + 22e-5}); pos = {lat: us[0].lat, lng: us[0].lng}; Object.assign(g.players.u2, pos); LG_.clearLayers(); notify();
+      const p = msOn() ? mtPair(us) : aoPairs(us, 1).pairs[0]; n++; if (p && p.every(x => x.u === 'h0' || x.u === 'hx')) duo++;
+      if (p) L.polyline(p.map(x => [x.lat, x.lng]), {color: '#7c6cff', weight: 4, dashArray: '6 6'}).addTo(LG_);
+      us.forEach(x => L.marker([x.lat, x.lng], {icon: L.divIcon({className: 'mkw', html: `<div class=pgh${p && p.includes(x) ? ' style="outline:3px solid #7c6cff"' : ''}>${x.n[0]}</div>`, iconSize: [30, 30], iconAnchor: [15, 15]}), zIndexOffset: 900, keyboard: false}).addTo(LG_));
+      bar.querySelector('.pgt').innerHTML = (p ? `Meeting: <b>${p[0].n}</b> und <b>${p[1].n}</b>, ${Math.round(D(p[0], p[1]))} m auseinander` : 'Kein freies Paar ab 150 m: Das Meeting wartet') + `<small>Lena und Max laufen zusammen. Das Duo bekam das Meeting in ${duo} von ${n} Fällen.</small>`; window.__GENM = {p, us, duo, n} };
+    bar.onclick = e => { if (e.target.dataset.g) los() }; const fit = () => sicht(Rad(g, now()), bar.offsetHeight); setTimeout(fit, 500); setTimeout(fit, 2500); los(); }
+  const setz = (g, u, x, y) => Object.assign(g.players[u], {lat: MITTE.lat + y / 111320, lng: MITTE.lng + x / 75900});
+  const ABSTAND = [
+    ['Meeting-Generator: das Duo Lena + Max und drei andere Hider', 'u2', 'running', () => genM()],
+    ['Echter Ablauf als Lena: Max läuft neben dir, das Meeting startet', 'u2', 'running', () => { lauf('m1', g => { setz(g, 'u3', -345, 125); setz(g, 'u4', -120, -40) }, g => { const k = g.tasks.m1; if (k.a) toast('Das Meeting bekommen ' + g.players[k.a].name + ' und ' + g.players[k.b].name + '.') }); toast('Du bist Lena, Max steht neben dir. Gleich startet ein Meeting.') }],
+    ['Nur noch das Duo frei: das Meeting wartet, bis Max weggeht', 'u2', 'running', () => { lauf('m1', g => { setz(g, 'u3', -315, 125); ['u4', 'u6'].forEach(u => fang(g, u, 'u1')) }, g => { setz(g, 'u3', -160, 20); notify(); toast('Max ist weggegangen, ihr seid jetzt über 150 m auseinander.') }); toast('Du bist Lena, nur du und Max seid noch frei und steht zusammen. Gleich startet ein Meeting.') }],
+    ['Host fällt aus: dein Handy verteilt den Dead Drop samt Ort', 'u2', 'running', () => { STILL.add('u1'); lauf('d1', g => { g.host = 'u1'; g.players.u1.ts = now() - 60000 }); toast('Du bist Lena. Das Handy des Hosts (Anna) ist seit einer Minute weg.') }],
+    ['Lobby mit zwei Hidern: das Balancing wählt den Dead Drop', 'u1', 'lobby', () => { const g = gm(); delete g.tasks; delete g.catches; ['u4', 'u6'].forEach(u => delete g.players[u]); for (const u in g.players) Object.assign(g.players[u], {state: 'alive', sT: null});
+      g.s.man = null; g.s.ddN = 0; g.s.mtN = 1; notify(); setTimeout(() => lobOpen('tasks'), 1500) }],
+  ];
   const NAEHE = [
     ['Orte-Generator: zwei Hider', 'u2', 'running', () => gen(2)],
     ['Orte-Generator: sieben Hider (2 Dead Drops + 1 Meeting)', 'u2', 'running', () => gen(7)],
@@ -134,7 +158,7 @@
     ['Als Lena: alle anderen Hider sind schon vor der Verteilung gefangen', 'u2', 'running', () => { lauf('d1', g => ['u3', 'u4', 'u6'].forEach(u => fang(g, u, 'u1'))); toast('Du bist Lena, der letzte freie Hider. Gleich startet ein Dead Drop.') }],
     ['Als Anna (Hunter): ein Partner wird nach der Verteilung gefangen, der Ort wird verraten', 'u1', 'running', () => { lauf('d1', g => ['u4', 'u6'].forEach(u => { if (NEU_AO()) delete g.players[u] }), g => { const k = g.tasks.d1; fang(g, k.b, 'u5'); notify() }); toast('Du bist Anna. Der Dead Drop startet, kurz danach fängt Ben einen der Partner.') }],
   ];
-  const ANS = NAEHE.map(x => [...x, 'ao']).concat(SPIELARTEN.map(x => ['Spielarten · ' + x[0], x[1], x[2], x[3], 'sa']));
+  const ANS = ABSTAND.map(x => [...x, 'ms']).concat(NAEHE.map(x => [...x, 'ao'])).concat(SPIELARTEN.map(x => ['Spielarten · ' + x[0], x[1], x[2], x[3], 'sa']));
   const cur = () => Math.min(ANS.length - 1, +SS.pa || 0), SCHALTER = ANS[cur()][4];
 
   // Oberfläche: Knopf am linken Rand, Blatt mit Heute/Neu und den Ansichten

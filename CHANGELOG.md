@@ -639,3 +639,12 @@ Anlass: Runden vom 28.12., 0 von 6 Dead Drops/Meetings geschafft, alle verfallen
 - `aoOn()` immer an, `LS.ao='0'` bzw. „Heute“ auf `/probe/` = alte Verteilung. Kompromittierung bei neu erstellten Spielen standardmäßig an (bestehende Lobbys behalten ihre Einstellung).
 - Lobby-Erklärungen (Dead Drop, Meeting, Ersatz) und Spielregeln-PDF (Seite 12, Kompromittierung) nachgezogen. Das Intro nennt die Verteilung nicht, bleibt unverändert.
 - Ganzer Testlauf grün, keine neuen DB-Regeln.
+
+## 30.12. – Meeting-Abstand + Host-Vertretung auf `/probe/` (live unverändert, Schalter `msOn()`, `LS.ms='1'`)
+Anlass (Manuel): Zwei Hider, die immer zusammen laufen, bekommen das Meeting geschenkt. Geprüft an 6 echten Runden: in 3 war das engste freie Paar beim Meeting-Start höchstens 4 m auseinander.
+- **Meeting:** Partner beim Start (und Ersatzpartner) mind. 150 m auseinander (`MTMIN`, `mtPair`, `mtAb`), gewählt wird das nächste solche Paar. **Nie ein fester Treffpunkt für zwei** (Manuel): gibt es kein Paar, wartet die Aufgabe, bis es eins gibt, und verfällt 4 Min vor Schluss. Allein mit festem Ort nur, wenn sonst kein Hider mehr frei läuft oder der Partner gefangen wurde und kein Ersatz ab 150 m da ist.
+- **Zwei Hider insgesamt:** Abstand gilt nicht; das Balancing wählt immer den Dead Drop. Meeting von Hand eingeschaltet ersetzt den Dead Drop (für beides reichen zwei Hider nicht) und läuft wie bisher.
+- **Dead Drop:** Ort höchstens 400 m von beiden (`AOMAX`); passt kein Paar, wartet er bis zu 5 Min (`AOWART`), dann das nächste Paar.
+- **Host-Ausfall (> 30 s still):** genau ein anderes Handy übernimmt (`aoVt`, bisher alle gleichzeitig), lädt die Orte selbst und setzt Paar + Ort. Braucht neue DB-Regeln (Zweig `db-rules-vertretung`: `loc`/`rr`/`alt` und Löschen von `p` durch Mitspieler, solange die Aufgabe kein vollständiges freies Paar hat); ohne sie Rückfall auf das Paar mit Reserveort.
+- `/probe/`: Meeting-Generator mit Duo, drei Abläufe, Lobby mit zwei Hidern; die bisherigen Ansichten stehen darunter.
+- Test `meeting_abstand`, Regelfälle „Vertretung“, ganzer Lauf grün, Generalprobe `AO=1 MS=1` (13 Bots, alle Aufgaben erledigt). Offen vor dem Livegang: DB-Regeln, Spielregeln-PDF.

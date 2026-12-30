@@ -47,6 +47,7 @@ function balCalc(s,H,X,k,pure){
   for(const q in o)if(FD[q])o[q]=Math.max(FD[q][1],Math.min(FD[q][2],o[q]));
   // Aufgaben: Safehouse immer; je 2 Hider eine Aufgabe (alle Hider beschäftigt, bei ungerader Zahl bleibt einer als Ersatz); ab 2 Aufgaben jede Art mindestens einmal, sonst Zufall
   const n=Math.floor(X/2);if(pure)return{o,n,dd:1,mt:1};
+  if(msOn()&&X===2)return{o,n,dd:1,mt:0};   // zwei Hider: immer Dead Drop, ein Duo hätte das Meeting geschenkt (Manuel 30.12.)
   if(!ui.balRoll||ui.balRoll.n!==n){let dd=0,mt=0;if(n===1){if(Math.random()<.5)dd=1;else mt=1}else if(n>=2){dd=mt=1;for(let i=2;i<n;i++)if(Math.random()<.5)dd++;else mt++}ui.balRoll={n,dd,mt}}
   return{o,n,dd:ui.balRoll.dd,mt:ui.balRoll.mt}}
 // Zombie-Einstellungen (nur im Zombie-Modus, direkt unter den Modus-Kacheln)

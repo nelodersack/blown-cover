@@ -3,7 +3,7 @@ import sys,os,json;D=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from harness import app
 errors=[]
 ok=lambda c,t:None if c else errors.append(t)
-def view(i,neu='1'):return app(390,844,page='probe/index.html',init=f"sessionStorage.pa='{i}';sessionStorage.ao='{neu}';window.__MS=[]")
+def view(i,neu='1'):return app(390,844,page='probe/index.html',init=f"sessionStorage.ms='0';sessionStorage.pa='{i+5}';sessionStorage.ao='{neu}';window.__MS=[]")
 def done(n,errs):errors.extend(n+': '+e for e in errs if 'vibrate' not in e)
 def warte(pg,js,ms=30000):   # wait_for_function geht wegen der CSP nicht
     for _ in range(ms//250):

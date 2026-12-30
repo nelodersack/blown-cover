@@ -192,6 +192,9 @@ const mbOn=()=>LS.mb!=='0';
 const saOn=()=>LS.sa==='1';
 // Aufgaben in der Nähe (29.12., §AUFGABEN-NAEHE): Paare und Orte erst beim Start der Aufgabe. Live seit 29.12.; LS.ao='0' (/probe/ „Heute“) = alte Verteilung. Zählt nur beim Host.
 const aoOn=()=>LS.ao!=='0';   // Meeting ohne Blatt am Ende: Blatt schließt beim Bestätigen, Stempel „Meeting erfolgreich“; live seit 25.12. (Manuels Wort), LS.mb='0' = alter Stand (/probe/ „Heute“)
+// Meeting-Abstand + Host-Vertretung (30.12., Manuel): Meeting-Partner beim Start ≥ MTMIN auseinander, Balancing bei 2 Hidern Dead Drop statt Meeting,
+// fällt der Host aus, verteilt genau ein anderes Handy samt Ort. Nur auf /probe/ „Neu“ (LS.ms='1').
+const msOn=()=>LS.ms==='1';
 const klOn=()=>LS.kl!=='0';   // live seit 24.12. (Manuels Wort); LS.kl='0' = alter Stand (/probe/ „Heute“)
 if(klOn())document.documentElement.classList.add('kl');
 let vibLock=0;function vib(p){if(p!==0&&Date.now()<vibLock)return true;try{return !!(navigator.vibrate&&navigator.vibrate(p))}catch(e){return false}}
@@ -352,14 +355,15 @@ function ddPlan(T,pl,mission,t,solo,ao){const out={};if(!T)return out;const cg=u
   const gone=u=>!!pl[u]&&(pl[u].state!=='alive'||pl[u].role!=='hider'),used=new Set();
   ids.forEach(i=>{used.add(T[i].a);used.add(T[i].b)});
   const free=Object.entries(pl).filter(([u,p])=>p.role==='hider'&&p.state==='alive'&&(ao?!aoBusy(T,u):!used.has(u))).map(e=>e[0]).sort();
+  const ms=ao&&mtAb(pl),nx=q=>{if(!ms)return free.shift();const i=free.findIndex(x=>q&&q.lat&&pl[x].lat&&D(q,pl[x])>=MTMIN);return i<0?undefined:free.splice(i,1)[0]};   // Ersatz fürs Meeting: auch er ≥ MTMIN vom Übrigen weg
   const nah=u=>{const q=pl[u];if(ao&&q&&q.lat)free.sort((x,y)=>(pl[x].lat?D(q,pl[x]):1e9)-(pl[y].lat?D(q,pl[y]):1e9))};
   ids.forEach(i=>{const k=T[i];if(k.fin||k.pick||k.ex)return;const u={};
     if(k.sol){if(gone(k.sol))u.ex=true}
     else if(ao&&!k.dep&&k.a&&k.b&&gone(k.a)&&gone(k.b)){u.a=null;u.b=null;if(isMt(i))u.p=null}
     else if(isMt(i)){const nA=gone(k.a),nB=gone(k.b);if(nA!==nB)nah(nA?k.b:k.a);
       if(nA&&nB){if(free.length>=2){u.a=free.shift();u.b=free.shift();u.p=null}else u.ex=true}
-      else if(nA){if(free.length){u.a=free.shift();u.p=null}else if(cg(k.a)){u.sol=k.b;u.cmp=true}else if(so)u.sol=k.b;else u.ex=true}
-      else if(nB){if(free.length){u.b=free.shift();u.p=null}else if(cg(k.b)){u.sol=k.a;u.cmp=true}else if(so)u.sol=k.a;else u.ex=true}}
+      else if(nA){const r=nx(pl[k.b]);if(r){u.a=r;u.p=null}else if(cg(k.a)){u.sol=k.b;u.cmp=true}else if(so)u.sol=k.b;else u.ex=true}
+      else if(nB){const r=nx(pl[k.a]);if(r){u.b=r;u.p=null}else if(cg(k.b)){u.sol=k.a;u.cmp=true}else if(so)u.sol=k.a;else u.ex=true}}
     else{const nA=gone(k.a)&&!k.dep,nB=gone(k.b)&&!k.pick;if(nA!==nB)nah(nA?k.b:k.a);
       if(nA&&nB){if(free.length>=2){u.a=free.shift();u.b=free.shift()}else u.ex=true}
       else if(nA){if(free.length)u.a=free.shift();else if(cg(k.a)){u.sol=k.b;u.cmp=true}else if(so)u.sol=k.b;else u.ex=true}
@@ -372,6 +376,14 @@ function ddPlan(T,pl,mission,t,solo,ao){const out={};if(!T)return out;const cg=u
 // offene Aufgabe (aoPairs) und wählt den Ort passend zum Paar (aoLoc). Wer schon gefangen ist, wird nicht mehr zugeteilt; bleibt ein Hider ohne Partner übrig,
 // bekommt er die Aufgabe allein (sol) und die Hunter erfahren den Ort NICHT (niemand kannte ihn, der ihn verraten könnte).
 const aoBusy=(T,u)=>Object.entries(T||{}).some(([i,k])=>(isDd(i)||isMt(i))&&!k.fin&&!k.pick&&!k.ex&&(k.sol?k.sol===u:(k.a===u&&!k.dep)||k.b===u));
+// Meeting-Abstand (msOn): Partner sind bei der Zuteilung mind. MTMIN m auseinander, damit ein Duo, das immer zusammen läuft, das Meeting nicht geschenkt bekommt.
+// Kein fester Treffpunkt: gibt es kein solches Paar, wartet die Aufgabe. Spielen überhaupt nur zwei Hider mit, gilt der Abstand nicht (der Host hat das Meeting dann selbst eingeschaltet).
+const MTMIN=150,AOMAX=400,AOWART=3e5,   // Dead Drop: Ort höchstens AOMAX m von beiden entfernt; passt kein Paar, wartet er bis zu AOWART, dann nimmt er das nächste (Manuel 30.12.)
+  mtAb=pl=>msOn()&&Object.values(pl).filter(p=>!p.w&&(p.role==='hider'||p.zt)).length>2;
+// nächstes Paar ab MTMIN; wer noch keine Aufgabe hatte (had), zuerst
+function mtPair(us,had){let r=null,rk=1/0;for(let i=0;i<us.length;i++)for(let j=i+1;j<us.length;j++){const d=D(us[i],us[j]);if(d<MTMIN)continue;const k=d+1e6*((had&&had(us[i].u)?1:0)+(had&&had(us[j].u)?1:0));if(k<rk){rk=k;r=[us[i],us[j]]}}return r}
+// Vertretung des Hosts: genau ein Handy (erste uid mit frischem Signal), sonst schreiben mehrere verschiedene Paare
+const aoVt=(pl,host,t)=>Object.keys(pl).filter(u=>u!==host&&isPl(pl[u])&&!pl[u].lf&&t-(pl[u].ts||0)<=30000).sort()[0];
 // n Paare mit kleinster Summe der Abstandsquadrate (Tauschverfahren, mehrere Anläufe); Rest bleibt frei. us = [{u,lat,lng}]
 function aoPairs(us,n){n=Math.min(n,Math.floor(us.length/2));if(n<1)return{pairs:[],rest:us.slice()};
   const c=o=>{let s=0;for(let i=0;i<n;i++)s+=D(o[2*i],o[2*i+1])**2;return s};let best=null,bc=1/0;
@@ -392,13 +404,21 @@ function aoLocs(g,T,a,b,t,pts,id){const av=Object.entries(T).filter(([i,k])=>i!=
 function aoPlan(g,pl,t,pts){const T=g.tasks||{},out={},due=Object.keys(T).filter(i=>(isDd(i)||isMt(i))&&t>=T[i].t0&&!T[i].a&&!T[i].b&&!T[i].sol&&!T[i].fin&&!T[i].ex).sort();if(!due.length)return out;
   const had=u=>Object.values(T).some(k=>k&&(k.a===u||k.b===u)),al=Object.entries(pl).filter(([u,p])=>p.role==='hider'&&p.state==='alive'&&!p.w&&p.lat).map(([u,p])=>({u,lat:p.lat,lng:p.lng,ts:p.ts||0}));
   let fr=al.filter(x=>!aoBusy(T,x.u));const ok=fr.filter(x=>t-x.ts<12e4);if(ok.length>1)fr=ok;                       // ohne Signal nur, wenn sonst niemand da ist
-  const fresh=fr.filter(x=>!had(x.u));if(fresh.length>=2*due.length)fr=fresh;                                        // wer noch keine hatte, zuerst
-  const {pairs,rest}=aoPairs(fr,due.length),N={...T};
-  due.forEach(id=>{const p=pairs.shift(),u=out[id]={};
-    if(p){const l=aoLocs(g,N,p[0],p[1],t,pts,id),z=l.loc||T[id].loc,[a,b]=!z||D(p[0],z)<=D(p[1],z)?p:[p[1],p[0]];Object.assign(u,l,{a:a.u,b:b.u})}   // näherer Hider legt ab
+  const md_=mtAb(pl)?due.filter(isMt):[],dd_=due.filter(i=>!md_.includes(i)),fa=fr;
+  const fresh=fr.filter(x=>!had(x.u));if(fresh.length>=2*dd_.length)fr=fresh;                                        // wer noch keine hatte, zuerst
+  const {pairs,rest}=aoPairs(fr,dd_.length),N={...T},zu=rs(g)+g.s.dur*6e4-t<24e4;
+  dd_.forEach(id=>{const p=pairs.shift(),u=out[id]={};
+    if(p){const l=aoLocs(g,N,p[0],p[1],t,pts,id),z=l.loc||T[id].loc;if(msOn()&&isDd(id)&&l.loc&&Math.max(D(p[0],z),D(p[1],z))>AOMAX&&!zu&&t-T[id].t0<AOWART){delete out[id];return}
+      const [a,b]=!z||D(p[0],z)<=D(p[1],z)?p:[p[1],p[0]];Object.assign(u,l,{a:a.u,b:b.u})}   // näherer Hider legt ab
     else if(rest.length&&(g.s.tsol||mu(g))){const x=rest.shift();Object.assign(u,aoLocs(g,N,x,null,t,pts,id),{a:x.u,sol:x.u})}
-    else if(!al.length||rs(g)+g.s.dur*6e4-t<24e4)u.ex=true;else{delete out[id];return}                             // alle beschäftigt: warten, bis jemand frei wird
+    else if(!al.length||zu)u.ex=true;else{delete out[id];return}                             // alle beschäftigt: warten, bis jemand frei wird
     N[id]=Object.assign({},T[id],u)});
+  // Meetings mit Mindestabstand: allein (fester Ort) nur, wenn sonst kein Hider mehr frei läuft; sonst warten, 4 Min vor Schluss verfallen
+  md_.forEach(id=>{const us=fa.filter(x=>t-x.ts<12e4&&!Object.values(out).some(u=>u.a===x.u||u.b===x.u)),p=mtPair(us,had),x=al.length===1&&fa[0]&&!Object.values(out).some(u=>u.a===fa[0].u)?fa[0]:null;let u=null;
+    if(p)u=Object.assign(aoLocs(g,N,p[0],p[1],t,pts,id),{a:p[0].u,b:p[1].u});
+    else if(x&&(g.s.tsol||mu(g)))u=Object.assign(aoLocs(g,N,x,null,t,pts,id),{a:x.u,sol:x.u});
+    else if(!al.length||zu)u={ex:true};
+    if(u){out[id]=u;N[id]=Object.assign({},T[id],u)}});
   return out}
 const aoKey=()=>'aop_'+code+'_'+((G&&G.rn)||0);
 let aoP=null,aoBusyQ=0;
@@ -2418,6 +2438,7 @@ function balCalc(s,H,X,k,pure){
   for(const q in o)if(FD[q])o[q]=Math.max(FD[q][1],Math.min(FD[q][2],o[q]));
   // Aufgaben: Safehouse immer; je 2 Hider eine Aufgabe (alle Hider beschäftigt, bei ungerader Zahl bleibt einer als Ersatz); ab 2 Aufgaben jede Art mindestens einmal, sonst Zufall
   const n=Math.floor(X/2);if(pure)return{o,n,dd:1,mt:1};
+  if(msOn()&&X===2)return{o,n,dd:1,mt:0};   // zwei Hider: immer Dead Drop, ein Duo hätte das Meeting geschenkt (Manuel 30.12.)
   if(!ui.balRoll||ui.balRoll.n!==n){let dd=0,mt=0;if(n===1){if(Math.random()<.5)dd=1;else mt=1}else if(n>=2){dd=mt=1;for(let i=2;i<n;i++)if(Math.random()<.5)dd++;else mt++}ui.balRoll={n,dd,mt}}
   return{o,n,dd:ui.balRoll.dd,mt:ui.balRoll.mt}}
 // Zombie-Einstellungen (nur im Zombie-Modus, direkt unter den Modus-Kacheln)
@@ -2469,7 +2490,9 @@ let balT=0;const balAutoQ=()=>{clearTimeout(balT);balT=setTimeout(balAuto,250)};
 function balAuto(){const g=G;if(!g||g.status!=='lobby'||g.host!==uid||stBusy||g.sp||!code)return;const {H,X}=balRoster();if(!H||!X)return;
   const s=g.s,man=manOf(g),c=balCalc(s,H,X,balK(g)),u={};
   for(const q in c.o)if(!man[q]&&s[q]!==c.o[q])u[q]=c.o[q];
-  if(!man.ddN&&!man.mtN){const dd=s.ddN||0,mt=s.mtN||0;if(!(dd+mt===c.n&&(c.n<2||(dd>=1&&mt>=1)))){u.ddN=c.dd;u.mtN=c.mt}}
+  if(msOn()&&X===2){const w=man.mtN&&s.mtN>0?0:1;   // Meeting von Hand eingeschaltet → es ersetzt den Dead Drop (für beides reichen zwei Hider nicht)
+    if(!man.ddN&&(s.ddN||0)!==w)u.ddN=w;if(!man.mtN&&(s.mtN||0)!==0&&!man.ddN)u.mtN=0}
+  else if(!man.ddN&&!man.mtN){const dd=s.ddN||0,mt=s.mtN||0;if(!(dd+mt===c.n&&(c.n<2||(dd>=1&&mt>=1)))){u.ddN=c.dd;u.mtN=c.mt}}
   if(md(g)!=='mission'&&!man.shOn&&!s.shOn)u.shOn=true;
   if(s.hk){const hd=hkDef(Object.assign({},s,u));for(const q in hd)if(!man[q]&&s[q]!==hd[q])u[q]=hd[q]}
   // von Hand geändert, aber wieder genau auf dem Balancing-Wert → Markierung entfernen (Manuel 19.12.)
@@ -2675,8 +2698,8 @@ const KR=rows=>`<div class=mzkv>${rows.filter(Boolean).map(([l,k,z])=>`<div><spa
 function pgTasks(g){const s=g.s,sv=!mu(g),bo=bonOn(g),T=s.dur||60,it=[],off=[];
   const rw=x=>bo?`<small class=rw>Belohnung: ${x}</small>`:'';
   // Erklärung je Aufgabe (nur mit „?“), auch bei Aufgaben, die noch nicht im Spiel sind; Regeln wie Spielregeln-PDF
-  const im=s.imm||120,X={'Dead Drop':'Ein Hider legt am markierten Ort ein Dossier ab, ein zweiter holt es dort ab. Die App wählt beim Start zwei Hider, die nah beieinander sind, und einen Ort in ihrer Nähe.',
-    Meeting:'Zwei Hider, die beim Start nah beieinander sind, machen im Chat einen Treffpunkt aus. Sind sie höchstens 40 m auseinander, bestätigen beide das Treffen.',
+  const im=s.imm||120,X={'Dead Drop':'Ein Hider legt am markierten Ort ein Dossier ab, ein zweiter holt es dort ab. Die App wählt beim Start zwei Hider, die nah beieinander sind, und einen Ort in ihrer Nähe'+(msOn()?', höchstens 400 m von beiden entfernt':'')+'.',
+    Meeting:(msOn()?'Zwei Hider, die beim Start mindestens 150 m auseinander sind, machen im Chat einen Treffpunkt aus. ':'Zwei Hider, die beim Start nah beieinander sind, machen im Chat einen Treffpunkt aus. ')+'Sind sie höchstens 40 m auseinander, bestätigen beide das Treffen.',
     Safehouse:'Ein markierter Ort mit zwei Plätzen. Wer zuerst dort eincheckt, bekommt den besseren.',
     Evakuierung:'In den letzten Minuten öffnet sich ein Abholpunkt. Wer ihn erreicht und bestätigt, ist in Sicherheit.',
     Terminal:`Die Hider hacken in einer Zone, die auch die Hunter kennen. Mehrere zusammen sind schneller. Gelingt der Hack, sehen sie die Hunter kurz live. Scheitert er, bekommen die Hunter ein Sperrgebiet.`},xp=n=>`<small class=xp>${X[n]}</small>`;
@@ -3456,14 +3479,15 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
     if(r1_<r0_&&t-(R0+zk*g.s.shrink*6e4)<10000){note('zone','Zone schrumpft auf '+Math.round(r1_)+' m'+(r1_<=g.s.rMin?' (Endgröße)':''));draw()}}}
   TS.x+=hkTick(g,m,t)+bmTick(g,t);
   // Aufgaben neu verteilen: nur einer rechnet (Host; ist er > 30 s still, alle), sonst könnten verzögerte Handys einen freien Hider doppelt vergeben
-  const hoP=P()[g.host],ddLead=g.host===uid||!hoP||hoP.lf||t-(hoP.ts||0)>30000;
-  if(m.role&&ddLead&&t>=g.startAt&&t>=ddLock){const ao=aoOn(),h_=g.host===uid;let up=ddPlan(g.tasks,P(),mu(g),t,!!g.s.tsol,ao);
+  const hoP=P()[g.host],ddLead=g.host===uid||((!hoP||hoP.lf||t-(hoP.ts||0)>30000)&&(!msOn()||aoVt(P(),g.host,t)===uid));
+  if(m.role&&ddLead&&t>=g.startAt&&t>=ddLock){const ao=aoOn(),h_=g.host===uid||msOn();let up=ddPlan(g.tasks,P(),mu(g),t,!!g.s.tsol,ao);
     // §AUFGABEN-NAEHE: neuer Partner vor dem Ablegen → Ort passend zum neuen Paar; fällige Aufgaben ohne Paar verteilen. Orte darf nur der Host schreiben (Regeln), sonst gilt der Reserveort
+    if(ao&&msOn()&&g.host!==uid&&Object.values(g.tasks||{}).some(k=>!k.a&&!k.sol&&!k.ex))aoPts(g,t);   // Vertretung lädt die Orte schon vor
     if(ao){const T=g.tasks||{},q=u=>P()[u]&&P()[u].lat?P()[u]:null;if(h_)Object.keys(up).forEach(i=>{const k=T[i],u=up[i];if(k.dep||!(u.a||u.b))return;const a=q(u.a||k.a),b=q(u.b||k.b),ps=aoPts(g,t);if(a&&b&&ps)Object.assign(u,aoLocs(g,T,a,b,t,ps,i))});
       if(!Object.keys(up).length&&Object.keys(T).some(i=>(isDd(i)||isMt(i))&&t>=T[i].t0&&!T[i].a&&!T[i].b&&!T[i].sol&&!T[i].ex&&!T[i].fin)){const ps=h_?aoPts(g,t):[],w=Math.min(...Object.keys(T).filter(i=>(isDd(i)||isMt(i))&&!T[i].a&&!T[i].sol).map(i=>T[i].t0));
         if(ps||t-w>2e4){up=aoPlan(g,P(),t,ps||[]);if(!h_)Object.values(up).forEach(u=>{delete u.loc;delete u.alt;delete u.rr})}}}
     const ks=Object.keys(up);
-    if(ks.length){ddLock=t+2500;ks.forEach(i=>db.ref(`games/${code}/tasks/${i}`).update(up[i]).catch(()=>{}))}}
+    if(ks.length){ddLock=t+2500;ks.forEach(i=>{const r=db.ref(`games/${code}/tasks/${i}`);r.update(up[i]).catch(()=>{if(g.host===uid||!msOn())return;const {loc,alt,rr,p,...o}=up[i];if(Object.keys(o).length)r.update(o).catch(()=>{})})})}}
   if(m.role==='hider'&&m.state==='alive'){mtTick(g);const sk=g.tasks&&g.tasks.sh;
     if(sk&&sk.rv&&!Object.keys(sk.in||{}).length&&t>=rvLock){const el=rvEl();if(el.length&&el.every(u=>sk.rv[u])){rvLock=t+4000;rvApply(sk)}}}
   // Hider: eigener letzter Ping

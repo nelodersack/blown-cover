@@ -122,7 +122,15 @@ T('Neues Spiel anlegen',true,{},'u9','set','/games/N3WG',{host:'u9',status:'lobb
  T('Nähe: Host verteilt allein',true,d,d.games.K7QF.host,'update',G+'/tasks/d1',{loc:o.loc,alt:o.alt,rr:0,a:'u2',sol:'u2'});
  T('Nähe: Host setzt Paar zurück',true,d,d.games.K7QF.host,'update',G+'/tasks/d1',{a:null,b:null});
  T('Nähe: Vertretung nur Paar',true,d,'u2','update',G+'/tasks/d1',{a:'u2',b:'u3'});
- T('Nähe: Vertretung darf keinen Ort schreiben',false,d,'u3','update',G+'/tasks/d1',o)}
+ // Host-Vertretung (30.12., Regeln ab Zweig db-rules-vertretung): Ort nur, solange die Aufgabe kein vollständiges freies Paar hat
+ const V=/\[dm\]\[1-9\]\$\/\) && root/.test(JSON.stringify(rules)),n='Vertretung: ',pl=d.games.K7QF.players;
+ T(n+'verteilt Paar + Ort',V,d,'u3','update',G+'/tasks/d1',o);
+ T(n+'Fremder',false,d,'u99','update',G+'/tasks/d1',o);
+ const m=()=>{const e=JSON.parse(JSON.stringify(d));e.games.K7QF.tasks.m1={t0:N-1000,loc:o.loc,rr:0,a:'u2',b:'u3',p:{u2:{ok:true}}};['u2','u3'].forEach(u=>Object.assign(e.games.K7QF.players[u],{role:'hider',state:'alive'}));return e},e=m(),f=m();f.games.K7QF.players.u3.state='caught';
+ T(n+'Ort bei freiem Paar',false,e,'u2','update',G+'/tasks/m1',{loc:o.loc,alt:o.alt,rr:0});
+ T(n+'Ersatz fürs Meeting + Ort + Bestätigungen löschen',V,f,'u2','update',G+'/tasks/m1',{loc:o.loc,alt:o.alt,rr:0,b:'u4',p:null});
+ T(n+'Bestätigung für andere setzen',false,f,'u2','update',G+'/tasks/m1',{p:{u3:{ok:true}}});
+ const q=m();q.games.K7QF.players.u3.state='caught';Object.assign(q.games.K7QF.tasks.m1,{fin:N-500});T(n+'Ort nach Erledigung',false,q,'u2','update',G+'/tasks/m1',{loc:o.loc,alt:o.alt,rr:0})}
 // Zuschauer über Einladungslink (Spiel läuft schon)
 {const sp={name:'Gast',role:'spec',state:'spec',j:N};
  T('Zuschauer tritt laufendem Spiel bei',true,base(),'u9','set',G+'/players/u9',sp);

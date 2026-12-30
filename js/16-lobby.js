@@ -18,7 +18,9 @@ let balT=0;const balAutoQ=()=>{clearTimeout(balT);balT=setTimeout(balAuto,250)};
 function balAuto(){const g=G;if(!g||g.status!=='lobby'||g.host!==uid||stBusy||g.sp||!code)return;const {H,X}=balRoster();if(!H||!X)return;
   const s=g.s,man=manOf(g),c=balCalc(s,H,X,balK(g)),u={};
   for(const q in c.o)if(!man[q]&&s[q]!==c.o[q])u[q]=c.o[q];
-  if(!man.ddN&&!man.mtN){const dd=s.ddN||0,mt=s.mtN||0;if(!(dd+mt===c.n&&(c.n<2||(dd>=1&&mt>=1)))){u.ddN=c.dd;u.mtN=c.mt}}
+  if(msOn()&&X===2){const w=man.mtN&&s.mtN>0?0:1;   // Meeting von Hand eingeschaltet → es ersetzt den Dead Drop (für beides reichen zwei Hider nicht)
+    if(!man.ddN&&(s.ddN||0)!==w)u.ddN=w;if(!man.mtN&&(s.mtN||0)!==0&&!man.ddN)u.mtN=0}
+  else if(!man.ddN&&!man.mtN){const dd=s.ddN||0,mt=s.mtN||0;if(!(dd+mt===c.n&&(c.n<2||(dd>=1&&mt>=1)))){u.ddN=c.dd;u.mtN=c.mt}}
   if(md(g)!=='mission'&&!man.shOn&&!s.shOn)u.shOn=true;
   if(s.hk){const hd=hkDef(Object.assign({},s,u));for(const q in hd)if(!man[q]&&s[q]!==hd[q])u[q]=hd[q]}
   // von Hand geändert, aber wieder genau auf dem Balancing-Wert → Markierung entfernen (Manuel 19.12.)
@@ -224,8 +226,8 @@ const KR=rows=>`<div class=mzkv>${rows.filter(Boolean).map(([l,k,z])=>`<div><spa
 function pgTasks(g){const s=g.s,sv=!mu(g),bo=bonOn(g),T=s.dur||60,it=[],off=[];
   const rw=x=>bo?`<small class=rw>Belohnung: ${x}</small>`:'';
   // Erklärung je Aufgabe (nur mit „?“), auch bei Aufgaben, die noch nicht im Spiel sind; Regeln wie Spielregeln-PDF
-  const im=s.imm||120,X={'Dead Drop':'Ein Hider legt am markierten Ort ein Dossier ab, ein zweiter holt es dort ab. Die App wählt beim Start zwei Hider, die nah beieinander sind, und einen Ort in ihrer Nähe.',
-    Meeting:'Zwei Hider, die beim Start nah beieinander sind, machen im Chat einen Treffpunkt aus. Sind sie höchstens 40 m auseinander, bestätigen beide das Treffen.',
+  const im=s.imm||120,X={'Dead Drop':'Ein Hider legt am markierten Ort ein Dossier ab, ein zweiter holt es dort ab. Die App wählt beim Start zwei Hider, die nah beieinander sind, und einen Ort in ihrer Nähe'+(msOn()?', höchstens 400 m von beiden entfernt':'')+'.',
+    Meeting:(msOn()?'Zwei Hider, die beim Start mindestens 150 m auseinander sind, machen im Chat einen Treffpunkt aus. ':'Zwei Hider, die beim Start nah beieinander sind, machen im Chat einen Treffpunkt aus. ')+'Sind sie höchstens 40 m auseinander, bestätigen beide das Treffen.',
     Safehouse:'Ein markierter Ort mit zwei Plätzen. Wer zuerst dort eincheckt, bekommt den besseren.',
     Evakuierung:'In den letzten Minuten öffnet sich ein Abholpunkt. Wer ihn erreicht und bestätigt, ist in Sicherheit.',
     Terminal:`Die Hider hacken in einer Zone, die auch die Hunter kennen. Mehrere zusammen sind schneller. Gelingt der Hack, sehen sie die Hunter kurz live. Scheitert er, bekommen die Hunter ein Sperrgebiet.`},xp=n=>`<small class=xp>${X[n]}</small>`;
