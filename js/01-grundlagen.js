@@ -192,8 +192,8 @@ const saOn=()=>LS.sa==='1';
 // Aufgaben in der Nähe (29.12., §AUFGABEN-NAEHE): Paare und Orte erst beim Start der Aufgabe. Live seit 29.12.; LS.ao='0' (/probe/ „Heute“) = alte Verteilung. Zählt nur beim Host.
 const aoOn=()=>LS.ao!=='0';   // Meeting ohne Blatt am Ende: Blatt schließt beim Bestätigen, Stempel „Meeting erfolgreich“; live seit 25.12. (Manuels Wort), LS.mb='0' = alter Stand (/probe/ „Heute“)
 // Meeting-Abstand + Host-Vertretung (30.12., Manuel): Meeting-Partner beim Start ≥ MTMIN auseinander, Balancing bei 2 Hidern Dead Drop statt Meeting,
-// fällt der Host aus, verteilt genau ein anderes Handy samt Ort. Nur auf /probe/ „Neu“ (LS.ms='1').
-const msOn=()=>LS.ms==='1';
+// fällt der Host aus, verteilt genau ein anderes Handy samt Ort. Live seit 31.12. (Manuels Wort); LS.ms='0' (/probe/ „Heute“) = alter Stand.
+const msOn=()=>LS.ms!=='0';
 const klOn=()=>LS.kl!=='0';   // live seit 24.12. (Manuels Wort); LS.kl='0' = alter Stand (/probe/ „Heute“)
 if(klOn())document.documentElement.classList.add('kl');
 let vibLock=0;function vib(p){if(p!==0&&Date.now()<vibLock)return true;try{return !!(navigator.vibrate&&navigator.vibrate(p))}catch(e){return false}}

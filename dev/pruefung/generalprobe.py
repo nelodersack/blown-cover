@@ -140,7 +140,7 @@ with sync_playwright() as pw:
         if TM: tu(i, f"tmJoin({i % TEAMS + 1})"); warte(0.5)
     tu(0, f"setS('dur',{DUR},5,180)"); warte(1)
     for k, v in [('fs', True), ('hk', True), ('an', True), ('rp', True), ('st', True)] + ([('inf', True)] if TM else []):
-        ev(0, f"db.ref('games/'+code+'/s/{k}').set({json.dumps(v)})")
+        ev(0, f"void db.ref('games/'+code+'/s/{k}').set({json.dumps(v)})")   # void: sonst wartet Playwright auf die Bestätigung, die erst sync() liefert
     warte(6)
     s = get(f'games/{code}/s') or {}
     pl = get(f'games/{code}/players') or {}

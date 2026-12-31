@@ -17,9 +17,10 @@ const run=()=>{if(!ready)return;for(const l of L.slice())try{l.run()}catch(e){co
 let pend=0;const notify=()=>{if(pend)return;pend=1;setTimeout(()=>{pend=0;run()},0)};window.notify=notify;
 const info=()=>({connected:!window.__OFFLINE,serverTimeOffset:0});
 const loc=(op,p,v)=>{if(op==='update'){for(const [k,x] of Object.entries(v||{}))setp(p+'/'+k,x)}else setp(p,op==='remove'?null:v)};
-const W=(op,p,v)=>{loc(op,p,v);Q.push([op,p,v===undefined?null:v,Date.now()]);notify();return Promise.resolve()};
-window.__drain=()=>{if(window.__OFFLINE)return '[]';const q=Q;Q=[];return JSON.stringify(q)};
-window.__apply=s=>{if(window.__OFFLINE)return;const ops=typeof s==='string'?JSON.parse(s):s;for(const [op,p,v] of ops)loc(op,p,v);T['.info']=info();notify()};
+// Bestätigung wie bei Firebase: erst, wenn der Vorgang beim Server war und verteilt wurde (offline also gar nicht)
+let W1=[],W2=[];const W=(op,p,v)=>{loc(op,p,v);Q.push([op,p,v===undefined?null:v,Date.now()]);notify();return new Promise(r=>W1.push(r))};
+window.__drain=()=>{if(window.__OFFLINE)return '[]';const q=Q;Q=[];W2=W2.concat(W1);W1=[];return JSON.stringify(q)};
+window.__apply=s=>{if(window.__OFFLINE)return;const ops=typeof s==='string'?JSON.parse(s):s;for(const [op,p,v] of ops)loc(op,p,v);T['.info']=info();notify();const w=W2;W2=[];w.forEach(r=>r())};
 window.__full=s=>{const v=JSON.parse(s)||{};for(const k in T)delete T[k];Object.assign(T,v);T['.info']=info();notify()};
 window.__setOffline=o=>{window.__OFFLINE=!!o;T['.info']=info();notify()};
 const key=()=>'-N'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);

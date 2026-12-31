@@ -193,8 +193,8 @@ const saOn=()=>LS.sa==='1';
 // Aufgaben in der Nähe (29.12., §AUFGABEN-NAEHE): Paare und Orte erst beim Start der Aufgabe. Live seit 29.12.; LS.ao='0' (/probe/ „Heute“) = alte Verteilung. Zählt nur beim Host.
 const aoOn=()=>LS.ao!=='0';   // Meeting ohne Blatt am Ende: Blatt schließt beim Bestätigen, Stempel „Meeting erfolgreich“; live seit 25.12. (Manuels Wort), LS.mb='0' = alter Stand (/probe/ „Heute“)
 // Meeting-Abstand + Host-Vertretung (30.12., Manuel): Meeting-Partner beim Start ≥ MTMIN auseinander, Balancing bei 2 Hidern Dead Drop statt Meeting,
-// fällt der Host aus, verteilt genau ein anderes Handy samt Ort. Nur auf /probe/ „Neu“ (LS.ms='1').
-const msOn=()=>LS.ms==='1';
+// fällt der Host aus, verteilt genau ein anderes Handy samt Ort. Live seit 31.12. (Manuels Wort); LS.ms='0' (/probe/ „Heute“) = alter Stand.
+const msOn=()=>LS.ms!=='0';
 const klOn=()=>LS.kl!=='0';   // live seit 24.12. (Manuels Wort); LS.kl='0' = alter Stand (/probe/ „Heute“)
 if(klOn())document.documentElement.classList.add('kl');
 let vibLock=0;function vib(p){if(p!==0&&Date.now()<vibLock)return true;try{return !!(navigator.vibrate&&navigator.vibrate(p))}catch(e){return false}}
@@ -356,6 +356,7 @@ function ddPlan(T,pl,mission,t,solo,ao){const out={};if(!T)return out;const cg=u
   ids.forEach(i=>{used.add(T[i].a);used.add(T[i].b)});
   const free=Object.entries(pl).filter(([u,p])=>p.role==='hider'&&p.state==='alive'&&(ao?!aoBusy(T,u):!used.has(u))).map(e=>e[0]).sort();
   const ms=ao&&mtAb(pl),nx=q=>{if(!ms)return free.shift();const i=free.findIndex(x=>q&&q.lat&&pl[x].lat&&D(q,pl[x])>=MTMIN);return i<0?undefined:free.splice(i,1)[0]};   // Ersatz fürs Meeting: auch er ≥ MTMIN vom Übrigen weg
+  const nf=q=>{const i=free.findIndex(x=>x!==q);return i<0?undefined:free.splice(i,1)[0]};   // Dead Drop: nie der andere Partner selbst (wer abgelegt hat, gilt wieder als frei; 31.12.)
   const nah=u=>{const q=pl[u];if(ao&&q&&q.lat)free.sort((x,y)=>(pl[x].lat?D(q,pl[x]):1e9)-(pl[y].lat?D(q,pl[y]):1e9))};
   ids.forEach(i=>{const k=T[i];if(k.fin||k.pick||k.ex)return;const u={};
     if(k.sol){if(gone(k.sol))u.ex=true}
@@ -366,8 +367,8 @@ function ddPlan(T,pl,mission,t,solo,ao){const out={};if(!T)return out;const cg=u
       else if(nB){const r=nx(pl[k.a]);if(r){u.b=r;u.p=null}else if(cg(k.b)){u.sol=k.a;u.cmp=true}else if(so)u.sol=k.a;else u.ex=true}}
     else{const nA=gone(k.a)&&!k.dep,nB=gone(k.b)&&!k.pick;if(nA!==nB)nah(nA?k.b:k.a);
       if(nA&&nB){if(free.length>=2){u.a=free.shift();u.b=free.shift()}else u.ex=true}
-      else if(nA){if(free.length)u.a=free.shift();else if(cg(k.a)){u.sol=k.b;u.cmp=true}else if(so)u.sol=k.b;else u.ex=true}
-      else if(nB){if(free.length)u.b=free.shift();else if(k.dep)u.fin=t;else if(cg(k.b)){u.sol=k.a;u.cmp=true}else if(so)u.sol=k.a;else u.ex=true}
+      else if(nA){const r=nf(k.b);if(r)u.a=r;else if(cg(k.a)){u.sol=k.b;u.cmp=true}else if(so)u.sol=k.b;else u.ex=true}
+      else if(nB){const r=nf(k.a);if(r)u.b=r;else if(k.dep)u.fin=t;else if(cg(k.b)){u.sol=k.a;u.cmp=true}else if(so)u.sol=k.a;else u.ex=true}
       else if(k.dep&&!k.cmp&&cg(k.a))u.cmp=true}
     if(Object.keys(u).length)out[i]=u});
   return out}
@@ -384,6 +385,9 @@ const MTMIN=150,AOMAX=400,   // Dead Drop: Ort möglichst höchstens AOMAX m von
 function mtPair(us,had){let r=null,rk=1/0;for(let i=0;i<us.length;i++)for(let j=i+1;j<us.length;j++){const d=D(us[i],us[j]);if(d<MTMIN)continue;const k=d+1e6*((had&&had(us[i].u)?1:0)+(had&&had(us[j].u)?1:0));if(k<rk){rk=k;r=[us[i],us[j]]}}return r}
 // Vertretung des Hosts: genau ein Handy (erste uid mit frischem Signal), sonst schreiben mehrere verschiedene Paare
 const aoVt=(pl,host,t)=>Object.keys(pl).filter(u=>u!==host&&isPl(pl[u])&&!pl[u].lf&&t-(pl[u].ts||0)<=30000).sort()[0];
+// Verteilen darf nur ein Handy mit frischer Verbindung: eigener Schreibvorgang binnen 12 s bestätigt oder frisches Signal eines anderen, und nichts hängt länger als 6 s.
+// Sonst hält ein Handy im Funkloch die anderen für still und überschreibt beim Wiederkommen die schon verteilte Aufgabe (Generalprobe 31.12.); gilt auch für den Host selbst.
+const aoNetz=()=>{if(!msOn())return true;const d=Date.now(),t=now();return !(wrOld&&d-wrOld>6000)&&(d-lastAck<12000||Object.entries(P()).some(([u,p])=>u!==uid&&t-(p.ts||0)<12000))};
 // n Paare mit kleinster Summe der Abstandsquadrate (Tauschverfahren, mehrere Anläufe); Rest bleibt frei. us = [{u,lat,lng}]
 function aoPairs(us,n){n=Math.min(n,Math.floor(us.length/2));if(n<1)return{pairs:[],rest:us.slice()};
   const c=o=>{let s=0;for(let i=0;i<n;i++)s+=D(o[2*i],o[2*i+1])**2;return s};let best=null,bc=1/0;
@@ -3485,7 +3489,7 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
     if(r1_<r0_&&t-(R0+zk*g.s.shrink*6e4)<10000){note('zone','Zone schrumpft auf '+Math.round(r1_)+' m'+(r1_<=g.s.rMin?' (Endgröße)':''));draw()}}}
   TS.x+=hkTick(g,m,t)+bmTick(g,t);
   // Aufgaben neu verteilen: nur einer rechnet (Host; ist er > 30 s still, alle), sonst könnten verzögerte Handys einen freien Hider doppelt vergeben
-  const hoP=P()[g.host],ddLead=g.host===uid||((!hoP||hoP.lf||t-(hoP.ts||0)>30000)&&(!msOn()||aoVt(P(),g.host,t)===uid));
+  const hoP=P()[g.host],ddLead=(g.host===uid||((!hoP||hoP.lf||t-(hoP.ts||0)>30000)&&(!msOn()||aoVt(P(),g.host,t)===uid)))&&aoNetz();
   if(m.role&&ddLead&&t>=g.startAt&&t>=ddLock){const ao=aoOn(),h_=g.host===uid||msOn();let up=ddPlan(g.tasks,P(),mu(g),t,!!g.s.tsol,ao);
     // §AUFGABEN-NAEHE: neuer Partner vor dem Ablegen → Ort passend zum neuen Paar; fällige Aufgaben ohne Paar verteilen. Orte darf nur der Host schreiben (Regeln), sonst gilt der Reserveort
     if(ao&&msOn()&&g.host!==uid&&Object.values(g.tasks||{}).some(k=>!k.a&&!k.sol&&!k.ex))aoPts(g,t);   // Vertretung lädt die Orte schon vor
@@ -3493,7 +3497,7 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
       if(!Object.keys(up).length&&Object.keys(T).some(i=>(isDd(i)||isMt(i))&&t>=T[i].t0&&!T[i].a&&!T[i].b&&!T[i].sol&&!T[i].ex&&!T[i].fin)){const ps=h_?aoPts(g,t):[],w=Math.min(...Object.keys(T).filter(i=>(isDd(i)||isMt(i))&&!T[i].a&&!T[i].sol).map(i=>T[i].t0));
         if(ps||t-w>2e4){up=aoPlan(g,P(),t,ps||[]);if(!h_)Object.values(up).forEach(u=>{delete u.loc;delete u.alt;delete u.rr})}}}
     const ks=Object.keys(up);
-    if(ks.length){ddLock=t+2500;ks.forEach(i=>{const r=db.ref(`games/${code}/tasks/${i}`);r.update(up[i]).catch(()=>{if(g.host===uid||!msOn())return;const {loc,alt,rr,p,...o}=up[i];if(Object.keys(o).length)r.update(o).catch(()=>{})})})}}
+    if(ks.length){ddLock=t+2500;ks.forEach(i=>{const r=db.ref(`games/${code}/tasks/${i}`);r.update(up[i]).catch(()=>{const n=((G&&G.tasks)||{})[i]||{};if(g.host===uid||!msOn()||(!(g.tasks[i]||{}).a&&n.a))return;   /* inzwischen schon verteilt */const {loc,alt,rr,p,...o}=up[i];if(Object.keys(o).length)r.update(o).catch(()=>{})})})}}
   if(m.role==='hider'&&m.state==='alive'){mtTick(g);const sk=g.tasks&&g.tasks.sh;
     if(sk&&sk.rv&&!Object.keys(sk.in||{}).length&&t>=rvLock){const el=rvEl();if(el.length&&el.every(u=>sk.rv[u])){rvLock=t+4000;rvApply(sk)}}}
   // Hider: eigener letzter Ping

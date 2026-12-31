@@ -19,8 +19,8 @@ with app() as (pg,ev,errs):
     ev("window.__k=setInterval(()=>{const p=__T.games.K7QF.players;['u1','u3','u5'].forEach(u=>p[u].ts=Date.now());lastFix=Date.now()},500)")
     pg.wait_for_timeout(4000)
     a=ev("__T.games.K7QF.tasks.d1.a");print('Host frisch, d1.a =',a);assert a=='u2',a
-    # R4 b) Host 40 s still: Max übernimmt, freier Hider Ben rückt nach
-    ev("clearInterval(window.__k);window.__k=setInterval(()=>{const p=__T.games.K7QF.players;['u3','u5'].forEach(u=>p[u].ts=Date.now());p.u1.ts=Date.now()-40000;lastFix=Date.now();notify()},500)")
+    # R4 b) Host (und Lena, sonst wäre sie als erste uid die Vertretung) 40 s still: Max übernimmt, freier Hider Ben rückt nach
+    ev("clearInterval(window.__k);window.__k=setInterval(()=>{const p=__T.games.K7QF.players;['u3','u5'].forEach(u=>p[u].ts=Date.now());p.u1.ts=p.u2.ts=Date.now()-40000;lastFix=Date.now();notify()},500)")
     pg.wait_for_timeout(4000)
     a=ev("__T.games.K7QF.tasks.d1.a");print('Host still, d1.a =',a);assert a=='u5',a
     # R3: eigener Start scheitert, weil Ben gleichzeitig startete → Max wird Helfer

@@ -253,20 +253,20 @@ V.append(page("c-modes", A, "Vier Modi",
 
 V.append(page("c-task", A, "Aufgaben für Hider",
     "<p>Aufgaben erscheinen im Lauf der Runde unten im Dock. Orte liegen als lila Quadrat mit einem Kreis von 40&nbsp;m auf der Karte, den Treffpunkt für ein Meeting legen die beiden Hider selbst fest.</p>"
-    "<p>Dead Drops und Meetings gehen beim Start an zwei freie Hider, die nah beieinander sind. Der Ort liegt in ihrer Nähe, aber mindestens 100&nbsp;m entfernt.</p>" +
+    "<p>Dead Drops und Meetings gehen beim Start an zwei freie Hider: Dead Drops an zwei, die nah beieinander sind, Meetings an zwei, die mindestens 150&nbsp;m trennen.</p>" +
     fig("hider_panel", "Die Aufgabenliste eines Hiders", 62) +
     note("Fällt ein Partner aus, übernimmt der nächste freie Hider. Ist beim Start nur einer frei, macht er es allein.")
 ))
 
 V.append(page("c-task", A, "Safehouse und Dead Drop",
     item("Safehouse", "Erscheint nach etwa einem Drittel der Zeit (Standard Minute 20). Es gibt zwei Plätze: Wer zuerst eincheckt, bekommt 3&nbsp;Min Immunität, der Zweite die Hälfte. Passt der Ort nicht, tippen alle Hider „Ort nicht erreichbar?“, dann wechselt er.", "t_sh") +
-    item("Dead Drop", "Ein Hider legt ein Dossier am markierten Ort ab, ein zweiter holt es ab. Darin liegen ein Satellitenbild und ein Hunter-Radar. Wer ablegt, bekommt sofort eines davon per Zufall, wer abholt, das andere.", "t_dd")
+    item("Dead Drop", "Ein Hider legt ein Dossier am markierten Ort ab, ein zweiter holt es ab. Der Ort ist 100 bis 400&nbsp;m von beiden entfernt und bleibt möglichst lange in der Zone. Darin liegen ein Satellitenbild und ein Hunter-Radar. Wer ablegt, bekommt sofort eines davon per Zufall, wer abholt, das andere.", "t_dd")
 ))
 
 V.append(page("c-task", A, "Meeting und Evakuierung",
-    item("Meeting", "Zwei Hider machen im privaten Chat einen Treffpunkt aus. Sobald sie höchstens 40&nbsp;m auseinander sind, bestätigen beide das Treffen. Vorher wählt jeder seine Belohnung: Hunter-Radar oder Satellitenbild, aber nicht beide dasselbe.", "t_mt") +
+    item("Meeting", "Zwei Hider machen im privaten Chat einen Treffpunkt aus. Sobald sie höchstens 40&nbsp;m auseinander sind, bestätigen beide das Treffen. Vorher wählt jeder seine Belohnung: Hunter-Radar oder Satellitenbild, aber nicht beide dasselbe. Sind keine zwei freien Hider weit genug auseinander, wartet das Meeting. Bei nur zwei Hidern gilt der Abstand nicht.", "t_mt") +
     item("Evakuierung", "Nur im Modus Mission, in den letzten Minuten (Standard 8): Wer den Abholpunkt erreicht und bestätigt, ist in Sicherheit.", "t_ev") +
-    note("Die festen Orte liegen im Bereich der drittletzten Zone, gegen Ende also möglicherweise knapp außerhalb. Nur die Evakuierung liegt immer in der kleinsten Zone.")
+    note("Das Safehouse liegt im Bereich der drittletzten Zone, gegen Ende also möglicherweise knapp außerhalb. Die Evakuierung liegt immer in der kleinsten Zone.")
 ))
 
 V.append(page("c-term", A, "Das Terminal",

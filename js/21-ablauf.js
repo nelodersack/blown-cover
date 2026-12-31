@@ -91,7 +91,7 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
     if(r1_<r0_&&t-(R0+zk*g.s.shrink*6e4)<10000){note('zone','Zone schrumpft auf '+Math.round(r1_)+' m'+(r1_<=g.s.rMin?' (Endgröße)':''));draw()}}}
   TS.x+=hkTick(g,m,t)+bmTick(g,t);
   // Aufgaben neu verteilen: nur einer rechnet (Host; ist er > 30 s still, alle), sonst könnten verzögerte Handys einen freien Hider doppelt vergeben
-  const hoP=P()[g.host],ddLead=g.host===uid||((!hoP||hoP.lf||t-(hoP.ts||0)>30000)&&(!msOn()||aoVt(P(),g.host,t)===uid));
+  const hoP=P()[g.host],ddLead=(g.host===uid||((!hoP||hoP.lf||t-(hoP.ts||0)>30000)&&(!msOn()||aoVt(P(),g.host,t)===uid)))&&aoNetz();
   if(m.role&&ddLead&&t>=g.startAt&&t>=ddLock){const ao=aoOn(),h_=g.host===uid||msOn();let up=ddPlan(g.tasks,P(),mu(g),t,!!g.s.tsol,ao);
     // §AUFGABEN-NAEHE: neuer Partner vor dem Ablegen → Ort passend zum neuen Paar; fällige Aufgaben ohne Paar verteilen. Orte darf nur der Host schreiben (Regeln), sonst gilt der Reserveort
     if(ao&&msOn()&&g.host!==uid&&Object.values(g.tasks||{}).some(k=>!k.a&&!k.sol&&!k.ex))aoPts(g,t);   // Vertretung lädt die Orte schon vor
@@ -99,7 +99,7 @@ setInterval(()=>{if(!G){if(BM.ov)bmOv(null);BM.id=null;return}const g=G,t=now(),
       if(!Object.keys(up).length&&Object.keys(T).some(i=>(isDd(i)||isMt(i))&&t>=T[i].t0&&!T[i].a&&!T[i].b&&!T[i].sol&&!T[i].ex&&!T[i].fin)){const ps=h_?aoPts(g,t):[],w=Math.min(...Object.keys(T).filter(i=>(isDd(i)||isMt(i))&&!T[i].a&&!T[i].sol).map(i=>T[i].t0));
         if(ps||t-w>2e4){up=aoPlan(g,P(),t,ps||[]);if(!h_)Object.values(up).forEach(u=>{delete u.loc;delete u.alt;delete u.rr})}}}
     const ks=Object.keys(up);
-    if(ks.length){ddLock=t+2500;ks.forEach(i=>{const r=db.ref(`games/${code}/tasks/${i}`);r.update(up[i]).catch(()=>{if(g.host===uid||!msOn())return;const {loc,alt,rr,p,...o}=up[i];if(Object.keys(o).length)r.update(o).catch(()=>{})})})}}
+    if(ks.length){ddLock=t+2500;ks.forEach(i=>{const r=db.ref(`games/${code}/tasks/${i}`);r.update(up[i]).catch(()=>{const n=((G&&G.tasks)||{})[i]||{};if(g.host===uid||!msOn()||(!(g.tasks[i]||{}).a&&n.a))return;   /* inzwischen schon verteilt */const {loc,alt,rr,p,...o}=up[i];if(Object.keys(o).length)r.update(o).catch(()=>{})})})}}
   if(m.role==='hider'&&m.state==='alive'){mtTick(g);const sk=g.tasks&&g.tasks.sh;
     if(sk&&sk.rv&&!Object.keys(sk.in||{}).length&&t>=rvLock){const el=rvEl();if(el.length&&el.every(u=>sk.rv[u])){rvLock=t+4000;rvApply(sk)}}}
   // Hider: eigener letzter Ping

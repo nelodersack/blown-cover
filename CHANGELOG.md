@@ -663,3 +663,11 @@ Manuel: Dead Drops sollen möglichst lange in der Zone liegen, jeder Hider bekom
 - `aoOrt` sucht von Spielende abwärts die längste Zeit, für die es einen Ort höchstens 400 m von beiden (mind. 100 m) gibt; findet sich keiner, den mit dem kürzesten Weg. Gilt ebenso für Ersatzpartner, allein und den Reserveort des Meetings.
 - Vergleich `dev/modell/dead_drop_dauer.py` (feste Minuten, Prozent, gestaffelt; Zonen aus dem Balancing): 4/7, 30 Min: bis Spielende in der Zone 37 → 100 %, weitester Weg 193 → 254 m; 2/4, 60 Min: 28 → 88 %, 222 → 295 m. Fest „bis Ende“ wäre bei 60 Min in 10–13 % über 400 m.
 - Folge: Die meisten Dead Drops liegen im Bereich der kleinsten Zone.
+
+## 31.12. – Meeting-Abstand, Dead-Drop-Orte und Host-Vertretung LIVE (Manuels Wort)
+`msOn()` immer an, `LS.ms='0'` („Heute“ auf `/probe/`) = alter Stand. Lobby-Texte und Spielregeln-PDF (S. 12–14) nachgezogen. Vor dem Livegang fanden die Testrunden zwei Fehler:
+- **Doppelt verteilt:** Hinkte ein Handy mit dem Empfang > 30 s hinterher, hielt es den Host für ausgefallen und verteilte die Aufgaben noch einmal; auch der Host selbst hätte nach einem Funkloch die Verteilung der Vertretung überschrieben. Jetzt verteilt nur ein Handy mit frischer Verbindung (`aoNetz`: eigener Schreibvorgang binnen 12 s bestätigt oder frisches Signal eines anderen, nichts hängt > 6 s); lehnt die DB ab, wird nichts nachgeschoben, wenn inzwischen verteilt ist.
+- **Eigener Partner (live seit 29.12.):** Wurde der Abholer nach dem Ablegen gefangen, konnte der Ableger als „nächster freier Hider“ selbst zum Abholer werden. Jetzt ausgeschlossen; ist sonst niemand frei, gilt der Dead Drop als erledigt (wie früher).
+- Neues Werkzeug `dev/pruefung/aufgaben_pruefen.py <szenario>` (prüft jede Zuteilung einer Generalprobe). `memdb_netz.js` bestätigt Schreibvorgänge jetzt wie Firebase erst nach dem Server.
+- Testrunden (Bots): 3/10, Kopfgeld 4/6 mit Host-Ausfall (Vertretung hat das Meeting verteilt), Mission 2/4, 1/2: keine Verstöße, keine JS-Fehler, Regeln lehnen nur Doppelschreiber ab.
+- Modell `dev/modell/boni_radar.py` (Treffer der Radare auf echten Wegen) für die Boni-Frage.

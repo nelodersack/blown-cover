@@ -41,6 +41,7 @@ function ddPlan(T,pl,mission,t,solo,ao){const out={};if(!T)return out;const cg=u
   ids.forEach(i=>{used.add(T[i].a);used.add(T[i].b)});
   const free=Object.entries(pl).filter(([u,p])=>p.role==='hider'&&p.state==='alive'&&(ao?!aoBusy(T,u):!used.has(u))).map(e=>e[0]).sort();
   const ms=ao&&mtAb(pl),nx=q=>{if(!ms)return free.shift();const i=free.findIndex(x=>q&&q.lat&&pl[x].lat&&D(q,pl[x])>=MTMIN);return i<0?undefined:free.splice(i,1)[0]};   // Ersatz fürs Meeting: auch er ≥ MTMIN vom Übrigen weg
+  const nf=q=>{const i=free.findIndex(x=>x!==q);return i<0?undefined:free.splice(i,1)[0]};   // Dead Drop: nie der andere Partner selbst (wer abgelegt hat, gilt wieder als frei; 31.12.)
   const nah=u=>{const q=pl[u];if(ao&&q&&q.lat)free.sort((x,y)=>(pl[x].lat?D(q,pl[x]):1e9)-(pl[y].lat?D(q,pl[y]):1e9))};
   ids.forEach(i=>{const k=T[i];if(k.fin||k.pick||k.ex)return;const u={};
     if(k.sol){if(gone(k.sol))u.ex=true}
@@ -51,8 +52,8 @@ function ddPlan(T,pl,mission,t,solo,ao){const out={};if(!T)return out;const cg=u
       else if(nB){const r=nx(pl[k.a]);if(r){u.b=r;u.p=null}else if(cg(k.b)){u.sol=k.a;u.cmp=true}else if(so)u.sol=k.a;else u.ex=true}}
     else{const nA=gone(k.a)&&!k.dep,nB=gone(k.b)&&!k.pick;if(nA!==nB)nah(nA?k.b:k.a);
       if(nA&&nB){if(free.length>=2){u.a=free.shift();u.b=free.shift()}else u.ex=true}
-      else if(nA){if(free.length)u.a=free.shift();else if(cg(k.a)){u.sol=k.b;u.cmp=true}else if(so)u.sol=k.b;else u.ex=true}
-      else if(nB){if(free.length)u.b=free.shift();else if(k.dep)u.fin=t;else if(cg(k.b)){u.sol=k.a;u.cmp=true}else if(so)u.sol=k.a;else u.ex=true}
+      else if(nA){const r=nf(k.b);if(r)u.a=r;else if(cg(k.a)){u.sol=k.b;u.cmp=true}else if(so)u.sol=k.b;else u.ex=true}
+      else if(nB){const r=nf(k.a);if(r)u.b=r;else if(k.dep)u.fin=t;else if(cg(k.b)){u.sol=k.a;u.cmp=true}else if(so)u.sol=k.a;else u.ex=true}
       else if(k.dep&&!k.cmp&&cg(k.a))u.cmp=true}
     if(Object.keys(u).length)out[i]=u});
   return out}
@@ -69,6 +70,9 @@ const MTMIN=150,AOMAX=400,   // Dead Drop: Ort möglichst höchstens AOMAX m von
 function mtPair(us,had){let r=null,rk=1/0;for(let i=0;i<us.length;i++)for(let j=i+1;j<us.length;j++){const d=D(us[i],us[j]);if(d<MTMIN)continue;const k=d+1e6*((had&&had(us[i].u)?1:0)+(had&&had(us[j].u)?1:0));if(k<rk){rk=k;r=[us[i],us[j]]}}return r}
 // Vertretung des Hosts: genau ein Handy (erste uid mit frischem Signal), sonst schreiben mehrere verschiedene Paare
 const aoVt=(pl,host,t)=>Object.keys(pl).filter(u=>u!==host&&isPl(pl[u])&&!pl[u].lf&&t-(pl[u].ts||0)<=30000).sort()[0];
+// Verteilen darf nur ein Handy mit frischer Verbindung: eigener Schreibvorgang binnen 12 s bestätigt oder frisches Signal eines anderen, und nichts hängt länger als 6 s.
+// Sonst hält ein Handy im Funkloch die anderen für still und überschreibt beim Wiederkommen die schon verteilte Aufgabe (Generalprobe 31.12.); gilt auch für den Host selbst.
+const aoNetz=()=>{if(!msOn())return true;const d=Date.now(),t=now();return !(wrOld&&d-wrOld>6000)&&(d-lastAck<12000||Object.entries(P()).some(([u,p])=>u!==uid&&t-(p.ts||0)<12000))};
 // n Paare mit kleinster Summe der Abstandsquadrate (Tauschverfahren, mehrere Anläufe); Rest bleibt frei. us = [{u,lat,lng}]
 function aoPairs(us,n){n=Math.min(n,Math.floor(us.length/2));if(n<1)return{pairs:[],rest:us.slice()};
   const c=o=>{let s=0;for(let i=0;i<n;i++)s+=D(o[2*i],o[2*i+1])**2;return s};let best=null,bc=1/0;
