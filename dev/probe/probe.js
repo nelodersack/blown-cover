@@ -93,7 +93,7 @@
     bar.innerHTML = '<div class=pgt></div><div class=pgr><button data-g=pos>Neue Positionen</button><button data-g=ort>Nur neue Orte</button></div><button class=pgm data-g=min></button>';
     const txt = h => bar.querySelector('.pgt').innerHTML = h;
     const zeit = () => { g.startAt = now() - (g.s.head + mins[mi]) * 6e4 - 2000; bar.querySelector('.pgm').textContent = 'Spielminute ' + mins[mi] + ' · Zone ' + Math.round(Rad(g, now())) + ' m · antippen zum Wechseln'; notify() };
-    async function orte() { const k = mins[mi]; if (!pool[k]) { busy = true; txt('Orte werden geladen …'); const r = await mkPts(g.c, Math.max(60, Rad(g, now()) - 20), 40, 70, 1500); pool[k] = {p: r.real >= 8 ? r.pts.slice(0, r.real) : r.pts, echt: r.real >= 8}; busy = false } return pool[k] }
+    async function orte() { const k = mins[mi]; if (!pool[k]) { busy = true; txt('Orte werden geladen …'); const r = await mkPts(g.c, Math.max(60, Rad(g, now()) - 20), ...aoVor(), 1500); pool[k] = {p: r.real >= 8 ? r.pts.slice(0, r.real) : r.pts, echt: r.real >= 8}; busy = false } return pool[k] }
     const mark = (p, n, me) => L.marker([p.lat, p.lng], {icon: L.divIcon({className: 'mkw', html: `<div class=pgh${me ? ' style="outline:3px solid #fff"' : ''}>${n[0]}</div>`, iconSize: [30, 30], iconAnchor: [15, 15]}), zIndexOffset: 900, keyboard: false}).addTo(LG_);
     const linie = (a, b, c) => { L.polyline([[a.lat, a.lng], [b.lat, b.lng]], {color: c, weight: 3, dashArray: '6 6'}).addTo(LG_) };   // Meter stehen in der Leiste (auf der Karte verdeckten sie die Punkte)
     async function los(neuPos) {
@@ -107,11 +107,11 @@
       O.p.forEach(p => L.circleMarker([p.lat, p.lng], {radius: 2.5, stroke: false, fillColor: '#6b7280', fillOpacity: .7}).addTo(LG_));
       const av = [], z = z0 ? [z0] : []; paare.forEach(([a, b], i) => { const c = FARBE[i];
         if (i === 2) { const d = Math.round(D(a, b)); linie(a, b, c); z.push(`<span style="color:${c}">■</span> Meeting: <b>${a.n}</b> und <b>${b.n}</b>, ${d} m auseinander`); return }
-        const l = neu ? (aoLoc(a, b, O.p, g.c, R, av) || [])[0] : mx(O.p.filter(p => D(g.c, p) <= R))[0]; if (!l) { z.push('Kein passender Ort'); return } av.push(l);
+        const l = neu ? (aoOrt(g, a, b, t, O.p, av, true) || [])[0] : mx(O.p.filter(p => D(g.c, p) <= R))[0]; if (!l) { z.push('Kein passender Ort'); return } av.push(l);
         const da = Math.round(D(a, l)), db_ = Math.round(D(b, l)); linie(a, l, c); linie(b, l, c); sum += Math.max(da, db_); cnt++; const weit = neu && msOn() && Math.max(da, db_) > AOMAX;
         L.circle([l.lat, l.lng], {radius: 40, color: c, weight: 2.5, dashArray: '5 5', fillColor: c, fillOpacity: .25}).addTo(LG_);
         L.marker([l.lat, l.lng], {icon: L.divIcon({className: 'mkw', html: `<div class=pgd style="background:${c}">${ic('box')}</div>`, iconSize: [30, 30], iconAnchor: [15, 15]}), zIndexOffset: 800, keyboard: false}).addTo(LG_);
-        z.push(`<span style="color:${c}">■</span> Dead Drop: <b>${a.n}</b> ${da} m, <b>${b.n}</b> ${db_} m${weit ? ' · <b>zu weit, wartet</b> (höchstens 5 Min)' : ''}`) });
+        z.push(`<span style="color:${c}">■</span> Dead Drop: <b>${a.n}</b> ${da} m, <b>${b.n}</b> ${db_} m${!weit ? '' : nH > 2 ? ' · <b>zu weit, wartet</b> (höchstens 5 Min)' : ' · Hider weit auseinander, Ort dazwischen'}`) });
       us.forEach((p, i) => mark(p, p.n, false));
       txt(z.join('<br>') + `<small>Weitester Weg im Schnitt: ${Math.round(sum / Math.max(1, cnt))} m (${cnt} Dead Drop${cnt === 1 ? '' : 's'}) · ${neu ? 'neue' : 'heutige'} Regeln${O.echt ? '' : ' · Zufallspunkte, Kartendienst nicht erreichbar'}</small>`);
       window.__GEN = {us, paare, R, z, echt: O.echt} }

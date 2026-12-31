@@ -651,3 +651,9 @@ Anlass (Manuel): Zwei Hider, die immer zusammen laufen, bekommen das Meeting ges
 
 ## 31.12. – DB-Regeln Host-Vertretung: doppelte `.write` entfernt
 Firebase lehnte die Datei vom 30.12. ab („Line 486: Cannot have multiple '.write' rules“): `tasks/$tid/p` hatte schon eine Löschregel für Mitspieler, die neue war überflüssig und ist wieder weg. Die Offline-Prüfung übersah das, weil `JSON.parse` doppelte Schlüssel still übergeht; `dev/rules.sh` prüft jetzt zuerst mit `dev/rules/doppelt.py`.
+
+## 31.12. – Dead Drop findet fast immer einen nahen Ort (nur `/probe/`, `msOn()`)
+Manuel: Dead Drops warteten oft, obwohl die Karte genug Orte hergab. Ursache: Der Host lädt nur 40 Orte mit mind. 70 m Abstand (die grauen Punkte im Generator, live genauso), dazu fielen am Zonenrand alle nahen Orte weg, weil ein Ort noch 8 Min in der Zone liegen muss.
+- Vorrat 400 Orte mit 35 m Abstand (`aoVor`). Liegt der beste Ort > 400 m weg, genügt es, dass er noch 5 Min in der Zone liegt (`aoOrt`). Gibt es Orte ≤ 400 m, wird nie zufällig ein weiterer gewählt.
+- Laufen nur noch zwei Hider frei, wartet der Dead Drop nicht mehr (ein besseres Paar kann nicht kommen), der Ort liegt etwa in der Mitte.
+- Modell `dev/modell/dead_drop_warten.py` (künstliches Straßennetz, Zone 800 m): 4 Hider 6 → 0 %, 7 Hider 5 → 0 % zu weit; 2 Hider 52 → 31 %, davon 28 Punkte Paare über 800 m auseinander. Weitester Weg im Mittel bei 7 Hidern 252 → 198 m.

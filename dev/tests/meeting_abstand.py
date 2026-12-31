@@ -21,7 +21,7 @@ R="""JSON.stringify((()=>{const c={lat:47.07,lng:15.44},N=1e12,X=(x,y,st,o)=>Obj
   // Ersatz: nächster ab 150 m; gibt es nur den nahen → allein, Ort verraten (Partner gefangen)
   const Tk={m1:{t0:0,a:'a',b:'z',loc:c}};o.ersatz=ddPlan(Tk,{a:duo.a,b:duo.b,t:T,z},false,N,true,true).m1;o.nurNah=ddPlan(Tk,{a:duo.a,b:duo.b,z},false,N,true,true).m1;
   o.dd=ddPlan({d1:{t0:0,a:'a',b:'z',loc:c}},{a:duo.a,b:duo.b,z},false,N,true,true).d1;
-  const F=(x,ago)=>Object.values(A({a:X(0,-x/2),b:X(0,x/2)},{d1:{t0:N-(ago||1),loc:c}})).map(u=>[Math.round(Math.max(D(u.loc,X(0,-x/2)),D(u.loc,X(0,x/2)))),!!u.b]);o.max=[F(1100),F(1100,3e5+1),F(400)];
+  const F=(x,ago,zwei)=>Object.values(A(Object.assign({a:X(0,-x/2),b:X(0,x/2)},zwei?{}:{y:X(0,0,'alive',{ts:N-3e5})}),{d1:{t0:N-(ago||1),loc:c}})).map(u=>[Math.round(Math.max(D(u.loc,X(0,-x/2)),D(u.loc,X(0,x/2)))),!!u.b]);o.max=[F(1100),F(1100,3e5+1),F(400),F(1100,0,1)];
   o.vt=[aoVt({h:X(0,0),c:X(0,0),b:X(0,0,'alive',{ts:N-6e4}),d:X(0,0)},'h',N),aoVt({h:X(0,0),a:X(0,0,'alive',{role:'spec'})},'h',N)||null];
   o.bal=[2,3,4,7].map(x=>{ui.balRoll=null;const r=balCalc(G.s,1,x,2);return[x,r.dd,r.mt]});return o})())"""
 with view(0) as (pg,ev,errs):
@@ -31,6 +31,7 @@ with view(0) as (pg,ev,errs):
     ok(r['beide'][0][0] and r['beide'][0][1] and r['beide'][1] is None,'Dead Drop nah, Meeting wartet: '+str(r['beide']));ok(r['ohneSignal']=={},'ohne Signal: '+str(r['ohneSignal']))
     ok(r['ersatz']=={'b':'t','p':None},'Ersatz: '+str(r['ersatz']));ok(r['nurNah']=={'sol':'a','cmp':True},'Ersatz nur nah: '+str(r['nurNah']));ok(r['dd']=={'b':'b'},'Dead Drop unverändert: '+str(r['dd']))
     ok(r['max'][0]==[] and r['max'][1][0][1] and r['max'][1][0][0]>400 and r['max'][2][0][0]<=400,'Dead Drop Höchstabstand: '+str(r['max']))
+    ok(r['max'][3] and r['max'][3][0][1],'nur zwei frei: sofort: '+str(r['max']))
     ok(r['vt']==['c',None],'Vertretung: '+str(r['vt']));ok(r['bal'][0]==[2,1,0] and r['bal'][1][1]+r['bal'][1][2]==1 and all(x[1] and x[2] for x in r['bal'][2:]),'Balancing: '+str(r['bal']))
     for _ in range(40):pg.click('#pgb [data-g=pos]')
     ok(ev('__GENM.duo')==0,'Generator gibt dem Duo das Meeting');done('Generator',errs)

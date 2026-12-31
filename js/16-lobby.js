@@ -226,7 +226,7 @@ const KR=rows=>`<div class=mzkv>${rows.filter(Boolean).map(([l,k,z])=>`<div><spa
 function pgTasks(g){const s=g.s,sv=!mu(g),bo=bonOn(g),T=s.dur||60,it=[],off=[];
   const rw=x=>bo?`<small class=rw>Belohnung: ${x}</small>`:'';
   // Erklärung je Aufgabe (nur mit „?“), auch bei Aufgaben, die noch nicht im Spiel sind; Regeln wie Spielregeln-PDF
-  const im=s.imm||120,X={'Dead Drop':'Ein Hider legt am markierten Ort ein Dossier ab, ein zweiter holt es dort ab. Die App wählt beim Start zwei Hider, die nah beieinander sind, und einen Ort in ihrer Nähe'+(msOn()?', höchstens 400 m von beiden entfernt':'')+'.',
+  const im=s.imm||120,X={'Dead Drop':'Ein Hider legt am markierten Ort ein Dossier ab, ein zweiter holt es dort ab. Die App wählt beim Start zwei Hider, die nah beieinander sind, und einen Ort in ihrer Nähe'+(msOn()?', möglichst höchstens 400 m von beiden entfernt':'')+'.',
     Meeting:(msOn()?'Zwei Hider, die beim Start mindestens 150 m auseinander sind, machen im Chat einen Treffpunkt aus. ':'Zwei Hider, die beim Start nah beieinander sind, machen im Chat einen Treffpunkt aus. ')+'Sind sie höchstens 40 m auseinander, bestätigen beide das Treffen.',
     Safehouse:'Ein markierter Ort mit zwei Plätzen. Wer zuerst dort eincheckt, bekommt den besseren.',
     Evakuierung:'In den letzten Minuten öffnet sich ein Abholpunkt. Wer ihn erreicht und bestätigt, ist in Sicherheit.',
