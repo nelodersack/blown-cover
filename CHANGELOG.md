@@ -657,3 +657,9 @@ Manuel: Dead Drops warteten oft, obwohl die Karte genug Orte hergab. Ursache: De
 - Vorrat 400 Orte mit 35 m Abstand (`aoVor`). Liegt der beste Ort > 400 m weg, genügt es, dass er noch 5 Min in der Zone liegt (`aoOrt`). Gibt es Orte ≤ 400 m, wird nie zufällig ein weiterer gewählt.
 - Laufen nur noch zwei Hider frei, wartet der Dead Drop nicht mehr (ein besseres Paar kann nicht kommen), der Ort liegt etwa in der Mitte.
 - Modell `dev/modell/dead_drop_warten.py` (künstliches Straßennetz, Zone 800 m): 4 Hider 6 → 0 %, 7 Hider 5 → 0 % zu weit; 2 Hider 52 → 31 %, davon 28 Punkte Paare über 800 m auseinander. Weitester Weg im Mittel bei 7 Hidern 252 → 198 m.
+
+## 31.12. – Dead Drop bleibt so lange wie möglich in der Zone und wartet nie (nur `/probe/`, `msOn()`)
+Manuel: Dead Drops sollen möglichst lange in der Zone liegen, jeder Hider bekommt immer sofort einen. Ersetzt die 8-/5-Minuten-Regel und das Warten (`AOWART` gestrichen).
+- `aoOrt` sucht von Spielende abwärts die längste Zeit, für die es einen Ort höchstens 400 m von beiden (mind. 100 m) gibt; findet sich keiner, den mit dem kürzesten Weg. Gilt ebenso für Ersatzpartner, allein und den Reserveort des Meetings.
+- Vergleich `dev/modell/dead_drop_dauer.py` (feste Minuten, Prozent, gestaffelt; Zonen aus dem Balancing): 4/7, 30 Min: bis Spielende in der Zone 37 → 100 %, weitester Weg 193 → 254 m; 2/4, 60 Min: 28 → 88 %, 222 → 295 m. Fest „bis Ende“ wäre bei 60 Min in 10–13 % über 400 m.
+- Folge: Die meisten Dead Drops liegen im Bereich der kleinsten Zone.

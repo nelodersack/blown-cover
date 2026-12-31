@@ -30,8 +30,10 @@ with view(0) as (pg,ev,errs):
     ok(r['allein']==['a','','a',False],'letzter allein: '+str(r['allein']));ok(r['ende']==['','','',True],'verfällt 4 Min vor Schluss: '+str(r['ende']));ok(r['beschaeftigt']=={},'nie fester Ort, solange andere frei laufen: '+str(r['beschaeftigt']))
     ok(r['beide'][0][0] and r['beide'][0][1] and r['beide'][1] is None,'Dead Drop nah, Meeting wartet: '+str(r['beide']));ok(r['ohneSignal']=={},'ohne Signal: '+str(r['ohneSignal']))
     ok(r['ersatz']=={'b':'t','p':None},'Ersatz: '+str(r['ersatz']));ok(r['nurNah']=={'sol':'a','cmp':True},'Ersatz nur nah: '+str(r['nurNah']));ok(r['dd']=={'b':'b'},'Dead Drop unverändert: '+str(r['dd']))
-    ok(r['max'][0]==[] and r['max'][1][0][1] and r['max'][1][0][0]>400 and r['max'][2][0][0]<=400,'Dead Drop Höchstabstand: '+str(r['max']))
-    ok(r['max'][3] and r['max'][3][0][1],'nur zwei frei: sofort: '+str(r['max']))
+    ok(all(x and x[0][1] for x in r['max']),'Dead Drop wartet nie: '+str(r['max']));ok(r['max'][0][0][0]<700 and r['max'][2][0][0]<=400,'Dead Drop Abstand: '+str(r['max']))
+    o=json.loads(ev("""JSON.stringify((()=>{const c={lat:47.07,lng:15.44},N=1e12,g={c,startAt:N-24e4,s:{head:0,dur:30,r0:700,rMin:300,step:50,shrink:2}},pts=randPts(c,680,400,30),P=(x,y)=>({lat:c.lat+y/111320,lng:c.lng+x/75900}),q=[];
+      for(let i=0;i<60;i++){const w=Math.random()*6.28,r=Math.random()*550,a=P(r*Math.cos(w),r*Math.sin(w)),b=P(r*Math.cos(w)+80,r*Math.sin(w)+60),l=aoOrt(g,a,b,N,pts,[])[0];q.push([Math.max(D(a,l),D(b,l)),Math.min(D(a,l),D(b,l)),D(c,l)])}return[Math.max(...q.map(x=>x[0])),Math.min(...q.map(x=>x[1])),q.filter(x=>x[2]<=300).length]})())"""))
+    ok(o[0]<=400 and o[1]>=100 and o[2]>=55,'Ort bleibt lange in der Zone: '+str(o))
     ok(r['vt']==['c',None],'Vertretung: '+str(r['vt']));ok(r['bal'][0]==[2,1,0] and r['bal'][1][1]+r['bal'][1][2]==1 and all(x[1] and x[2] for x in r['bal'][2:]),'Balancing: '+str(r['bal']))
     for _ in range(40):pg.click('#pgb [data-g=pos]')
     ok(ev('__GENM.duo')==0,'Generator gibt dem Duo das Meeting');done('Generator',errs)

@@ -63,7 +63,7 @@ function ddPlan(T,pl,mission,t,solo,ao){const out={};if(!T)return out;const cg=u
 const aoBusy=(T,u)=>Object.entries(T||{}).some(([i,k])=>(isDd(i)||isMt(i))&&!k.fin&&!k.pick&&!k.ex&&(k.sol?k.sol===u:(k.a===u&&!k.dep)||k.b===u));
 // Meeting-Abstand (msOn): Partner sind bei der Zuteilung mind. MTMIN m auseinander, damit ein Duo, das immer zusammen läuft, das Meeting nicht geschenkt bekommt.
 // Kein fester Treffpunkt: gibt es kein solches Paar, wartet die Aufgabe. Spielen überhaupt nur zwei Hider mit, gilt der Abstand nicht (der Host hat das Meeting dann selbst eingeschaltet).
-const MTMIN=150,AOMAX=400,AOWART=3e5,   // Dead Drop: Ort höchstens AOMAX m von beiden entfernt; passt kein Paar, wartet er bis zu AOWART auf ein besseres, dann nimmt er das nächste (Manuel 30.12.). Laufen nur noch zwei Hider frei, gibt es kein besseres: sofort, Ort etwa in der Mitte (31.12.)
+const MTMIN=150,AOMAX=400,   // Dead Drop: Ort möglichst höchstens AOMAX m von beiden entfernt; er wartet nie (Manuel 31.12.), sind die Hider zu weit auseinander, liegt der Ort dazwischen
   mtAb=pl=>msOn()&&Object.values(pl).filter(p=>!p.w&&(p.role==='hider'||p.zt)).length>2;
 // nächstes Paar ab MTMIN; wer noch keine Aufgabe hatte (had), zuerst
 function mtPair(us,had){let r=null,rk=1/0;for(let i=0;i<us.length;i++)for(let j=i+1;j<us.length;j++){const d=D(us[i],us[j]);if(d<MTMIN)continue;const k=d+1e6*((had&&had(us[i].u)?1:0)+(had&&had(us[j].u)?1:0));if(k<rk){rk=k;r=[us[i],us[j]]}}return r}
@@ -84,9 +84,12 @@ function aoLoc(a,b,pts,c,R,av){const w=p=>b?Math.max(D(a,p),D(b,p)):D(a,p),mn=p=
   for(const p of q){if(o.length>3)break;if(o.every(x=>D(x,p)>=AOSP))o.push(p)}return o.map(p=>({lat:p.lat,lng:p.lng}))}
 // Bis zu welchem Abstand von der Mitte ein Ort liegen darf (Zone in 8 Min, höchstens Spielende; eigener Aufgabenradius zählt weiter)
 const aoR=(g,t,m)=>{const r=Math.max(40,Rad(g,Math.min(t+(m||8)*6e4,rs(g)+g.s.dur*6e4))-20);return g.s.taskR>0?Math.min(r,g.s.taskR):r};
-// Ort suchen; liegt der beste Dead Drop > AOMAX weg, genügt es, dass er noch 5 Min in der Zone liegt (so lange dauern 400 m zu Fuß), sonst müssten Paare am Zonenrand unnötig warten (31.12.)
-function aoOrt(g,a,b,t,pts,av,dd){const f=m=>aoLoc(a,b,pts,g.c,aoR(g,t,m),av),w=l=>l?Math.max(D(a,l[0]),b?D(b,l[0]):0):1/0;let l=f(8);if(msOn()&&dd&&w(l)>AOMAX){const x=f(5);if(w(x)<w(l))l=x}return l}
-function aoLocs(g,T,a,b,t,pts,id){const av=Object.entries(T).filter(([i,k])=>i!==id&&k&&k.loc&&!k.fin&&!k.ex&&!k.pick&&!((isDd(i)||isMt(i))&&!k.a&&!k.sol)).map(e=>e[1].loc),l=aoOrt(g,a,b,t,pts,av,isDd(id));
+// Ort so wählen, dass er möglichst lange in der Zone bleibt (Manuel 31.12.): von Spielende abwärts die längste Zeit, für die es einen Ort höchstens AOMAX m von beiden gibt
+// (mind. 5 Min, so lange dauern 400 m zu Fuß). Gibt es keinen, den mit dem kürzesten Weg. Vergleich mit festen Minuten: dev/modell/dead_drop_dauer.py
+function aoOrt(g,a,b,t,pts,av){if(!msOn())return aoLoc(a,b,pts,g.c,aoR(g,t),av);const w=l=>Math.max(D(a,l[0]),b?D(b,l[0]):0),n=l=>Math.min(D(a,l[0]),b?D(b,l[0]):1/0);let r=null,vor=0;
+  for(let m=Math.max(5,Math.ceil((rs(g)+g.s.dur*6e4-t)/6e4));m>=5;m--){const R=aoR(g,t,m);if(R===vor)continue;vor=R;const l=aoLoc(a,b,pts,g.c,R,av);if(!l)continue;if(w(l)<=AOMAX&&n(l)>=AOMIN)return l;if(!r||w(l)<w(r))r=l}
+  return r}
+function aoLocs(g,T,a,b,t,pts,id){const av=Object.entries(T).filter(([i,k])=>i!==id&&k&&k.loc&&!k.fin&&!k.ex&&!k.pick&&!((isDd(i)||isMt(i))&&!k.a&&!k.sol)).map(e=>e[1].loc),l=aoOrt(g,a,b,t,pts,av);
   return l?{loc:l[0],alt:l.slice(1),rr:0}:{}}
 function aoPlan(g,pl,t,pts){const T=g.tasks||{},out={},due=Object.keys(T).filter(i=>(isDd(i)||isMt(i))&&t>=T[i].t0&&!T[i].a&&!T[i].b&&!T[i].sol&&!T[i].fin&&!T[i].ex).sort();if(!due.length)return out;
   const had=u=>Object.values(T).some(k=>k&&(k.a===u||k.b===u)),al=Object.entries(pl).filter(([u,p])=>p.role==='hider'&&p.state==='alive'&&!p.w&&p.lat).map(([u,p])=>({u,lat:p.lat,lng:p.lng,ts:p.ts||0}));
@@ -95,8 +98,7 @@ function aoPlan(g,pl,t,pts){const T=g.tasks||{},out={},due=Object.keys(T).filter
   const fresh=fr.filter(x=>!had(x.u));if(fresh.length>=2*dd_.length)fr=fresh;                                        // wer noch keine hatte, zuerst
   const {pairs,rest}=aoPairs(fr,dd_.length),N={...T},zu=rs(g)+g.s.dur*6e4-t<24e4;
   dd_.forEach(id=>{const p=pairs.shift(),u=out[id]={};
-    if(p){const l=aoLocs(g,N,p[0],p[1],t,pts,id),z=l.loc||T[id].loc;if(msOn()&&isDd(id)&&l.loc&&al.length>2&&Math.max(D(p[0],z),D(p[1],z))>AOMAX&&!zu&&t-T[id].t0<AOWART){delete out[id];return}
-      const [a,b]=!z||D(p[0],z)<=D(p[1],z)?p:[p[1],p[0]];Object.assign(u,l,{a:a.u,b:b.u})}   // näherer Hider legt ab
+    if(p){const l=aoLocs(g,N,p[0],p[1],t,pts,id),z=l.loc||T[id].loc,[a,b]=!z||D(p[0],z)<=D(p[1],z)?p:[p[1],p[0]];Object.assign(u,l,{a:a.u,b:b.u})}   // näherer Hider legt ab
     else if(rest.length&&(g.s.tsol||mu(g))){const x=rest.shift();Object.assign(u,aoLocs(g,N,x,null,t,pts,id),{a:x.u,sol:x.u})}
     else if(!al.length||zu)u.ex=true;else{delete out[id];return}                             // alle beschäftigt: warten, bis jemand frei wird
     N[id]=Object.assign({},T[id],u)});
