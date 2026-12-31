@@ -22,6 +22,7 @@
 .rwi{width:64px;height:64px;border-radius:16px;background:#4fb3f0;color:#fff;display:grid;place-items:center;margin-bottom:6px}
 .rwi svg{width:34px;height:34px}
 .rwcf small{font:600 12px/1 var(--f-b);letter-spacing:.08em;text-transform:uppercase;color:#4fb3f0}
+.rwcd.tk .rwcf{border-color:var(--task)}.rwcd.tk .rwi{background:var(--task)}.rwcd.tk .rwcf small{color:#a59bff}   /* neue Aufgabe: Lila statt Bonus-Blau */
 .rwcf b{font:700 22px/1.1 var(--f-d);text-align:center}
 #dock .bn.rwh{visibility:hidden}
 #dock .bn.rwpop{animation:rwPop .45s cubic-bezier(.2,.9,.3,1.4)}

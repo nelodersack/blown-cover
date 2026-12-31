@@ -194,6 +194,8 @@ const aoOn=()=>LS.ao!=='0';   // Meeting ohne Blatt am Ende: Blatt schließt bei
 // Meeting-Abstand + Host-Vertretung (30.12., Manuel): Meeting-Partner beim Start ≥ MTMIN auseinander, Balancing bei 2 Hidern Dead Drop statt Meeting,
 // fällt der Host aus, verteilt genau ein anderes Handy samt Ort. Live seit 31.12. (Manuels Wort); LS.ms='0' (/probe/ „Heute“) = alter Stand.
 const msOn=()=>LS.ms!=='0';
+// Neue Aufgaben mit eigener lila Karte statt „Neuer Bonus“ (Manuel 31.12.); vorerst nur auf /probe/ „Neu“ (LS.nk='1')
+const nkOn=()=>LS.nk==='1';
 const klOn=()=>LS.kl!=='0';   // live seit 24.12. (Manuels Wort); LS.kl='0' = alter Stand (/probe/ „Heute“)
 if(klOn())document.documentElement.classList.add('kl');
 let vibLock=0;function vib(p){if(p!==0&&Date.now()<vibLock)return true;try{return !!(navigator.vibrate&&navigator.vibrate(p))}catch(e){return false}}

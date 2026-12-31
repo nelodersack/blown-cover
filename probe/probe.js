@@ -40,7 +40,7 @@
   // ===== Geparkt (Manuel 27.12.), bleibt hier zum Testen: Spielarten als Schalter (26.12., KONZEPT_Spielarten; vorher Meeting/Satellitenbild, Git-Geschichte 0a712bc) =====
   // „Neu“ (saOn, LS.sa='1'): Teams / Umdrehen / Aufgaben verpflichtend / Evakuierung als Schalter, Schneeball-Bremse.
   // „Heute“: dieselbe Runde im alten Modus (Hauptart), soweit es ihn gibt.
-  if (LS.sa === undefined) LS.sa = '1'; if (LS.ao === undefined) LS.ao = '1'; if (LS.ms === undefined) LS.ms = '1';
+  if (LS.sa === undefined) LS.sa = '1'; if (LS.ao === undefined) LS.ao = '1'; if (LS.ms === undefined) LS.ms = '1'; if (LS.nk === undefined) LS.nk = '1';
   const NEU = () => LS.sa === '1';
   // Spielart setzen: Neu → Schalter (s.sa), Heute → alter Modus der Hauptart
   const art = (g, o) => { if (NEU()) Object.assign(g.s, {sa: 1, tm: false, cv: false, mu: false, ev: false, sb: 0}, o);
@@ -159,7 +159,12 @@
     ['Als Lena: alle anderen Hider sind schon vor der Verteilung gefangen', 'u2', 'running', () => { lauf('d1', g => ['u3', 'u4', 'u6'].forEach(u => fang(g, u, 'u1'))); toast('Du bist Lena, der letzte freie Hider. Gleich startet ein Dead Drop.') }],
     ['Als Anna (Hunter): ein Partner wird nach der Verteilung gefangen, der Ort wird verraten', 'u1', 'running', () => { lauf('d1', g => ['u4', 'u6'].forEach(u => { if (NEU_AO()) delete g.players[u] }), g => { const k = g.tasks.d1; fang(g, k.b, 'u5'); notify() }); toast('Du bist Anna. Der Dead Drop startet, kurz danach fängt Ben einen der Partner.') }],
   ];
-  const ANS = ABSTAND.map(x => [...x, 'ms']).concat(NAEHE.map(x => [...x, 'ao'])).concat(SPIELARTEN.map(x => ['Spielarten · ' + x[0], x[1], x[2], x[3], 'sa']));
+  // Karte „Neue Aufgabe“ (31.12., nkOn, LS.nk='1'): steht in der Liste oben, hat aber die letzten Nummern (Tests zählen die anderen durch)
+  const KARTE = [
+    ['Neue Aufgabe als Lena: erst ein Dead Drop (abholen), dann ein Meeting', 'u2', 'running', () => { lauf('d1', g => Object.assign(g.tasks.d1, {a: 'u6', b: 'u2'}), g => { g.tasks.m1 = {t0: now(), loc: g.tasks.d1.loc, rr: 0, a: 'u2', b: 'u3'}; notify() }); toast('Du bist Lena. Gleich kommt eine Aufgabe, danach noch eine.') }],
+    ['Neue Aufgabe als Anna (Hunter): das Terminal erscheint', 'u1', 'running', () => { gm().tasks = null; notify(); setTimeout(() => { delete rwCnt['K7QF|hh']; lauf('hk', g => { g.s.hk = true; delete g.tasks.hk.a; delete g.tasks.hk.b }) }, 1500); toast('Du bist Anna. Gleich erscheint das Terminal.') }],
+  ];
+  const ANS = ABSTAND.map(x => [...x, 'ms']).concat(NAEHE.map(x => [...x, 'ao'])).concat(SPIELARTEN.map(x => ['Spielarten · ' + x[0], x[1], x[2], x[3], 'sa'])).concat(KARTE.map(x => [...x, 'nk']));
   const cur = () => Math.min(ANS.length - 1, +SS.pa || 0), SCHALTER = ANS[cur()][4];
 
   // Oberfläche: Knopf am linken Rand, Blatt mit Heute/Neu und den Ansichten
@@ -171,7 +176,7 @@
     const w = document.getElementById('pbw'), nw = SCHALTER ? LS[SCHALTER] !== '0' : false, a = cur();
     let h = `<div class=pbs><div class=pbh><b>Probe</b><span>${SCHALTER ? (nw ? 'Neu' : 'Heute') + ' · ' : ''}${ANS[a][0]}</span><button class=pbx onclick="document.getElementById('pbw').classList.remove('on')">✕</button></div>
       ${SCHALTER ? `<div class=pbg><button data-f=0 class="${nw ? '' : 'on'}">Heute</button><button data-f=1 class="${nw ? 'on' : ''}">Neu</button></div>` : ''}`;
-    h += ANS.map((x, i) => `<button class="pbr${i === a ? ' pbon' : ''}" data-i="${i}">${x[0]}</button>`).join('');
+    h += ANS.map((x, i) => [x[4] === 'nk' ? 0 : 1, `<button class="pbr${i === a ? ' pbon' : ''}" data-i="${i}">${x[0]}</button>`]).sort((p, q) => p[0] - q[0]).map(x => x[1]).join('');
     h += `<p class=pbf>Keine echte Runde: Ersatz-Datenbank, nichts wird gespeichert.${SCHALTER ? ' „Heute“ ist der Stand der Live-App, „Neu“ der Vorschlag.' : ' Alles andere ist die echte App.'}</p>`;
     w.innerHTML = h + '</div>'; w.classList.add('on');
     w.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { LS[SCHALTER] = x.dataset.f; location.reload() });

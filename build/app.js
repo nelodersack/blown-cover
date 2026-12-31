@@ -195,6 +195,8 @@ const aoOn=()=>LS.ao!=='0';   // Meeting ohne Blatt am Ende: Blatt schließt bei
 // Meeting-Abstand + Host-Vertretung (30.12., Manuel): Meeting-Partner beim Start ≥ MTMIN auseinander, Balancing bei 2 Hidern Dead Drop statt Meeting,
 // fällt der Host aus, verteilt genau ein anderes Handy samt Ort. Live seit 31.12. (Manuels Wort); LS.ms='0' (/probe/ „Heute“) = alter Stand.
 const msOn=()=>LS.ms!=='0';
+// Neue Aufgaben mit eigener lila Karte statt „Neuer Bonus“ (Manuel 31.12.); vorerst nur auf /probe/ „Neu“ (LS.nk='1')
+const nkOn=()=>LS.nk==='1';
 const klOn=()=>LS.kl!=='0';   // live seit 24.12. (Manuels Wort); LS.kl='0' = alter Stand (/probe/ „Heute“)
 if(klOn())document.documentElement.classList.add('kl');
 let vibLock=0;function vib(p){if(p!==0&&Date.now()<vibLock)return true;try{return !!(navigator.vibrate&&navigator.vibrate(p))}catch(e){return false}}
@@ -4020,15 +4022,23 @@ function rwStamp(t,sub,cls,hk){
 // Neuer Bonus: sobald im Dock ein Bonus-Symbol mehr auftaucht als bisher (gezählt je Fenster-Schlüssel), dreht sich eine Karte auf und fliegt an seinen Platz
 const rwCnt={};let rwInit=false;
 function rwSync(){const d=$('dock');if(!d)return;const bs=[...d.querySelectorAll('.bn')],c={};
-  bs.forEach(b=>{const k=(code||'')+'|'+((b.getAttribute('onclick')||'').match(/gdShow\('([^']*)'/)||[])[1];(c[k]=c[k]||[]).push(b)});
+  bs.forEach(b=>{const g_=((b.getAttribute('onclick')||'').match(/gdShow\('([^']*)'/)||[])[1];if(nkOn()&&g_==='tl')return;const k=(code||'')+'|'+g_;(c[k]=c[k]||[]).push(b)});
   const on=rwInit&&fxOn();rwInit=true;if(on){try{rwWatch()}catch(e){}try{if(G)mtDone(G)}catch(e){}}   // erst der Fang- bzw. Meeting-Stempel, dann die Bonus-Karte
-  Object.entries(c).forEach(([k,a])=>{const n=rwCnt[k]||0;if(a.length>n){rwCnt[k]=a.length;if(on){const b=a[a.length-1];if(k.endsWith('|hk:time'))rwHalf();rwBonus(b.getAttribute('aria-label'),b.innerHTML.split('<i')[0])}}})}
+  Object.entries(c).forEach(([k,a])=>{const n=rwCnt[k]||0;if(a.length>n){rwCnt[k]=a.length;if(on){const b=a[a.length-1];if(k.endsWith('|hk:time'))rwHalf();rwBonus(b.getAttribute('aria-label'),b.innerHTML.split('<i')[0],nkOn()&&k.endsWith('|hh'))}}});   // hh = Terminal der Hunter: Aufgabe, kein Bonus
+  if(nkOn())try{rwNeu(on)}catch(e){}}
+// Neue eigene Aufgabe (Hider): dieselbe Karte wie beim Bonus, in Lila; fliegt an den Aufgaben-Knopf im Dock. Jede Aufgabe einmal je Runde (nach dem Laden still gemerkt)
+const rwTn=new Set();let rwTk=null;
+function rwNeu(on){const g=G,t=now(),m=P()[uid];if(!g||g.status!=='running'||!m||m.role!=='hider'||m.state!=='alive')return;const k=code+'_'+(g.rn||0),neu=rwTk!==k;rwTk=k;
+  const l=gTasks(g,t).filter(x=>!x.done).map(x=>[x.id,x.n.replace(/ ·.*$/,''),x.i]),H=hkSt(g,t);if(H&&H.seen&&(H.open||H.run))l.push(['hk','Terminal','hack']);
+  l.forEach(([id,n,i])=>{const q=k+id+'_'+((g.tasks||{})[id]||{}).t0;if(rwTn.has(q))return;rwTn.add(q);if(on&&!neu)rwBonus(n,ic(i),true)})}
 // Zeitbonus der Hunter: erst der Grund („Halbzeit“ bzw. „Minute n“), dann die Karte (Manuel 23.12.)
 function rwHalf(){const g=G||{},s=g.s||{},h=s.hbT||0,half=Math.abs(h*2-(s.dur||0))<=2;rwStamp(half?'Halbzeit':'Minute '+h,'Zeitbonus für die '+HNP(g),'rwblue','ok')}
-function rwBonus(name,icon){const nm=name==='Neuer Bonus'?'Bonus wählen':name;   // Hunter-Bonus nach einem Fang: Wahl folgt im Blatt
-  {const b=[...document.querySelectorAll('#dock .bn')].find(b=>b.getAttribute('aria-label')===name);if(b)b.classList.add('rwh')}   // Platz schon frei halten, solange ein Stempel davor läuft
-  rwAdd(done=>{const e=rwEl('rwcd',`<div class=rwcf><span class=rwi>${icon}</span><small>Neuer Bonus</small><b>${esc(nm)}</b></div>`);
-    const tgt=()=>[...document.querySelectorAll('#dock .bn')].find(b=>b.getAttribute('aria-label')===name);
+function rwBonus(name,icon,tk){   // tk = Aufgabe statt Bonus
+  const nm=name==='Neuer Bonus'?'Bonus wählen':name;   // Hunter-Bonus nach einem Fang: Wahl folgt im Blatt
+  const zl=()=>{const a=[...document.querySelectorAll('#dock .bn')];return a.find(b=>b.getAttribute('aria-label')===name)||(tk?document.querySelector('#dock .two .btn,#dock .btn.t')||a.find(b=>/gdShow\('(tl|hh)'/.test(b.getAttribute('onclick')||'')):undefined)};
+  {const b=zl();if(b)b.classList.add('rwh')}   // Platz schon frei halten, solange ein Stempel davor läuft
+  rwAdd(done=>{const e=rwEl('rwcd'+(tk?' tk':''),`<div class=rwcf><span class=rwi>${icon}</span><small>${tk?'Neue Aufgabe':'Neuer Bonus'}</small><b>${esc(nm)}</b></div>`);
+    const tgt=zl;(window.__RWK=window.__RWK||[]).push([tk?'aufgabe':'bonus',nm]);   // Tests: Mitschnitt der Karten
     const t0=tgt();if(t0)t0.classList.add('rwh');
     if(!rwMot()){hap('bonus');setTimeout(()=>{e.remove();const t=tgt();t&&t.classList.remove('rwh');done()},1100);return}
     requestAnimationFrame(()=>e.classList.add('in'));setTimeout(()=>hap('bonus'),180);

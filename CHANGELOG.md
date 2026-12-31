@@ -671,3 +671,8 @@ Manuel: Dead Drops sollen möglichst lange in der Zone liegen, jeder Hider bekom
 - Neues Werkzeug `dev/pruefung/aufgaben_pruefen.py <szenario>` (prüft jede Zuteilung einer Generalprobe). `memdb_netz.js` bestätigt Schreibvorgänge jetzt wie Firebase erst nach dem Server.
 - Testrunden (Bots): 3/10, Kopfgeld 4/6 mit Host-Ausfall (Vertretung hat das Meeting verteilt), Mission 2/4, 1/2: keine Verstöße, keine JS-Fehler, Regeln lehnen nur Doppelschreiber ab.
 - Modell `dev/modell/boni_radar.py` (Treffer der Radare auf echten Wegen) für die Boni-Frage.
+
+## 31.12. – Karte „Neue Aufgabe“ in Lila (nur `/probe/`, `nkOn()`, `LS.nk='1'`)
+Manuel: Neue Aufgaben wurden wie Boni angekündigt. Ursache: Die Bonus-Karte zählt alle runden Symbole im Dock, auch „Aufgaben“ (wartender Abholer) und beim Hunter das Terminal → „Neuer Bonus: Aufgaben“ in Blau.
+- Lila Karte „Neue Aufgabe“ mit dem Namen der Aufgabe, fliegt an den Aufgaben-Knopf im Dock. Jede eigene Aufgabe bekommt sie genau einmal (`rwNeu`), auch die, die bisher gar keine Karte hatten; beim Hunter das Terminal. Boni bleiben blau.
+- `/probe/`: zwei Ansichten ganz oben. Test `aufgaben_karte`.
