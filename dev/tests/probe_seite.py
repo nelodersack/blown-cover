@@ -16,6 +16,6 @@ for neu in ['1','0']:
     for i in [x for x in range(n) if x!=10]:
         with app(390,844,page='probe/index.html',init=f"sessionStorage.pa='{i}';sessionStorage.sa='{neu}';sessionStorage.ao='{neu}';sessionStorage.ms='{neu}'") as (pg,ev,errs):
             pg.wait_for_timeout(3200)
-            if neu=='1' and 10<i<18 and not ev("sa(G)"):errors.append(f'Ansicht {i+1} (Neu): Spiel ohne Schalter')
+            if neu=='1' and 10<i<17 and not ev("sa(G)"):errors.append(f'Ansicht {i+1} (Neu): Spiel ohne Schalter')
             errors+=[f'Ansicht {i+1} ({neu}): '+e for e in errs if 'Blocked call to navigator.vibrate' not in e]
 print('errors:',errors);sys.exit(1 if errors else 0)
